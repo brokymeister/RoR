@@ -55,7 +55,7 @@ Blessings and curses are **game-specific gameplay modifiers**, not global passiv
 
 For example, a Risk of Rain 2 blessing might enable Artifact of Command, while a curse might enable Artifact of Fragility. These are illustrative content ideas and must be checked for compatibility with objectives and game availability.
 
-Curses award 50 points each if the primary objective is completed. Consumables and relics can modify curse rewards and the probability of obtaining blessings or curses. Guaranteed ascension curses require special handling; whether they may be removed is not yet finalized.
+Curses award 50 points each if the primary objective is completed. Consumables and relics can modify curse rewards and the probability of obtaining blessings or curses. Ascension 5 curses can be rerolled, removed with Holy Water or converted with Holy Chalice like any other curse.
 
 ## 5. Retry tokens
 
@@ -118,13 +118,13 @@ Consumables are single-use items. Default inventory capacity is three slots, sub
 ### Prototype behavior
 Changed objectives require fresh marks. Compass swaps with a reserve game (randomly chosen from unused selected games at setup, with Placeholder Arena as the fallback), regenerates objectives and replaces active modifiers with matching types. It clears all marks. Retries keep changes and spent items stay spent.
 
-The Phase 5B prototype keeps active modifiers distinct. Rerolls and game swaps preserve modifier type and point value, including the doubled reward from Devil?s Contract. Removing or converting a curse forfeits its points. Modifier changes preserve objective marks. Lucky Clover cannot stack or be used after the last chest. Guaranteed ascension curses remain undecided.
+The Phase 5B prototype keeps active modifiers distinct. Rerolls and game swaps preserve modifier type and point value, including the doubled reward from Devil’s Contract. Removing or converting a curse forfeits its points. Modifier changes preserve objective marks. Lucky Clover cannot stack or be used after the last chest.
 
 The Phase 5C prototype applies one boost per secondary objective. Dice and Golden Dice preserve marks and cannot stack with each other or Bounty Contract. A bounty draws an unused secondary and needs its own result. Transmutation keeps boosts. Replacing an objective removes its boost, and Broken Compass resets extra objectives and boosts. Retry Tickets are spent before scoring tokens. Mystery Box replaces itself in the same slot with a random non-box consumable, even at capacity.
 
 ### Proposed item interaction rules (not finalized)
 - Unstable Scroll preserves modifier type (blessing to blessing, curse to curse).
-- Broken Compass also regenerates the primary objective, because objectives must belong to the replacement game. Preserve any guaranteed ascension curse requirement.
+- Broken Compass also regenerates the primary objective, because objectives must belong to the replacement game. Preserve active curses without restoring removed ones.
 - Holy Water and Holy Chalice remove the corresponding curse's potential score reward.
 - Lucky Clover guarantees the blessing roll without preventing the separate curse roll.
 - Devil’s Contract and Bounty Contract multiply only their generated curse or objective reward, not the entire stage score.
@@ -172,6 +172,13 @@ Relics are permanent passive items for the duration of the current run. They are
 - Evil Tome and other curse score bonuses apply only when the primary objective is completed with the curse active.
 - Define how Silver Trophy and Excalibur interact with stretch milestones, and whether Transmutation retains hard-objective relic bonuses.
 
+### Prototype behavior (pending confirmation)
+
+- Relics are unique. Chest relics activate before resolving that chest’s modifier chances and inventory capacity. Angel’s Feather and Devil’s Horn each add 15 percentage points. A full inventory allows swapping or declining the Tote gift.
+- Black Heart pays for new chest and contract curses, including new contracts after a removal. Rerolls and Compass swaps never pay gold. Scholar’s Lens counts scrolls and Compass replacements once per objective or curse. Wildcard is a choice and does not count as a reroll.
+- Flat bonuses precede additive item, Lens and Snowball percentages. Transmutation retains Excalibur eligibility. Snowball starts at +5% on the first success, caps at +50%, follows display order and carries across finalized stages. Each failed mark resets the streak. Discarded attempts have no effect.
+- All objectives must pass for Golden Crown. Its bonus adds to King’s Scepter on the last stage. Phoenix Feather grants a scoring token. Crown of Greed includes final Golden Tooth income. Round only the final total to the nearest integer.
+
 ## 9. Shops and economy
 
 Each shop offers three consumables and two relics. Relics cost 200g each before discounts. Consumable prices are listed above.
@@ -198,10 +205,12 @@ Players choose an ascension at the start of a run. Higher levels increase diffic
 | 1 | 1.1× | One fewer starting retry token. |
 | 2 | 1.2× | Halve the blessing probability from chests (20% to 10% before other modifiers). |
 | 3 | 1.35× | Only one consumable inventory slot before any applicable relic effects. |
-| 4 | 1.5× | Harder objectives are more common. |
+| 4 | 1.5× | Objective weights change to 10% Easy, 50% Normal and 40% Hard. |
 | 5 | 2× | Guaranteed curse on every stage. |
 
-Use the selected level's final multiplier once, not the product of all earlier multipliers. Exact difficulty weights, modifier precedence, and removal rules for guaranteed curses remain to be determined.
+Use the selected level's final multiplier once, not the product of all earlier multipliers. Each primary and secondary objective rolls difficulty independently. Ascensions 0–3 use 20% Easy, 60% Normal and 20% Hard. Ascensions 4–5 use 10% Easy, 50% Normal and 40% Hard.
+
+The prototype uses the same weights for random replacements and extra objectives. It draws a tier first, then an eligible objective, excluding other variants of active tasks. Wildcard still allows direct selection. Ascension 5 adds a removable curse on entering each new stage, independently of chest rolls. Retries preserve removals and conversions.
 
 ## 11. Scoring
 
@@ -303,12 +312,12 @@ Use a central run state and explicit phases to prevent opening chests twice, sco
 
 - Whether the base objective count will be configurable later.
 - Internal generation timing and game replacement when no unused game remains.
-- Exact game-specific objective and modifier pools and difficulty weights.
+- Exact game-specific objective and modifier pools.
 - Stretch milestone calculation, timed objective rewards and time-tracking method.
 - Modifier timing.
 - Objective gold rewards, if any; affordability and shop timing for five-stage runs.
 - Interactions between rerolls and other bonuses.
-- Relic duplication, probability ordering, guaranteed curse removal and inventory precedence.
+- Relic duplication, probability ordering and inventory precedence.
 - Score stacking, Snowball evaluation order, rounding and perfect-clear criteria.
 - Leaderboard categories and whether custom settings are comparable.
 

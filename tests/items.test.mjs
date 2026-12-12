@@ -10,7 +10,7 @@ import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
 import test from 'node:test'
 
 function setup(...names) {
-  const run = startRun(generateStages(games, 3, () => 0), reserveGame)
+  const run = startRun(generateStages(games, 3, () => 0.5), reserveGame)
   run.wallet.inventory = names.map(name => items.find(i => i.name === name))
   for (const o of review(run).objectives) run.attempt.marks[o.id] = true
   return run
@@ -88,7 +88,7 @@ test('contract doubles only its own curse and survives a reroll, retry and Compa
   assert.equal(review(run).score, 0)
   const next = retry(run)
   assert.equal(next.wallet.inventory.length, 1)
-  assert.ok(useItem(next, 0))
+  assert.ok(useItem(next, 0, '', '', () => 0.5))
   assert.deepEqual(next.stages[0].modifiers.map(m => m.points), [50, 100])
   next.attempt.marks[next.stages[0].primary.id] = true
   assert.equal(review(next).score, 250)

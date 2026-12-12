@@ -8,7 +8,7 @@ import { startRun, retry, finalize, review, totals, points } from '../src/engine
 import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
 
 function setup(...names) {
-  const run = startRun(generateStages(games, 3, () => 0))
+  const run = startRun(generateStages(games, 3, () => 0.5))
   run.wallet.inventory = names.map(name => items.find(i => i.name === name))
   markAll(run)
   return run
@@ -45,14 +45,14 @@ test('dice update reported points without stacking, altering the catalog or bypa
 test('bounties require new marks, cannot receive dice and stop at pool exhaustion', () => {
   const run = setup('Bounty Contract', 'Dice', 'Bounty Contract')
   const stage = run.stages[0]
-  assert.ok(useItem(run, 0))
+  assert.ok(useItem(run, 0, '', '', () => 0.5))
   const bounty = stage.secondary[2]
   assert.equal(finalize(run), run)
   assert.equal(useItem(run, 0, bounty.id), false)
-  assert.ok(useItem(run, 1))
+  assert.ok(useItem(run, 1, '', '', () => 0.5))
   assert.equal(new Set(stage.secondary.map(o => o.id)).size, 4)
   run.wallet.inventory.push(items.find(i => i.name === 'Bounty Contract'))
-  assert.equal(useItem(run, 1), false)
+  assert.equal(useItem(run, 1, '', '', () => 0.5), false)
   assert.equal(run.wallet.inventory.length, 2)
   markAll(run)
   assert.equal(review(run).score, 400)
@@ -68,7 +68,7 @@ test('reroll replaces a boosted objective at normal value', () => {
   const stage = run.stages[0]
   const id = stage.secondary[0].id
   assert.ok(useItem(run, 0, id))
-  assert.ok(useItem(run, 0, id))
+  assert.ok(useItem(run, 0, id, '', () => 0.5))
   assert.equal(review(run).result, null)
   markAll(run)
   assert.equal(review(run).score, 200)
@@ -76,9 +76,9 @@ test('reroll replaces a boosted objective at normal value', () => {
 
 test('tickets spend first and never increase the end bonus', () => {
   let run = setup('Retry Ticket', 'Retry Ticket')
-  assert.ok(useItem(run, 0))
+  assert.ok(useItem(run, 0, '', '', () => 0.5))
   assert.equal(retry(run), run)
-  assert.ok(useItem(run, 0))
+  assert.ok(useItem(run, 0, '', '', () => 0.5))
   run.attempt.marks[run.stages[0].primary.id] = false
   run = retry(run)
   assert.equal(run.ticketRetries, 1)
@@ -100,7 +100,7 @@ test('a ticket restores retry eligibility after all starting retries are spent',
   run.retries = 0
   run.attempt.marks[run.stages[0].primary.id] = false
   assert.equal(review(run).canRetry, false)
-  assert.ok(useItem(run, 0))
+  assert.ok(useItem(run, 0, '', '', () => 0.5))
   const next = retry(run)
   assert.equal(next.attempt.number, 2)
   assert.equal(next.ticketRetries, 0)

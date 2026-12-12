@@ -1,3 +1,5 @@
+import { rules } from '../data/ascensions.ts'
+import { enterStage, acquire, capacity, curseAcquired, owns } from './relics.ts'
 import { addModifier } from './modifiers.ts'
 import { items } from '../data/items.ts'
 import { hasShop, stockShop } from './shop.ts'
@@ -11,31 +13,34 @@ export function openChest(run: Run, random = Math.random) {
   const relic = relics[Math.floor(random() * relics.length)]!
   const pool = items.filter(i => i.kind === 'consumable')
   const consumable = random() < 0.3 ? pool[Math.floor(random() * pool.length)] : undefined
-  const overflow = !!consumable && wallet.inventory.length >= 3
+  const blessingRoll = random()
+  const curseRoll = random()
+  const gift = acquire(run, relic, random)
+  const overflow = !!consumable && wallet.inventory.length >= capacity(wallet)
   const next = run.stages[run.results.length]!
-  const blessing = random() < 0.2 || run.guaranteedBlessing
-  const curse = random() < 0.2
+  const chance = rules(run.ascension).blessingPercent + (owns(wallet, 'Angel’s Feather') ? 15 : 0)
+  const blessing = blessingRoll < chance / 100 || run.guaranteedBlessing
+  const curse = curseRoll < (owns(wallet, 'Devil’s Horn') ? 0.35 : 0.2)
   if (blessing) addModifier(next, 'blessing', random)
-  if (curse) addModifier(next, 'curse', random)
+  if (curse && addModifier(next, 'curse', random)) curseAcquired(run)
   run.guaranteedBlessing = false
   wallet.gold += gold
-  wallet.relics.push(relic)
   if (consumable && !overflow) wallet.inventory.push(consumable)
-  run.phase = { kind: 'loot', gold, relic, consumable, overflow }
+  run.phase = { kind: 'loot', gold, relic, gift, consumable, overflow }
 }
 
-export function collect(run: Run, replace?: number) {
+export function collect(run: Run, replace?: number, random = Math.random) {
   const loot = run.phase
-  if (loot.kind !== 'loot') return
+  if (run.pendingGift || loot.kind !== 'loot') return
   if (loot.overflow && loot.consumable && replace !== undefined) {
     if (!run.wallet.inventory[replace]) return
     run.wallet.inventory[replace] = loot.consumable
   }
-  run.phase = hasShop(run.length, run.results.length)
-    ? { kind: 'shop', stock: stockShop(items, run.wallet.relics) }
-    : { kind: 'stage' }
+  if (hasShop(run.length, run.results.length)) {
+    run.phase = { kind: 'shop', stock: stockShop(items, run.wallet.relics, random) }
+  } else enterStage(run, random)
 }
 
-export function leaveShop(run: Run) {
-  if (run.phase.kind === 'shop') run.phase = { kind: 'stage' }
+export function leaveShop(run: Run, random = Math.random) {
+  if (!run.pendingGift && run.phase.kind === 'shop') enterStage(run, random)
 }

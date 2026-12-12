@@ -1,30 +1,39 @@
 <script lang="ts">
-  import { purchase, unavailable, type Offer, type Wallet } from '../engine/shop'
-  let { wallet = $bindable(), stock = $bindable(), leave }: {
-    wallet: Wallet
+  import type { Run } from '../engine/run'
+  import { capacity, owns } from '../engine/relics'
+  import { purchase, unavailable, price, type Offer } from '../engine/shop'
+  let { run = $bindable(), stock = $bindable(), leave }: {
+    run: Run
     stock: Offer[]
     leave: () => void
   } = $props()
+  let wallet = $derived(run.wallet)
+  let message = $state('')
+  function buy(offer: Offer) {
+    const gift = purchase(run, offer)
+    message = gift ? 'Tote gift · ' + gift.name : offer.item.name + ' purchased.'
+  }
 </script>
 
 <small>Merchant</small>
 <h1>Shop</h1>
-<p aria-live="polite">{wallet.gold}g · Consumables {wallet.inventory.length}/3 · Relics {wallet.relics.length}</p>
+<p aria-live="polite">{wallet.gold}g · Consumables {wallet.inventory.length}/{capacity(wallet)} · Relics {wallet.relics.length}</p>
 <div class="stock">
   {#each stock as offer (offer.item.name)}
     {@const reason = unavailable(wallet, offer)}
     <section>
-      <small>{offer.item.kind} · {offer.item.price}g</small>
+      <small>{offer.item.kind} · {price(wallet, offer.item)}g</small>
       <strong>{offer.item.name}</strong>
-      <p>{offer.item.description}</p>
-      <button class="action" disabled={!!reason} onclick={() => purchase(wallet, offer)}>
-        {reason || 'Buy for ' + offer.item.price + 'g'}
+      <p>{offer.item.description}
+      </p>
+      <button class="action" disabled={!!reason} onclick={() => buy(offer)}>
+        {reason || 'Buy for ' + price(wallet, offer.item) + 'g'}
       </button>
     </section>
   {/each}
 </div>
 <footer>
-  <p>All consumables are usable. Relic effects are in development.</p>
+  <p>{message} {owns(wallet, 'Traveling Merchant’s Tote') ? '20% discount applied.' : ''}</p>
   <button class="action" onclick={leave}>Leave shop →</button>
 </footer>
 

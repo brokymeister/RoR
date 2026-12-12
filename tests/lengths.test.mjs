@@ -1,3 +1,4 @@
+import { chooseStarter } from '../src/engine/relics.ts'
 ﻿import test from 'node:test'
 import assert from 'node:assert/strict'
 import { games, reserveGame } from '../src/data/games.ts'
@@ -9,7 +10,8 @@ import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
 for (const [length, retries, shops] of [[3, 2, [1, 2]], [4, 2, [1, 3]], [5, 3, [1, 4]]]) {
   test(length + ' games follow the correct chest, shop and scoring schedule', () => {
     const selected = games.slice(-length)
-    let run = createRun(selected, length, reserveGame, () => 0)
+    let run = createRun(selected, length, reserveGame, () => 0.5)
+    chooseStarter(run, 'Excalibur')
     assert.equal(run.retries, retries)
     assert.equal(run.reserve, reserveGame)
     assert.equal(run.stages.length, length)
@@ -22,7 +24,11 @@ for (const [length, retries, shops] of [[3, 2, [1, 2]], [4, 2, [1, 3]], [5, 3, [
       run = finalize(run)
       if (i === length) break
       assert.equal(run.phase.kind, 'chest')
-      openChest(run, () => 0.9)
+      // Keep this baseline free of score modifiers.
+      const pool = items.filter(item => item.kind === 'relic' && !run.wallet.relics.includes(item))
+      const name = ['Backpack', 'Golden Tooth', 'Black Heart', 'Evil Tome'][i - 1]
+      const rolls = [0.9, (pool.findIndex(item => item.name === name) + 0.5) / pool.length]
+      openChest(run, () => rolls.shift() ?? 0.9)
       collect(run)
       if (run.phase.kind === 'shop') {
         actualShops.push(i)
@@ -32,7 +38,7 @@ for (const [length, retries, shops] of [[3, 2, [1, 2]], [4, 2, [1, 3]], [5, 3, [
     }
     assert.deepEqual(actualShops, shops)
     assert.equal(run.phase.kind, 'finished')
-    assert.equal(run.wallet.relics.length, length - 1)
+    assert.equal(run.wallet.relics.length, length)
     assert.equal(totals(run).total, 200 * length + retries * 10)
   })
 
@@ -41,6 +47,7 @@ for (const [length, retries, shops] of [[3, 2, [1, 2]], [4, 2, [1, 3]], [5, 3, [
     assert.throws(() => createRun([...short, short[0]], length, reserveGame), /Insufficient/)
     const pool = games.slice(-(length + 1))
     const run = createRun(pool, length, reserveGame, () => 0.99)
+    chooseStarter(run, run.phase.choices[0].name)
     assert.ok(pool.includes(run.reserve))
     assert.ok(!run.stages.some(s => s.game === run.reserve))
     run.wallet.inventory.push(items.find(i => i.name === 'Broken Compass'))

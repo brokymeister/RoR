@@ -1,5 +1,6 @@
 ﻿<script lang="ts">
   import { canSwap, objectiveChoices, useItem } from '../engine/objectives'
+  import { capacity } from '../engine/relics'
   import { points, type Run } from '../engine/run'
   import type { Stage } from '../types/run'
   import { modifierMenu } from '../engine/modifiers'
@@ -17,7 +18,7 @@
 </script>
 
 <section aria-label="Consumables">
-  <small>Consumables · {run.wallet.inventory.length}/3</small>
+  <small>Consumables · {run.wallet.inventory.length}/{capacity(run.wallet)}</small>
   <p aria-live="polite">{message}</p>
   {#if run.guaranteedBlessing}<strong>Next chest · Blessing guaranteed</strong>{/if}
   {#if run.wallet.inventory.length}
@@ -69,12 +70,12 @@
             {#if item.name === 'Wildcard'}
               <p>Replace “{target.description}” with</p>
               {#each options as option}
-                <button onclick={() => spend(slot, target.id, option.id)}>{option.description} · {points(option)} pts</button>
+                <button onclick={() => spend(slot, target.id, option.id)}>{option.difficulty} · {option.description} · {points(option, run.wallet)} pts</button>
               {/each}
             {:else if item.name === 'Dice' || item.name === 'Golden Dice'}
-              <button onclick={() => spend(slot, target.id)}>{target.description} · {points(target)} → {points(options[0]!)} pts</button>
+              <button onclick={() => spend(slot, target.id)}>{target.description} · {points(target, run.wallet)} → {points(options[0]!, run.wallet)} pts</button>
             {:else if item.name === 'Transmutation Stone'}
-              <button onclick={() => spend(slot, target.id)}>{target.description} → {options[0]?.description} · Keep {points(target)} pts</button>
+              <button onclick={() => spend(slot, target.id)}>{target.description} → {options[0]?.description} · Keep {points(target, run.wallet)} pts</button>
             {:else}
               <button onclick={() => spend(slot, target.id)}>Reroll · {target.description}</button>
             {/if}

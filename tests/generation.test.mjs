@@ -26,7 +26,7 @@ test('each sample stage has distinct tasks and spare choices in both categories'
 })
 
 test('invalid targets and foreign objectives cannot be selected', () => {
-  const [stage, other] = generateStages(games, 3)
+  const [stage, other] = generateStages(games, 3, () => 0.5)
   stage.game = { ...stage.game, objectives: [stage.primary, other.primary] }
   assert.deepEqual(replacements(stage, other.primary.id), [])
   assert.deepEqual(replacements(stage, stage.primary.id), [])
@@ -40,7 +40,7 @@ import { objectiveChoices } from '../src/engine/objectives.ts'
 import { points } from '../src/engine/run.ts'
 
 test('scroll previews respect category and Wildcard offers the same eligible pool', () => {
-  for (const stage of generateStages(games, 3)) {
+  for (const stage of generateStages(games, 3, () => 0.5)) {
     for (const target of [stage.primary, ...stage.secondary]) {
       const expected = replacements(stage, target.id)
       for (const category of ['Primary', 'Secondary']) {
@@ -55,7 +55,7 @@ test('scroll previews respect category and Wildcard offers the same eligible poo
 
 test('easier previews preserve points and leave the catalog intact', () => {
   const snapshot = structuredClone(games)
-  for (const stage of generateStages(games, 3)) {
+  for (const stage of generateStages(games, 3, () => 0.5)) {
     for (const target of [stage.primary, ...stage.secondary]) {
       const [easy] = objectiveChoices(stage, 'Transmutation Stone', target.id)
       assert.equal(easy.difficulty, 'easy')

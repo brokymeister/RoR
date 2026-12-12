@@ -1,12 +1,17 @@
 export type RunLength = 3 | 4 | 5
+type ObjectiveDifficulty = 'easy' | 'normal' | 'hard'
 export type Objective = {
+  rerolled?: boolean
   id: string
   gameId: string
   description: string
   easier?: string
+  family?: string
+  easiest?: string
+  originalDifficulty?: ObjectiveDifficulty
   preservedPoints?: number
   boost?: 'Dice' | 'Golden Dice' | 'Bounty Contract'
-  difficulty: 'easy' | 'normal' | 'hard'
+  difficulty: ObjectiveDifficulty
 } & (
   | { category: 'primary' }
   | { category: 'secondary'; kind: 'normal' }
@@ -15,6 +20,7 @@ export type Objective = {
 )
 
 export interface Modifier {
+  rerolled?: boolean
   kind: "blessing" | "curse"
   name: string
   points: number

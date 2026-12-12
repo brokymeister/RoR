@@ -1,14 +1,16 @@
 <script lang="ts">
   import type { Objective } from '../types/run'
   import { points } from '../engine/run'
-  let { objective, mark = $bindable() }: {
+  import type { Wallet } from '../engine/shop'
+  let { wallet, objective, mark = $bindable() }: {
+    wallet: Wallet
     objective: Objective
     mark: boolean | undefined
   } = $props()
 </script>
 
 <article>
-  <small>{objective.category} · {objective.difficulty} · {points(objective)} pts{objective.boost ? ' · ' + objective.boost : ''}</small>
+  <small>{objective.category} · {objective.difficulty} · {points(objective, wallet)} pts{objective.boost ? ' · ' + objective.boost : ''}</small>
   {objective.description}
   <div role="group" aria-label={objective.description}>
     <button aria-pressed={mark === true} onclick={() => mark = true}>✓ Completed</button>

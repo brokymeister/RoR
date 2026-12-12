@@ -1,5 +1,6 @@
+import { owns, addBowObjective } from './relics.ts'
 import type { Objective, Stage } from '../types/run'
-import { generateStage, replacements, unusedObjectives } from './generation.ts'
+import { drawObjective, generateStage, replacements, unusedObjectives } from './generation.ts'
 import { basePoints, review, type Run } from './run.ts'
 import { items } from '../data/items.ts'
 import { addModifier, applyModifierItem, modifierMenu } from './modifiers.ts'
@@ -20,8 +21,9 @@ export function objectiveChoices(stage: Stage, item: string, targetId: string): 
       if (!target.easier || target.difficulty === 'easy' ||
           active.some(o => o.description === target.easier)) return []
       return [{
-        ...target, description: target.easier, easier: undefined,
+        ...target, description: target.easier, easier: target.easiest, easiest: undefined,
         difficulty: target.difficulty === 'hard' ? 'normal' : 'easy',
+        originalDifficulty: target.originalDifficulty ?? target.difficulty,
         preservedPoints: basePoints(target)
       }]
     case 'Dice':
@@ -52,14 +54,17 @@ export function useItem(run: Run, slot: number, targetId = '', choiceId = '', ra
     run.ticketRetries++
   } else if (item.name === 'Bounty Contract') {
     const pool = unusedObjectives(stage, 'secondary')
-    const extra = pool[Math.floor(random() * pool.length)]
-    if (!extra) return false
+    if (!pool.length) return false
+    const extra = drawObjective(pool, run.ascension, random)
     stage.secondary.push({ ...extra, boost: 'Bounty Contract' })
   } else if (item.name === 'Broken Compass') {
     if (!run.reserve || !canSwap(run)) return false
-    const next = generateStage(run.reserve, random)
+    const next = generateStage(run.reserve, random, run.ascension)
+    if (owns(run.wallet, 'Hunting Bow')) addBowObjective(next, run.ascension, random)
+    next.primary = { ...next.primary, rerolled: true }
+    next.secondary = next.secondary.map(o => ({ ...o, rerolled: true }))
     for (const m of stage.modifiers) {
-      if (!addModifier(next, m.kind, random, m.points)) return false
+      if (!addModifier(next, m.kind, random, m.points, true)) return false
     }
     run.reserve = stage.game
     run.stages[run.results.length] = next
@@ -68,10 +73,12 @@ export function useItem(run: Run, slot: number, targetId = '', choiceId = '', ra
     if (!applyModifierItem(run, item.name, targetId, random)) return false
   } else {
     const options = objectiveChoices(stage, item.name, targetId)
-    const replacement = item.name === 'Wildcard'
+    if (!options.length) return false
+    let replacement = item.name === 'Wildcard'
       ? options.find(o => o.id === choiceId)
-      : options.length === 1 ? options[0] : options[Math.floor(random() * options.length)]
+      : options.length === 1 ? options[0] : drawObjective(options, run.ascension, random)
     if (!replacement) return false
+    if (item.name.endsWith(' Scroll')) replacement = { ...replacement, rerolled: true }
     if (stage.primary.id === targetId) stage.primary = replacement
     else stage.secondary = stage.secondary.map(o => o.id === targetId ? replacement : o)
     if (item.name !== 'Dice' && item.name !== 'Golden Dice') delete run.attempt.marks[targetId]

@@ -1,5 +1,6 @@
 ﻿import test from 'node:test'
 import assert from 'node:assert/strict'
+import { resolveGift } from '../src/engine/relics.ts'
 import { games } from '../src/data/games.ts'
 import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
 
@@ -11,7 +12,7 @@ function advance(run) {
 import { generateStages } from '../src/engine/generation.ts'
 import { startRun, review, retry, finalize, totals } from '../src/engine/run.ts'
 
-const start = () => startRun(generateStages(games, 3))
+const start = () => startRun(generateStages(games, 3, () => 0.5))
 function mark(run, ...values) {
   review(run).objectives.forEach((o,i) => run.attempt.marks[o.id] = values[i])
   return run
@@ -88,7 +89,7 @@ test('mandatory chest after failures, one payout per stage, none after the final
     openChest(run, () => assert.fail('duplicate roll'))
     assert.equal(run.wallet.gold, before + (roll === 0 ? 50 : 100))
     assert.equal(run.wallet.relics.length, run.results.length)
-    assert.equal(run.wallet.inventory.length, 1)
+    assert.equal(run.wallet.inventory.length, 2)
     collect(run)
     assert.equal(run.phase.kind, 'shop')
     assert.equal(run.phase.stock.length, 5)
@@ -109,6 +110,10 @@ test('full inventory keeps existing items until a replacement is selected', () =
   run.wallet.inventory = [filler, filler, filler]
   openChest(run, () => 0)
   assert.equal(run.phase.overflow, true)
+  assert.ok(run.pendingGift)
+  collect(run, 1)
+  assert.equal(run.phase.kind, 'loot')
+  resolveGift(run)
   const reward = run.phase.consumable
   assert.equal(run.wallet.inventory[1], filler)
   collect(run, 1)
