@@ -7,7 +7,7 @@ import { useItem } from '../src/engine/objectives.ts'
 import { createRun, finalize, review, totals } from '../src/engine/run.ts'
 import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
 
-for (const [length, retries, shops] of [[3, 2, [1, 2]], [4, 2, [1, 3]], [5, 3, [1, 4]]]) {
+for (const [length, retries, shops] of [[3, 2, [1, 2]], [4, 2, [1, 3]], [5, 3, [1, 2, 4]]]) {
   test(length + ' games follow the correct chest, shop and scoring schedule', () => {
     const selected = games.slice(-length)
     let run = createRun(selected, length, reserveGame, () => 0.5)

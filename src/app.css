@@ -1,26 +1,27 @@
-* { box-sizing:border-box }
-body { margin:0; color:#fff6df; font:16px/1.45 system-ui,sans-serif; min-height:100vh;
-  background:radial-gradient(ellipse at top,#30254f80,transparent 70%),radial-gradient(#302a48 1px,transparent 1px) 0 0/24px 24px,#100f1b }
-main { width:min(910px,92%); margin:auto; padding:5vh 0 }
+﻿* { box-sizing:border-box }
+body { margin:0; color:#fff6df; font:16px/1.5 "Segoe UI",system-ui,sans-serif; min-height:100svh; background:#0c0d1b; color-scheme:dark }
+main { width:min(990px,92%); margin:auto; padding:5svh 0; isolation:isolate; overflow-wrap:anywhere }
+main.quiet > div:first-child { opacity:.38 }
+@keyframes arrive { from { opacity:0; transform:translateY(10px) } }
+h1,.results,.stage,.stock,.grid { animation:arrive .28s ease-out }
 header,footer { display:flex; align-items:center; justify-content:space-between; gap:16px }
-header { border-bottom:1px solid #403953; padding-bottom:14px; margin-bottom:8vh }
-b { font:900 32px monospace; color:#ffd276; text-shadow:0 3px #985833 }
-small { font:bold 13px monospace; text-transform:uppercase; letter-spacing:2px; color:#cfb6ff }
-h1 { font-size:clamp(30px,5vw,50px); letter-spacing:-.04em; margin:4px 0 }
+header { border-bottom:1px solid #403953; padding-bottom:14px; margin-bottom:clamp(24px,5vh,60px) }
+small { font:bold 13px/1.5 Consolas,monospace; text-transform:uppercase; letter-spacing:2px; color:#cfb6ff }
+h1 { font:700 clamp(32px,5vw,52px)/1.15 Georgia,serif; letter-spacing:-.035em; text-shadow:0 3px #2e2046; margin:4px 0 }
 p { color:#bdb7d1; margin:5px 0 }
 .grid,.stage { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin:32px 0 }
 .stage { grid-template-columns:1fr 2fr }
 section { display:grid; gap:10px }
-article { background:#201d32; border-left:3px solid #b894ec; padding:14px 20px }
+article { background:linear-gradient(115deg,#292441,#19182d); border:1px solid #493c60; border-radius:8px; border-left:3px solid #b894ec; padding:14px 20px }
 article small { display:block; margin-bottom:6px }
-article:first-child { border-color:#ffcd73 }
-article:first-child small { color:#ffcd73 }
+:where(:not(.slot), .slot:first-child) > article:first-child { border-color:#ffcd73 }
+:where(:not(.slot), .slot:first-child) > article:first-child small { color:#ffcd73 }
 footer { padding:20px 0; border-top:1px solid #403953 }
 footer p { font-size:14px }
 button { font:inherit; color:inherit; cursor:pointer; background:none; border:none; transition:transform .15s }
 button:enabled:hover { transform:translateY(-3px) }
-button:focus-visible { outline:3px solid white; outline-offset:4px }
-.action { padding:14px 24px; background:#ffd276; color:#291d23; font-weight:800; border-radius:8px; box-shadow:0 4px #99542c }
+:focus-visible { outline:3px solid white; outline-offset:4px }
+.action { padding:14px 24px; background:linear-gradient(#ffde90,#ffbc5f); border:1px solid #ffe5af; color:#291d23; font-weight:800; border-radius:8px; box-shadow:0 4px #99542c }
 button:disabled { opacity:.45; cursor:default }
 @media(max-width:650px){
   header { margin-bottom:24px }
@@ -28,7 +29,21 @@ button:disabled { opacity:.45; cursor:default }
   footer { flex-direction:column; align-items:stretch }
 }.retry { border:1px solid #cfb6ff; border-radius:8px; padding:12px; margin-left:auto }
 .results { margin:26px 0 }
-details { padding:18px; background:#201d32; border-radius:8px }
+details { padding:18px; border:1px solid #493e61; background:linear-gradient(135deg,#242139,#171729); border-radius:8px }
 summary { cursor:pointer; font-weight:700 }
 details[open] summary { margin-bottom:12px }
 @media(max-width:650px){ .retry { margin:0 } }
+
+summary::marker { color:#ffd276 }
+summary:hover { color:#ffde93 }
+button:enabled:active { transform:translateY(1px) }
+button:enabled:hover { filter:brightness(1.12) }
+main.reduced *,main.reduced *::before,main.reduced *::after { animation:none!important; transition:none!important }
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after { animation:none!important; transition:none!important }
+}
+@media(max-width:450px){
+  details { padding:12px }
+  article { padding:12px }
+  small { letter-spacing:1px }
+}

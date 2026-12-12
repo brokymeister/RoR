@@ -36,6 +36,8 @@ export interface Game {
 }
 
 export interface Stage {
+  // An empty list means the game is open. Slots stay open across objective replacements.
+  revealedSlots?: number[]
   modifiers: Modifier[]
   game: Game
   primary: Objective

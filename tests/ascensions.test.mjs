@@ -48,7 +48,7 @@ test('all lengths and levels apply cumulative restrictions and one final multipl
       let run = start(level, length)
       const tokens = (length === 5 ? 3 : 2) - Number(level > 0)
       assert.equal(run.retries, tokens)
-      assert.equal(capacity(run.wallet), level >= 3 ? 1 : 3)
+      assert.equal(capacity(run.wallet), level >= 3 ? 2 : 3)
       for (let i = 0; i < length; i++) {
         assert.equal(review(run).stage.modifiers.length, Number(level === 5))
         run = finalize(mark(run, true))
@@ -82,14 +82,14 @@ test('blessing chance halves before Feather and Clover overrides it', () => {
   }
 })
 
-test('Backpack expands one slot to two and shop respects the new limit', () => {
+test('Backpack expands two slots to three and shop respects the new limit', () => {
   const run = start(3)
   const offer = { item: item('Dice'), sold: false }
   run.wallet.gold = 200
-  run.wallet.inventory.push(item('Holy Water'))
+  run.wallet.inventory.push(item('Holy Water'), item('Dice'))
   assert.equal(unavailable(run.wallet, offer), 'Inventory full')
   acquire(run, item('Backpack'))
-  assert.equal(capacity(run.wallet), 2)
+  assert.equal(capacity(run.wallet), 3)
   assert.equal(unavailable(run.wallet, offer), '')
   run.wallet.inventory.push(item('Holy Water'))
   assert.equal(unavailable(run.wallet, offer), 'Inventory full')

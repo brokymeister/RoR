@@ -1,11 +1,12 @@
 ﻿import test from 'node:test'
 import assert from 'node:assert/strict'
 import { items } from '../src/data/items.ts'
-import { hasShop, stockShop, purchase } from '../src/engine/shop.ts'
+import { hasShop, shopCount, stockShop, purchase } from '../src/engine/shop.ts'
 
-test('shops appear after the first and penultimate stages', () => {
-  for (const n of [3, 4, 5]) {
-    assert.deepEqual([1,2,3,4,5].filter(i => hasShop(n,i)), [1,n-1])
+test('five-game runs have an extra shop after stage two', () => {
+  for (const [length, stages] of [[3, [1, 2]], [4, [1, 3]], [5, [1, 2, 4]]]) {
+    assert.deepEqual([1, 2, 3, 4, 5].filter(stage => hasShop(length, stage)), stages)
+    assert.equal(shopCount(length), stages.length)
   }
 })
 

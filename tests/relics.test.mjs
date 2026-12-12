@@ -92,7 +92,7 @@ test('chest odds rise independently and curse rerolls earn Lens once with no ext
     const gold = run.wallet.gold
     for (let i = 0; i < 2; i++) assert.ok(useItem(run, 0, review(run).stage.modifiers.at(-1).name))
     assert.equal(run.wallet.gold, gold)
-    assert.equal(review(mark(run)).result.cursePoints, both ? 217 : 147)
+    assert.equal(review(mark(run)).result.cursePoints, both ? 224 : 154)
     assert.equal(review(mark(run, false)).score, 0)
   }
 })

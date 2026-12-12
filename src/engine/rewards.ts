@@ -35,6 +35,8 @@ export function collect(run: Run, replace?: number, random = Math.random) {
   if (loot.overflow && loot.consumable && replace !== undefined) {
     if (!run.wallet.inventory[replace]) return
     run.wallet.inventory[replace] = loot.consumable
+  } else if (loot.overflow && loot.consumable && run.wallet.inventory.length < capacity(run.wallet)) {
+    run.wallet.inventory.push(loot.consumable)
   }
   if (hasShop(run.length, run.results.length)) {
     run.phase = { kind: 'shop', stock: stockShop(items, run.wallet.relics, random) }

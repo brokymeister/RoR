@@ -8,7 +8,7 @@ export function rules(level: Ascension) {
   return {
     scorePercent: percentages[level],
     blessingPercent: level >= 2 ? 10 : 20,
-    slots: level >= 3 ? 1 : 3,
+    slots: level >= 3 ? 2 : 3,
     weights: level >= 4 ? { easy: 10, normal: 50, hard: 40 } : { easy: 20, normal: 60, hard: 20 },
     guaranteedCurse: level >= 5
   }

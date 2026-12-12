@@ -55,8 +55,10 @@ export function acquire(run: Run, relic: Item, random = Math.random) {
 export function resolveGift(run: Run, slot?: number) {
   if (!run.pendingGift) return
   if (slot !== undefined) {
-    if (!run.wallet.inventory[slot]) return
-    run.wallet.inventory[slot] = run.pendingGift
+    const inventory = run.wallet.inventory
+    if (inventory.length < capacity(run.wallet) && slot === inventory.length) inventory.push(run.pendingGift)
+    else if (inventory[slot]) inventory[slot] = run.pendingGift
+    else return
   }
   run.pendingGift = undefined
 }
@@ -69,5 +71,6 @@ export function curseValue(wallet: Wallet, m: Modifier) {
   if (m.kind !== 'curse') return 0
   const flat = owns(wallet, 'Evil Tome') ? 20 : 0
   const lens = m.rerolled && owns(wallet, 'Scholar’s Lens') ? 10 : 0
-  return (50 + flat) * (m.points * 2 + lens) / 100
+  const reward = (50 + flat) * m.points / 50
+  return reward * (100 + lens) / 100
 }

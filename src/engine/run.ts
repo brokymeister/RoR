@@ -17,13 +17,34 @@ export function basePoints(objective: Objective) {
   return objective.category === 'primary' ? base : base / 2
 }
 
+function objectiveScore(objective: Objective, wallet?: Wallet, streak = 0) {
+  const base = basePoints(objective)
+  const bonuses: string[] = []
+  let flat = base
+  if (wallet && objective.category === 'secondary' && owns(wallet, 'Silver Trophy')) {
+    flat += 10
+    bonuses.push('Silver Trophy +10 pts')
+  }
+  if (wallet && (objective.originalDifficulty ?? objective.difficulty) === 'hard' && owns(wallet, 'Excalibur')) {
+    flat += 20
+    bonuses.push('Excalibur +20 pts')
+  }
+  let percent = 100
+  if (objective.boost) {
+    const boost = objective.boost === 'Dice' ? 50 : 100
+    percent += boost
+    bonuses.push(objective.boost + ' +' + boost + '%')
+  }
+  if (wallet && objective.rerolled && owns(wallet, 'Scholar’s Lens')) {
+    percent += 10
+    bonuses.push('Scholar’s Lens +10%')
+  }
+  if (streak) bonuses.push('Snowball +' + streak * 5 + '%')
+  return { base, bonuses, total: flat * (percent + streak * 5) / 100 }
+}
+
 export function points(objective: Objective, wallet?: Wallet, streak = 0) {
-  let flat = basePoints(objective)
-  if (wallet && objective.category === 'secondary' && owns(wallet, 'Silver Trophy')) flat += 10
-  if (wallet && (objective.originalDifficulty ?? objective.difficulty) === 'hard' && owns(wallet, 'Excalibur')) flat += 20
-  let percent = objective.boost === 'Dice' ? 150 : objective.boost ? 200 : 100
-  if (wallet && objective.rerolled && owns(wallet, 'Scholar’s Lens')) percent += 10
-  return flat * (percent + streak * 5) / 100
+  return objectiveScore(objective, wallet, streak).total
 }
 
 type Attempt = {
@@ -43,6 +64,7 @@ interface Result {
 }
 
 export interface Run {
+  usedItems: { stage: number; attempt: number; name: string }[]
   ascension: Ascension
   pendingGift?: Item
   length: RunLength
@@ -66,10 +88,12 @@ export function createRun(pool: Game[], length: RunLength, fallback: Game, rando
   return run
 }
 
+export const startingGold = 50
+
 export function startRun(stages: Stage[], reserve?: Game, ascension: Ascension = 0): Run {
   const length = stages.length
   if (length !== 3 && length !== 4 && length !== 5) throw new Error('Invalid run length')
-  return { ascension, length, stages, reserve, phase: { kind: 'stage' }, wallet: { baseSlots: rules(ascension).slots, gold: 50, inventory: [], relics: [] },
+  return { usedItems: [], ascension, length, stages, reserve, phase: { kind: 'stage' }, wallet: { baseSlots: rules(ascension).slots, gold: startingGold, inventory: [], relics: [] },
     retries: startingRetries(length, ascension), ticketRetries: 0, attempt: { number: 1, marks: {} }, results: [] }
 }
 
@@ -84,23 +108,30 @@ export function review(run: Run) {
   const { wallet } = run
   let streak = run.results.at(-1)?.streak ?? 0
   const snowball = owns(wallet, 'Snowball')
-  const outcomes = objectives.map(objective => {
-    const passed = marks[objective.id] === true
+  const objectiveScores = objectives.map(objective => {
+    const mark = marks[objective.id]
+    const passed = mark === true
     if (snowball) streak = passed ? Math.min(10, streak + 1) : 0
-    return { objective, passed, earned: primaryPassed && passed ? points(objective, wallet, streak) : 0 }
+    const { base, bonuses, total } = objectiveScore(objective, wallet, streak)
+    return { objective, mark, base, bonuses, earned: primaryPassed && passed ? total : 0 }
   })
+  const outcomes = objectiveScores.map(({ objective, mark, earned }) => ({ objective, passed: mark === true, earned }))
   const modifiers = stage.modifiers.map(m => ({ ...m, points: curseValue(wallet, m) }))
   const cursePoints = primaryPassed ? modifiers.reduce((total, m) => total + m.points, 0) : 0
   const subtotal = outcomes.reduce((sum, o) => sum + o.earned, cursePoints)
   const perfect = owns(wallet, 'Golden Crown') && outcomes.every(o => o.passed)
   const last = owns(wallet, 'King’s Scepter') && run.results.length === run.length - 1
-  const stageBonus = (Number(perfect) + Number(last)) * 25
+  const stageBonuses = [
+    ...(perfect ? ['Golden Crown'] : []),
+    ...(last ? ['King’s Scepter'] : []),
+  ]
+  const stageBonus = stageBonuses.length * 25
   const score = subtotal * (100 + stageBonus) / 100
   const result: Result | null = ready
     ? { game: stage.game.name, attempts: run.attempt.number, outcomes, score,
         modifiers, cursePoints, streak, stageBonus }
     : null
-  return { stage, objectives, result, score, streak, stageBonus,
+  return { stage, objectives, result, score, streak, stageBonus, objectiveScores, modifiers, primaryPassed, subtotal, stageBonuses,
     canRetry: ready && run.retries + run.ticketRetries > 0 && outcomes.some(o => !o.passed) }
 }
 

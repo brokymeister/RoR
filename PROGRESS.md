@@ -4,11 +4,21 @@ Last updated December 12, 2026
 
 Read `AGENTS.md` and `GAME_DESIGN.md` before implementing mechanics. The design document is the source of truth for confirmed rules. This file tracks what actually works and where the discussion stopped.
 
-**Ascensions and objective tiers implemented.** Next up are autosave, run history and personal leaderboards. Refreshing clears the run.
+**Next task: add custom game settings.** The standard run flow and recent UI updates are implemented. Custom settings have yet to be defined or implemented.
+
+## Handoff for custom game settings
+
+- The setup screen in `src/App.svelte` currently selects the eligible game pool, run length, and ascension. It hands those choices to `createRun` in `src/engine/run.ts`. The standard rules in `GAME_DESIGN.md` are the baseline for the next discussion.
+- Confirm which settings players can change, where those controls belong, and how custom runs should appear in records. Objective counts, score comparability, and leaderboard grouping remain open decisions.
+- If settings affect generation or scoring, check that active saves resume with the same rules and completed records retain enough context to explain their scores. Existing runs and records live under `ror.save.v1`.
 
 ## Playable today
 
-The app opens directly on game selection. Runs of 3, 4, or 5 games at Ascensions 0–5 are playable from setup through final results. Refreshing clears the run.
+During a run, hover or focus an icon in the Relics or Items bar to read its effect. The Relics bar grows with ownership and reserves one empty slot at the start. The Items bar shows current capacity and lets players discard held items, including during chest rewards and pending gifts. Reveal the game first, then open each initial objective in any order. Blessings, curses, and item-use controls appear once those cards are open. Reveal progress survives Continue and retries. A Compass swap starts a new reveal. Bounty Contract objectives appear immediately.
+
+The run HUD shows ascension, score, retry tokens, gold, and stage progress. The live stage breakdown shows objective and curse points and applied bonuses beside the End stage action. Final results show a separate breakdown for unused tokens, relic effects, and the ascension multiplier. Chest drops have separate reward rows. If inventory is full, the player can swap an item, discard a held item to make space, or continue without the drop.
+
+The app opens on the main menu. Continue appears for a saved run. Starting over with an active run requires confirmation. Settings remembers reduced motion and dim scenery locally. Runs of 3, 4, or 5 games at Ascensions 0–5 are playable from setup through final results.
 
 | Area | Current behavior |
 | --- | --- |
@@ -19,13 +29,19 @@ The app opens directly on game selection. Runs of 3, 4, or 5 games at Ascensions
 | Retries | Start with 2, 2, or 3 tokens for 3, 4, or 5 games respectively, reduced by one at A1+. Ticket retries are spent first and never score. Only a fully reported attempt with at least one failure can be retried. Keep objectives, discard all previous marks and points, and count only the latest attempt. Finalized stages are locked. |
 | Economy | Start with 50g. Every non-final stage, even a failure, requires opening one chest before moving on. It grants 50–100g, a relic, and a 30% chance of a consumable. |
 | Modifiers | Blessing and curse roll independently at 20% before modifiers. A2+ lowers the base blessing chance to 10%. A5 adds one removable curse on stage entry. Both can occur. Each regular curse pays 50 points on primary success. Each contract curse pays 100. Blessings are display-only placeholders. |
-| Shops | After stage 1 and the penultimate stage (2, 3, or 4). Other non-final chests lead directly to the next stage. Three consumables and two relics per shop. Purchases enforce affordability, capacity, and sold slots. |
+| Shops | After stages 1 and 2 in three-game runs, 1 and 3 in four-game runs, and 1, 2, and 4 in five-game runs. Other non-final chests lead directly to the next stage. Three items and two relics per shop. Purchases enforce affordability, capacity, and sold slots. |
 | Results | Expandable stage breakdowns and 10 points per unused eligible token before relic bonuses. New runs reset gold and inventory. |
+
+## Local saves and records
+
+One active run and completed records share the browser storage key `ror.save.v1`. After refreshing, Continue restores the active phase, choices, marks, inventory, shop stock and pending rewards. Finishing replaces the active slot with a history entry in one write. Abandoning a run requires confirmation and keeps completed records. The app warns when storage fails or a stale tab tries to overwrite a newer save.
+
+Records shows recent runs and personal bests by length, with an optional ascension filter. Expand a result for stages, objectives, modifiers, relics, retries and item use. Settings can clear completed history after confirmation while keeping the active run. Saves are local to the current browser and origin.
 
 ## Prototype choices to revisit
 
 - Chest modifiers currently affect the next stage and survive retries. The user confirmed independent rolls. Timing and retry persistence still need confirmation.
-- Chests and shops currently exclude owned relics. A full inventory (three slots, one at A3+, plus one with Backpack) allows swapping or declining a chest consumable. Shop purchases are blocked when full.
+- Chests and shops currently exclude owned relics. A full inventory (three slots, two at A3+, plus one with Backpack) allows swapping or declining a chest item. Shop purchases are blocked when full.
 - All sixteen relic effects are implemented. Excalibur now works on generated Hard objectives.
 - New game objectives and modifiers are unverified placeholders. Replace them during the content pass.
 
@@ -47,12 +63,13 @@ Phase 5B uses five placeholder blessings and five curses per game. Unstable Scro
 
 Phase 5C adds distinct bounty objectives at double points until the pool runs out. Dice and Golden Dice preserve marks and cannot stack with each other or bounties. Transmutation preserves the boost. Replacing the objective loses it. Compass resets extra objectives and boosts. Mystery Box replaces itself in place with a different consumable. These are prototype interaction rules.
 
-Later milestones include autosave and personal leaderboards, menu and visual polish, and real game content. See sections 15–16 of `GAME_DESIGN.md` for the roadmap and open questions.
+Later milestones include artwork refinement, save export/import and real game content. See sections 15–16 of `GAME_DESIGN.md` for the roadmap and open questions.
 
 ## Code map
 
+- `src/stores/saves.ts` handles snapshots, history and rankings. `Records.svelte` and `Breakdown.svelte` display saved runs and stage details.
 - `src/App.svelte` owns reactive run state, setup, stage reporting, chest screens, and results. `src/app.css` holds shared styles.
-- `src/components/` contains GameCard, ObjectiveCard, Consumables, and Shop.
+- `src/components/` includes MainMenu, Landscape, ItemIcon, GameCard, ObjectiveCard, RelicCard, Consumables and Shop. The illustrations use inline SVG placeholders.
 - `src/engine/objectives.ts` dispatches inventory use. `src/engine/modifiers.ts` handles modifier eligibility, draws and effects.
 - `src/types/run.ts` defines games, objectives, and stages. `src/data/games.ts` and `src/data/items.ts` contain sample content and the item catalog.
 - `src/data/ascensions.ts` defines cumulative ascension settings. `src/engine/generation.ts` draws games and weighted objectives. `src/engine/run.ts` provides createRun for pool selection and reserve assignment and owns run phases, scoring, retry, finalization, and totals.
@@ -70,4 +87,4 @@ node --experimental-strip-types --test tests/*.test.mjs
 npm.cmd run build
 ```
 
-All 46 engine tests passed, including ascension and difficulty coverage in `tests/ascensions.test.mjs`, full runs, shop schedules and reserve selection in `tests/lengths.test.mjs` and relic tests in `tests/relics.test.mjs`, plus item interactions in `tests/items.test.mjs` and `tests/utility.test.mjs`. Svelte and TypeScript checks reported no warnings or errors, and the production build passed. Browser interactions and responsive layout have not been verified.
+All 49 tests passed, including reload and ranking coverage in `tests/saves.test.mjs`, ascension and difficulty coverage in `tests/ascensions.test.mjs`, full runs, shop schedules and reserve selection in `tests/lengths.test.mjs` and relic tests in `tests/relics.test.mjs`, plus item interactions in `tests/items.test.mjs` and `tests/utility.test.mjs`. Svelte and TypeScript checks reported no warnings or errors, and the production build passed. Desktop Brave smoke testing covered menu navigation, setup, starting relic choice, a marked objective, refresh, cancellation of run replacement and Continue. Mobile layout and full browser runs remain unverified.

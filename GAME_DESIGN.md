@@ -27,7 +27,7 @@ The goal is to create a roguelike of roguelikes: performance in earlier games pr
 9. After each non-final stage, open the mandatory reward chest, then visit a shop if scheduled.
 10. Proceed to the next stage, or calculate final score and save the run to the personal leaderboard.
 
-The selectable game pool is Balatro, Slay the Spire 2, Tiny Rogues, Guildrun, Risk of Rain 2, and 9Kings. Games cannot repeat within a run. The selected pool must contain at least as many distinct games as the run length. Reveal each game and its objectives only upon entering that stage. Each stage starts with one primary and two secondary objectives before item effects.
+The selectable game pool is Balatro, Slay the Spire 2, Tiny Rogues, Guildrun, Risk of Rain 2, and 9Kings. Games cannot repeat within a run. The selected pool must contain at least as many distinct games as the run length. Use Reveal game upon entering each stage, then reveal each initial objective individually. Blessings and curses appear after all initial cards are open. Each stage starts with one primary and two secondary objectives before item effects. An objective added by Bounty Contract appears immediately.
 
 ## 3. Games and objectives
 
@@ -165,7 +165,7 @@ Relics are permanent passive items for the duration of the current run. They are
 - Relics activate immediately upon acquisition, without retroactive changes to finalized scores.
 - Angel’s Feather and Devil’s Horn add 15 percentage points, not a relative 15% increase.
 - Phoenix Feather's gifted token is score-eligible, unlike purchased tokens.
-- Backpack adds a slot even under Ascension 3 (one becomes two).
+- Backpack adds a slot even under Ascension 3 (two becomes three).
 - Snowball uses a deterministic objective evaluation order; consider capping its bonus at 50%.
 - Scholar’s Lens applies its bonus only once per objective/curse, regardless of repeated rerolls.
 - Black Heart should not generate additional gold for repeatedly rerolling the same curse; define removal and reacquisition interactions to avoid farming.
@@ -176,7 +176,7 @@ Relics are permanent passive items for the duration of the current run. They are
 
 - Relics are unique. Chest relics activate before resolving that chest’s modifier chances and inventory capacity. Angel’s Feather and Devil’s Horn each add 15 percentage points. A full inventory allows swapping or declining the Tote gift.
 - Black Heart pays for new chest and contract curses, including new contracts after a removal. Rerolls and Compass swaps never pay gold. Scholar’s Lens counts scrolls and Compass replacements once per objective or curse. Wildcard is a choice and does not count as a reroll.
-- Flat bonuses precede additive item, Lens and Snowball percentages. Transmutation retains Excalibur eligibility. Snowball starts at +5% on the first success, caps at +50%, follows display order and carries across finalized stages. Each failed mark resets the streak. Discarded attempts have no effect.
+- Flat bonuses precede additive item, Lens and Snowball percentages on objectives. On curses, apply the Devil’s Contract multiplier before Scholar’s Lens, so a 50-point contract curse becomes 110 points after a reroll with the Lens. Further rerolls keep the same bonus. Transmutation retains Excalibur eligibility. Snowball starts at +5% on the first success, caps at +50%, follows display order and carries across finalized stages. Each failed mark resets the streak. Discarded attempts have no effect.
 - All objectives must pass for Golden Crown. Its bonus adds to King’s Scepter on the last stage. Phoenix Feather grants a scoring token. Crown of Greed includes final Golden Tooth income. Round only the final total to the nearest integer.
 
 ## 9. Shops and economy
@@ -187,9 +187,7 @@ Each shop offers three consumables and two relics. Relics cost 200g each before 
 |---|---|
 | 3 games | 1 and 2 |
 | 4 games | 1 and 3 |
-| 5 games | 1 and 4 |
-
-This is the user's current shop schedule. Moving the second five-game shop to after stage 3 has been suggested but is not confirmed.
+| 5 games | 1, 2, and 4 |
 
 Each run starts with 50g. Gold is spent on shop items and resets between runs. Chests and certain relics provide gold. Consider playtesting whether 200g relics are affordable early enough to be useful, particularly in three-game runs. Do not add objective gold rewards without a design decision.
 
@@ -204,7 +202,7 @@ Players choose an ascension at the start of a run. Higher levels increase diffic
 | 0 | 1× | No modifiers. |
 | 1 | 1.1× | One fewer starting retry token. |
 | 2 | 1.2× | Halve the blessing probability from chests (20% to 10% before other modifiers). |
-| 3 | 1.35× | Only one consumable inventory slot before any applicable relic effects. |
+| 3 | 1.35× | One fewer item slot (two before relic effects). |
 | 4 | 1.5× | Objective weights change to 10% Easy, 50% Normal and 40% Hard. |
 | 5 | 2× | Guaranteed curse on every stage. |
 
@@ -243,7 +241,7 @@ Additive stacking within a multiplier category is a possible default, not a conf
 
 ## 12. Personal leaderboards and saving
 
-Record completed runs locally, including score, run length, ascension, games, objective results, relics, consumable use, retries and any other relevant score inputs. Separate or filter records by run length so longer runs do not automatically dominate shorter ones. Ascension and objective-count filters are useful options.
+Record completed runs locally, including score, run length, ascension, games, objective results, relics, item use, retries and any other relevant score inputs. The leaderboard filters by run length and optionally by ascension. Settings offers a confirmed action to delete completed history while preserving the active run.
 
 Distinguishing finished runs, victories (all primary objectives completed), and perfect victories (all objectives completed) is a proposed classification, not a requirement yet.
 
@@ -315,10 +313,10 @@ Use a central run state and explicit phases to prevent opening chests twice, sco
 - Exact game-specific objective and modifier pools.
 - Stretch milestone calculation, timed objective rewards and time-tracking method.
 - Modifier timing.
-- Objective gold rewards, if any; affordability and shop timing for five-stage runs.
+- Objective gold rewards, if any, and shop affordability.
 - Interactions between rerolls and other bonuses.
 - Relic duplication, probability ordering and inventory precedence.
 - Score stacking, Snowball evaluation order, rounding and perfect-clear criteria.
-- Leaderboard categories and whether custom settings are comparable.
+- Which custom game settings to offer, how they are saved, and whether custom runs should share leaderboard rankings with standard runs.
 
 Do not silently treat suggestions in this document as confirmed mechanics. When implementing, use the latest confirmed rules, identify any required assumptions, and seek the user's input before making substantial design changes. Keep this document updated as decisions are finalized.

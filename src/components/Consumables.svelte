@@ -1,4 +1,5 @@
 ﻿<script lang="ts">
+  import ItemIcon from './ItemIcon.svelte'
   import { canSwap, objectiveChoices, useItem } from '../engine/objectives'
   import { capacity } from '../engine/relics'
   import { points, type Run } from '../engine/run'
@@ -17,13 +18,10 @@
   }
 </script>
 
-<section aria-label="Consumables">
-  <small>Consumables · {run.wallet.inventory.length}/{capacity(run.wallet)}</small>
+<section aria-label="Items">
+  <small>Items · {run.wallet.inventory.length}/{capacity(run.wallet)}</small>
   <p aria-live="polite">{message}</p>
   {#if run.guaranteedBlessing}<strong>Next chest · Blessing guaranteed</strong>{/if}
-  {#if run.wallet.inventory.length}
-    <p>Use anytime before finalizing. Items are spent immediately. New or easier objectives need fresh marks. Dice keep existing marks.</p>
-  {/if}
   {#each run.wallet.inventory as item, slot}
     {@const menu = modifierMenu(run, item.name)}
     {@const targets = [stage.primary, ...stage.secondary].map(target => ({
@@ -31,7 +29,7 @@
     })).filter(row => row.options.length)}
     {#key item.name}
       <details>
-        <summary>{item.name}</summary>
+        <summary><ItemIcon {item} size={28} /> {item.name}</summary>
         <p>{item.description}</p>
         {#if menu}
           {#each menu.actions as action}

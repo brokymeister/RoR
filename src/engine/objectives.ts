@@ -43,11 +43,13 @@ export function useItem(run: Run, slot: number, targetId = '', choiceId = '', ra
   const current = review(run)
   const item = run.wallet.inventory[slot]
   if (!current || item?.kind !== 'consumable') return false
+  const log = { stage: run.results.length + 1, attempt: run.attempt.number, name: item.name }
   const { stage } = current
   if (item.name === 'Mystery Box') {
     const pool = items.filter(i => i.kind === 'consumable' && i.name !== item.name)
     const prize = pool[Math.floor(random() * pool.length)]
     if (!prize) return false
+    run.usedItems.push(log)
     run.wallet.inventory[slot] = prize
     return true
   } else if (item.name === 'Retry Ticket') {
@@ -83,6 +85,7 @@ export function useItem(run: Run, slot: number, targetId = '', choiceId = '', ra
     else stage.secondary = stage.secondary.map(o => o.id === targetId ? replacement : o)
     if (item.name !== 'Dice' && item.name !== 'Golden Dice') delete run.attempt.marks[targetId]
   }
+  run.usedItems.push(log)
   run.wallet.inventory.splice(slot, 1)
   return true
 }

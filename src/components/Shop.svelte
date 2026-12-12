@@ -1,6 +1,8 @@
 <script lang="ts">
+  import ItemIcon from './ItemIcon.svelte'
+  import GoldIcon from './GoldIcon.svelte'
   import type { Run } from '../engine/run'
-  import { capacity, owns } from '../engine/relics'
+  import { owns } from '../engine/relics'
   import { purchase, unavailable, price, type Offer } from '../engine/shop'
   let { run = $bindable(), stock = $bindable(), leave }: {
     run: Run
@@ -15,30 +17,43 @@
   }
 </script>
 
-<small>Merchant</small>
 <h1>Shop</h1>
-<p aria-live="polite">{wallet.gold}g · Consumables {wallet.inventory.length}/{capacity(wallet)} · Relics {wallet.relics.length}</p>
 <div class="stock">
-  {#each stock as offer (offer.item.name)}
+  {#each stock as offer, index (offer.item.name)}
     {@const reason = unavailable(wallet, offer)}
-    <section>
-      <small>{offer.item.kind} · {price(wallet, offer.item)}g</small>
-      <strong>{offer.item.name}</strong>
-      <p>{offer.item.description}
-      </p>
+    {#if index > 0 && offer.item.kind !== stock[index - 1]?.item.kind}
+      <hr />
+    {/if}
+    <section class:sold={offer.sold}>
+      <ItemIcon item={offer.item} size={34} />
+      <div>
+        <div class="offer-heading">
+          <strong>{offer.item.name}</strong>
+          <span aria-hidden="true">·</span>
+          <small>{offer.item.kind === 'relic' ? 'Relic' : 'Item'}</small>
+          <span aria-hidden="true">·</span>
+          <strong class="cost">{price(wallet, offer.item)} <GoldIcon /></strong>
+        </div>
+        <p>{offer.item.description}</p>
+      </div>
       <button class="action" disabled={!!reason} onclick={() => buy(offer)}>
-        {reason || 'Buy for ' + price(wallet, offer.item) + 'g'}
+        {reason && reason !== 'Insufficient gold' ? reason : 'Buy'}
       </button>
     </section>
   {/each}
 </div>
 <footer>
-  <p>{message} {owns(wallet, 'Traveling Merchant’s Tote') ? '20% discount applied.' : ''}</p>
+  <p aria-live="polite">{message} {owns(wallet, 'Traveling Merchant’s Tote') ? '20% discount applied.' : ''}</p>
   <button class="action" onclick={leave}>Leave shop →</button>
 </footer>
 
 <style>
-  .stock { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin:22px 0 }
-  section { background:#201d32; padding:18px; border-radius:10px; grid-template-rows:auto auto 1fr auto }
-  strong { font-size:20px }
+  .stock { display:grid; gap:6px; margin:12px 0 }
+  section { border:1px solid #64527b; background:linear-gradient(160deg,#322844,#17152b); padding:8px 12px; border-radius:10px; grid-template-columns:34px minmax(0,1fr) auto; align-items:center }
+  .sold { opacity:.55 }
+  .offer-heading { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 6px }
+  .cost { color:#ffd276; white-space:nowrap }
+  hr { width:100%; border:0; border-top:1px solid #b894ec40; margin:6px 0 }
+  p { margin:0; font-size:14px }
+  section button { padding:6px 10px; font-size:14px }
 </style>
