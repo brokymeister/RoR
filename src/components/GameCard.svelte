@@ -1,0 +1,65 @@
+<script lang="ts">
+  import type { Game } from '../types/run'
+  let { game, selected, toggle }: { game: Game; selected: boolean; toggle?: () => void } = $props()
+</script>
+
+{#snippet face()}
+  <svg viewBox="0 0 96 80" aria-hidden="true" fill="currentColor">
+    <path d="M9 21h3v-4h2v4h4v2h-4v4h-2v-4H9zM79 50h4v-5h2v5h4v2h-4v5h-2v-5h-4zM68 8h3v3h-3zM16 60h3v3h-3z"/>
+    {#if game.emblem === 'cards'}
+      <g transform="rotate(-16 37 40)">
+        <rect x="19" y="13" width="37" height="51" rx="4"/>
+        <rect x="23" y="17" width="29" height="43" fill="none" stroke="#401b2c" stroke-width="2"/>
+      </g>
+      <g transform="rotate(12 56 44)">
+        <rect x="37" y="17" width="39" height="52" rx="4" fill="#fff0ce" stroke="#241625" stroke-width="3"/>
+        <path d="M56 56 43 42v-7l4-4h5l4 4 4-4h5l4 4v7z" fill="#e34253"/>
+      </g>
+    {:else if game.emblem === 'spire'}
+      <circle cx="48" cy="35" r="24" opacity=".35"/>
+      <path d="M13 71 32 53 37 32 42 36 49 5 55 33 62 26 64 52 83 71Z"/>
+      <path fill="#173442" d="M49 12 48 36 38 55 47 51 31 71H73L57 55 60 36 50 45Z"/>
+      <path fill="#fff2b1" d="M46 70V58l4-5 4 5v12z"/>
+    {:else if game.emblem === 'banner'}
+      <path d="M14 12h68v6H14zM24 18h48v37L48 72 24 55z"/>
+      <path fill="#174137" d="M29 18h38v34L48 65 29 52z"/>
+      <path d="m48 23 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/>
+    {:else if game.emblem === 'rain'}
+      <circle cx="47" cy="36" r="27" opacity=".35"/>
+      <path d="M7 67 29 40l10 11 17-23 33 39z"/>
+      <path fill="#214066" d="m56 28 5 22 17 17H45l8-14-10 3z"/>
+      <path stroke="#dcf6ff" stroke-width="3" d="m36 13-9 15M51 8 39 28M63 11l-7 11M76 18 66 34M22 26l-8 13"/>
+    {:else if game.emblem === 'crown'}
+      <path d="M12 24 34 39 48 12 62 39 84 24 74 57H22zM22 61h52v7H22z"/>
+      <path fill="#a95532" d="M22 51h52v6H22z"/>
+      <path fill="#cd365c" d="m48 31 8 11-8 11-8-11z"/>
+      <circle cx="12" cy="24" r="4"/><circle cx="84" cy="24" r="4"/><circle cx="48" cy="12" r="4"/>
+    {:else}
+      <path d="M15 33 31 14H65L81 33 48 71Z"/>
+      <path fill="#7947c7" d="M15 33H81L48 71Z"/>
+      <path d="M34 33 48 14 62 33 48 71Z"/>
+      <path fill="#fff1ff" d="M15 33 31 14H48L34 33ZM62 33 65 14 81 33Z"/>
+    {/if}
+  </svg>
+  <strong>{game.name}</strong>
+{/snippet}
+
+{#if toggle}
+  <button class="card" style:--accent={game.color} aria-pressed={selected} onclick={toggle}>
+    <span aria-hidden="true">{selected ? '✓' : ''}</span>
+    {@render face()}
+  </button>
+{:else}
+  <div class="card" style:--accent={game.color}>{@render face()}</div>
+{/if}
+
+<style>
+  .card { position:relative; display:grid; place-items:center; gap:14px; padding:34px 6px 24px; color:var(--accent); border:1px solid var(--accent); border-radius:12px; background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 73%),#191829; box-shadow:inset 0 -5px #100f20; }
+  svg { width:130px; filter:drop-shadow(0 6px 0 #100f2080) }
+  strong { color:#fff7e5; font-size:19px }
+  span { position:absolute; right:12px; top:12px; width:21px; height:21px; border:1px solid var(--accent); border-radius:5px; background:var(--accent); color:#141422; font-weight:bold }
+  [aria-pressed=false] { filter:grayscale(1); opacity:.6 }
+  [aria-pressed=false] span { background:none }
+  @media(min-width:651px){ button.card { padding:15px 6px; gap:6px } button svg { width:102px } }
+  @media(max-width:650px){ button.card { grid-template-columns:80px auto; justify-content:start; padding:8px; gap:6px } button svg { width:74px } strong { font-size:16px } }
+</style>

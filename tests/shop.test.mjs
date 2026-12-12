@@ -1,0 +1,31 @@
+﻿import test from 'node:test'
+import assert from 'node:assert/strict'
+import { items } from '../src/data/items.ts'
+import { hasShop, stockShop, purchase } from '../src/engine/shop.ts'
+
+test('shops appear after the first and penultimate stages', () => {
+  for (const n of [3, 4, 5]) {
+    assert.deepEqual([1,2,3,4,5].filter(i => hasShop(n,i)), [1,n-1])
+  }
+})
+
+test('shop stock, gold, capacity and sold slots', () => {
+  const wallet = { gold: 200, inventory: [], relics: [items.find(i => i.kind === 'relic')] }
+  const stock = stockShop(items, wallet.relics, () => 0)
+  assert.equal(new Set(stock.map(o => o.item.name)).size, 5)
+  assert.equal(stock.filter(o => o.item.kind === 'relic').length, 2)
+  assert(!stock.some(o => wallet.relics.includes(o.item)))
+  purchase(wallet, stock[0])
+  purchase(wallet, stock[0])
+  assert.equal(wallet.gold, 125)
+  purchase(wallet, stock[3])
+  assert.equal(wallet.relics.length, 1)
+  wallet.inventory.push(items[1],items[2])
+  purchase(wallet, stock[1])
+  assert.equal(wallet.inventory.length, 3)
+  assert.equal(wallet.gold, 125)
+  wallet.gold = 200
+  purchase(wallet, stock[3])
+  assert.equal(wallet.relics.length, 2)
+  assert.equal(wallet.gold, 0)
+})

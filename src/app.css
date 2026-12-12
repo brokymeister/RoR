@@ -1,0 +1,34 @@
+* { box-sizing:border-box }
+body { margin:0; color:#fff6df; font:16px/1.45 system-ui,sans-serif; min-height:100vh;
+  background:radial-gradient(ellipse at top,#30254f80,transparent 70%),radial-gradient(#302a48 1px,transparent 1px) 0 0/24px 24px,#100f1b }
+main { width:min(910px,92%); margin:auto; padding:5vh 0 }
+header,footer { display:flex; align-items:center; justify-content:space-between; gap:16px }
+header { border-bottom:1px solid #403953; padding-bottom:14px; margin-bottom:8vh }
+b { font:900 32px monospace; color:#ffd276; text-shadow:0 3px #985833 }
+small { font:bold 13px monospace; text-transform:uppercase; letter-spacing:2px; color:#cfb6ff }
+h1 { font-size:clamp(30px,5vw,50px); letter-spacing:-.04em; margin:4px 0 }
+p { color:#bdb7d1; margin:5px 0 }
+.grid,.stage { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin:32px 0 }
+.stage { grid-template-columns:1fr 2fr }
+section { display:grid; gap:10px }
+article { background:#201d32; border-left:3px solid #b894ec; padding:14px 20px }
+article small { display:block; margin-bottom:6px }
+article:first-child { border-color:#ffcd73 }
+article:first-child small { color:#ffcd73 }
+footer { padding:20px 0; border-top:1px solid #403953 }
+footer p { font-size:14px }
+button { font:inherit; color:inherit; cursor:pointer; background:none; border:none; transition:transform .15s }
+button:enabled:hover { transform:translateY(-3px) }
+button:focus-visible { outline:3px solid white; outline-offset:4px }
+.action { padding:14px 24px; background:#ffd276; color:#291d23; font-weight:800; border-radius:8px; box-shadow:0 4px #99542c }
+button:disabled { opacity:.45; cursor:default }
+@media(max-width:650px){
+  header { margin-bottom:24px }
+  .grid,.stage { grid-template-columns:1fr; gap:12px; margin:20px 0 }
+  footer { flex-direction:column; align-items:stretch }
+}.retry { border:1px solid #cfb6ff; border-radius:8px; padding:12px; margin-left:auto }
+.results { margin:26px 0 }
+details { padding:18px; background:#201d32; border-radius:8px }
+summary { cursor:pointer; font-weight:700 }
+details[open] summary { margin-bottom:12px }
+@media(max-width:650px){ .retry { margin:0 } }

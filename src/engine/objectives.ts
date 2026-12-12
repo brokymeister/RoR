@@ -1,0 +1,81 @@
+import type { Objective, Stage } from '../types/run'
+import { generateStage, replacements, unusedObjectives } from './generation.ts'
+import { basePoints, review, type Run } from './run.ts'
+import { items } from '../data/items.ts'
+import { addModifier, applyModifierItem, modifierMenu } from './modifiers.ts'
+
+// Both the picker and the commit path use the same eligibility checks.
+export function objectiveChoices(stage: Stage, item: string, targetId: string): Objective[] {
+  const active = [stage.primary, ...stage.secondary]
+  const target = active.find(o => o.id === targetId)
+  if (!target) return []
+  switch (item) {
+    case 'Primary Scroll':
+      return target.category === 'primary' ? replacements(stage, targetId) : []
+    case 'Secondary Scroll':
+      return target.category === 'secondary' ? replacements(stage, targetId) : []
+    case 'Wildcard':
+      return replacements(stage, targetId)
+    case 'Transmutation Stone':
+      if (!target.easier || target.difficulty === 'easy' ||
+          active.some(o => o.description === target.easier)) return []
+      return [{
+        ...target, description: target.easier, easier: undefined,
+        difficulty: target.difficulty === 'hard' ? 'normal' : 'easy',
+        preservedPoints: basePoints(target)
+      }]
+    case 'Dice':
+    case 'Golden Dice':
+      return target.category === 'secondary' && !target.boost ? [{ ...target, boost: item }] : []
+    default:
+      return []
+  }
+}
+
+export function canSwap(run: Run) {
+  return run.phase.kind === 'stage' && !!run.reserve &&
+    !run.stages.some(stage => stage.game.id === run.reserve?.id)
+}
+
+export function useItem(run: Run, slot: number, targetId = '', choiceId = '', random = Math.random) {
+  const current = review(run)
+  const item = run.wallet.inventory[slot]
+  if (!current || item?.kind !== 'consumable') return false
+  const { stage } = current
+  if (item.name === 'Mystery Box') {
+    const pool = items.filter(i => i.kind === 'consumable' && i.name !== item.name)
+    const prize = pool[Math.floor(random() * pool.length)]
+    if (!prize) return false
+    run.wallet.inventory[slot] = prize
+    return true
+  } else if (item.name === 'Retry Ticket') {
+    run.ticketRetries++
+  } else if (item.name === 'Bounty Contract') {
+    const pool = unusedObjectives(stage, 'secondary')
+    const extra = pool[Math.floor(random() * pool.length)]
+    if (!extra) return false
+    stage.secondary.push({ ...extra, boost: 'Bounty Contract' })
+  } else if (item.name === 'Broken Compass') {
+    if (!run.reserve || !canSwap(run)) return false
+    const next = generateStage(run.reserve, random)
+    for (const m of stage.modifiers) {
+      if (!addModifier(next, m.kind, random, m.points)) return false
+    }
+    run.reserve = stage.game
+    run.stages[run.results.length] = next
+    run.attempt.marks = {}
+  } else if (modifierMenu(run, item.name)) {
+    if (!applyModifierItem(run, item.name, targetId, random)) return false
+  } else {
+    const options = objectiveChoices(stage, item.name, targetId)
+    const replacement = item.name === 'Wildcard'
+      ? options.find(o => o.id === choiceId)
+      : options.length === 1 ? options[0] : options[Math.floor(random() * options.length)]
+    if (!replacement) return false
+    if (stage.primary.id === targetId) stage.primary = replacement
+    else stage.secondary = stage.secondary.map(o => o.id === targetId ? replacement : o)
+    if (item.name !== 'Dice' && item.name !== 'Golden Dice') delete run.attempt.marks[targetId]
+  }
+  run.wallet.inventory.splice(slot, 1)
+  return true
+}

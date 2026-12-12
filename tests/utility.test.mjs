@@ -1,0 +1,118 @@
+﻿import test from 'node:test'
+import assert from 'node:assert/strict'
+import { games } from '../src/data/games.ts'
+import { items } from '../src/data/items.ts'
+import { generateStages } from '../src/engine/generation.ts'
+import { useItem } from '../src/engine/objectives.ts'
+import { startRun, retry, finalize, review, totals, points } from '../src/engine/run.ts'
+import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
+
+function setup(...names) {
+  const run = startRun(generateStages(games, 3, () => 0))
+  run.wallet.inventory = names.map(name => items.find(i => i.name === name))
+  markAll(run)
+  return run
+}
+
+function markAll(run) {
+  for (const o of review(run).objectives) run.attempt.marks[o.id] = true
+}
+
+test('dice update reported points without stacking, altering the catalog or bypassing primary failure', () => {
+  const run = setup('Dice', 'Golden Dice', 'Transmutation Stone')
+  const stage = run.stages[0]
+  const [first, second] = stage.secondary
+  assert.equal(useItem(run, 0, stage.primary.id), false)
+  assert.ok(useItem(run, 0, first.id))
+  assert.equal(review(run).result.score, 225)
+  assert.equal(useItem(run, 0, first.id), false)
+  assert.ok(useItem(run, 0, second.id))
+  assert.equal(review(run).result.score, 275)
+  assert.ok(useItem(run, 0, first.id))
+  assert.equal(review(run).result, null)
+  assert.equal(points(stage.secondary[0]), 75)
+  markAll(run)
+  assert.equal(review(run).result.score, 275)
+  assert.equal(points(first), 50)
+  assert.equal(points(second), 50)
+  run.attempt.marks[stage.primary.id] = false
+  assert.equal(finalize(run).results[0].score, 0)
+  const next = retry(run)
+  markAll(next)
+  assert.equal(finalize(next).results[0].score, 275)
+})
+
+test('bounties require new marks, cannot receive dice and stop at pool exhaustion', () => {
+  const run = setup('Bounty Contract', 'Dice', 'Bounty Contract')
+  const stage = run.stages[0]
+  assert.ok(useItem(run, 0))
+  const bounty = stage.secondary[2]
+  assert.equal(finalize(run), run)
+  assert.equal(useItem(run, 0, bounty.id), false)
+  assert.ok(useItem(run, 1))
+  assert.equal(new Set(stage.secondary.map(o => o.id)).size, 4)
+  run.wallet.inventory.push(items.find(i => i.name === 'Bounty Contract'))
+  assert.equal(useItem(run, 1), false)
+  assert.equal(run.wallet.inventory.length, 2)
+  markAll(run)
+  assert.equal(review(run).score, 400)
+  run.attempt.marks[bounty.id] = false
+  assert.ok(review(run).canRetry)
+  const next = retry(run)
+  markAll(next)
+  assert.equal(review(next).score, 400)
+})
+
+test('reroll replaces a boosted objective at normal value', () => {
+  const run = setup('Golden Dice', 'Secondary Scroll')
+  const stage = run.stages[0]
+  const id = stage.secondary[0].id
+  assert.ok(useItem(run, 0, id))
+  assert.ok(useItem(run, 0, id))
+  assert.equal(review(run).result, null)
+  markAll(run)
+  assert.equal(review(run).score, 200)
+})
+
+test('tickets spend first and never increase the end bonus', () => {
+  let run = setup('Retry Ticket', 'Retry Ticket')
+  assert.ok(useItem(run, 0))
+  assert.equal(retry(run), run)
+  assert.ok(useItem(run, 0))
+  run.attempt.marks[run.stages[0].primary.id] = false
+  run = retry(run)
+  assert.equal(run.ticketRetries, 1)
+  assert.equal(run.retries, 2)
+  for (let i = 0; i < 3; i++) {
+    markAll(run)
+    run = finalize(run)
+    if (i < 2) {
+      openChest(run, () => 0.9)
+      collect(run)
+      leaveShop(run)
+    }
+  }
+  assert.deepEqual(totals(run), { stages: 600, bonus: 20, total: 620 })
+})
+
+test('a ticket restores retry eligibility after all starting retries are spent', () => {
+  const run = setup('Retry Ticket')
+  run.retries = 0
+  run.attempt.marks[run.stages[0].primary.id] = false
+  assert.equal(review(run).canRetry, false)
+  assert.ok(useItem(run, 0))
+  const next = retry(run)
+  assert.equal(next.attempt.number, 2)
+  assert.equal(next.ticketRetries, 0)
+  assert.equal(next.retries, 0)
+})
+
+test('Mystery Box replaces its slot at capacity and draws every other consumable', () => {
+  const pool = items.filter(i => i.kind === 'consumable' && i.name !== 'Mystery Box')
+  for (const [index, prize] of pool.entries()) {
+    const run = setup('Dice', 'Mystery Box', 'Retry Ticket')
+    const [left, , right] = run.wallet.inventory
+    assert.ok(useItem(run, 1, '', '', () => (index + 0.5) / pool.length))
+    assert.deepEqual(run.wallet.inventory, [left, prize, right])
+  }
+})

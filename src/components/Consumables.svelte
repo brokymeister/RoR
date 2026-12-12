@@ -1,0 +1,93 @@
+﻿<script lang="ts">
+  import { canSwap, objectiveChoices, useItem } from '../engine/objectives'
+  import { points, type Run } from '../engine/run'
+  import type { Stage } from '../types/run'
+  import { modifierMenu } from '../engine/modifiers'
+  import { unusedObjectives } from '../engine/generation'
+
+  let { run = $bindable(), stage }: { run: Run; stage: Stage } = $props()
+  let message = $state('')
+
+  function spend(slot: number, target = '', choice = '') {
+    const name = run.wallet.inventory[slot]?.name
+    if (useItem(run, slot, target, choice)) {
+      message = name === 'Mystery Box' ? 'Found ' + run.wallet.inventory[slot]?.name + '!' : name + ' used.'
+    }
+  }
+</script>
+
+<section aria-label="Consumables">
+  <small>Consumables · {run.wallet.inventory.length}/3</small>
+  <p aria-live="polite">{message}</p>
+  {#if run.guaranteedBlessing}<strong>Next chest · Blessing guaranteed</strong>{/if}
+  {#if run.wallet.inventory.length}
+    <p>Use anytime before finalizing. Items are spent immediately. New or easier objectives need fresh marks. Dice keep existing marks.</p>
+  {/if}
+  {#each run.wallet.inventory as item, slot}
+    {@const menu = modifierMenu(run, item.name)}
+    {@const targets = [stage.primary, ...stage.secondary].map(target => ({
+      target, options: objectiveChoices(stage, item.name, target.id)
+    })).filter(row => row.options.length)}
+    {#key item.name}
+      <details>
+        <summary>{item.name}</summary>
+        <p>{item.description}</p>
+        {#if menu}
+          {#each menu.actions as action}
+            <button onclick={() => spend(slot, action.target)}>{action.label}</button>
+          {:else}
+            <button disabled>{menu.reason}</button>
+          {/each}
+        {:else if item.name === 'Retry Ticket'}
+          <button onclick={() => spend(slot)}>Add one retry · Spent first, no score bonus</button>
+        {:else if item.name === 'Mystery Box'}
+          <button onclick={() => spend(slot)}>Open box · Replace this slot</button>
+        {:else if item.name === 'Bounty Contract'}
+          {@const available = unusedObjectives(stage, 'secondary').length > 0}
+          <button disabled={!available} onclick={() => spend(slot)}>
+            {available ? 'Add a random secondary · 2× points' : 'No unused secondary objectives'}
+          </button>
+        {:else if item.name === 'Broken Compass'}
+          <p>Replaces this game and clears all marks. Active modifiers change to match the new game.</p>
+          {#if stage.secondary.some(o => o.boost) || stage.secondary.length > 2}
+            <p>Any extra objectives and score boosts will be lost.</p>
+          {/if}
+          <button disabled={!canSwap(run)} onclick={() => spend(slot)}>
+            {canSwap(run) ? 'Use Compass and swap game' : 'No spare game available'}
+          </button>
+        {:else if !targets.length}
+          <button disabled>{item.name === 'Dice' || item.name === 'Golden Dice'
+            ? 'All secondary objectives already boosted' : 'No eligible objectives'}</button>
+        {:else}
+          {#if item.name === 'Dice' || item.name === 'Golden Dice'}
+            <p>Choose a secondary without a dice or bounty bonus.</p>
+          {/if}
+          {#each targets as { target, options }}
+            {#if target.boost && item.name !== 'Transmutation Stone'}
+              <p>Replacing “{target.description}” removes its {target.boost} bonus.</p>
+            {/if}
+            {#if item.name === 'Wildcard'}
+              <p>Replace “{target.description}” with</p>
+              {#each options as option}
+                <button onclick={() => spend(slot, target.id, option.id)}>{option.description} · {points(option)} pts</button>
+              {/each}
+            {:else if item.name === 'Dice' || item.name === 'Golden Dice'}
+              <button onclick={() => spend(slot, target.id)}>{target.description} · {points(target)} → {points(options[0]!)} pts</button>
+            {:else if item.name === 'Transmutation Stone'}
+              <button onclick={() => spend(slot, target.id)}>{target.description} → {options[0]?.description} · Keep {points(target)} pts</button>
+            {:else}
+              <button onclick={() => spend(slot, target.id)}>Reroll · {target.description}</button>
+            {/if}
+          {/each}
+        {/if}
+      </details>
+    {/key}
+  {/each}
+</section>
+
+<style>
+  section { margin-bottom:20px }
+  p:empty { display:none }
+  button { display:block; margin:10px 0; padding:10px 14px; border:1px solid #cfb6ff; border-radius:8px; text-align:left }
+  button:enabled:hover { background:#403953 }
+</style>

@@ -1,0 +1,37 @@
+export type RunLength = 3 | 4 | 5
+export type Objective = {
+  id: string
+  gameId: string
+  description: string
+  easier?: string
+  preservedPoints?: number
+  boost?: 'Dice' | 'Golden Dice' | 'Bounty Contract'
+  difficulty: 'easy' | 'normal' | 'hard'
+} & (
+  | { category: 'primary' }
+  | { category: 'secondary'; kind: 'normal' }
+  | { category: 'secondary'; kind: 'stretch'; thresholds: number[] }
+  | { category: 'secondary'; kind: 'timed'; seconds: number }
+)
+
+export interface Modifier {
+  kind: "blessing" | "curse"
+  name: string
+  points: number
+}
+
+export interface Game {
+  sampleModifiers: Record<Modifier["kind"], string[]>
+  id: string
+  name: string
+  emblem: 'cards' | 'spire' | 'gem' | 'banner' | 'rain' | 'crown'
+  color: string
+  objectives: Objective[]
+}
+
+export interface Stage {
+  modifiers: Modifier[]
+  game: Game
+  primary: Objective
+  secondary: Objective[]
+}

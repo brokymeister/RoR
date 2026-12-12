@@ -1,0 +1,138 @@
+﻿import test from 'node:test'
+import assert from 'node:assert/strict'
+import { games } from '../src/data/games.ts'
+import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
+
+function advance(run) {
+  openChest(run, () => 0.9)
+  collect(run)
+  leaveShop(run)
+}
+import { generateStages } from '../src/engine/generation.ts'
+import { startRun, review, retry, finalize, totals } from '../src/engine/run.ts'
+
+const start = () => startRun(generateStages(games, 3))
+function mark(run, ...values) {
+  review(run).objectives.forEach((o,i) => run.attempt.marks[o.id] = values[i])
+  return run
+}
+
+test('a missed secondary allows a retry and the lower score replaces the first', () => {
+  const first = mark(start(), true, true, false)
+  assert.equal(review(first).score, 150)
+  const next = retry(first)
+  assert.equal(next.retries, 1)
+  assert.deepEqual(review(next).objectives, review(first).objectives)
+  assert.deepEqual(next.attempt.marks, {})
+  assert.equal(finalize(next), next)
+  const done = finalize(mark(next, false, false, true))
+  assert.equal(done.results[0].score, 0)
+  assert.equal(done.results[0].attempts, 2)
+  assert.equal(done.retries, 1)
+  assert.equal(finalize(done), done)
+})
+
+test('secondary marks survive primary corrections but earn points only on success', () => {
+  const run = mark(start(), undefined, true, true)
+  assert.equal(review(run).score, 0)
+  const id = review(run).stage.primary.id
+  run.attempt.marks[id] = true
+  assert.equal(review(run).score, 200)
+  run.attempt.marks[id] = false
+  assert.equal(review(run).score, 0)
+  assert.equal(review(run).canRetry, true)
+  const done = finalize(run)
+  assert.deepEqual(done.results[0].outcomes.map(o => [o.passed, o.earned]),
+    [[false, 0], [true, 0], [true, 0]])
+  assert.equal(totals(done).stages, 0)
+})
+
+test('partial and perfect reports cannot retry, leftover tokens score once', () => {
+  let run = mark(start(), false)
+  assert.equal(retry(run), run)
+  for (let i=0; i<3; i++) {
+    mark(run, true, true, true)
+    assert.equal(retry(run), run)
+    run = finalize(run)
+    advance(run)
+  }
+  assert.equal(finalize(run), run)
+  assert.deepEqual(totals(run), { stages: 600, bonus: 20, total: 620 })
+})
+
+test('exhausting shared retries never ends the run', () => {
+  let run = start()
+  for (let i=0; i<2; i++) {
+    run = retry(mark(run, false, true, true))
+    run = finalize(mark(run, false, false, false))
+    advance(run)
+  }
+  assert.equal(run.retries, 0)
+  mark(run, false, false, false)
+  assert.equal(retry(run), run)
+  assert.equal(finalize(run).results.length, 3)
+})
+
+test('mandatory chest after failures, one payout per stage, none after the final stage', () => {
+  let run = start()
+  assert.equal(run.wallet.gold, 50)
+  for (const roll of [0, 0.999]) {
+    run = finalize(mark(run, false, false, false))
+    collect(run)
+    leaveShop(run)
+    assert.equal(run.phase.kind, 'chest')
+    assert.equal(review(run), null)
+    assert.equal(finalize(run), run)
+    const before = run.wallet.gold
+    openChest(run, () => roll)
+    openChest(run, () => assert.fail('duplicate roll'))
+    assert.equal(run.wallet.gold, before + (roll === 0 ? 50 : 100))
+    assert.equal(run.wallet.relics.length, run.results.length)
+    assert.equal(run.wallet.inventory.length, 1)
+    collect(run)
+    assert.equal(run.phase.kind, 'shop')
+    assert.equal(run.phase.stock.length, 5)
+    assert.equal(review(run), null)
+    leaveShop(run)
+  }
+  run = finalize(mark(run, true, true, true))
+  advance(run)
+  assert.equal(run.phase.kind, 'finished')
+  assert.equal(run.wallet.gold, 200)
+  assert.equal(run.wallet.relics.length, 2)
+  assert.equal(start().wallet.gold, 50)
+})
+
+test('full inventory keeps existing items until a replacement is selected', () => {
+  const run = finalize(mark(start(), true, true, true))
+  const filler = { name: 'Test item', kind: 'consumable' }
+  run.wallet.inventory = [filler, filler, filler]
+  openChest(run, () => 0)
+  assert.equal(run.phase.overflow, true)
+  const reward = run.phase.consumable
+  assert.equal(run.wallet.inventory[1], filler)
+  collect(run, 1)
+  assert.deepEqual(run.wallet.inventory, [filler, reward, filler])
+})
+
+test('independent chest rolls allow all four combinations at the 20% boundary', () => {
+  for (const blessing of [0.199, 0.2]) {
+    for (const curse of [0.199, 0.2]) {
+      const run = finalize(mark(start(), true, true, true))
+      const rolls = [0, 0, 0.8, blessing, curse]
+      openChest(run, () => rolls.shift() ?? 0)
+      collect(run)
+      leaveShop(run)
+      const stage = review(run).stage
+      assert.equal(stage.modifiers.some(m => m.kind === 'blessing'), blessing < 0.2)
+      assert.equal(stage.modifiers.some(m => m.kind === 'curse'), curse < 0.2)
+      assert.equal(review(mark(run, true, true, false)).score, curse < 0.2 ? 200 : 150)
+      const next = retry(run)
+      assert.deepEqual(review(next).stage.modifiers, stage.modifiers)
+      const done = finalize(mark(next, false, true, true))
+      assert.equal(done.results[1].score, 0)
+      advance(done)
+      assert.deepEqual(review(done).stage.modifiers, [])
+    }
+  }
+})
