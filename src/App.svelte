@@ -1,5 +1,7 @@
 <script lang="ts">
+  import ItemDescription from './components/ItemDescription.svelte'
   import ItemIcon from './components/ItemIcon.svelte'
+  import PixelSprite from './components/PixelSprite.svelte'
   import GoldIcon from './components/GoldIcon.svelte'
   import RetryToken from './components/RetryToken.svelte'
   import InventoryBar from './components/InventoryBar.svelte'
@@ -57,7 +59,10 @@
   } catch { preferenceError = true }
 
   function navigate(next: Screen) {
-    if (next === 'records') back = screen === 'play' ? 'play' : 'menu'
+    if (next === screen) return
+    if ((next === 'records' || next === 'settings') && (screen === 'menu' || screen === 'play')) {
+      back = screen
+    }
     screen = next
     confirmAbandon = false
     confirmDeleteHistory = false
@@ -139,12 +144,12 @@
           {/each}
         </div>
       {/if}
-      <nav>
-        {#if screen === 'play'}
-          <button onclick={() => navigate('records')}>Records</button>
-        {:else if screen === 'records' && back === 'play'}
+      <nav aria-label="Main navigation">
+        {#if screen !== 'play' && back === 'play'}
           <button onclick={() => navigate('play')}>Back</button>
         {/if}
+        <button aria-current={screen === 'records' ? 'page' : undefined} onclick={() => navigate('records')}>Records</button>
+        <button aria-current={screen === 'settings' ? 'page' : undefined} onclick={() => navigate('settings')}>Settings</button>
         <button onclick={() => navigate('menu')}>Menu</button>
       </nav>
       {#if screen === 'play' && run && run.phase.kind !== 'finished'}
@@ -194,8 +199,8 @@
   {:else if run && run.pendingGift}
     {@const active = run}
     <small>Traveling Merchant’s Tote · Gift</small>
-    <h1>{run.pendingGift.name}</h1>
-    <p>{run.pendingGift.description}</p>
+    <h1><ItemIcon item={run.pendingGift} /> {run.pendingGift.name}</h1>
+    <p><ItemDescription description={run.pendingGift.description} /></p>
     <section class="results">
       {#if active.wallet.inventory.length < capacity(active.wallet)}
         <button class="action" onclick={() => resolveGift(active, active.wallet.inventory.length)}>Take gift</button>
@@ -211,12 +216,7 @@
     <div class="treasure">
       <small>Stage {run.results.length} complete</small>
       <h1>Reward chest</h1>
-      <svg viewBox="0 0 100 80" width="164" aria-hidden="true">
-        <path fill="#894029" stroke="#ffbd56" stroke-width="5" d="M8 70V24Q8 9 22 9H78Q92 9 92 24V70Z"/>
-        <path fill="#ffbd56" d="M19 10H27V70H19ZM73 10H81V70H73ZM8 30H92V38H8Z"/>
-        <path fill="#ffe5a0" d="M39 26H61V48H39Z"/>
-        <path fill="#331832" d="M47 32H53V42H47Z"/>
-      </svg>
+      <div class="chest-sprite"><PixelSprite path="icons/chest.png" size="164px" /></div>
       <button class="action" onclick={() => openChest(active)}>Open chest</button>
     </div>
   {:else if run && run.phase.kind === 'loot'}
@@ -234,16 +234,16 @@
           <div class="reward">
             <ItemIcon {item} size={32} />
             <div><small>{i === 1 ? 'Tote gift' : item.kind === 'relic' ? 'Relic' : 'Item'}</small> <strong>{item.name}</strong>
-              <p>{item.description}</p>
+              <p><ItemDescription description={item.description} /></p>
             </div>
           </div>
         {/if}
       {/each}
       {#each active.stages[active.results.length]?.modifiers ?? [] as modifier}
         <div class="reward">
-          <span class="modifier-icon" class:curse-icon={modifier.kind === 'curse'} aria-hidden="true">{modifier.kind === 'curse' ? '☠' : '✦'}</span>
+          <PixelSprite path={'icons/' + modifier.kind + '.png'} size="32px" />
           <div><small>{modifier.kind}</small> <strong>Next stage</strong>
-            <p>Revealed after the game and objectives.</p>
+            <p>Revealed with the next game.</p>
           </div>
         </div>
       {/each}
@@ -268,9 +268,8 @@
     {@const active = run}
     <small>Stage {active.results.length + 1} / {active.stages.length} · Attempt {active.attempt.number}</small>
     {@const stage = current.stage}
-    {@const allOpen = !!visibleGame && current.objectives.every((objective, i) => objective.boost === 'Bounty Contract' || stage.revealedSlots?.includes(i))}
     <h1 aria-live="polite">{visibleGame?.name ?? 'Unknown game'}</h1>
-    <p>{!visibleGame ? 'Reveal your game to unlock its objectives.' : !allOpen ? 'Reveal each objective in any order.' : 'Play the game, then record each objective. You can correct your marks before finalizing.'}</p>
+    <p>{visibleGame ? 'Play the game, then record each objective. You can correct your marks before finalizing.' : 'Reveal your game and its objectives.'}</p>
     <div class="stage">
       {#if visibleGame}
         <GameCard game={visibleGame} selected />
@@ -281,30 +280,29 @@
       {/if}
       <section>
         {#each current.objectives as objective, i (objective.id)}
-          {@const hidden = !stage.revealedSlots?.includes(i) && !(visibleGame && objective.boost === 'Bounty Contract')}
-          <div class="slot" class:hidden>
+          <div class="slot" class:hidden={!visibleGame}>
             <ObjectiveCard {objective} wallet={active.wallet} bind:mark={active.attempt.marks[objective.id]} />
-            {#if hidden}
-              <button class="reveal" disabled={!visibleGame} onclick={() => stage.revealedSlots?.push(i)}>
+            {#if !visibleGame}
+              <div class="reveal">
                 <small>{i ? 'Secondary ' + i : 'Primary'}</small>
-                {visibleGame ? 'Reveal objective' : 'Locked'}
-              </button>
+                Locked
+              </div>
             {/if}
           </div>
         {/each}
       </section>
     </div>
-    {#if allOpen}
+    {#if visibleGame}
     {#each stage.modifiers.filter(m => m.kind === 'blessing') as modifier}
       <article class="blessing">
-        <small>Blessing · Placeholder</small>
-        {modifier.name}
+        <PixelSprite path="icons/blessing.png" size="32px" />
+        <div><small>Blessing</small>{modifier.name}</div>
       </article>
     {/each}
     {#each stage.modifiers.filter(m => m.kind === 'curse') as modifier}
       <article class="curse">
-        <small>Curse · +{curseValue(active.wallet, modifier)} pts on primary success</small>
-        {modifier.name}
+        <PixelSprite path="icons/curse.png" size="32px" />
+        <div><small>Curse · +{curseValue(active.wallet, modifier)} pts on primary success</small>{modifier.name}</div>
       </article>
     {/each}
     {#key active.attempt}
@@ -442,11 +440,11 @@
       {#if confirmAbandon}
         <p>Discard this run and its progress?</p>
         <div class="abandon-actions">
-          <button class="retry" onclick={() => confirmAbandon = false}>Keep playing</button>
-          <button class="retry" onclick={() => { run = null; navigate('menu') }}>Discard run</button>
+          <button onclick={() => confirmAbandon = false}>Keep playing</button>
+          <button onclick={() => { run = null; navigate('menu') }}>Discard run</button>
         </div>
       {:else}
-        <button class="retry" onclick={() => confirmAbandon = true}>Abandon run</button>
+        <button onclick={() => confirmAbandon = true}>Abandon run</button>
       {/if}
     </footer>
   {/if}
@@ -471,7 +469,7 @@
   .attempt-breakdown li div { display:flex; justify-content:space-between; gap:12px }
   .attempt-breakdown b { white-space:nowrap }
   .attempt-breakdown small { letter-spacing:0; text-transform:none }
-  .curse,.blessing { margin-bottom:14px }
+  .curse,.blessing { display:grid; grid-template-columns:32px 1fr; align-items:center; gap:12px; margin-bottom:14px }
   .loot { gap:0; background:#19182dec; border:1px solid #504267; border-radius:12px; padding:4px 16px; margin-bottom:16px }
   .loot h1 { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:26px; padding:6px 0 }
   .gold-amount { color:#ffd276 }
@@ -479,14 +477,12 @@
   .reward small { margin-right:6px }
   .reward p { margin:0; font-size:14px }
   .starter-title { font-size:clamp(29px,4vw,44px) }
-  .modifier-icon { justify-self:center; font-size:32px; line-height:1; color:#9df2d0 }
-  .curse-icon { color:#ffafa1 }
   .swaps { display:flex; flex-wrap:wrap; gap:8px; padding:6px 0 }
   .swaps button { margin:0; padding:8px 12px }
   .slot { position:relative; display:grid }
   .slot.hidden :global(article) { visibility:hidden }
   .reveal { display:grid; place-content:center; gap:6px; font-size:18px; font-weight:700; border:1px solid #9676c4; border-radius:8px; background:radial-gradient(ellipse at center,#362955,#19182d); box-shadow:inset 0 0 0 5px #161326 }
-  .slot .reveal { position:absolute; inset:0; width:100%; height:100% }
+  .slot .reveal { position:absolute; inset:0; width:100%; height:100%; text-align:center }
   .slot:first-child .reveal,.mystery { border-color:#ffcd73 }
   .slot:first-child small,.mystery span { color:#ffcd73 }
   .mystery { min-height:206px; border-radius:12px; font-size:19px }
@@ -495,7 +491,8 @@
   .brand { font:900 clamp(19px,3vw,29px) Georgia,serif; color:#ffdb91; text-shadow:0 3px #985833; letter-spacing:-.025em; text-align:left }
   nav,.hud { display:flex; gap:8px; flex-wrap:wrap }
   nav { margin-left:auto }
-  nav button,.setting { padding:9px 14px; background:#1b1b32; border:1px solid #544669; border-radius:7px; font-weight:650 }
+  nav button,.abandon button,.setting { padding:9px 14px; background:#1b1b32; border:1px solid #544669; border-radius:7px; font-weight:650 }
+  nav button[aria-current="page"] { border-color:#ffd276 }
   .hud { order:3; width:100%; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; border-top:1px solid #403953; padding-top:12px }
   .hud div { padding:8px 12px }
   .hud div,.bars :global(.inventory-panel),.attempt-breakdown { border:1px solid #68547f; border-radius:8px; background:#242039 }
@@ -531,8 +528,7 @@
   .final { color:#ffdb91; text-shadow:0 3px #803f42 }
   article.curse,article.curse small { color:#ffafa1; border-color:#ff998b }
   article.blessing,article.blessing small { color:#9df2d0; border-color:#78e4ba }
-  .treasure svg { animation:float 3s ease-in-out infinite }
+  .chest-sprite { animation:float 3s ease-in-out infinite; filter:drop-shadow(0 0 28px #fca84740); margin:2px 18px }
   @keyframes float { 50% { transform:translateY(-8px) } }
   .treasure { display:grid; justify-items:center; gap:16px; padding-bottom:40px }
-  svg { filter:drop-shadow(0 0 28px #fca84740); margin:18px }
 </style>

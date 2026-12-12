@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ItemDescription from './ItemDescription.svelte'
   import type { Item } from '../data/items'
   import ItemIcon from './ItemIcon.svelte'
 
@@ -23,7 +24,7 @@
       <ItemIcon {item} size={30} />
     </button>
     <div class="popover">
-      <strong>{item.name}</strong>{item.description}
+      <strong>{item.name}</strong><ItemDescription description={item.description} />
       {#if discard}
         <button class="retry" aria-label={'Discard ' + item.name} onclick={() => discard?.(index)}>Discard</button>
       {/if}

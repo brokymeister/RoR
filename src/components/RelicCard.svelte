@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ItemDescription from './ItemDescription.svelte'
   import ItemIcon from './ItemIcon.svelte'
   import type { Item } from '../data/items'
   let { relic, choose }: { relic: Item; choose?: () => void } = $props()
@@ -7,7 +8,7 @@
 <section class:choice={!!choose}>
   <ItemIcon item={relic} size={choose ? 74 : 40} />
   <strong>{relic.name}</strong>
-  <p>{relic.description}
+  <p><ItemDescription description={relic.description} />
   </p>
   {#if choose}
     <button class="action" aria-label={'Choose ' + relic.name} onclick={choose}>Choose relic</button>

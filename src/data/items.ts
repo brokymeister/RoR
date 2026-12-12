@@ -27,7 +27,7 @@ export const items: Item[] = [
   { name: 'Phoenix Feather', kind: 'relic', price: 200, description: "Gain one retry token; unused-token score increased by 100%." },
   { name: 'Angel’s Feather', kind: 'relic', price: 200, description: "+15% blessing probability." },
   { name: 'Devil’s Horn', kind: 'relic', price: 200, description: "+15% curse probability." },
-  { name: 'Golden Crown', kind: 'relic', price: 200, description: "Perfectly clearing a stage grants 25% more stage score." },
+  { name: 'Pristine Tiara', kind: 'relic', price: 200, description: "Perfectly clearing a stage grants 25% more stage score." },
   { name: 'Silver Trophy', kind: 'relic', price: 200, description: "Secondary objectives grant +10 score." },
   { name: 'Excalibur', kind: 'relic', price: 200, description: "Hard objectives grant +20 score." },
   { name: 'Hunting Bow', kind: 'relic', price: 200, description: "Generate one additional secondary objective per game." },

@@ -24,6 +24,7 @@ export function rankings(history: Entry[], length: RunLength, level?: Ascension,
 }
 
 const key = 'ror.save.v1'
+const currentRelicName = (name: string) => name === 'Golden Crown' ? 'Pristine Tiara' : name
 const validResults = (run: Run | Entry) => [3, 4, 5].includes(run.length) &&
   levels.includes(run.ascension) && Array.isArray(run.usedItems) && Array.isArray(run.results) &&
   run.results.every(r => Number.isFinite(r.score) && Array.isArray(r.modifiers) &&
@@ -52,7 +53,18 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
   if ((data.active !== null && !validActive(data.active)) || !Array.isArray(data.history) ||
       !data.history.every(r => validResults(r) && r.results.length === r.length &&
         Number.isFinite(r.score.total) && Array.isArray(r.relics))) throw new Error('Invalid save')
-  if (data.active) data.active.wallet.baseSlots = rules(data.active.ascension).slots
+  for (const entry of data.history) entry.relics = entry.relics.map(currentRelicName)
+  if (data.active) {
+    const { wallet, phase } = data.active
+    wallet.baseSlots = rules(data.active.ascension).slots
+    const relics = [
+      ...wallet.relics,
+      ...(phase.kind === 'starter' ? phase.choices : []),
+      ...(phase.kind === 'shop' ? phase.stock.map(offer => offer.item) : []),
+      ...(phase.kind === 'loot' ? [phase.relic] : []),
+    ]
+    for (const item of relics) item.name = currentRelicName(item.name)
+  }
   return {
     data,
     write(save: Save) {

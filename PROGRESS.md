@@ -14,11 +14,13 @@ Read `AGENTS.md` and `GAME_DESIGN.md` before implementing mechanics. The design 
 
 ## Playable today
 
-During a run, hover or focus an icon in the Relics or Items bar to read its effect. The Relics bar grows with ownership and reserves one empty slot at the start. The Items bar shows current capacity and lets players discard held items, including during chest rewards and pending gifts. Reveal the game first, then open each initial objective in any order. Blessings, curses, and item-use controls appear once those cards are open. Reveal progress survives Continue and retries. A Compass swap starts a new reveal. Bounty Contract objectives appear immediately.
+During a run, hover or focus an icon in the Relics or Items bar to read its effect. The Relics bar grows with ownership and reserves one empty slot at the start. The Items bar shows current capacity and lets players discard held items, including during chest rewards and pending gifts. Reveal the game to show all objectives, blessings, curses, and item-use controls together. Reveal progress survives Continue and retries. A Compass swap starts a new reveal. Bounty Contract objectives appear immediately.
 
 The run HUD shows ascension, score, retry tokens, gold, and stage progress. The live stage breakdown shows objective and curse points and applied bonuses beside the End stage action. Final results show a separate breakdown for unused tokens, relic effects, and the ascension multiplier. Chest drops have separate reward rows. If inventory is full, the player can swap an item, discard a held item to make space, or continue without the drop.
 
 The app opens on the main menu. Continue appears for a saved run. Starting over with an active run requires confirmation. Settings remembers reduced motion and dim scenery locally. Runs of 3, 4, or 5 games at Ascensions 0–5 are playable from setup through final results.
+
+The shared header offers Records, Settings, and Menu throughout setup and play. From Records or Settings, Back returns to the run screen even after switching between those two pages. Abandon run shares the header button styling and requires confirmation.
 
 | Area | Current behavior |
 | --- | --- |
@@ -69,7 +71,8 @@ Later milestones include artwork refinement, save export/import and real game co
 
 - `src/stores/saves.ts` handles snapshots, history and rankings. `Records.svelte` and `Breakdown.svelte` display saved runs and stage details.
 - `src/App.svelte` owns reactive run state, setup, stage reporting, chest screens, and results. `src/app.css` holds shared styles.
-- `src/components/` includes MainMenu, Landscape, ItemIcon, GameCard, ObjectiveCard, RelicCard, Consumables and Shop. The illustrations use inline SVG placeholders.
+- `src/components/` includes MainMenu, Landscape, ItemIcon, GameCard, ObjectiveCard, RelicCard, Consumables and Shop. Item, relic, currency, chest and modifier art uses PNGs in `public/assets/items`, `public/assets/relics`, and `public/assets/icons`. `PixelSprite.svelte` fits the new exports using the measured artwork bounds in `src/data/spriteBounds.ts`. The newer Snowball art is in `items` and is displayed for the Snowball relic.
+- The Pristine Tiara grants the same 25% perfect clear bonus. `openSave` updates older Golden Crown names in active runs and history on load.
 - `src/engine/objectives.ts` dispatches inventory use. `src/engine/modifiers.ts` handles modifier eligibility, draws and effects.
 - `src/types/run.ts` defines games, objectives, and stages. `src/data/games.ts` and `src/data/items.ts` contain sample content and the item catalog.
 - `src/data/ascensions.ts` defines cumulative ascension settings. `src/engine/generation.ts` draws games and weighted objectives. `src/engine/run.ts` provides createRun for pool selection and reserve assignment and owns run phases, scoring, retry, finalization, and totals.

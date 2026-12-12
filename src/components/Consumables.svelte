@@ -1,4 +1,5 @@
 ﻿<script lang="ts">
+  import ItemDescription from './ItemDescription.svelte'
   import ItemIcon from './ItemIcon.svelte'
   import { canSwap, objectiveChoices, useItem } from '../engine/objectives'
   import { capacity } from '../engine/relics'
@@ -30,7 +31,7 @@
     {#key item.name}
       <details>
         <summary><ItemIcon {item} size={28} /> {item.name}</summary>
-        <p>{item.description}</p>
+        <p><ItemDescription description={item.description} /></p>
         {#if menu}
           {#each menu.actions as action}
             <button onclick={() => spend(slot, action.target)}>{action.label}</button>

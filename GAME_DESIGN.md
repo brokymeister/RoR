@@ -27,7 +27,7 @@ The goal is to create a roguelike of roguelikes: performance in earlier games pr
 9. After each non-final stage, open the mandatory reward chest, then visit a shop if scheduled.
 10. Proceed to the next stage, or calculate final score and save the run to the personal leaderboard.
 
-The selectable game pool is Balatro, Slay the Spire 2, Tiny Rogues, Guildrun, Risk of Rain 2, and 9Kings. Games cannot repeat within a run. The selected pool must contain at least as many distinct games as the run length. Use Reveal game upon entering each stage, then reveal each initial objective individually. Blessings and curses appear after all initial cards are open. Each stage starts with one primary and two secondary objectives before item effects. An objective added by Bounty Contract appears immediately.
+The selectable game pool is Balatro, Slay the Spire 2, Tiny Rogues, Guildrun, Risk of Rain 2, and 9Kings. Games cannot repeat within a run. The selected pool must contain at least as many distinct games as the run length. Use Reveal game upon entering each stage to show the game, objectives, blessings, and curses together. Each stage starts with one primary and two secondary objectives before item effects. An objective added by Bounty Contract appears immediately.
 
 ## 3. Games and objectives
 
@@ -143,7 +143,7 @@ Relics are permanent passive items for the duration of the current run. They are
 | Phoenix Feather | Gain one retry token; unused-token score increased by 100%. |
 | Angel’s Feather | +15% blessing probability. |
 | Devil’s Horn | +15% curse probability. |
-| Golden Crown | Perfectly clearing a stage grants 25% more stage score. |
+| Pristine Tiara | Perfectly clearing a stage grants 25% more stage score. |
 | Silver Trophy | Secondary objectives grant +10 score. |
 | Excalibur | Hard objectives grant +20 score. |
 | Hunting Bow | Generate one additional secondary objective per game. |
@@ -156,9 +156,9 @@ Relics are permanent passive items for the duration of the current run. They are
 
 ### Intended synergies
 - Curse build: Devil’s Horn, Black Heart, Evil Tome, Devil’s Contract.
-- Secondary objective build: Hunting Bow, Silver Trophy, Golden Crown, Bounty Contract, Dice and Golden Dice.
+- Secondary objective build: Hunting Bow, Silver Trophy, Pristine Tiara, Bounty Contract, Dice and Golden Dice.
 - Economy build: Traveling Merchant’s Tote, Golden Tooth, Crown of Greed.
-- Completion/streak build: Snowball, Golden Crown and Phoenix Feather.
+- Completion/streak build: Snowball, Pristine Tiara and Phoenix Feather.
 
 ### Proposed relic rules (not finalized)
 - No duplicate relics; unlimited relic inventory separate from consumables.
@@ -177,7 +177,7 @@ Relics are permanent passive items for the duration of the current run. They are
 - Relics are unique. Chest relics activate before resolving that chest’s modifier chances and inventory capacity. Angel’s Feather and Devil’s Horn each add 15 percentage points. A full inventory allows swapping or declining the Tote gift.
 - Black Heart pays for new chest and contract curses, including new contracts after a removal. Rerolls and Compass swaps never pay gold. Scholar’s Lens counts scrolls and Compass replacements once per objective or curse. Wildcard is a choice and does not count as a reroll.
 - Flat bonuses precede additive item, Lens and Snowball percentages on objectives. On curses, apply the Devil’s Contract multiplier before Scholar’s Lens, so a 50-point contract curse becomes 110 points after a reroll with the Lens. Further rerolls keep the same bonus. Transmutation retains Excalibur eligibility. Snowball starts at +5% on the first success, caps at +50%, follows display order and carries across finalized stages. Each failed mark resets the streak. Discarded attempts have no effect.
-- All objectives must pass for Golden Crown. Its bonus adds to King’s Scepter on the last stage. Phoenix Feather grants a scoring token. Crown of Greed includes final Golden Tooth income. Round only the final total to the nearest integer.
+- All objectives must pass for Pristine Tiara. Its bonus adds to King’s Scepter on the last stage. Phoenix Feather grants a scoring token. Crown of Greed includes final Golden Tooth income. Round only the final total to the nearest integer.
 
 ## 9. Shops and economy
 
@@ -233,7 +233,7 @@ Score is the main measure of run performance. Gold is a separate spendable resou
 2. Apply flat bonuses to each eligible objective/curse (Silver Trophy, Excalibur, Evil Tome).
 3. Apply objective/curse multipliers (Dice, Golden Dice, contracts, Scholar’s Lens and Snowball where applicable).
 4. Sum these values into the stage score.
-5. Apply eligible stage modifiers (Golden Crown, King’s Scepter).
+5. Apply eligible stage modifiers (Pristine Tiara, King’s Scepter).
 6. Sum finalized stage scores and add end-of-run bonuses (retry tokens, Crown of Greed).
 7. Apply the selected ascension multiplier once, then round consistently.
 
@@ -263,6 +263,9 @@ The app should look like a roguelike interface while behaving as a standard appl
 | Shop | Display three consumables and two relics, prices, descriptions and purchase interactions. |
 | Final results | Score breakdown, objective completion, acquired items and run summary. |
 | Leaderboard | Personal best scores and run history, filtered by run length and other relevant settings. |
+| Settings | Toggle reduced motion and dim scenery, or clear completed history with confirmation. |
+
+The main menu links to Records and Settings. Other screens share a header with Records, Settings, and Menu. When Records or Settings is opened from play, Back returns to the same run screen.
 
 Use reusable interactive cards, distinct primary/secondary styling, item sprites with hover/click descriptions, inventory slots, clear completion/failure feedback, and a consistent HUD. Backgrounds can change by game and screen. Animations may include card flips, chest reveals, score counters, item acquisition and background crossfades. Use placeholder art first; later use consistent transparent sprites and appropriately licensed game artwork.
 

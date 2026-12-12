@@ -119,10 +119,10 @@ export function review(run: Run) {
   const modifiers = stage.modifiers.map(m => ({ ...m, points: curseValue(wallet, m) }))
   const cursePoints = primaryPassed ? modifiers.reduce((total, m) => total + m.points, 0) : 0
   const subtotal = outcomes.reduce((sum, o) => sum + o.earned, cursePoints)
-  const perfect = owns(wallet, 'Golden Crown') && outcomes.every(o => o.passed)
+  const perfect = owns(wallet, 'Pristine Tiara') && outcomes.every(o => o.passed)
   const last = owns(wallet, 'King’s Scepter') && run.results.length === run.length - 1
   const stageBonuses = [
-    ...(perfect ? ['Golden Crown'] : []),
+    ...(perfect ? ['Pristine Tiara'] : []),
     ...(last ? ['King’s Scepter'] : []),
   ]
   const stageBonus = stageBonuses.length * 25

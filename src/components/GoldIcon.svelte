@@ -1,9 +1,7 @@
 <script lang="ts">
+  import PixelSprite from './PixelSprite.svelte'
+
   let { size }: { size?: number } = $props()
 </script>
 
-<span role="img" aria-label="gold" style:font-size={size ? size + 'px' : undefined}>🪙</span>
-
-<style>
-  span { line-height:1; justify-self:center }
-</style>
+<PixelSprite path="icons/gold.png" size={size ? size + 'px' : undefined} alt="gold" />

@@ -99,7 +99,7 @@ test('chest odds rise independently and curse rerolls earn Lens once with no ext
 
 test('Snowball ignores discarded marks and stage multipliers add on a perfect finale', () => {
   let run = start()
-  give(run, 'Snowball', 'Golden Crown', 'King’s Scepter')
+  give(run, 'Snowball', 'Pristine Tiara', 'King’s Scepter')
   run = retry(mark(run, true, false))
   assert.equal(review(mark(run)).score, 217.5 * 1.25)
   run = finalize(run)

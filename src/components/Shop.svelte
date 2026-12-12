@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ItemDescription from './ItemDescription.svelte'
   import ItemIcon from './ItemIcon.svelte'
   import GoldIcon from './GoldIcon.svelte'
   import type { Run } from '../engine/run'
@@ -34,7 +35,7 @@
           <span aria-hidden="true">·</span>
           <strong class="cost">{price(wallet, offer.item)} <GoldIcon /></strong>
         </div>
-        <p>{offer.item.description}</p>
+        <p><ItemDescription description={offer.item.description} /></p>
       </div>
       <button class="action" disabled={!!reason} onclick={() => buy(offer)}>
         {reason && reason !== 'Insufficient gold' ? reason : 'Buy'}
