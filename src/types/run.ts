@@ -36,12 +36,13 @@ export type NormalObjectiveChances = { timed: number; stretch: number }
 
 export interface Modifier {
   iconId?: string
+  artworkId?: string
   rerolled?: boolean
   id?: string
   artwork?: string
   compatibility?: Compatibility
   effect?: { kind: 'choose-primary-variant' } | { kind: 'reduce-secondary' } |
-    { kind: 'adjust-primary-number'; prefix: string; delta: number } |
+    { kind: 'adjust-primary-number'; prefix: string; delta: number; min?: number; max?: number } |
     { kind: 'adjust-primary-option'; prefix: string; options: string[]; delta: number } |
     { kind: 'replace-primary-text'; replacements: Record<string, string> }
   selectedVariant?: string
@@ -61,6 +62,7 @@ export interface Game {
   color: string
   normalObjectiveChances?: NormalObjectiveChances
   primaryArtwork?: Record<string, string>
+  primaryVariantLabel?: 'character' | 'starting deck'
   objectives: Objective[]
 }
 

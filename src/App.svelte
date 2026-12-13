@@ -1,7 +1,7 @@
 <script lang="ts">
   import { removeInventoryItem } from './engine/objectives'
   import { choosePrimaryVariant, primaryVariants, reduceSecondary, reductionTargets } from './engine/blessings'
-  import DeckPicker from './components/DeckPicker.svelte'
+  import PrimaryVariantPicker from './components/PrimaryVariantPicker.svelte'
   import NormalizedIcon from './components/NormalizedIcon.svelte'
   import ItemDescription from './components/ItemDescription.svelte'
   import ItemIcon from './components/ItemIcon.svelte'
@@ -304,17 +304,20 @@
     </div>
     {#if visibleGame}
     {#each stage.modifiers.filter(m => m.kind === 'blessing') as modifier}
-      {@const icon = gameIcon(stage.game.id,
-        visibleGameData?.modifiers?.blessing.find(entry => entry.id === modifier.id)?.iconId ?? modifier.iconId)}
+      {@const definition = visibleGameData?.modifiers?.blessing.find(entry => entry.id === modifier.id) ?? modifier}
+      {@const icon = gameIcon(stage.game.id, definition.artworkId ?? definition.iconId)}
+      {@const variantLabel = (visibleGameData ?? stage.game).primaryVariantLabel ?? 'starting deck'}
+      {@const variantSuffix = variantLabel === 'starting deck' ? ' Deck' : ''}
       <article class="blessing" class:with-modifier-art={!!icon}>
         <PixelSprite path="icons/blessing.png" size="36px" />
         <div class="blessing-content">
           <small>Blessing</small>{modifier.name}
           {#if modifier.effect?.kind === 'choose-primary-variant'}
             {#if modifier.selectedVariant}
-              <p class="blessing-choices">{modifier.selectedVariant} Deck chosen</p>
+              <p class="blessing-choices">{modifier.selectedVariant}{variantSuffix} chosen</p>
             {:else}
-              <DeckPicker decks={primaryVariants(visibleGameData ?? stage.game)} choose={deck => choosePrimaryVariant(active, modifier, deck)} />
+              <PrimaryVariantPicker variants={primaryVariants(stage.game)} label={variantLabel} suffix={variantSuffix}
+                choose={variant => choosePrimaryVariant(active, modifier, variant)} />
             {/if}
           {:else if modifier.effect?.kind === 'reduce-secondary'}
             {#if modifier.applied}
@@ -336,8 +339,8 @@
       </article>
     {/each}
     {#each stage.modifiers.filter(m => m.kind === 'curse') as modifier}
-      {@const icon = gameIcon(stage.game.id,
-        visibleGameData?.modifiers?.curse.find(entry => entry.id === modifier.id)?.iconId ?? modifier.iconId)}
+      {@const definition = visibleGameData?.modifiers?.curse.find(entry => entry.id === modifier.id) ?? modifier}
+      {@const icon = gameIcon(stage.game.id, definition.artworkId ?? definition.iconId)}
       <article class="curse" class:with-modifier-art={!!icon}>
         <PixelSprite path="icons/curse.png" size="36px" />
         <div><small>Curse · +{curseValue(active.wallet, modifier)} pts on primary success</small>{modifier.name}</div>

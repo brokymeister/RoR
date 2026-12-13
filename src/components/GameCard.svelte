@@ -1,13 +1,21 @@
 <script lang="ts">
   import type { Game } from '../types/run'
   import { gameAssets } from '../data/gameAssets'
+  import NormalizedIcon from './NormalizedIcon.svelte'
   let { game, selected, toggle }: { game: Game; selected: boolean; toggle?: () => void } = $props()
   const assets = $derived(gameAssets(game.id))
+  const normalizeStageBranding = $derived(!toggle && game.id === 'sts2')
 </script>
 
 {#snippet face()}
   {#if assets.icon}
-    <img class="game-icon" src={assets.icon} alt="" />
+    {#if normalizeStageBranding}
+      <span class="game-icon cropped-brand" aria-hidden="true">
+        {#key assets.icon}<NormalizedIcon src={assets.icon} />{/key}
+      </span>
+    {:else}
+      <img class="game-icon" src={assets.icon} alt="" />
+    {/if}
   {:else}
   <svg viewBox="0 0 96 80" aria-hidden="true" fill="currentColor">
     <path d="M9 21h3v-4h2v4h4v2h-4v4h-2v-4H9zM79 50h4v-5h2v5h4v2h-4v5h-2v-5h-4zM68 8h3v3h-3zM16 60h3v3h-3z"/>
@@ -48,7 +56,13 @@
   </svg>
   {/if}
   {#if assets.logo}
-    <img class="game-logo" src={assets.logo} alt={game.name} />
+    {#if normalizeStageBranding}
+      <span class="game-logo cropped-brand" role="img" aria-label={game.name}>
+        {#key assets.logo}<NormalizedIcon src={assets.logo} />{/key}
+      </span>
+    {:else}
+      <img class="game-logo" src={assets.logo} alt={game.name} />
+    {/if}
   {:else}
     <strong>{game.name}</strong>
   {/if}
@@ -71,8 +85,10 @@
   .stage-card { --brand-scale:1.8 }
   .stage-card .game-icon { width:min(calc(104px * var(--brand-scale)), 90%); height:calc(80px * var(--brand-scale)) }
   .stage-card .game-logo { width:min(calc(156px * var(--brand-scale)), 90%); height:calc(36px * var(--brand-scale)) }
+  .cropped-brand { --normalized-icon-size:100%; display:block }
+  .stage-card .game-logo.cropped-brand { height:56px }
   strong { color:#fff7e5; font-size:19px }
-  span { position:absolute; right:12px; top:12px; width:21px; height:21px; border:1px solid var(--accent); border-radius:5px; background:var(--accent); color:#141422; font-weight:bold }
+  button > span { position:absolute; right:12px; top:12px; width:21px; height:21px; border:1px solid var(--accent); border-radius:5px; background:var(--accent); color:#141422; font-weight:bold }
   button.card:enabled:hover { box-shadow:0 5px 26px color-mix(in srgb,var(--accent) 18%,transparent), inset 0 -5px #100f20 }
   [aria-pressed=false] { filter:grayscale(1); opacity:.6 }
   [aria-pressed=false] span { background:none }

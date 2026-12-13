@@ -4,11 +4,15 @@ import { compatible } from './compatibility.ts'
 type Kind = Modifier['kind']
 
 export function remaining(stage: Stage, kind: Kind, replacing?: Modifier) {
-  const definitions = stage.game.modifiers?.[kind] ?? stage.game.sampleModifiers[kind].map(name => ({ name, id: undefined }))
+  const definitions = stage.game.modifiers?.[kind] ?? stage.game.sampleModifiers[kind].map(name => ({ name, id: undefined, iconId: undefined }))
   const modifiers = stage.modifiers.filter(m => m !== replacing)
-  return definitions.filter(definition => !stage.game.retiredModifierIds?.includes(definition.id ?? '') &&
-    !stage.modifiers.some(m => m.name === definition.name) &&
+  const eligible = definitions.filter(definition => !stage.game.retiredModifierIds?.includes(definition.id ?? '') &&
     compatible({ ...stage, modifiers: [...modifiers, { ...definition, kind, points: 0 }] }))
+  const distinct = eligible.filter(definition => !stage.modifiers.some(m => m.name === definition.name))
+  if (distinct.length) return distinct
+  const fallbackId = kind === 'blessing' ? 'b1' : 'c1'
+  return eligible.filter(definition => definition.iconId === fallbackId &&
+    definition.name !== replacing?.name)
 }
 
 export function addModifier(stage: Stage, kind: Kind, random = Math.random,

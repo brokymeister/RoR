@@ -18,9 +18,13 @@ export function presentedPrimary(stage: Stage): Objective {
     const before = description
     if (effect?.kind === 'replace-primary-text') {
       for (const [from, to] of Object.entries(effect.replacements)) description = description.replace(from, to)
-    } else if (effect?.kind === 'adjust-primary-number' && description.startsWith(effect.prefix)) {
-      const rest = description.slice(effect.prefix.length)
-      description = effect.prefix + rest.replace(/^\d+/, number => String(Number(number) + effect.delta))
+    } else if (effect?.kind === 'adjust-primary-number') {
+      const prefixIndex = description.indexOf(effect.prefix)
+      if (prefixIndex >= 0) {
+        const start = prefixIndex + effect.prefix.length
+        description = description.slice(0, start) + description.slice(start).replace(/^\d+/, number =>
+          String(Math.min(effect.max ?? Infinity, Math.max(effect.min ?? -Infinity, Number(number) + effect.delta))))
+      }
     } else if (effect?.kind === 'adjust-primary-option') {
       const prefixIndex = description.indexOf(effect.prefix)
       if (prefixIndex >= 0) {

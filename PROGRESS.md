@@ -15,8 +15,8 @@ Balatro objective definitions still reference /favicon.svg as placeholder artwor
 | Area | Current behavior |
 | --- | --- |
 | Setup | Runs last 3, 4, or 5 stages at Ascensions 0–5. Selecting one game fills every stage with that game and rolls its objectives separately. With multiple games selected, the pool must cover the run length and games do not repeat. Choose one of three starting relics before the first stage. |
-| Content | Balatro is the first game with its own objective and modifier catalog. Slay the Spire 2, Tiny Rogues, Guildrun, Risk of Rain 2, 9Kings, and the reserve arena use sample content. |
-| Generation | Each stage starts with one primary and two secondary objectives. Easy/Normal/Hard weights are 20/60/20 at A0–3 and 10/50/40 at A4–5. Compatibility is checked during generation and replacements. |
+| Content | Balatro and Slay the Spire 2 have custom objective and modifier catalogs. Tiny Rogues, Guildrun, Risk of Rain 2, 9Kings, and the reserve arena use sample content. |
+| Generation | Each stage starts with one primary and two secondary objectives. Easy/Normal/Hard weights are 25/50/25 at A0, 20/60/20 at A1–3, and 10/50/40 at A4–5. Compatibility is checked during generation and replacements. |
 | Reporting | Reveal each stage, then report objective results. Stretch objectives use the highest milestone selected. Timed objectives are self-reported and use standard difficulty scoring. Primary success unlocks secondary and curse points. |
 | Retries and economy | Retries clear attempt marks while preserving the assigned stage, modifiers, and spent items. Every non-final stage has a chest. Shops follow the run-length schedule in the design document. Inventory supports swaps and discards. |
 | Items | Wildcard costs 100 gold and rolls up to three compatible choices in the same category and tier. Its shortlist survives reload and the item is spent on selection. Transmutation Stone costs 125 gold. Broken Compass generates a new stage from the reserve and clears the old marks. |
@@ -32,10 +32,10 @@ Balatro objective definitions still reference /favicon.svg as placeholder artwor
 ## Saves and code map
 
 - src/stores/saves.ts handles the browser’s ror.save.v1 snapshot, active-run migrations, completed records, and ranking filters. Active objective text refreshes from the catalog on reload where applicable. History preserves finalized results.
-- src/data/balatro.ts holds Balatro’s content. src/data/games.ts holds the game list and sample content. src/data/gameAssets.ts discovers game artwork.
+- src/data/balatro.ts and src/data/slayTheSpire2.ts hold the custom catalogs. src/data/games.ts holds the game list and sample content. src/data/gameAssets.ts discovers game artwork.
 - src/engine/generation.ts and src/engine/compatibility.ts handle objective draws and eligibility. src/engine/blessings.ts handles displayed primary requirements and deck changes. src/engine/modifierDraw.ts and src/engine/modifiers.ts handle modifier draws and item interactions.
 - src/engine/run.ts owns scoring, retries, stage finalization, and totals. src/engine/objectives.ts handles objective consumables and Wildcard offers. src/engine/rewards.ts and src/engine/shop.ts handle the between-stage economy.
-- src/App.svelte owns the screen and run state. ObjectiveCard.svelte, DeckPicker.svelte, NormalizedIcon.svelte, GameCard.svelte, and Landscape.svelte render the game-specific UI.
+- src/App.svelte owns the screen and run state. ObjectiveCard.svelte, PrimaryVariantPicker.svelte, NormalizedIcon.svelte, GameCard.svelte, and Landscape.svelte render the game-specific UI.
 
 ## Verification
 

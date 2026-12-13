@@ -27,13 +27,18 @@ The goal is to create a roguelike of roguelikes: performance in earlier games pr
 9. After each non-final stage, open the mandatory reward chest, then visit a shop if scheduled.
 10. Proceed to the next stage, or calculate final score and save the run to the personal leaderboard.
 
-The selectable game pool is Balatro, Slay the Spire 2, Tiny Rogues, Guildrun, Risk of Rain 2, and 9Kings. Selecting exactly one game fills all stages with that game and rolls objectives separately for each stage. If more than one game is selected, the pool must contain at least as many distinct games as the run length, and games cannot repeat. Use Reveal game upon entering each stage to show the game, objectives, blessings, and curses together. Each stage starts with one primary and two secondary objectives before item effects. An objective added by Bounty Contract appears immediately.
+The selectable game pool includes Balatro, Slay the Spire 2, Tiny Rogues, Guildrun, Risk of Rain 2, and 9Kings. Minecraft, Stardew Valley, CloverPit, Luck be a Landlord, Dungeons & Degenerate Gamblers (D&DG), Bingle Bingle, Muck, Super Auto Pets, Terraria, and Slay the Spire are selectable with shared placeholder objectives and modifiers.
+
+Selecting exactly one game fills all stages with that game and rolls objectives separately for each stage. If more than one game is selected, the pool must contain at least as many distinct games as the run length, and games cannot repeat. Use Reveal game upon entering each stage to show the game, objectives, blessings, and curses together. Each stage starts with one primary and two secondary objectives before item effects. An objective added by Bounty Contract appears immediately.
 
 ## 3. Games and objectives
 
-Game branding is loaded from `public/assets/games/<game-id>/`. Use `logo.png` and `icon.webp` for game cards, and `background.jpeg` for the revealed stage background.
+Game branding is loaded from `public/assets/games/<game-folder>/`. Name the game card images `logo` and `icon`, and the revealed stage image `background`, with a supported image extension such as `.webp`, `.png`, or `.jpeg`.
+Use the game ID as the folder name. Slay the Spire 2 uses `slaythespire2` for its `sts2` ID. Browser URLs start with `/assets/games/<game-folder>/`.
 
 Put objective, blessing, and curse icons in the game’s `objectives` folder. The filename before the extension must match the icon ID. Use an image format the browser can display.
+
+Reserve b1 and c1 for each game’s default blessing and curse. If no distinct eligible modifier remains, the roll can repeat the eligible default. Rerolling a modifier still requires a different result. Define the defaults so they remain applicable when the other choices run out.
 
 Each supported game has its own pools of primary objectives, secondary objectives, blessings and curses. Content should be data-driven, allowing games to be added without creating new UI pages or rewriting the application logic.
 
@@ -49,7 +54,7 @@ Optional objectives that award additional score only when the primary objective 
 | Stretch | Multiple milestones with progressively higher score rewards. |
 | Timed | Complete a goal within a specified time limit. |
 
-The [Balatro catalog](game-design/BALATRO.md) lists the implemented objectives and modifiers. Other games use sample content.
+The [Balatro catalog](game-design/BALATRO.md) and [Slay the Spire 2 catalog](game-design/SLAYTHESPIRE2.md) list the implemented objectives and modifiers. Other games use sample content.
 
 Objective definitions should support IDs, descriptions, game ID, category, difficulty, milestone thresholds or time limits where applicable, and compatibility/prerequisite information. Avoid generating impossible combinations, objectives requiring unavailable DLC, or goals that cannot be completed within the selected stage.
 
@@ -214,11 +219,11 @@ Use the selected level's final multiplier once, not the product of all earlier m
 
 Each primary and secondary objective rolls difficulty separately using the objectives eligible for that draw. When all three difficulties are available, the chances are as follows.
 
-| Objective difficulty | Ascensions 0–3 | Ascensions 4–5 |
-| --- | ---: | ---: |
-| Easy | 20% | 10% |
-| Normal | 60% | 50% |
-| Hard | 20% | 40% |
+| Objective difficulty | Ascension 0 | Ascensions 1–3 | Ascensions 4–5 |
+| --- | ---: | ---: | ---: |
+| Easy | 25% | 20% | 10% |
+| Normal | 50% | 60% | 50% |
+| Hard | 25% | 20% | 40% |
 
 If a difficulty has no eligible objectives, divide each remaining tier's weight by the sum of the remaining weights. For example, if only Normal and Hard are eligible at Ascension 4, Hard has a 44.4% chance (40 ÷ 90).
 

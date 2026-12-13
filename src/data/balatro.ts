@@ -29,18 +29,20 @@ function stretch(iconId: string, id: string, description: string, thresholds: nu
 
 const blessings: NonNullable<Game['modifiers']>['blessing'] = [
   {
-    id: 'balatro-reduce-stake',
+    id: 'balatro-ante-seven-primary',
     iconId: 'b1',
+    artworkId: 'b3',
+    name: 'Reduce the primary objective’s Ante requirement by 1 Ante.',
+    effect: { kind: 'adjust-primary-number', prefix: 'Beat Ante ', delta: -1 },
+  },
+  { id: 'balatro-choose-starting-deck', iconId: 'b2', name: 'Choose any starting deck.', effect: { kind: 'choose-primary-variant' } },
+  {
+    id: 'balatro-reduce-stake',
+    iconId: 'b3',
+    artworkId: 'b1',
     name: 'Reduce the primary objective’s Stake requirement by 1 level.',
     compatibility: { excludesPrimaryDifficulty: ['easy'] },
     effect: { kind: 'adjust-primary-option', prefix: ' on ', options: stakeLevels, delta: -1 },
-  },
-  { id: 'balatro-choose-starting-deck', iconId: 'b2', name: 'Choose any unlocked starting deck.', effect: { kind: 'choose-primary-variant' } },
-  {
-    id: 'balatro-ante-seven-primary',
-    iconId: 'b3',
-    name: 'Reduce the primary objective’s Ante requirement by 1 Ante.',
-    effect: { kind: 'adjust-primary-number', prefix: 'Beat Ante ', delta: -1 },
   },
   {
     id: 'balatro-first-blind-restart',
@@ -53,10 +55,11 @@ const modifiers = {
   blessing: blessings.map(definition => ({ ...definition, artwork: '/assets/icons/blessing.png' })),
   curse: ([
     {
-      id: 'balatro-increase-stake',
+      id: 'balatro-ante-ten-primary',
       iconId: 'c1',
-      name: 'Increase the primary objective’s Stake requirement by 1 level.',
-      effect: { kind: 'adjust-primary-option', prefix: ' on ', options: stakeLevels, delta: 1 },
+      artworkId: 'c4',
+      name: 'Increase the primary objective’s Ante requirement by 2 Antes.',
+      effect: { kind: 'adjust-primary-number', prefix: 'Beat Ante ', delta: 2 },
     },
     {
       id: 'balatro-buy-and-keep-first-joker',
@@ -65,10 +68,11 @@ const modifiers = {
     },
     { id: 'balatro-empty-joker-slot', iconId: 'c3', name: 'Keep at least 1 Joker slot empty until reaching Ante 7.' },
     {
-      id: 'balatro-ante-ten-primary',
+      id: 'balatro-increase-stake',
       iconId: 'c4',
-      name: 'Increase the primary objective’s Ante requirement by 2 Antes.',
-      effect: { kind: 'adjust-primary-number', prefix: 'Beat Ante ', delta: 2 },
+      artworkId: 'c1',
+      name: 'Increase the primary objective’s Stake requirement by 1 level.',
+      effect: { kind: 'adjust-primary-option', prefix: ' on ', options: stakeLevels, delta: 1 },
     },
     { id: 'balatro-maximize-early-shop-spending', iconId: 'c5', name: 'Spend as much money as possible in every shop before reaching Ante 3.' },
     { id: 'balatro-skip-blind-each-ante', iconId: 'c6', name: 'Skip at least 1 Blind during each Ante.' },
@@ -112,7 +116,7 @@ export const balatro: Game = {
     }),
     secondary('e4', 'steel-gold-and-glass', 'easy', 'Have at least 1 Steel Card, 1 Gold Card, and 1 Glass Card in your deck simultaneously.'),
     secondary('n1', 'consume-food-joker', 'normal', 'Fully consume a food Joker.'),
-    secondary('n2', 'two-level-five-poker-hands', 'normal', 'Reach level 5 with at least 2 different poker hand types.'),
+    secondary('n2', 'two-level-five-poker-hands', 'normal', 'Level up at least 2 different poker hand types to level 5.'),
     secondary('n3', 'finish-with-three-edition-jokers', 'normal', 'Finish the run with at least 3 Jokers that have an Edition.'),
     secondary('n4', 'play-straight-flush', 'normal', 'Play a Straight Flush at least once.'),
     secondary('n5', 'million-chip-hand', 'normal', 'Score at least 1,000,000 Chips in a single hand.'),

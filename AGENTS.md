@@ -19,6 +19,7 @@ Do not introduce a backend or additional dependencies unless necessary.
 - Use reusable components for games, objectives, consumables, and relics.
 - Keep game-specific content data-driven.
 - Use placeholder artwork until core functionality is implemented.
+- Reference files stored in `public/assets/` with browser URLs beginning `/assets/`. Omit the public directory name from URLs.
 - Develop incrementally rather than implementing everything at once.
 - Ask before significantly changing established game mechanics.
 - Keep explanations concise but informative.

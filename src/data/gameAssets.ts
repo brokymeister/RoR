@@ -1,30 +1,36 @@
-const assets = import.meta.glob<string>([
-  '/public/assets/games/*/{logo.png,icon.webp,background.jpeg}',
-  '/public/assets/games/*/objectives/*',
+const assetFiles = import.meta.glob<string>([
+  '../../public/assets/games/*/{logo,icon,background}.{webp,png,jpg,jpeg,avif,gif,svg}',
+  '../../public/assets/games/*/objectives/*',
 ], {
   eager: true,
   query: '?url',
   import: 'default',
 })
 
-const icons = new Map<string, string>()
-for (const [path, url] of Object.entries(assets)) {
+// Vite discovers files on disk. The app indexes them by their public URL paths.
+const assets = new Map(Object.entries(assetFiles).map(([path, url]) => [path.slice('../../public'.length), url]))
+const artwork = new Map<string, string>()
+for (const [path, url] of assets) {
   const filenameStart = path.lastIndexOf('/') + 1
   const extensionStart = path.lastIndexOf('.')
   const key = extensionStart >= filenameStart ? path.slice(0, extensionStart) : path
-  if (!icons.has(key) || path.endsWith('.webp')) icons.set(key, url)
+  if (!artwork.has(key) || path.endsWith('.webp')) artwork.set(key, url)
+}
+
+function gameDirectory(gameId: string) {
+  return `/assets/games/${gameId === 'sts2' ? 'slaythespire2' : gameId}`
 }
 
 export function gameIcon(gameId: string, iconId?: string) {
   if (!iconId) return undefined
-  return icons.get(`/public/assets/games/${gameId}/objectives/${iconId}`)
+  return artwork.get(`${gameDirectory(gameId)}/objectives/${iconId}`)
 }
 
 export function gameAssets(gameId: string) {
-  const directory = `/public/assets/games/${gameId}`
+  const directory = gameDirectory(gameId)
   return {
-    logo: assets[`${directory}/logo.png`],
-    icon: assets[`${directory}/icon.webp`],
-    background: assets[`${directory}/background.jpeg`],
+    logo: artwork.get(`${directory}/logo`),
+    icon: artwork.get(`${directory}/icon`),
+    background: artwork.get(`${directory}/background`),
   }
 }

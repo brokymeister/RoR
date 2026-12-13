@@ -72,9 +72,25 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
       if (!game || !current) continue
       for (const objective of game.objectives) refreshDescription(objective, current.objectives)
       if (current.retiredModifierIds) game.retiredModifierIds = current.retiredModifierIds
+      for (const kind of ['blessing', 'curse'] as const) {
+        for (const definition of game.modifiers?.[kind] ?? []) {
+          const latest = current.modifiers?.[kind].find(entry => entry.id === definition.id)
+          if (latest) {
+            definition.iconId = latest.iconId
+            if (latest.artworkId === undefined) delete definition.artworkId
+            else definition.artworkId = latest.artworkId
+            if (latest.effect?.kind === 'choose-primary-variant') definition.name = latest.name
+          }
+        }
+      }
     }
     for (const stage of data.active.stages.slice(data.active.results.length)) {
       for (const objective of [stage.primary, ...stage.secondary]) refreshDescription(objective, stage.game.objectives)
+      for (const modifier of stage.modifiers) {
+        if (modifier.effect?.kind !== 'choose-primary-variant') continue
+        const definition = stage.game.modifiers?.blessing.find(entry => entry.id === modifier.id)
+        if (definition) modifier.name = definition.name
+      }
       const retired = stage.game.retiredModifierIds
       if (retired) stage.modifiers = stage.modifiers.filter(modifier => !modifier.id || !retired.includes(modifier.id))
     }

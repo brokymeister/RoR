@@ -50,7 +50,14 @@
 </span>
 
 <style>
-  .icon { display:grid; place-items:center; width:var(--normalized-icon-size, clamp(52px, 10vw, 84px)); height:var(--normalized-icon-size, clamp(58px, 11vw, 92px)) }
+  .icon {
+    --icon-size: var(--normalized-icon-size, clamp(52px, 10vw, 84px));
+    display:grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items:center;
+    width:var(--icon-size);
+    height:var(--icon-size);
+  }
   img, canvas { width:100%; height:100%; object-fit:contain; min-width:0; min-height:0 }
   .compact img,.compact canvas { width:90%; height:90% }
 </style>

@@ -35,10 +35,10 @@
     {#if artwork.length || secondaryIcon}
       <span class="objective-artwork" aria-hidden="true">
         {#each artwork as [label, src], i (src)}
-          {#if i === 0}
+          {#if artwork.length > 1 && i === 0}
             <img class="stake-icon" {src} alt="" title={label} />
           {:else}
-            <NormalizedIcon {src} title={label} compact />
+            <NormalizedIcon {src} title={label} compact={artwork.length > 1} />
           {/if}
         {/each}
         {#if secondaryIcon}

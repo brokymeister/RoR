@@ -1,12 +1,22 @@
 import { curseAcquired, curseValue } from './relics.ts'
 import type { Run } from './run'
 import { presentedPrimary } from './blessings.ts'
+import type { Stage } from '../types/run'
 
 import { remaining, addModifier } from './modifierDraw.ts'
 export { addModifier } from './modifierDraw.ts'
 
 type Action = { target: string; label: string }
 type Menu = { actions: Action[]; reason: string }
+
+function modifierTargets(stage: Stage) {
+  return stage.modifiers.map((modifier, index) => {
+    const copies = stage.modifiers.filter(m => m.name === modifier.name)
+    return copies.length === 1 ? { modifier, index, target: modifier.name, label: modifier.name } : {
+      modifier, index, target: `modifier:${index}`, label: `${modifier.name} (${copies.indexOf(modifier) + 1}/${copies.length})`,
+    }
+  })
+}
 
 export function modifierMenu(run: Run, item: string): Menu | undefined {
   const stage = run.stages[run.results.length]
@@ -23,8 +33,9 @@ export function modifierMenu(run: Run, item: string): Menu | undefined {
         remaining(stage, 'curse').length ? '' : 'No new curses available')
     case 'Unstable Scroll':
       return {
-        actions: stage.modifiers.filter(m => m.selectedVariant === undefined && remaining(stage, m.kind, m).length)
-          .map(m => ({ target: m.name, label: 'Reroll ' + m.kind + ' · ' + m.name })),
+        actions: modifierTargets(stage).filter(({ modifier }) =>
+          modifier.selectedVariant === undefined && remaining(stage, modifier.kind, modifier).length)
+          .map(({ modifier, target, label }) => ({ target, label: 'Reroll ' + modifier.kind + ' · ' + label })),
         reason: 'No modifiers available to reroll'
       }
     case 'Holy Water':
@@ -33,8 +44,8 @@ export function modifierMenu(run: Run, item: string): Menu | undefined {
       if (convert && !remaining(stage, 'blessing').length)
         return { actions: [], reason: 'No new blessings available' }
       return {
-        actions: stage.modifiers.filter(m => m.kind === 'curse').map(m => ({
-          target: m.name, label: (convert ? 'Convert' : 'Remove') + ' · ' + m.name + ' (lose ' + curseValue(run.wallet, m) + ' potential pts)'
+        actions: modifierTargets(stage).filter(({ modifier }) => modifier.kind === 'curse').map(({ modifier, target, label }) => ({
+          target, label: (convert ? 'Convert' : 'Remove') + ' · ' + label + ' (lose ' + curseValue(run.wallet, modifier) + ' potential pts)'
         })),
         reason: 'No active curses'
       }
@@ -57,9 +68,9 @@ export function applyModifierItem(run: Run, item: string, target: string, random
     return true
   }
 
-  const index = stage.modifiers.findIndex(m => m.name === target)
-  const old = stage.modifiers[index]
-  if (!old) return false
+  const selection = modifierTargets(stage).find(entry => entry.target === target)
+  if (!selection) return false
+  const { index, modifier: old } = selection
   const before = presentedPrimary(stage).description
   // Draw before removing the target so a reroll cannot return the same modifier.
   if (item === 'Unstable Scroll' && !addModifier(stage, old.kind, random, old.points, true, old)) return false

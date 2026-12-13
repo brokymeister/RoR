@@ -5,7 +5,7 @@ import { drawObjective, generateStage, replacements } from '../src/engine/genera
 import { addModifier, remaining } from '../src/engine/modifierDraw.ts'
 import { choosePrimaryVariant, presentedPrimary, reduceSecondary } from '../src/engine/blessings.ts'
 import { review, retry, startRun } from '../src/engine/run.ts'
-import { modifierMenu } from '../src/engine/modifiers.ts'
+import { applyModifierItem, modifierMenu } from '../src/engine/modifiers.ts'
 
 const objective = key => balatro.objectives.find(o => o.id === `balatro-${key}`)
 const includes = (pool, key) => pool.some(entry => entry.id === `balatro-${key}`)
@@ -43,9 +43,28 @@ test('Balatro blessing draws and rerolls respect objective requirements', () => 
   assert.ok(!includes(rerolls, 'reduce-secondary-difficulty'))
   stage.primary = objective('beat-ante-8-orange-stake-red-deck')
   assert.ok(!includes(remaining(stage, 'blessing'), 'reduce-secondary-difficulty'))
-  assert.ok(addModifier(stage, 'blessing', () => 0))
-  assert.equal(stage.modifiers[1].id, 'balatro-reduce-stake')
+  assert.equal(grant(stage, 'reduce-stake').iconId, 'b3')
   assert.ok(replacements(stage, stage.primary.id).every(o => o.difficulty !== 'easy'))
+})
+
+test('Balatro falls back to b1 and c1 only after exhausting distinct eligible modifiers', () => {
+  const { stage, run } = setup()
+  for (const [kind, iconId] of [['blessing', 'b1'], ['curse', 'c1']]) {
+    const startingPool = remaining(stage, kind)
+    for (const option of startingPool) {
+      assert.ok(addModifier(stage, kind, () => 0))
+      assert.equal(stage.modifiers.at(-1).id, option.id)
+    }
+    assert.deepEqual(remaining(stage, kind).map(o => o.iconId), [iconId])
+    assert.ok(addModifier(stage, kind, () => 0, kind === 'curse' ? 100 : 0))
+    assert.equal(stage.modifiers.at(-1).iconId, iconId)
+  }
+  assert.match(presentedPrimary(stage).description, /^Beat Ante 10 /)
+  const [first, second] = modifierMenu(run, 'Holy Water').actions.filter(action => action.label.includes('Ante requirement'))
+  assert.notEqual(first.target, second.target)
+  assert.ok(applyModifierItem(run, 'Holy Water', second.target))
+  assert.deepEqual(stage.modifiers.filter(m => m.iconId === 'c1').map(m => m.points), [50])
+  assert.match(presentedPrimary(stage).description, /^Beat Ante 8 /)
 })
 
 test('Balatro Normal rolls reserve 5% for timed and 10% for stretch objectives', () => {

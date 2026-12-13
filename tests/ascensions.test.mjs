@@ -36,7 +36,8 @@ test('each game and reserve use exact tier boundaries for both categories', () =
         assert.ok(secondary.every(o => o.difficulty === primary.difficulty))
         assert.equal(new Set(secondary.map(o => o.family ?? o.id)).size, 2)
       }
-      assert.deepEqual(counts, level < 4 ? { easy: 20, normal: 60, hard: 20 } :
+      assert.deepEqual(counts, level === 0 ? { easy: 25, normal: 50, hard: 25 } :
+        level < 4 ? { easy: 20, normal: 60, hard: 20 } :
         { easy: 10, normal: 50, hard: 40 })
     }
   }
@@ -110,7 +111,7 @@ test('Ascension 4 weights cover scrolls, Compass, Bow and bounty with two-step t
   spend(run, 'Broken Compass', '', 0.6)
   spend(run, 'Bounty Contract', '', 0.6)
   const goals = review(run).objectives
-  assert.equal(new Set(goals.map(o => o.family)).size, 5)
+  assert.equal(new Set(goals.map(o => o.family ?? o.id)).size, 5)
   assert.ok(goals.every(o => o.difficulty === 'hard'))
 })
 
