@@ -79,7 +79,9 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
             definition.iconId = latest.iconId
             if (latest.artworkId === undefined) delete definition.artworkId
             else definition.artworkId = latest.artworkId
-            if (latest.effect?.kind === 'choose-primary-variant') definition.name = latest.name
+            if (latest.effect?.kind === 'choose-primary-variant' || definition.name.startsWith('Reduce the primary objective’s ')) {
+              definition.name = latest.name
+            }
           }
         }
       }
@@ -87,7 +89,7 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
     for (const stage of data.active.stages.slice(data.active.results.length)) {
       for (const objective of [stage.primary, ...stage.secondary]) refreshDescription(objective, stage.game.objectives)
       for (const modifier of stage.modifiers) {
-        if (modifier.effect?.kind !== 'choose-primary-variant') continue
+        if (modifier.effect?.kind !== 'choose-primary-variant' && !modifier.name.startsWith('Reduce the primary objective’s ')) continue
         const definition = stage.game.modifiers?.blessing.find(entry => entry.id === modifier.id)
         if (definition) modifier.name = definition.name
       }

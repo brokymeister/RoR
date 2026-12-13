@@ -1,5 +1,4 @@
-import { rules, type Ascension } from '../data/ascensions.ts'
-import { addModifier } from './modifierDraw.ts'
+import type { Ascension } from '../data/ascensions.ts'
 import { items, type Item } from '../data/items.ts'
 import type { Run } from './run'
 import type { Wallet } from './shop'
@@ -19,12 +18,10 @@ export function chooseStarter(run: Run, name: string, random = Math.random) {
   const relic = run.phase.choices.find(i => i.name === name)
   if (!relic) return
   acquire(run, relic, random)
-  enterStage(run, random)
+  enterStage(run)
 }
 
-export function enterStage(run: Run, random = Math.random) {
-  const stage = run.stages[run.results.length]!
-  if (rules(run.ascension).guaranteedCurse && addModifier(stage, 'curse', random)) curseAcquired(run)
+export function enterStage(run: Run) {
   run.phase = { kind: 'stage' }
 }
 

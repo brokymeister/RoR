@@ -37,7 +37,7 @@ Curses:
 	c4: Do not add any rare cards to your deck.
 	c5: Skip at least two relics from Elites or Treasure rooms.
 Blessings:
-	b1: Reduce the primary objective’s Ascension requirement by 1 level.
+	b1: Decrease the primary objective’s Ascension requirement by 1 level.
 	b2: Choose to play as any character.
 	b3: Receive 1 optional free restart immediately after viewing Neow’s starting options.
 

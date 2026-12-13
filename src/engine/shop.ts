@@ -4,14 +4,12 @@ import type { RunLength } from '../types/run'
 import { acquire, capacity, owns } from './relics.ts'
 import type { Run } from './run'
 
-const schedule: Record<RunLength, number[]> = { 3: [1, 2], 4: [1, 3], 5: [1, 2, 4] }
-
 export function hasShop(length: RunLength, finished: number) {
-  return schedule[length].includes(finished)
+  return finished >= 1 && finished <= shopCount(length)
 }
 
 export function shopCount(length: RunLength) {
-  return schedule[length].length
+  return length - 1
 }
 
 export interface Wallet {

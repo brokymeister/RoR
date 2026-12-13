@@ -5,6 +5,7 @@ import { basePoints, review, type Run } from './run.ts'
 import { items } from '../data/items.ts'
 import { addModifier, applyModifierItem, modifierMenu } from './modifiers.ts'
 import { compatible } from './compatibility.ts'
+import { primaryAdjustmentsFit } from './primaryAdjustments.ts'
 
 // Both the picker and the commit path use the same eligibility checks.
 export function objectiveChoices(stage: Stage, item: string, targetId: string): Objective[] {
@@ -30,7 +31,7 @@ export function objectiveChoices(stage: Stage, item: string, targetId: string): 
       const changed = easier.category === 'primary' ? { ...stage, primary: easier } : {
         ...stage, secondary: stage.secondary.map(o => o.id === targetId ? easier : o),
       }
-      return compatible(changed) ? [easier] : []
+      return compatible(changed) && (easier.category !== 'primary' || primaryAdjustmentsFit(changed)) ? [easier] : []
     }
     case 'Dice':
     case 'Golden Dice':
@@ -99,7 +100,7 @@ export function useItem(run: Run, slot: number, targetId = '', choiceId = '', ra
     stage.secondary.push({ ...extra, boost: 'Bounty Contract' })
   } else if (item.name === 'Broken Compass') {
     if (!run.reserve || !canSwap(run)) return false
-    const next = generateStage(run.reserve, random, run.ascension)
+    const next = generateStage(run.reserve, random, run.ascension, run.results.length === run.length - 1)
     if (owns(run.wallet, 'Hunting Bow')) addBowObjective(next, run.ascension, random)
     next.primary = { ...next.primary, rerolled: true }
     next.secondary = next.secondary.map(o => ({ ...o, rerolled: true }))

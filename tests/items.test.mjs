@@ -31,7 +31,7 @@ test('scrolls clear only changed marks, spend once and persist through retry', (
   run.attempt.marks[stage.primary.id] = false
   run.attempt.marks[stage.secondary[0].id] = true
   const next = retry(run)
-  assert.equal(next.retries, 1)
+  assert.equal(next.retries, 0)
   assert.deepEqual(next.wallet.inventory, [])
   assert.deepEqual(next.attempt.marks, {})
   assert.deepEqual(next.stages[0], stage)

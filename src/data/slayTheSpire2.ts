@@ -33,7 +33,7 @@ function stretch(iconId: string, description: string, thresholds: number[], suff
 const modifiers: NonNullable<Game['modifiers']> = {
   blessing: [
     {
-      id: 'sts2-b1', iconId: 'b1', name: 'Reduce the primary objective’s Ascension requirement by 1 level.',
+      id: 'sts2-b1', iconId: 'b1', name: 'Decrease the primary objective’s Ascension requirement by 1 level.',
       effect: { kind: 'adjust-primary-number', prefix: ' on Ascension ', delta: -1, min: 0, max: 10 },
     },
     {

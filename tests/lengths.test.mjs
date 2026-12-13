@@ -7,7 +7,7 @@ import { useItem } from '../src/engine/objectives.ts'
 import { createRun, finalize, review, totals } from '../src/engine/run.ts'
 import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
 
-for (const [length, retries, shops] of [[3, 2, [1, 2]], [4, 2, [1, 3]], [5, 3, [1, 2, 4]]]) {
+for (const [length, retries, shops] of [[3, 1, [1, 2]], [4, 2, [1, 2, 3]], [5, 2, [1, 2, 3, 4]]]) {
   test(`one selected game fills all ${length} stages with separate objective rolls`, () => {
     const game = games.find(g => g.id === 'balatro')
     let rolls = 0

@@ -103,7 +103,7 @@ export function startRun(stages: Stage[], reserve?: Game, ascension: Ascension =
   const length = stages.length
   if (length !== 3 && length !== 4 && length !== 5) throw new Error('Invalid run length')
   return { usedItems: [], ascension, length, stages, reserve, phase: { kind: 'stage' }, wallet: { baseSlots: rules(ascension).slots, gold: startingGold, inventory: [], relics: [] },
-    retries: startingRetries(length, ascension), ticketRetries: 0, attempt: { number: 1, marks: {} }, results: [] }
+    retries: startingRetries(length), ticketRetries: 0, attempt: { number: 1, marks: {} }, results: [] }
 }
 
 export function review(run: Run) {

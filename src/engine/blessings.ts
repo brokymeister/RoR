@@ -1,6 +1,7 @@
 import type { Game, Modifier, Objective, Stage } from '../types/run'
 import { draw, replacements } from './generation.ts'
 import { basePoints, type Run } from './run.ts'
+import { adjustPrimaryDescription } from './primaryAdjustments.ts'
 
 export function presentedPrimary(stage: Stage): Objective {
   const { primary } = stage
@@ -16,27 +17,7 @@ export function presentedPrimary(stage: Stage): Objective {
   }
   for (const { effect, kind } of stage.modifiers) {
     const before = description
-    if (effect?.kind === 'replace-primary-text') {
-      for (const [from, to] of Object.entries(effect.replacements)) description = description.replace(from, to)
-    } else if (effect?.kind === 'adjust-primary-number') {
-      const prefixIndex = description.indexOf(effect.prefix)
-      if (prefixIndex >= 0) {
-        const start = prefixIndex + effect.prefix.length
-        description = description.slice(0, start) + description.slice(start).replace(/^\d+/, number =>
-          String(Math.min(effect.max ?? Infinity, Math.max(effect.min ?? -Infinity, Number(number) + effect.delta))))
-      }
-    } else if (effect?.kind === 'adjust-primary-option') {
-      const prefixIndex = description.indexOf(effect.prefix)
-      if (prefixIndex >= 0) {
-        const start = prefixIndex + effect.prefix.length
-        const index = effect.options.findIndex(option => description.startsWith(option, start))
-        const current = effect.options[index]
-        const replacement = effect.options[index + effect.delta]
-        if (current && replacement) {
-          description = description.slice(0, start) + replacement + description.slice(start + current.length)
-        }
-      }
-    }
+    description = adjustPrimaryDescription(description, effect)
     if (before !== description) {
       if (kind === 'blessing') blessing = true
       else curse = true

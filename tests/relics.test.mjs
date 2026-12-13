@@ -35,7 +35,7 @@ for (const length of [3, 4, 5]) {
     let run = start('Golden Tooth', length)
     assert.equal(run.wallet.gold, 100)
     give(run, 'Golden Tooth', 'Phoenix Feather', 'Phoenix Feather', 'Crown of Greed')
-    assert.equal(run.retries, length === 5 ? 4 : 3)
+    assert.equal(run.retries, length === 3 ? 2 : 3)
     run.ticketRetries = 2
     for (let i = 0; i < length; i++) {
       run = finalize(mark(run, false))

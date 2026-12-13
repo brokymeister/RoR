@@ -1,5 +1,6 @@
 import { balatro } from './balatro.ts'
 import { slayTheSpire2 } from './slayTheSpire2.ts'
+import { tinyRogues } from './tinyRogues.ts'
 import type { Game, Objective } from '../types/run'
 
 // Placeholder tiers share a family so a stage cannot draw two versions of one goal.
@@ -77,17 +78,7 @@ export const reserveGame = sample('reserve', 'Placeholder Arena', 'gem', '#ffd27
 export const games = [
   balatro,
   slayTheSpire2,
-  sample('tiny-rogues', 'Tiny Rogues', 'gem', '#c39aff',
-    {
-      blessing: ["Fortune’s Favor", "Heroic Spirit", "Gem Cache", "Hidden Stash", "Royal Favor"],
-      curse: ["Skip all shops on the first floor.", "Skip the first potion.", "Skip the first chest.", "Do not change weapons on floor 1.", "Skip the first healing pickup."]
-    }, 'Clear floor 8.', 'Clear floor 4.', 'Clear floor 9.',
-    'Win without reviving.', 'Clear floor 10.', {
-    weapons: ['Defeat two bosses with different weapons.', 'Use two weapons in one boss fight.', 'Defeat four bosses with different weapons.'],
-    boss: ['Defeat a boss without taking damage.', 'Defeat a boss while taking at most one hit.', 'Defeat three bosses without taking damage.'],
-    shop: ['Buy an item from a shop.', 'Visit a shop.', 'Buy four items from shops.'],
-    gear: ['Equip three different weapons during the run.', 'Equip two different weapons during the run.', 'Equip six different weapons during the run.']
-  }),
+  tinyRogues,
   sample('guildrun', 'Guildrun', 'banner', '#94e69a',
     {
       blessing: ['Guild Favor', 'Rallying Cry', 'Shared Supplies', 'Veteran’s Luck', 'Early Reinforcements'],

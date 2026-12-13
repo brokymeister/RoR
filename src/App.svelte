@@ -28,19 +28,22 @@
   import type { RunLength } from './types/run'
   import { createRun, retryValue, greedBonus, finalize, retry, review, startingGold, totals, type Run } from './engine/run'
 
-  let pool = $state.raw(games)
+  let pool = $state.raw<typeof games>([])
+  const alphabeticalGames = [...games].sort((a, b) => a.name.localeCompare(b.name))
+  let gameSort = $state<'alphabetical' | 'catalog'>('alphabetical')
+  const displayedGames = $derived(gameSort === 'alphabetical' ? alphabeticalGames : games)
   const lengths: RunLength[] = [3, 4, 5]
   let length = $state<RunLength>(3)
   let ascension = $state<Ascension>(0)
   let settings = $derived(rules(ascension))
-  let tokens = $derived(startingRetries(length, ascension))
+  let tokens = $derived(startingRetries(length))
   const ascensionDescriptions = [
-    'No difficulty modifiers',
-    'One fewer retry token',
+    'No modifiers',
     'Blessings are less common',
-    'One fewer item slot',
+    'Easy objectives are less common',
+    'The final stage contains a guaranteed hard objective',
     'Harder objectives are more common',
-    'Guaranteed curse on each stage',
+    'Failed objectives increase the chance of a curse',
   ]
   let missing = $derived(pool.length === 1 ? 0 : length - pool.length)
   let save: ReturnType<typeof openSave> | undefined
@@ -62,6 +65,29 @@
     reduced = localStorage.getItem('ror.reduced') === 'true'
     quiet = localStorage.getItem('ror.quiet') === 'true'
   } catch { preferenceError = true }
+
+  const lastRunSetupKey = 'ror.lastRunSetup'
+  try {
+    const setup = JSON.parse(localStorage.getItem(lastRunSetupKey) ?? 'null')
+    if (setup) {
+      if (lengths.includes(setup.length)) length = setup.length
+      if (levels.includes(setup.ascension)) ascension = setup.ascension
+      if (setup.sort === 'alphabetical' || setup.sort === 'catalog') gameSort = setup.sort
+      if (Array.isArray(setup.gameIds)) {
+        pool = [...new Set<unknown>(setup.gameIds)].flatMap(id => games.find(game => game.id === id) ?? [])
+      }
+    }
+  } catch { preferenceError = true }
+
+  function startSelectedRun() {
+    backgroundOverride = undefined
+    run = createRun(pool, length, reserveGame, Math.random, ascension)
+    try {
+      localStorage.setItem(lastRunSetupKey, JSON.stringify({
+        length, ascension, sort: gameSort, gameIds: pool.map(game => game.id),
+      }))
+    } catch { preferenceError = true }
+  }
 
   function navigate(next: Screen) {
     if (next === screen) return
@@ -122,13 +148,23 @@
   let current = $derived(run && review(run))
   let visibleGame = $derived(current?.stage.revealedSlots ? current.stage.game : undefined)
   const visibleGameData = $derived(visibleGame && (games.find(game => game.id === visibleGame.id) ?? visibleGame))
+  const visibleAssets = $derived(visibleGame && gameAssets(visibleGame.id))
+  let backgroundOverride = $state<{ stageIndex: number; gameId: string; index: number }>()
+  const stageIndex = $derived(run?.results.length ?? 0)
+  const previousGameStages = $derived(run?.stages.slice(0, stageIndex)
+    .filter(stage => stage.game.id === visibleGame?.id).length ?? 0)
+  const backgroundCount = $derived(visibleAssets?.backgrounds.length ?? 0)
+  const backgroundIndex = $derived(backgroundCount ? (backgroundOverride?.stageIndex === stageIndex
+    && backgroundOverride.gameId === visibleGame?.id
+    ? backgroundOverride.index : previousGameStages % backgroundCount) : 0)
+  const stageBackground = $derived(visibleAssets?.backgrounds[backgroundIndex] ?? visibleAssets?.background)
   let score = $derived(run && totals(run))
 </script>
 
 <svelte:head><title>Roguelike of Roguelikes · {screen === 'play' ? visibleGame?.name ?? run?.phase.kind ?? 'Run setup' : screen}</title></svelte:head>
 <main class:reduced class:quiet class:home={screen === 'menu'}>
   <Landscape bright={screen === 'menu'} tint={screen === 'play' ? visibleGame?.color : undefined}
-    background={screen === 'play' && visibleGame ? gameAssets(visibleGame.id).background : undefined} />
+    background={screen === 'play' ? stageBackground : undefined} />
   {#if screen !== 'menu'}
     <header class:stage-header={screen === 'play' && !!current}>
       <button class="brand" aria-label="Roguelike of Roguelikes main menu" onclick={() => navigate('menu')}>RoR</button>
@@ -275,7 +311,15 @@
     {@const active = run}
     <small>Stage {active.results.length + 1} / {active.stages.length} · Attempt {active.attempt.number}</small>
     {@const stage = current.stage}
-    <h1 aria-live="polite">{visibleGame?.name ?? 'Unknown game'}</h1>
+    <div class="stage-title">
+      <h1 aria-live="polite">{visibleGame?.name ?? 'Unknown game'}</h1>
+      {#if visibleGame && backgroundCount > 1}
+        {@const gameId = visibleGame.id}
+        <button class="switch-background" onclick={() => backgroundOverride = { stageIndex, gameId, index: (backgroundIndex + 1) % backgroundCount }}>
+          Switch background ({backgroundIndex + 1}/{backgroundCount})
+        </button>
+      {/if}
+    </div>
     <p>{visibleGame ? 'Play the game, then record each objective. You can correct your marks before finalizing.' : 'Reveal your game and its objectives.'}</p>
     <div class="stage">
       {#if visibleGame}
@@ -453,20 +497,29 @@
       </div>
       <span><strong class="token-count">{tokens} retry {tokens === 1 ? 'token' : 'tokens'}</strong> · <strong class="gold-amount">{startingGold} <GoldIcon /></strong> · <strong class="shop-count">{shopCount(length)} shops</strong></span>
     </div>
-    <section class="ascension">
-      <div class="setup">
-        <small>Ascension</small>
-        <div class="length" role="group" aria-label="Ascension">
-          {#each levels as level}
-            <button aria-pressed={ascension === level} onclick={() => ascension = level}>{level}</button>
-          {/each}
+    <div class="game-controls">
+      <section class="ascension">
+        <div class="setup">
+          <small>Ascension</small>
+          <div class="length" role="group" aria-label="Ascension">
+            {#each levels as level}
+              <button aria-pressed={ascension === level} onclick={() => ascension = level}>{level}</button>
+            {/each}
+          </div>
+          <strong>×{settings.scorePercent / 100} final score</strong>
         </div>
-        <strong>×{settings.scorePercent / 100} final score</strong>
-      </div>
-      <p class:modifier-description={ascension > 0} aria-live="polite">{ascensionDescriptions[ascension]}</p>
-    </section>
+        <p class:modifier-description={ascension > 0} aria-live="polite">{ascensionDescriptions[ascension]}</p>
+      </section>
+      <label class="game-sort">
+        Sort games
+        <select class="setting" bind:value={gameSort}>
+          <option value="alphabetical">Alphabetical (A–Z)</option>
+          <option value="catalog">Catalog order</option>
+        </select>
+      </label>
+    </div>
     <div class="grid">
-      {#each games as game (game.id)}
+      {#each displayedGames as game (game.id)}
         <GameCard {game} selected={pool.includes(game)}
           toggle={() => pool = pool.includes(game) ? pool.filter(g => g !== game) : [...pool, game]} />
       {/each}
@@ -482,7 +535,7 @@
           <p>Select {missing} more {missing === 1 ? 'game' : 'games'} to begin.</p>
         {/if}
       </div>
-      <button class="action" disabled={missing > 0} onclick={() => run = createRun(pool, length, reserveGame, Math.random, ascension)}>Start {length}-game run →</button>
+      <button class="action" disabled={missing > 0} onclick={startSelectedRun}>Start {length}-game run →</button>
     </footer>
   {/if}
   {#if screen === 'play' && run && run.phase.kind !== 'finished'}
@@ -557,6 +610,11 @@
   nav,.hud { display:flex; gap:8px; flex-wrap:wrap }
   nav { margin-left:auto }
   nav button,.abandon button,.setting { padding:9px 14px; background:#1b1b32; border:1px solid #544669; border-radius:7px; font-weight:650 }
+  .stage-title { display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px }
+  .switch-background { min-height:30px; padding:4px 8px; background:#1b1b32; border:1px solid #544669; border-radius:7px; font-size:12px; font-weight:650 }
+  .game-controls { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px 20px; margin:16px 0 8px }
+  .game-sort { display:flex; align-items:center; gap:10px }
+  .game-sort select { color:inherit; font-family:inherit; font-size:inherit }
   nav button[aria-current="page"] { border-color:#ffd276 }
   .hud { order:3; width:100%; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; border-top:1px solid #403953; padding-top:12px }
   .hud div { padding:8px 12px }
@@ -572,7 +630,7 @@
   .setting[aria-pressed=true] strong { color:#78e4ba }
   @media(max-width:500px) { .hud { grid-template-columns:repeat(2,minmax(0,1fr)) } }
   [role=alert] { color:#ff998b; margin-bottom:18px }
-  .ascension { margin-top:16px; background:#201d32; border:1px solid #504267; border-radius:12px; padding:14px 18px }
+  .ascension { min-width:0; background:#201d32; border:1px solid #504267; border-radius:12px; padding:14px 18px }
   .ascension .setup { margin:0 }
   .ascension .length button { padding:9px clamp(8px, 3vw, 14px) }
   .ascension strong { color:#ffd276 }

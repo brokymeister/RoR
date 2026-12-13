@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { items } from '../src/data/items.ts'
 import { hasShop, shopCount, stockShop, purchase } from '../src/engine/shop.ts'
 
-test('five-game runs have an extra shop after stage two', () => {
-  for (const [length, stages] of [[3, [1, 2]], [4, [1, 3]], [5, [1, 2, 4]]]) {
-    assert.deepEqual([1, 2, 3, 4, 5].filter(stage => hasShop(length, stage)), stages)
+test('shops follow every non-final stage', () => {
+  for (const [length, stages] of [[3, [1, 2]], [4, [1, 2, 3]], [5, [1, 2, 3, 4]]]) {
+    assert.deepEqual([0, 1, 2, 3, 4, 5].filter(stage => hasShop(length, stage)), stages)
     assert.equal(shopCount(length), stages.length)
   }
 })

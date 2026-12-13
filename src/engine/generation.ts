@@ -2,6 +2,7 @@ import { rules, type Ascension } from '../data/ascensions.ts'
 import type { Objective, Game, NormalObjectiveChances, RunLength, Stage } from '../types/run'
 import { compatible } from './compatibility.ts'
 import { presentedPrimary } from './blessings.ts'
+import { primaryAdjustmentsFit } from './primaryAdjustments.ts'
 
 export function replacements(stage: Stage, targetId: string) {
   const active = [stage.primary, ...stage.secondary]
@@ -25,6 +26,7 @@ export function unusedObjectives(stage: Stage, category: 'primary' | 'secondary'
     o.category === category &&
     !(selectedVariant && o.compatibility?.excludesPrimaryVariant?.includes(selectedVariant)) &&
     !active.some(current => current.id === o.id || (o.family && current.family === o.family) || current.description === o.description) &&
+    (o.category !== 'primary' || primaryAdjustmentsFit({ ...stage, primary: o })) &&
     compatible(o.category === 'primary' ? { ...stage, primary: o } : {
       ...stage,
       secondary: targetId === undefined ? [...stage.secondary, o] :
@@ -64,19 +66,25 @@ export function drawWithinDifficulty(eligible: Objective[], random: () => number
 }
 
 export function generateStages(pool: Game[], length: RunLength, random = Math.random, level: Ascension = 0): Stage[] {
-  if (pool.length === 1) {
-    const game = pool[0]!
-    return Array.from({ length }, () => generateStage(game, random, level))
-  }
   const distinct = [...new Map(pool.map(game => [game.id, game])).values()]
-  return draw(distinct, length, random).map(game => generateStage(game, random, level))
+  const selected = pool.length === 1 ? Array<Game>(length).fill(pool[0]!) : draw(distinct, length, random)
+  return selected.map((game, index) => generateStage(game, random, level, index === length - 1))
 }
 
-export function generateStage(game: Game, random = Math.random, level: Ascension = 0): Stage {
+export function generateStage(game: Game, random = Math.random, level: Ascension = 0, finalStage = false): Stage {
   const eligible = game.objectives.filter(o => o.gameId === game.id && o.category === 'primary')
   const stage: Stage = { game, modifiers: [], primary: drawObjective(eligible, level, random), secondary: [] }
   for (let i = 0; i < 2; i++) {
     stage.secondary.push(drawObjective(unusedObjectives(stage, 'secondary'), level, random, game.normalObjectiveChances))
+  }
+  const objectives = [stage.primary, ...stage.secondary]
+  if (finalStage && rules(level).finalStageHard && objectives.every(o => o.difficulty !== 'hard')) {
+    const choices = objectives.flatMap(target => replacements(stage, target.id)
+      .filter(objective => objective.difficulty === 'hard')
+      .map(objective => ({ target, objective })))
+    const { target, objective } = draw(choices, 1, random)[0]!
+    if (target.category === 'primary') stage.primary = objective
+    else stage.secondary = stage.secondary.map(current => current.id === target.id ? objective : current)
   }
   return stage
 }

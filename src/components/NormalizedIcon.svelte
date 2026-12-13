@@ -1,10 +1,15 @@
 <script lang="ts">
-  let { src, title, compact = false }: { src: string; title?: string; compact?: boolean } = $props()
-  let image: HTMLImageElement
-  let canvas: HTMLCanvasElement
+  import { objectiveAnimationTransform } from '../data/spriteBounds'
+
+  let { src, title, compact = false, animationTransform }: {
+    src: string; title?: string; compact?: boolean; animationTransform?: string
+  } = $props()
+  let canvas = $state<HTMLCanvasElement>()
   let normalized = $state(false)
+  const transform = $derived(animationTransform ?? objectiveAnimationTransform(src))
 
   function trim(image: HTMLImageElement) {
+    if (!canvas) return
     const sample = document.createElement('canvas')
     const scale = Math.min(1, 256 / Math.max(image.naturalWidth, image.naturalHeight))
     const width = sample.width = Math.max(1, Math.round(image.naturalWidth * scale))
@@ -44,9 +49,15 @@
   }
 </script>
 
-<span class="icon" class:compact {title}>
-  <img bind:this={image} {src} alt="" hidden={normalized} onload={() => trim(image)} />
-  <canvas bind:this={canvas} hidden={!normalized}></canvas>
+<span class="icon" class:compact class:animated={!!transform} {title}>
+  {#if transform}
+    <img {src} alt="" style:transform />
+  {:else}
+    <img {src} alt="" hidden={normalized} onload={event => {
+      if (event.currentTarget instanceof HTMLImageElement) trim(event.currentTarget)
+    }} />
+    <canvas bind:this={canvas} hidden={!normalized}></canvas>
+  {/if}
 </span>
 
 <style>
@@ -60,4 +71,6 @@
   }
   img, canvas { width:100%; height:100%; object-fit:contain; min-width:0; min-height:0 }
   .compact img,.compact canvas { width:90%; height:90% }
+  .animated { overflow:hidden }
+  .animated img { image-rendering:pixelated }
 </style>

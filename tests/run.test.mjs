@@ -22,14 +22,14 @@ test('a missed secondary allows a retry and the lower score replaces the first',
   const first = mark(start(), true, true, false)
   assert.equal(review(first).score, 150)
   const next = retry(first)
-  assert.equal(next.retries, 1)
+  assert.equal(next.retries, 0)
   assert.deepEqual(review(next).objectives, review(first).objectives)
   assert.deepEqual(next.attempt.marks, {})
   assert.equal(finalize(next), next)
   const done = finalize(mark(next, false, false, true))
   assert.equal(done.results[0].score, 0)
   assert.equal(done.results[0].attempts, 2)
-  assert.equal(done.retries, 1)
+  assert.equal(done.retries, 0)
   assert.equal(finalize(done), done)
 })
 
@@ -58,13 +58,13 @@ test('partial and perfect reports cannot retry, leftover tokens score once', () 
     advance(run)
   }
   assert.equal(finalize(run), run)
-  assert.deepEqual(totals(run), { stages: 600, bonus: 20, total: 620 })
+  assert.deepEqual(totals(run), { stages: 600, bonus: 10, total: 610 })
 })
 
 test('exhausting shared retries never ends the run', () => {
   let run = start()
   for (let i=0; i<2; i++) {
-    run = retry(mark(run, false, true, true))
+    if (i === 0) run = retry(mark(run, false, true, true))
     run = finalize(mark(run, false, false, false))
     advance(run)
   }

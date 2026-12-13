@@ -1,12 +1,15 @@
 import type { Modifier, Stage } from '../types/run'
 import { compatible } from './compatibility.ts'
+import { adjustPrimaryDescription, primaryAdjustmentFits } from './primaryAdjustments.ts'
 
 type Kind = Modifier['kind']
 
 export function remaining(stage: Stage, kind: Kind, replacing?: Modifier) {
-  const definitions = stage.game.modifiers?.[kind] ?? stage.game.sampleModifiers[kind].map(name => ({ name, id: undefined, iconId: undefined }))
+  const definitions = stage.game.modifiers?.[kind] ?? stage.game.sampleModifiers[kind].map(name => ({ name, id: undefined, iconId: undefined, effect: undefined }))
   const modifiers = stage.modifiers.filter(m => m !== replacing)
+  const description = modifiers.reduce((current, { effect }) => adjustPrimaryDescription(current, effect), stage.primary.description)
   const eligible = definitions.filter(definition => !stage.game.retiredModifierIds?.includes(definition.id ?? '') &&
+    primaryAdjustmentFits(description, definition.effect) &&
     compatible({ ...stage, modifiers: [...modifiers, { ...definition, kind, points: 0 }] }))
   const distinct = eligible.filter(definition => !stage.modifiers.some(m => m.name === definition.name))
   if (distinct.length) return distinct

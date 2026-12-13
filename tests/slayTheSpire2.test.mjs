@@ -12,7 +12,7 @@ const objective = iconId => slayTheSpire2.objectives.find(o => o.iconId === icon
 test('Slay the Spire 2 rolls all six characters at A1, A5 and A8', () => {
   const variants = primaryVariants(slayTheSpire2)
   assert.deepEqual(variants, ['The Ironclad', 'The Silent', 'The Regent', 'The Necrobinder', 'The Defect', 'The Fool'])
-  for (const [roll, ascension] of [[0, 1], [0.25, 5], [0.75, 8]]) {
+  for (const [roll, ascension] of [[0, 1], [0.30, 5], [0.80, 8]]) {
     for (const [index, name] of variants.entries()) {
       const rolls = [roll, (index + 0.5) / variants.length]
       const { primary } = generateStage(slayTheSpire2, () => rolls.shift() ?? 0)
@@ -41,7 +41,7 @@ test('Slay the Spire 2 excludes conflicting objectives and Act 1 curse in both d
 })
 
 test('Slay the Spire 2 stacks Ascension modifiers with character choice and transmutation', () => {
-  const stages = Array.from({ length: 3 }, () => generateStage(slayTheSpire2, () => 0.75))
+  const stages = Array.from({ length: 3 }, () => generateStage(slayTheSpire2, () => 0.8))
   const [stage] = stages
   const run = startRun(stages)
   assert.ok(addModifier(stage, 'blessing', () => 0))

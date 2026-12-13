@@ -62,7 +62,7 @@ export interface Game {
   color: string
   normalObjectiveChances?: NormalObjectiveChances
   primaryArtwork?: Record<string, string>
-  primaryVariantLabel?: 'character' | 'starting deck'
+  primaryVariantLabel?: 'character' | 'starting deck' | 'class'
   objectives: Objective[]
 }
 

@@ -37,9 +37,9 @@ Curses:
     c5 — Spend as much money as possible in every shop before reaching Ante 3.
     c6 — Skip at least 1 Blind during each Ante.
 Blessings:
-    b1 — Reduce the primary objective’s Ante requirement by 1 Ante.
+    b1 — Decrease the primary objective’s Ante requirement by 1 Ante.
     b2 — Choose any starting deck.
-    b3 — Reduce the primary objective’s Stake requirement by 1 level.
+    b3 — Decrease the primary objective’s Stake requirement by 1 level.
     b4 — Receive 1 optional free restart immediately after completing or skipping the first Blind.
 Notes and Compatibility Rules:
     The suit removal secondary objective cannot be generated when Checkered Deck is assigned.

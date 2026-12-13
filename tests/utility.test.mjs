@@ -82,7 +82,7 @@ test('tickets spend first and never increase the end bonus', () => {
   run.attempt.marks[run.stages[0].primary.id] = false
   run = retry(run)
   assert.equal(run.ticketRetries, 1)
-  assert.equal(run.retries, 2)
+  assert.equal(run.retries, 1)
   for (let i = 0; i < 3; i++) {
     markAll(run)
     run = finalize(run)
@@ -92,7 +92,7 @@ test('tickets spend first and never increase the end bonus', () => {
       leaveShop(run)
     }
   }
-  assert.deepEqual(totals(run), { stages: 600, bonus: 20, total: 620 })
+  assert.deepEqual(totals(run), { stages: 600, bonus: 10, total: 610 })
 })
 
 test('a ticket restores retry eligibility after all starting retries are spent', () => {

@@ -33,12 +33,16 @@ test('each game and reserve use exact tier boundaries for both categories', () =
       for (let i = 0; i < 100; i++) {
         const { primary, secondary } = generateStage(game, () => i / 100, level)
         counts[primary.difficulty]++
+        if (level >= 3) {
+          const final = generateStage(game, () => i / 100, level, true)
+          assert.ok([final.primary, ...final.secondary].some(o => o.difficulty === 'hard'))
+        }
         assert.ok(secondary.every(o => o.difficulty === primary.difficulty))
         assert.equal(new Set(secondary.map(o => o.family ?? o.id)).size, 2)
       }
-      assert.deepEqual(counts, level === 0 ? { easy: 25, normal: 50, hard: 25 } :
-        level < 4 ? { easy: 20, normal: 60, hard: 20 } :
-        { easy: 10, normal: 50, hard: 40 })
+      assert.deepEqual(counts, level < 2 ? { easy: 30, normal: 50, hard: 20 } :
+        level < 4 ? { easy: 15, normal: 65, hard: 20 } :
+        { easy: 15, normal: 45, hard: 40 })
     }
   }
 })
@@ -47,11 +51,13 @@ test('all lengths and levels apply cumulative restrictions and one final multipl
   for (const level of levels) {
     for (const length of [3, 4, 5]) {
       let run = start(level, length)
-      const tokens = (length === 5 ? 3 : 2) - Number(level > 0)
+      const tokens = length === 3 ? 1 : 2
       assert.equal(run.retries, tokens)
-      assert.equal(capacity(run.wallet), level >= 3 ? 2 : 3)
+      assert.equal(capacity(run.wallet), 3)
       for (let i = 0; i < length; i++) {
-        assert.equal(review(run).stage.modifiers.length, Number(level === 5))
+        const { stage, objectives } = review(run)
+        assert.equal(stage.modifiers.length, 0)
+        assert.equal(objectives.some(o => o.difficulty === 'hard'), level >= 3 && i === length - 1)
         run = finalize(mark(run, true))
         if (i + 1 === length) break
         assert.equal(totals(run).total, totals(run).stages)
@@ -63,8 +69,8 @@ test('all lengths and levels apply cumulative restrictions and one final multipl
         collect(run)
         leaveShop(run)
       }
-      const raw = length * (level === 5 ? 250 : 200) + tokens * 10
-      assert.equal(totals(run).total, Math.round(raw * [100, 110, 120, 135, 150, 200][level] / 100))
+      const raw = totals(run).stages + tokens * 10
+      assert.equal(totals(run).total, Math.round(raw * [100, 110, 120, 130, 150, 200][level] / 100))
     }
   }
 })
@@ -72,7 +78,7 @@ test('all lengths and levels apply cumulative restrictions and one final multipl
 test('blessing chance halves before Feather and Clover overrides it', () => {
   for (const [feather, chance] of [[false, 0.1], [true, 0.25]]) {
     for (const roll of [chance - 0.001, chance, 0.99]) {
-      let run = start(2)
+      let run = start(1)
       if (feather) acquire(run, item('Angel’s Feather'))
       if (roll === 0.99) spend(run, 'Lucky Clover')
       run = finalize(mark(run, false))
@@ -83,14 +89,14 @@ test('blessing chance halves before Feather and Clover overrides it', () => {
   }
 })
 
-test('Backpack expands two slots to three and shop respects the new limit', () => {
+test('Backpack expands three slots to four and shop respects the new limit', () => {
   const run = start(3)
   const offer = { item: item('Dice'), sold: false }
   run.wallet.gold = 200
-  run.wallet.inventory.push(item('Holy Water'), item('Dice'))
+  run.wallet.inventory.push(item('Holy Water'), item('Dice'), item('Primary Scroll'))
   assert.equal(unavailable(run.wallet, offer), 'Inventory full')
   acquire(run, item('Backpack'))
-  assert.equal(capacity(run.wallet), 3)
+  assert.equal(capacity(run.wallet), 4)
   assert.equal(unavailable(run.wallet, offer), '')
   run.wallet.inventory.push(item('Holy Water'))
   assert.equal(unavailable(run.wallet, offer), 'Inventory full')
@@ -115,22 +121,38 @@ test('Ascension 4 weights cover scrolls, Compass, Bow and bounty with two-step t
   assert.ok(goals.every(o => o.difficulty === 'hard'))
 })
 
-test('Ascension 5 allows removal or conversion, respects retry and stacks with chest curses', () => {
-  for (const name of ['Holy Water', 'Holy Chalice']) {
-    let run = start(5)
-    spend(run, name, run.stages[0].modifiers[0].name)
-    run = retry(mark(run, false))
-    spend(run, 'Broken Compass')
-    assert.equal(run.stages[0].modifiers.length, Number(name === 'Holy Chalice'))
-    assert.ok(run.stages[0].modifiers.every(m => m.kind === 'blessing'))
-    run = finalize(mark(run, false))
-    acquire(run, item('Black Heart'))
-    const rolls = [0, 0.99, 0.9, 0.9, 0]
-    openChest(run, () => rolls.shift() ?? 0)
+test('final-stage Compass regenerates the guaranteed Hard objective', () => {
+  let run = start(3)
+  while (run.results.length < run.length - 1) {
+    run = finalize(mark(run, true))
+    openChest(run, () => 0.99)
     collect(run)
     leaveShop(run)
-    leaveShop(run)
-    assert.equal(run.wallet.gold, 200)
-    assert.equal(new Set(run.stages[1].modifiers.map(m => m.name)).size, 2)
+  }
+  spend(run, 'Broken Compass')
+  assert.ok(review(run).objectives.some(o => o.difficulty === 'hard'))
+})
+
+test('Ascension 5 adds 25 points per finalized failure to one chest', () => {
+  for (const [failedTargets, horn, chance] of [
+    [[], false, 0.2], [[0], false, 0.45], [[1], false, 0.45],
+    [[0, 1], true, 0.85], [[0, 1, 2], true, 1],
+  ]) {
+    for (const roll of [chance - 0.001, Math.min(chance, 0.999)]) {
+      let run = retry(mark(start(5), false))
+      if (horn) acquire(run, item('Devil’s Horn'))
+      const objectives = review(mark(run, true)).objectives
+      for (const index of failedTargets) run.attempt.marks[objectives[index].id] = false
+      run = finalize(run)
+      const rolls = [0, 0.99, 0.9, 0.9, roll]
+      openChest(run, () => rolls.shift() ?? 0)
+      assert.equal(run.stages[1].modifiers.some(m => m.kind === 'curse'), roll < chance)
+      collect(run)
+      leaveShop(run)
+      run = finalize(mark(run, true))
+      const nextRolls = [0, 0.99, 0.9, 0.9, 0.4]
+      openChest(run, () => nextRolls.shift() ?? 0)
+      assert.equal(run.stages[2].modifiers.length, 0)
+    }
   }
 })

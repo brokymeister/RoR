@@ -3,6 +3,7 @@
   import { points } from '../engine/run'
   import type { Wallet } from '../engine/shop'
   import NormalizedIcon from './NormalizedIcon.svelte'
+  import { tinyRoguesSpriteTransform } from '../data/spriteBounds'
   let { wallet, objective, primaryArtwork, secondaryIcon, mark = $bindable() }: {
     wallet: Wallet
     objective: Objective
@@ -12,12 +13,15 @@
   } = $props()
   const stretch = $derived(objective.category === 'secondary' && objective.kind === 'stretch' ? objective : undefined)
   const timed = $derived(objective.category === 'secondary' && objective.kind === 'timed')
+  const variantArtwork = $derived(objective.category === 'primary' && objective.variant
+    ? primaryArtwork?.[objective.variant] : undefined)
+  const animatedSprite = $derived(variantArtwork?.endsWith('.gif') ? variantArtwork : undefined)
   const artwork = $derived(objective.category === 'primary' && primaryArtwork
-    ? Object.entries(primaryArtwork).filter(([label]) => objective.description.includes(label)) : [])
+    ? Object.entries(primaryArtwork).filter(([label, src]) => !src.endsWith('.gif') && objective.description.includes(label)) : [])
 </script>
 
 <article class:passed={mark === true || typeof mark === 'number'} class:failed={mark === false}>
-  <div class="objective-body" class:with-artwork={artwork.length > 0 || !!secondaryIcon}>
+  <div class="objective-body" class:with-artwork={artwork.length > 0 || !!animatedSprite || !!secondaryIcon}>
     <small>{objective.category} · {objective.difficulty}{timed ? ' · Timed' : ''}{stretch ? ' · stretch' : ' · ' + points(objective, wallet) + ' pts'}{objective.boost ? ' · ' + objective.boost : ''}{objective.blessing ? ' · Blessing applied' : ''}{objective.curse ? ' · Curse applied' : ''}</small>
     <div class="objective-description">{objective.description}</div>
     <div class="objective-controls" role="group" aria-label={objective.description}>
@@ -32,8 +36,11 @@
       {/if}
       <button aria-pressed={mark === false} onclick={() => mark = false}>✕ Failed</button>
     </div>
-    {#if artwork.length || secondaryIcon}
+    {#if artwork.length || animatedSprite || secondaryIcon}
       <span class="objective-artwork" aria-hidden="true">
+        {#if animatedSprite && objective.variant}
+          <NormalizedIcon src={animatedSprite} title={objective.variant} animationTransform={tinyRoguesSpriteTransform(objective.variant)} />
+        {/if}
         {#each artwork as [label, src], i (src)}
           {#if artwork.length > 1 && i === 0}
             <img class="stake-icon" {src} alt="" title={label} />

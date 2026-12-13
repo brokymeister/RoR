@@ -41,13 +41,13 @@ export function modifierMenu(run: Run, item: string): Menu | undefined {
     case 'Holy Water':
     case 'Holy Chalice': {
       const convert = item === 'Holy Chalice'
-      if (convert && !remaining(stage, 'blessing').length)
-        return { actions: [], reason: 'No new blessings available' }
+      const curses = modifierTargets(stage).filter(({ modifier }) => modifier.kind === 'curse')
       return {
-        actions: modifierTargets(stage).filter(({ modifier }) => modifier.kind === 'curse').map(({ modifier, target, label }) => ({
+        actions: curses.filter(({ modifier }) => !convert || remaining(stage, 'blessing', modifier).length)
+          .map(({ modifier, target, label }) => ({
           target, label: (convert ? 'Convert' : 'Remove') + ' · ' + label + ' (lose ' + curseValue(run.wallet, modifier) + ' potential pts)'
         })),
-        reason: 'No active curses'
+        reason: convert && curses.length ? 'No new blessings available' : 'No active curses'
       }
     }
   }
@@ -74,7 +74,7 @@ export function applyModifierItem(run: Run, item: string, target: string, random
   const before = presentedPrimary(stage).description
   // Draw before removing the target so a reroll cannot return the same modifier.
   if (item === 'Unstable Scroll' && !addModifier(stage, old.kind, random, old.points, true, old)) return false
-  if (item === 'Holy Chalice' && !addModifier(stage, 'blessing', random)) return false
+  if (item === 'Holy Chalice' && !addModifier(stage, 'blessing', random, 0, false, old)) return false
   stage.modifiers.splice(index, 1)
   if (before !== presentedPrimary(stage).description) delete run.attempt.marks[stage.primary.id]
   return true

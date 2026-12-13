@@ -24,7 +24,7 @@ The goal is to create a roguelike of roguelikes: performance in earlier games pr
 6. Play the game externally and record objective results.
 7. Optionally spend a retry token to replay the game.
 8. Finalize the stage and calculate its score.
-9. After each non-final stage, open the mandatory reward chest, then visit a shop if scheduled.
+9. After each non-final stage, open the mandatory reward chest, then visit a shop.
 10. Proceed to the next stage, or calculate final score and save the run to the personal leaderboard.
 
 The selectable game pool includes Balatro, Slay the Spire 2, Tiny Rogues, Guildrun, Risk of Rain 2, and 9Kings. Minecraft, Stardew Valley, CloverPit, Luck be a Landlord, Dungeons & Degenerate Gamblers (D&DG), Bingle Bingle, Muck, Super Auto Pets, Terraria, and Slay the Spire are selectable with shared placeholder objectives and modifiers.
@@ -34,6 +34,7 @@ Selecting exactly one game fills all stages with that game and rolls objectives 
 ## 3. Games and objectives
 
 Game branding is loaded from `public/assets/games/<game-folder>/`. Name the game card images `logo` and `icon`, and the revealed stage image `background`, with a supported image extension such as `.webp`, `.png`, or `.jpeg`.
+For multiple stage backgrounds, use numbered names such as `background1.jpg` and `background2.webp`. Each game cycles through its numbered backgrounds in ascending order as it appears in a run.
 Use the game ID as the folder name. Slay the Spire 2 uses `slaythespire2` for its `sts2` ID. Browser URLs start with `/assets/games/<game-folder>/`.
 
 Put objective, blessing, and curse icons in the game’s `objectives` folder. The filename before the extension must match the icon ID. Use an image format the browser can display.
@@ -54,7 +55,7 @@ Optional objectives that award additional score only when the primary objective 
 | Stretch | Multiple milestones with progressively higher score rewards. |
 | Timed | Complete a goal within a specified time limit. |
 
-The [Balatro catalog](game-design/BALATRO.md) and [Slay the Spire 2 catalog](game-design/SLAYTHESPIRE2.md) list the implemented objectives and modifiers. Other games use sample content.
+The [Balatro catalog](game-design/BALATRO.md), [Slay the Spire 2 catalog](game-design/SLAYTHESPIRE2.md), and [Tiny Rogues catalog](game-design/TINYROGUES.md) list the implemented objectives and modifiers. Other games use sample content.
 
 Objective definitions should support IDs, descriptions, game ID, category, difficulty, milestone thresholds or time limits where applicable, and compatibility/prerequisite information. Avoid generating impossible combinations, objectives requiring unavailable DLC, or goals that cannot be completed within the selected stage.
 
@@ -64,20 +65,21 @@ Blessings and curses are **game-specific gameplay modifiers**, not global passiv
 
 For example, a Risk of Rain 2 blessing might enable Artifact of Command, while a curse might enable Artifact of Fragility. These are illustrative content ideas and must be checked for compatibility with objectives and game availability.
 
-Curses award 50 points each if the primary objective is completed. Consumables and relics can modify curse rewards and the probability of obtaining blessings or curses. Ascension 5 curses can be rerolled, removed with Holy Water or converted with Holy Chalice like any other curse.
+Curses award 50 points each if the primary objective is completed. Consumables and relics can modify curse rewards and the probability of obtaining blessings or curses.
+
+An adjustment can roll only if it changes the primary requirement after the modifiers that will remain active. A primary objective replacement must also keep its active requirement adjustments applicable.
 
 ## 5. Retry tokens
 
 - A set number of retry tokens is shared across the entire run.
 - Each game has an initial attempt that does not cost a token.
-- Start with 2, 2, or 3 tokens for runs of 3, 4, or 5 games respectively, before ascension adjustments.
+- Start with one retry token for a three-game run and two for a four- or five-game run.
 - A retry costs one token and requires at least one failed objective in the latest attempt. A failed secondary qualifies even when the primary succeeded. A perfect attempt cannot be retried.
 - Spending the token discards the previous result. Only the latest attempt counts, even if it scores lower. Never combine objectives across attempts. Keep the same objectives and start with all results unmarked.
 - Finalized stages cannot be revisited.
 - Running out of retry tokens does not end the run.
 - Unused score-eligible tokens award 10 points each at the end of the run, before any applicable bonuses.
 - Retry Tickets grant extra tokens that do not contribute to the unused-token score bonus.
-- Ascension 1 and above reduce the starting token count by one.
 
 Suggested implementation rules, pending confirmation: preserve modifiers during retries, award stage rewards only once when finalized, and spend purchased non-scoring tokens first.
 
@@ -99,7 +101,7 @@ Blessing and curse rolls are independent. At base rates, a chest gives both 4% o
 
 ## 7. Consumables
 
-Consumables are single-use items. Default inventory capacity is three slots, subject to ascensions and relics.
+Consumables are single-use items. Default inventory capacity is three slots, with an extra slot from Backpack.
 
 | Item | Price | Effect |
 |---|---:|---|
@@ -174,7 +176,7 @@ Relics are permanent passive items for the duration of the current run. They are
 - Relics activate immediately upon acquisition, without retroactive changes to finalized scores.
 - Angel’s Feather and Devil’s Horn add 15 percentage points, not a relative 15% increase.
 - Phoenix Feather's gifted token is score-eligible, unlike purchased tokens.
-- Backpack adds a slot even under Ascension 3 (two becomes three).
+- Backpack expands inventory capacity from three slots to four.
 - Snowball uses a deterministic objective evaluation order; consider capping its bonus at 50%.
 - Scholar’s Lens applies its bonus only once per objective/curse, regardless of repeated rerolls.
 - Black Heart should not generate additional gold for repeatedly rerolling the same curse; define removal and reacquisition interactions to avoid farming.
@@ -190,13 +192,13 @@ Relics are permanent passive items for the duration of the current run. They are
 
 ## 9. Shops and economy
 
-Each shop offers three consumables and two relics. Relics cost 200g each before discounts. Consumable prices are listed above.
+A shop follows the reward chest after every non-final stage. Run setup shows two shops for three games, three for four games, and four for five games. Each shop offers three consumables and two relics. Relics cost 200g each before discounts. Consumable prices are listed above.
 
 | Run length | Shop timing (after stage) |
 |---|---|
 | 3 games | 1 and 2 |
-| 4 games | 1 and 3 |
-| 5 games | 1, 2, and 4 |
+| 4 games | 1, 2, and 3 |
+| 5 games | 1, 2, 3, and 4 |
 
 Each run starts with 50g. Gold is spent on shop items and resets between runs. Chests and certain relics provide gold. Consider playtesting whether 200g relics are affordable early enough to be useful, particularly in three-game runs. Do not add objective gold rewards without a design decision.
 
@@ -209,25 +211,29 @@ Players choose an ascension at the start of a run. Higher levels increase diffic
 | Level | Final score multiplier | Additional modifier |
 |---:|---:|---|
 | 0 | 1× | No modifiers. |
-| 1 | 1.1× | One fewer starting retry token. |
-| 2 | 1.2× | Halve the blessing probability from chests (20% to 10% before other modifiers). |
-| 3 | 1.35× | One fewer item slot (two before relic effects). |
-| 4 | 1.5× | Objective weights change to 10% Easy, 50% Normal and 40% Hard. |
-| 5 | 2× | Guaranteed curse on every stage. |
+| 1 | 1.1× | Blessings are less common. |
+| 2 | 1.2× | Easy objectives are less common. |
+| 3 | 1.3× | The final stage contains a guaranteed hard objective. |
+| 4 | 1.5× | Harder objectives are more common. |
+| 5 | 2× | Failed objectives increase the chance of a curse. |
 
-Use the selected level's final multiplier once, not the product of all earlier multipliers.
+Apply the selected level's final multiplier once. At Ascension 1 and above, the base blessing chance from chests drops from 20% to 10% before relic and consumable effects.
 
 Each primary and secondary objective rolls difficulty separately using the objectives eligible for that draw. When all three difficulties are available, the chances are as follows.
 
-| Objective difficulty | Ascension 0 | Ascensions 1–3 | Ascensions 4–5 |
+| Objective difficulty | Ascensions 0–1 | Ascensions 2–3 | Ascensions 4–5 |
 | --- | ---: | ---: | ---: |
-| Easy | 25% | 20% | 10% |
-| Normal | 50% | 60% | 50% |
-| Hard | 25% | 20% | 40% |
+| Easy | 30% | 15% | 15% |
+| Normal | 50% | 65% | 45% |
+| Hard | 20% | 20% | 40% |
 
-If a difficulty has no eligible objectives, divide each remaining tier's weight by the sum of the remaining weights. For example, if only Normal and Hard are eligible at Ascension 4, Hard has a 44.4% chance (40 ÷ 90).
+If a difficulty has no eligible objectives, divide each remaining tier's weight by the sum of the remaining weights. For example, if only Normal and Hard are eligible at Ascension 4, Hard has a 47.1% chance (40 ÷ 85).
 
-The prototype uses the same weights for random replacements and extra objectives. It draws a tier first, then an eligible objective, excluding other variants of active tasks. Wildcard draws its shortlist from the selected objective's current difficulty. Ascension 5 adds a removable curse on entering each new stage, independently of chest rolls. Retries preserve removals and conversions.
+At Ascension 3 and above, if the final stage rolls no Hard objective, replace one primary or secondary objective with a compatible Hard objective. This guarantee also applies when Broken Compass regenerates the final stage. Individual objective items can change the resulting objectives afterward.
+
+Random replacements and extra objectives use the same difficulty weights. They draw a tier first, then an eligible objective, excluding other variants of active tasks. Wildcard draws its shortlist from the selected objective's current difficulty.
+
+At Ascension 5, each failed primary or secondary objective in the finalized attempt adds 25 percentage points to that stage's reward chest curse chance. The bonus applies only to that chest, stacks with Devil’s Horn, and caps the total chance at 100%. For example, two failures raise the base 20% chance to 70% before relic effects. The final stage has no reward chest.
 
 ## 11. Scoring
 
@@ -321,7 +327,7 @@ Use a central run state and explicit phases to prevent opening chests twice, sco
 1. Define TypeScript types and a small sample content pool for three games.
 2. Create the main menu, reusable cards and basic run setup.
 3. Implement a complete three-game run with objective tracking, retries, scoring and results.
-4. Add chests, gold, scheduled shops and consumable effects.
+4. Add chests, gold, shops and consumable effects.
 5. Add starting relic selection, relic acquisition and passive effects.
 6. Add all ascensions and supported run lengths.
 7. Add autosaving, run history and personal leaderboard.

@@ -18,9 +18,12 @@ export function openChest(run: Run, random = Math.random) {
   const gift = acquire(run, relic, random)
   const overflow = !!consumable && wallet.inventory.length >= capacity(wallet)
   const next = run.stages[run.results.length]!
-  const chance = rules(run.ascension).blessingPercent + (owns(wallet, 'Angel’s Feather') ? 15 : 0)
+  const settings = rules(run.ascension)
+  const chance = settings.blessingPercent + (owns(wallet, 'Angel’s Feather') ? 15 : 0)
   const blessing = blessingRoll < chance / 100 || run.guaranteedBlessing
-  const curse = curseRoll < (owns(wallet, 'Devil’s Horn') ? 0.35 : 0.2)
+  const failures = run.results.at(-1)?.outcomes.filter(outcome => !outcome.passed).length ?? 0
+  const curseChance = 20 + (owns(wallet, 'Devil’s Horn') ? 15 : 0) + failures * settings.cursePercentPerFailure
+  const curse = curseRoll < Math.min(curseChance, 100) / 100
   if (blessing) addModifier(next, 'blessing', random)
   if (curse && addModifier(next, 'curse', random)) curseAcquired(run)
   run.guaranteedBlessing = false
@@ -40,9 +43,9 @@ export function collect(run: Run, replace?: number, random = Math.random) {
   }
   if (hasShop(run.length, run.results.length)) {
     run.phase = { kind: 'shop', stock: stockShop(items, run.wallet.relics, random) }
-  } else enterStage(run, random)
+  } else enterStage(run)
 }
 
-export function leaveShop(run: Run, random = Math.random) {
-  if (!run.pendingGift && run.phase.kind === 'shop') enterStage(run, random)
+export function leaveShop(run: Run) {
+  if (!run.pendingGift && run.phase.kind === 'shop') enterStage(run)
 }
