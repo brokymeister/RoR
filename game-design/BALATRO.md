@@ -1,0 +1,58 @@
+Balatro
+Deck Types: Red, Blue, Yellow, Green, Black, Magic, Nebula, Ghost, Abandoned, Checkered, Zodiac, Painted, Anaglyph, Plasma, Erratic
+Primary Objectives:
+Easy: Beat Ante 8 on White Stake using the [Deck].
+Normal: Beat Ante 8 on Black Stake using the [Deck].
+Hard: Beat Ante 8 on Orange Stake using the [Deck].
+Secondary Objectives:
+Easy:
+e1 — Purchase at least 5 Vouchers.
+e2 — Defeat a Boss Blind using only 1 hand.
+e3 — Play at least 7 different poker hand types.
+e4 — Have at least 1 Steel Card, 1 Gold Card, and 1 Glass Card in your deck simultaneously.
+Normal:
+n1 — Fully consume a food Joker.
+n2 — Reach level 5 with at least 2 different poker hand types.
+n3 — Finish the run with at least 3 Jokers that have an Edition.
+n4 — Play a Straight Flush at least once.
+n5 — Score at least 1,000,000 Chips in a single hand.
+Hard:
+h1 — Play a secret poker hand at least once. (Five of a Kind, Flush Five, or Flush House)
+h2 — Never acquire a Joker with "Joker" in its name.
+h3 — Completely remove at least 1 suit present in your starting deck.
+h4 — Destroy at least 3 glass cards through scoring.
+h5 — Play no more than 2 different poker hand types throughout the run.
+Stretch:
+s1 — Hold at least ($50, $75, $100, $125) at any point during the run.
+s2 — Finish the run with at least (8, 12, 16, 20) enhanced cards in your deck.
+s3 — Finish the run with at least (6, 10, 14, 18) additional cards compared to your starting deck size.
+Timed:
+t1 — Finish the run within 30 minutes.
+Curses:
+c1 — Increase the primary objective’s Stake requirement by 1 level.
+c2 — Purchase the first affordable Joker you encounter. You may not sell it before reaching Ante 6.
+c3 — Keep at least 1 Joker slot empty until reaching Ante 7.
+c4 — Increase the primary objective’s Ante requirement by 2 Antes.
+c5 — Spend as much money as possible in every shop before reaching Ante 3.
+c6 — Skip at least 1 Blind during each Ante.
+Blessings:
+b1 — Reduce the primary objective’s Stake requirement by 1 level.
+b2 — Choose any unlocked starting deck.
+b3 — Reduce the primary objective’s Ante requirement by 1 Ante.
+b4 — Receive 1 optional free restart immediately after completing or skipping the first Blind.
+Notes and Compatibility Rules:
+The suit removal secondary objective cannot be generated when Checkered Deck is assigned.
+The Stake reduction blessing cannot be generated when the primary objective requires White Stake.
+The objectives requiring at least 7 different poker hand types and no more than 2 different poker hand types cannot be generated together.
+Secondary objectives cannot be pursued after beating Ante 8.
+Evaluate end-of-run secondary objectives upon beating Ante 8 or upon ending the attempt earlier.
+Apply all relevant compatibility checks when rerolling objectives, blessings, or curses.
+If the player voluntarily chooses a starting deck through a blessing that makes an existing objective more difficult, allow the selection without replacing the objective.
+
+Confirmed roll and scoring rules:
+- The assigned starting deck is rolled from all 15 listed decks. The deck blessing lets the player select an unlocked deck once in RoR. The chosen deck stays locked for that stage, including through primary objective rerolls and retries.
+- Each Normal secondary roll has a 5% chance to draw a timed objective and a 10% chance to draw a stretch objective. Timed objectives are self-reported and earn standard Normal points. Stretch objectives score only the highest milestone reached, worth 20, 40, 60, or 80 base points.
+- The Ante blessing and curse stack. With both active, the primary objective requires Ante 9.
+- The Stake blessing and curse stack. With both active, the primary objective keeps its assigned Stake and shows both modifiers.
+- Apply the first-Blind restart directly in Balatro.
+

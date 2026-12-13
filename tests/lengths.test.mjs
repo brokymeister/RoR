@@ -8,6 +8,17 @@ import { createRun, finalize, review, totals } from '../src/engine/run.ts'
 import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
 
 for (const [length, retries, shops] of [[3, 2, [1, 2]], [4, 2, [1, 3]], [5, 3, [1, 2, 4]]]) {
+  test(`one selected game fills all ${length} stages with separate objective rolls`, () => {
+    const game = games.find(g => g.id === 'balatro')
+    let rolls = 0
+    const run = createRun([game], length, reserveGame, () => rolls++ < 6 ? 0 : 0.99)
+    assert.equal(run.stages.length, length)
+    assert.ok(run.stages.every(stage => stage.game === game && stage.secondary.length === 2))
+    assert.equal(new Set(run.stages.map(stage => stage.secondary)).size, length)
+    assert.equal(run.stages[0].primary.difficulty, 'easy')
+    assert.equal(run.stages[1].primary.difficulty, 'hard')
+  })
+
   test(length + ' games follow the correct chest, shop and scoring schedule', () => {
     const selected = games.slice(-length)
     let run = createRun(selected, length, reserveGame, () => 0.5)

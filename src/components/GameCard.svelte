@@ -1,9 +1,14 @@
 <script lang="ts">
   import type { Game } from '../types/run'
+  import { gameAssets } from '../data/gameAssets'
   let { game, selected, toggle }: { game: Game; selected: boolean; toggle?: () => void } = $props()
+  const assets = $derived(gameAssets(game.id))
 </script>
 
 {#snippet face()}
+  {#if assets.icon}
+    <img class="game-icon" src={assets.icon} alt="" />
+  {:else}
   <svg viewBox="0 0 96 80" aria-hidden="true" fill="currentColor">
     <path d="M9 21h3v-4h2v4h4v2h-4v4h-2v-4H9zM79 50h4v-5h2v5h4v2h-4v5h-2v-5h-4zM68 8h3v3h-3zM16 60h3v3h-3z"/>
     {#if game.emblem === 'cards'}
@@ -41,7 +46,12 @@
       <path fill="#fff1ff" d="M15 33 31 14H48L34 33ZM62 33 65 14 81 33Z"/>
     {/if}
   </svg>
-  <strong>{game.name}</strong>
+  {/if}
+  {#if assets.logo}
+    <img class="game-logo" src={assets.logo} alt={game.name} />
+  {:else}
+    <strong>{game.name}</strong>
+  {/if}
 {/snippet}
 
 {#if toggle}
@@ -50,12 +60,17 @@
     {@render face()}
   </button>
 {:else}
-  <div class="card" style:--accent={game.color}>{@render face()}</div>
+  <div class="card stage-card" style:--accent={game.color}>{@render face()}</div>
 {/if}
 
 <style>
   .card { align-content:center; position:relative; display:grid; place-items:center; gap:14px; padding:34px 6px 24px; color:var(--accent); border:1px solid var(--accent); border-radius:12px; background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 73%),#191829; box-shadow:inset 0 -5px #100f20; }
   svg { width:130px; filter:drop-shadow(0 6px 0 #100f2080) }
+  .game-icon { width:104px; height:80px; object-fit:contain; filter:drop-shadow(0 6px 0 #100f2080) }
+  .game-logo { display:block; width:min(156px,100%); height:36px; object-fit:contain }
+  .stage-card { --brand-scale:1.8 }
+  .stage-card .game-icon { width:min(calc(104px * var(--brand-scale)), 90%); height:calc(80px * var(--brand-scale)) }
+  .stage-card .game-logo { width:min(calc(156px * var(--brand-scale)), 90%); height:calc(36px * var(--brand-scale)) }
   strong { color:#fff7e5; font-size:19px }
   span { position:absolute; right:12px; top:12px; width:21px; height:21px; border:1px solid var(--accent); border-radius:5px; background:var(--accent); color:#141422; font-weight:bold }
   button.card:enabled:hover { box-shadow:0 5px 26px color-mix(in srgb,var(--accent) 18%,transparent), inset 0 -5px #100f20 }
@@ -63,4 +78,5 @@
   [aria-pressed=false] span { background:none }
   @media(min-width:651px){ button.card { padding:15px 6px; gap:6px } button svg { width:102px } }
   @media(max-width:650px){ button.card { grid-template-columns:68px auto; justify-content:start; padding:8px 42px 8px 8px; gap:6px } button svg { width:74px } strong { font-size:16px } }
+  @media(max-width:650px){ button .game-icon { width:64px; height:54px } button .game-logo { max-width:124px } }
 </style>

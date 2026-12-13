@@ -17,7 +17,11 @@
         <p>Primary failed. Completed secondaries earned no points.</p>
       {/if}
       {#each result.outcomes as outcome}
-        <p>{outcome.passed ? '✓' : '✕'} <span class="recap-label">{outcome.objective.difficulty}</span> · {outcome.objective.description} {outcome.objective.boost ?? ''} (+{outcome.earned})</p>
+        <p>{outcome.passed ? '✓' : '✕'} <span class="recap-label">{outcome.objective.difficulty}</span> · {outcome.objective.description} {outcome.objective.boost ?? ''}
+          {#if outcome.milestone !== undefined && outcome.objective.category === 'secondary' && outcome.objective.kind === 'stretch'}
+            · Milestone {outcome.objective.thresholds[outcome.milestone - 1]}
+          {/if}
+          (+{outcome.earned})</p>
       {/each}
       {#each run.usedItems.filter(use => use.stage === i + 1) as use}
         <p>Attempt {use.attempt} · Used {use.name}</p>

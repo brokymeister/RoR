@@ -1,5 +1,5 @@
 <script lang="ts">
-  let { bright, tint }: { bright: boolean; tint?: string } = $props()
+  let { bright, tint, background }: { bright: boolean; tint?: string; background?: string } = $props()
   // Fixed scenery keeps the sky stable across navigation and independent of game rolls.
   const stars = Array.from({ length: 105 }, (_, i) => ({
     x: (i * 179 + 23) % 480, y: (i * i * 13 + 29 * i + 7) % 142
@@ -7,6 +7,9 @@
 </script>
 
 <div class:bright style:--tint={tint ?? '#8360be'} aria-hidden="true">
+  {#if background}
+    <img src={background} alt="" />
+  {:else}
   <svg viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
     <defs>
       <linearGradient id="sky" x2="0" y2="1">
@@ -66,11 +69,13 @@
     {/each}
     <path fill="#0c0e21" d="M0 195h137v9h85v9h57v12h26v16h-27v15h-35v14H0ZM480 194h-44v16h-36v16h-13v10h28v17h34v17h31Z"/>
   </svg>
+  {/if}
 </div>
 
 <style>
   div { position:fixed; inset:0; pointer-events:none; z-index:-1; background:#0c0d1b }
   svg { width:100%; height:100%; opacity:.16; transition:opacity .45s }
+  img { display:block; width:100%; height:100%; object-fit:cover; opacity:.24 }
   div::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 75% 0%,color-mix(in srgb,var(--tint) 22%,transparent),transparent 65%),linear-gradient(#0c0d1b33,#0c0d1bcc) }
   .bright svg { opacity:1 }
   .bright::after { background:linear-gradient(90deg,#090c20ed 0%,#11142aba 34%,transparent 67%) }

@@ -1,3 +1,4 @@
+import { balatro } from './balatro.ts'
 import type { Game, Objective } from '../types/run'
 
 // Placeholder tiers share a family so a stage cannot draw two versions of one goal.
@@ -38,17 +39,7 @@ export const reserveGame = sample('reserve', 'Placeholder Arena', 'gem', '#ffd27
   })
 
 export const games = [
-  sample('balatro', 'Balatro', 'cards', '#ff907a',
-    {
-      blessing: ["Lucky Shuffle", "Lucky Draw", "Foil Fortune", "Free Shuffle", "Joker Favor"],
-      curse: ["No shop rerolls during Ante 1.", "Skip the first booster pack.", "Do not sell Jokers during Ante 1.", "No discards on the first blind.", "Skip the first voucher."]
-    }, 'Clear Ante 6.', 'Clear Ante 3.', 'Clear Ante 7.',
-    'Win without skipping a blind.', 'Clear Ante 7 without skipping a blind.', {
-    jokers: ['Hold five Jokers at once.', 'Hold three Jokers at once.', 'Hold five Jokers by Ante 3.'],
-    savings: ['Hold at least $25 at once.', 'Hold at least $15 at once.', 'Hold at least $50 at once.'],
-    flush: ['Play a Flush in two different rounds.', 'Play a Flush.', 'Play a Flush in five different rounds.'],
-    shop: ['Buy a voucher.', 'Buy a card from the shop.', 'Buy three vouchers.']
-  }),
+  balatro,
   sample('sts2', 'Slay the Spire 2', 'spire', '#78e4d7',
     {
       blessing: ["Second Wind", "Iron Will", "Restful Fire", "Potion Cache", "Card Trick"],

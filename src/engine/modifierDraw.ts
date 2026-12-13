@@ -1,17 +1,22 @@
 import type { Modifier, Stage } from '../types/run'
+import { compatible } from './compatibility.ts'
 
 type Kind = Modifier['kind']
 
-export function remaining(stage: Stage, kind: Kind) {
-  return stage.game.sampleModifiers[kind].filter(name => !stage.modifiers.some(m => m.name === name))
+export function remaining(stage: Stage, kind: Kind, replacing?: Modifier) {
+  const definitions = stage.game.modifiers?.[kind] ?? stage.game.sampleModifiers[kind].map(name => ({ name, id: undefined }))
+  const modifiers = stage.modifiers.filter(m => m !== replacing)
+  return definitions.filter(definition => !stage.game.retiredModifierIds?.includes(definition.id ?? '') &&
+    !stage.modifiers.some(m => m.name === definition.name) &&
+    compatible({ ...stage, modifiers: [...modifiers, { ...definition, kind, points: 0 }] }))
 }
 
 export function addModifier(stage: Stage, kind: Kind, random = Math.random,
-  points = kind === 'curse' ? 50 : 0, rerolled = false) {
-  const pool = remaining(stage, kind)
+  points = kind === 'curse' ? 50 : 0, rerolled = false, replacing?: Modifier) {
+  const pool = remaining(stage, kind, replacing)
   if (!pool.length) return false
-  const name = pool[Math.floor(random() * pool.length)]
-  if (!name) return false
-  stage.modifiers.push({ kind, name, points, ...(rerolled && { rerolled }) })
+  const definition = pool[Math.floor(random() * pool.length)]
+  if (!definition) return false
+  stage.modifiers.push({ ...definition, kind, points, ...(rerolled && { rerolled }) })
   return true
 }

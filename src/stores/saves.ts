@@ -1,6 +1,8 @@
 import { levels, rules, type Ascension } from '../data/ascensions.ts'
+import { items } from '../data/items.ts'
+import { games, reserveGame } from '../data/games.ts'
 import { totals, greedBonus, type Run } from '../engine/run.ts'
-import type { RunLength } from '../types/run'
+import type { Objective, RunLength } from '../types/run'
 
 export function record(run: Run, finished = Date.now()) {
   if (run.phase.kind !== 'finished' || run.results.length !== run.length)
@@ -25,6 +27,11 @@ export function rankings(history: Entry[], length: RunLength, level?: Ascension,
 
 const key = 'ror.save.v1'
 const currentRelicName = (name: string) => name === 'Golden Crown' ? 'Pristine Tiara' : name
+
+function refreshDescription(objective: Objective, catalog: Objective[]) {
+  const current = catalog.find(entry => entry.id === objective.id && entry.difficulty === objective.difficulty)
+  if (current && objective.originalDifficulty === undefined) objective.description = current.description
+}
 const validResults = (run: Run | Entry) => [3, 4, 5].includes(run.length) &&
   levels.includes(run.ascension) && Array.isArray(run.usedItems) && Array.isArray(run.results) &&
   run.results.every(r => Number.isFinite(r.score) && Array.isArray(r.modifiers) &&
@@ -57,6 +64,20 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
   if (data.active) {
     const { wallet, phase } = data.active
     wallet.baseSlots = rules(data.active.ascension).slots
+    for (const game of [...data.active.stages.map(stage => stage.game), data.active.reserve]) {
+      if (game && 'stretchChance' in game && typeof game.stretchChance === 'number' && !game.normalObjectiveChances) {
+        game.normalObjectiveChances = { timed: 0, stretch: game.stretchChance * 100 }
+      }
+      const current = [...games, reserveGame].find(entry => entry.id === game?.id)
+      if (!game || !current) continue
+      for (const objective of game.objectives) refreshDescription(objective, current.objectives)
+      if (current.retiredModifierIds) game.retiredModifierIds = current.retiredModifierIds
+    }
+    for (const stage of data.active.stages.slice(data.active.results.length)) {
+      for (const objective of [stage.primary, ...stage.secondary]) refreshDescription(objective, stage.game.objectives)
+      const retired = stage.game.retiredModifierIds
+      if (retired) stage.modifiers = stage.modifiers.filter(modifier => !modifier.id || !retired.includes(modifier.id))
+    }
     const relics = [
       ...wallet.relics,
       ...(phase.kind === 'starter' ? phase.choices : []),
@@ -64,6 +85,18 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
       ...(phase.kind === 'loot' ? [phase.relic] : []),
     ]
     for (const item of relics) item.name = currentRelicName(item.name)
+    const consumables = [
+      ...wallet.inventory,
+      data.active.pendingGift,
+      ...(phase.kind === 'shop' ? phase.stock.map(offer => offer.item) : []),
+      ...(phase.kind === 'loot' ? [phase.consumable] : []),
+    ]
+    for (const item of consumables) {
+      if (item?.name !== 'Wildcard' && item?.name !== 'Transmutation Stone') continue
+      const current = items.find(entry => entry.name === item.name)!
+      item.price = current.price
+      item.description = current.description
+    }
   }
   return {
     data,

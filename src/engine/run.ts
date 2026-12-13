@@ -1,9 +1,10 @@
 import { rules, startingRetries, type Ascension } from '../data/ascensions.ts'
 import { offerStarters, owns, curseValue } from './relics.ts'
-import type { Game, Modifier, Objective, RunLength, Stage } from '../types/run'
+import type { Game, Modifier, Objective, ObjectiveMark, RunLength, Stage } from '../types/run'
 import type { Wallet, Offer } from './shop'
 import type { Item } from '../data/items'
 import { generateStages } from './generation.ts'
+import { presentedPrimary } from './blessings.ts'
 
 export type Phase =
   | { kind: 'starter'; choices: Item[] }
@@ -11,14 +12,21 @@ export type Phase =
   | { kind: 'loot'; gold: number; relic: Item; gift?: Item; consumable?: Item; overflow: boolean }
   | { kind: 'shop'; stock: Offer[] }
 
-export function basePoints(objective: Objective) {
+export function stretchPoints(milestone: number) {
+  return milestone * 20
+}
+
+export function basePoints(objective: Objective, milestone?: number) {
   if (objective.preservedPoints !== undefined) return objective.preservedPoints
+  if (objective.category === 'secondary' && objective.kind === 'stretch') {
+    return stretchPoints(milestone ?? objective.thresholds.length)
+  }
   const base = { easy: 50, normal: 100, hard: 150 }[objective.difficulty]
   return objective.category === 'primary' ? base : base / 2
 }
 
-function objectiveScore(objective: Objective, wallet?: Wallet, streak = 0) {
-  const base = basePoints(objective)
+function objectiveScore(objective: Objective, wallet?: Wallet, streak = 0, milestone?: number) {
+  const base = basePoints(objective, milestone)
   const bonuses: string[] = []
   let flat = base
   if (wallet && objective.category === 'secondary' && owns(wallet, 'Silver Trophy')) {
@@ -43,13 +51,13 @@ function objectiveScore(objective: Objective, wallet?: Wallet, streak = 0) {
   return { base, bonuses, total: flat * (percent + streak * 5) / 100 }
 }
 
-export function points(objective: Objective, wallet?: Wallet, streak = 0) {
-  return objectiveScore(objective, wallet, streak).total
+export function points(objective: Objective, wallet?: Wallet, streak = 0, milestone?: number) {
+  return objectiveScore(objective, wallet, streak, milestone).total
 }
 
 type Attempt = {
   number: number
-  marks: Record<string, boolean | undefined>
+  marks: Record<string, ObjectiveMark>
 }
 
 interface Result {
@@ -59,12 +67,13 @@ interface Result {
   stageBonus: number
   game: string
   attempts: number
-  outcomes: { objective: Objective; passed: boolean; earned: number }[]
+  outcomes: { objective: Objective; passed: boolean; earned: number; milestone?: number }[]
   score: number
 }
 
 export interface Run {
   usedItems: { stage: number; attempt: number; name: string }[]
+  wildcardOffers?: { slot: number; targetId: string; choices: string[] }[]
   ascension: Ascension
   pendingGift?: Item
   length: RunLength
@@ -101,21 +110,26 @@ export function review(run: Run) {
   if (run.phase.kind !== 'stage') return null
   const stage = run.stages[run.results.length]
   if (!stage) return null
-  const objectives = [stage.primary, ...stage.secondary]
+  const objectives = [presentedPrimary(stage), ...stage.secondary]
   const marks = run.attempt.marks
-  const ready = objectives.every(o => typeof marks[o.id] === 'boolean')
   const primaryPassed = marks[stage.primary.id] === true
   const { wallet } = run
   let streak = run.results.at(-1)?.streak ?? 0
   const snowball = owns(wallet, 'Snowball')
   const objectiveScores = objectives.map(objective => {
-    const mark = marks[objective.id]
-    const passed = mark === true
+    const stored = marks[objective.id]
+    const stretch = objective.category === 'secondary' && objective.kind === 'stretch'
+    const milestone = stretch && typeof stored === 'number' && Number.isInteger(stored) &&
+      stored > 0 && stored <= objective.thresholds.length ? stored : undefined
+    const mark = milestone ?? (stored === false || (!stretch && stored === true) ? stored : undefined)
+    const passed = mark === true || milestone !== undefined
     if (snowball) streak = passed ? Math.min(10, streak + 1) : 0
-    const { base, bonuses, total } = objectiveScore(objective, wallet, streak)
-    return { objective, mark, base, bonuses, earned: primaryPassed && passed ? total : 0 }
+    const { base, bonuses, total } = objectiveScore(objective, wallet, streak, stretch ? milestone ?? 0 : undefined)
+    return { objective, mark, passed, milestone, base, bonuses, earned: primaryPassed && passed ? total : 0 }
   })
-  const outcomes = objectiveScores.map(({ objective, mark, earned }) => ({ objective, passed: mark === true, earned }))
+  const ready = objectiveScores.every(o => o.mark !== undefined)
+  const outcomes = objectiveScores.map(({ objective, passed, earned, milestone }) =>
+    ({ objective, passed, earned, ...(milestone !== undefined && { milestone }) }))
   const modifiers = stage.modifiers.map(m => ({ ...m, points: curseValue(wallet, m) }))
   const cursePoints = primaryPassed ? modifiers.reduce((total, m) => total + m.points, 0) : 0
   const subtotal = outcomes.reduce((sum, o) => sum + o.earned, cursePoints)
@@ -149,7 +163,7 @@ export function finalize(run: Run): Run {
   const results = [...run.results, result]
   const wallet = owns(run.wallet, 'Golden Tooth')
     ? { ...run.wallet, gold: run.wallet.gold + 50 } : run.wallet
-  return { ...run, wallet, results, phase: { kind: results.length === run.length ? 'finished' : 'chest' },
+  return { ...run, wallet, results, wildcardOffers: undefined, phase: { kind: results.length === run.length ? 'finished' : 'chest' },
     attempt: { number: 1, marks: {} } }
 }
 

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { games, reserveGame } from '../src/data/games.ts'
 import { items } from '../src/data/items.ts'
 import { generateStages } from '../src/engine/generation.ts'
-import { useItem, objectiveChoices } from '../src/engine/objectives.ts'
+import { useItem, objectiveChoices, rollWildcard, wildcardChoices } from '../src/engine/objectives.ts'
 import { startRun, retry, finalize, review } from '../src/engine/run.ts'
 import { addModifier, modifierMenu } from '../src/engine/modifiers.ts'
 import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
@@ -46,7 +46,8 @@ test('Stone keeps points, Wildcard validates the selection and finalized stages 
   run.attempt.marks[id] = true
   assert.equal(review(run).score, 200)
   assert.equal(useItem(run, 0, id, stage.secondary[1].id), false)
-  const choice = objectiveChoices(stage, 'Wildcard', id).at(-1)
+  assert.ok(rollWildcard(run, 0, id, () => 0))
+  const choice = wildcardChoices(run, stage, 0).options.at(-1)
   assert.ok(useItem(run, 0, id, choice.id))
   assert.equal(stage.secondary[0], choice)
   run.attempt.marks[choice.id] = true
@@ -55,6 +56,27 @@ test('Stone keeps points, Wildcard validates the selection and finalized stages 
   assert.equal(done.results[0].score, 0)
   assert.equal(useItem(done, 0, stage.primary.id), false)
   assert.equal(done.wallet.inventory.length, 1)
+})
+
+test('Wildcard rolls three distinct same-tier options and only accepts its saved shortlist', () => {
+  const balatro = games.find(game => game.id === 'balatro')
+  let run = startRun(generateStages([balatro], 3, () => 0.5))
+  run.wallet.inventory = ['Retry Ticket', 'Wildcard'].map(name => items.find(item => item.name === name))
+  const target = run.stages[0].primary
+  assert.ok(rollWildcard(run, 1, target.id, () => 0.5))
+  assert.equal(rollWildcard(run, 1, target.id, () => 0), false)
+  const offered = wildcardChoices(run, run.stages[0], 1).options
+  assert.equal(new Set(offered.map(o => o.id)).size, 3)
+  assert.ok(offered.every(o => o.difficulty === target.difficulty && o.category === target.category))
+  const unoffered = objectiveChoices(run.stages[0], 'Wildcard', target.id)
+    .find(o => !offered.some(option => option.id === o.id))
+  assert.equal(useItem(run, 1, target.id, unoffered.id), false)
+  assert.ok(useItem(run, 0))
+  run = JSON.parse(JSON.stringify(run))
+  assert.deepEqual(wildcardChoices(run, run.stages[0], 0).options.map(o => o.id), offered.map(o => o.id))
+  assert.ok(useItem(run, 0, target.id, offered[0].id))
+  assert.equal(run.stages[0].primary.id, offered[0].id)
+  assert.deepEqual(run.wallet.inventory, [])
 })
 
 test('Compass swaps only the current game and maps active modifiers', () => {

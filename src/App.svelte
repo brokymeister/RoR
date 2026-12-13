@@ -1,4 +1,8 @@
 <script lang="ts">
+  import { removeInventoryItem } from './engine/objectives'
+  import { choosePrimaryVariant, primaryVariants, reduceSecondary, reductionTargets } from './engine/blessings'
+  import DeckPicker from './components/DeckPicker.svelte'
+  import NormalizedIcon from './components/NormalizedIcon.svelte'
   import ItemDescription from './components/ItemDescription.svelte'
   import ItemIcon from './components/ItemIcon.svelte'
   import PixelSprite from './components/PixelSprite.svelte'
@@ -14,6 +18,7 @@
   import { capacity, chooseStarter, curseValue, owns, resolveGift } from './engine/relics'
   import { levels, rules, startingRetries, type Ascension } from './data/ascensions'
   import GameCard from './components/GameCard.svelte'
+  import { gameAssets, gameIcon } from './data/gameAssets'
   import Shop from './components/Shop.svelte'
   import { openChest, collect, leaveShop } from './engine/rewards'
   import { hasShop, shopCount } from './engine/shop'
@@ -37,7 +42,7 @@
     'Harder objectives are more common',
     'Guaranteed curse on each stage',
   ]
-  let missing = $derived(length - pool.length)
+  let missing = $derived(pool.length === 1 ? 0 : length - pool.length)
   let save: ReturnType<typeof openSave> | undefined
   let warning = $state('')
   try {
@@ -116,14 +121,16 @@
   }
   let current = $derived(run && review(run))
   let visibleGame = $derived(current?.stage.revealedSlots ? current.stage.game : undefined)
+  const visibleGameData = $derived(visibleGame && (games.find(game => game.id === visibleGame.id) ?? visibleGame))
   let score = $derived(run && totals(run))
 </script>
 
 <svelte:head><title>Roguelike of Roguelikes · {screen === 'play' ? visibleGame?.name ?? run?.phase.kind ?? 'Run setup' : screen}</title></svelte:head>
 <main class:reduced class:quiet class:home={screen === 'menu'}>
-  <Landscape bright={screen === 'menu'} tint={screen === 'play' ? visibleGame?.color : undefined} />
+  <Landscape bright={screen === 'menu'} tint={screen === 'play' ? visibleGame?.color : undefined}
+    background={screen === 'play' && visibleGame ? gameAssets(visibleGame.id).background : undefined} />
   {#if screen !== 'menu'}
-    <header>
+    <header class:stage-header={screen === 'play' && !!current}>
       <button class="brand" aria-label="Roguelike of Roguelikes main menu" onclick={() => navigate('menu')}>RoR</button>
       {#if screen === 'play' && run && score}
         <div class="hud">
@@ -156,7 +163,7 @@
         <div class="bars">
           <InventoryBar label="Relics" items={run.wallet.relics} slots={1} />
           <InventoryBar label="Items" items={run.wallet.inventory} slots={capacity(run.wallet)} reverse
-            discard={index => run?.wallet.inventory.splice(index, 1)} />
+            discard={index => { if (run) removeInventoryItem(run, index) }} />
         </div>
       {/if}
     </header>
@@ -281,7 +288,10 @@
       <section>
         {#each current.objectives as objective, i (objective.id)}
           <div class="slot" class:hidden={!visibleGame}>
-            <ObjectiveCard {objective} wallet={active.wallet} bind:mark={active.attempt.marks[objective.id]} />
+            <ObjectiveCard {objective} wallet={active.wallet} primaryArtwork={visibleGameData?.primaryArtwork}
+              secondaryIcon={visibleGameData && objective.category === 'secondary' ? gameIcon(visibleGameData.id,
+                visibleGameData.objectives.find(entry => entry.id === objective.id)?.iconId ?? objective.iconId) : undefined}
+              bind:mark={active.attempt.marks[objective.id]} />
             {#if !visibleGame}
               <div class="reveal">
                 <small>{i ? 'Secondary ' + i : 'Primary'}</small>
@@ -294,21 +304,54 @@
     </div>
     {#if visibleGame}
     {#each stage.modifiers.filter(m => m.kind === 'blessing') as modifier}
-      <article class="blessing">
-        <PixelSprite path="icons/blessing.png" size="32px" />
-        <div><small>Blessing</small>{modifier.name}</div>
+      {@const icon = gameIcon(stage.game.id,
+        visibleGameData?.modifiers?.blessing.find(entry => entry.id === modifier.id)?.iconId ?? modifier.iconId)}
+      <article class="blessing" class:with-modifier-art={!!icon}>
+        <PixelSprite path="icons/blessing.png" size="36px" />
+        <div class="blessing-content">
+          <small>Blessing</small>{modifier.name}
+          {#if modifier.effect?.kind === 'choose-primary-variant'}
+            {#if modifier.selectedVariant}
+              <p class="blessing-choices">{modifier.selectedVariant} Deck chosen</p>
+            {:else}
+              <DeckPicker decks={primaryVariants(visibleGameData ?? stage.game)} choose={deck => choosePrimaryVariant(active, modifier, deck)} />
+            {/if}
+          {:else if modifier.effect?.kind === 'reduce-secondary'}
+            {#if modifier.applied}
+              <p class="blessing-choices">Applied</p>
+            {:else}
+              <div class="blessing-choices" role="group" aria-label="Choose a secondary objective to reduce">
+                {#each reductionTargets(stage, modifier) as target (target.id)}
+                  <button onclick={() => reduceSecondary(active, modifier, target.id)}>Reduce {target.description}</button>
+                {:else}
+                  <p>No eligible replacements</p>
+                {/each}
+              </div>
+            {/if}
+          {/if}
+        </div>
+        {#if icon}
+          <span class="modifier-art" aria-hidden="true">{#key icon}<NormalizedIcon src={icon} />{/key}</span>
+        {/if}
       </article>
     {/each}
     {#each stage.modifiers.filter(m => m.kind === 'curse') as modifier}
-      <article class="curse">
-        <PixelSprite path="icons/curse.png" size="32px" />
+      {@const icon = gameIcon(stage.game.id,
+        visibleGameData?.modifiers?.curse.find(entry => entry.id === modifier.id)?.iconId ?? modifier.iconId)}
+      <article class="curse" class:with-modifier-art={!!icon}>
+        <PixelSprite path="icons/curse.png" size="36px" />
         <div><small>Curse · +{curseValue(active.wallet, modifier)} pts on primary success</small>{modifier.name}</div>
+        {#if icon}
+          <span class="modifier-art" aria-hidden="true">{#key icon}<NormalizedIcon src={icon} />{/key}</span>
+        {/if}
       </article>
     {/each}
     {#key active.attempt}
       <Consumables bind:run stage={current.stage} />
     {/key}
-    <section class="attempt-breakdown" aria-label="Attempt score breakdown">
+    <hr class="stage-overview-divider" />
+    <section class="attempt-breakdown" aria-labelledby="stage-overview-heading">
+      <h2 id="stage-overview-heading">Stage Overview</h2>
       <ul>
         {#each current.objectiveScores as row (row.objective.id)}
           <li>
@@ -428,7 +471,11 @@
     <footer>
       <div aria-live="polite">
         <strong>{pool.length} of {games.length} selected</strong>
-        {#if missing > 0}
+        {#if pool.length === 1}
+          <p>Every stage will be {pool[0]?.name}, with objectives rolled separately.</p>
+        {:else if pool.length === 0}
+          <p>Select a game to begin.</p>
+        {:else if missing > 0}
           <p>Select {missing} more {missing === 1 ? 'game' : 'games'} to begin.</p>
         {/if}
       </div>
@@ -451,7 +498,9 @@
 </main>
 
 <style>
+  main:not(.home) { padding-top:clamp(10px, 2svh, 22px) }
   header { flex-wrap:wrap }
+  header.stage-header { margin-bottom:12px }
   .bars { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7%; width:100%; order:4 }
   .bars :global(.inventory-panel) { width:fit-content; max-width:100% }
   .bars :global(.inventory-panel:last-child) { justify-self:end }
@@ -462,6 +511,8 @@
   .abandon-actions button { margin:0 }
   .history-confirmation { display:grid; gap:8px; padding:12px; border:1px solid #544669; border-radius:8px }
   .attempt-breakdown { padding:12px 16px; margin-bottom:16px }
+  .stage-overview-divider { border:0; border-top:1px solid #544669; margin:24px 0 16px }
+  #stage-overview-heading { margin:0 0 2px; font-size:18px }
   .attempt-actions { padding:12px 0 4px }
   .attempt-total { color:#ffd276 }
   .attempt-breakdown ul { margin:0; padding:0; list-style:none }
@@ -469,7 +520,18 @@
   .attempt-breakdown li div { display:flex; justify-content:space-between; gap:12px }
   .attempt-breakdown b { white-space:nowrap }
   .attempt-breakdown small { letter-spacing:0; text-transform:none }
-  .curse,.blessing { display:grid; grid-template-columns:32px 1fr; align-items:center; gap:12px; margin-bottom:14px }
+  .curse,.blessing { display:grid; grid-template-columns:36px 1fr; align-items:center; gap:12px; margin-bottom:14px }
+  .with-modifier-art { grid-template-columns:36px minmax(0, 1fr) auto }
+  .modifier-art { align-self:center; --normalized-icon-size:36px }
+  .blessing { align-items:start }
+  .blessing-content { min-width:0 }
+  .blessing-choices { display:grid; gap:10px; margin:12px 0 0 }
+  .blessing-choices button {
+    width:100%; min-height:44px; padding:9px 12px; border:1px solid #5a8d7d;
+    border-radius:8px; background:#18292c; color:#effaf5; font:inherit; text-align:left;
+  }
+  .blessing-choices button:hover { background:#23413d; transform:none }
+  .blessing-choices p { margin:0 }
   .loot { gap:0; background:#19182dec; border:1px solid #504267; border-radius:12px; padding:4px 16px; margin-bottom:16px }
   .loot h1 { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:26px; padding:6px 0 }
   .gold-amount { color:#ffd276 }

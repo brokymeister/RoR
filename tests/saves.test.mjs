@@ -14,6 +14,20 @@ function memory(value = null) {
 }
 const normal = () => 0.5
 
+test('active objective wording refreshes on reload without changing marks or transmuted descriptions', () => {
+  const game = games.find(entry => entry.id === 'balatro')
+  const active = createRun([game], 3, reserveGame, normal)
+  const stage = active.stages[0]
+  const secretHand = game.objectives.find(o => o.iconId === 'h1')
+  stage.secondary[0] = { ...secretHand, description: 'Old wording' }
+  stage.primary = { ...stage.primary, description: 'Transmuted wording', originalDifficulty: 'hard' }
+  active.attempt.marks[secretHand.id] = true
+  const loaded = openSave(memory(JSON.stringify({ active, history: [] }))).data.active
+  assert.equal(loaded.stages[0].secondary[0].description, secretHand.description)
+  assert.equal(loaded.stages[0].primary.description, 'Transmuted wording')
+  assert.equal(loaded.attempt.marks[secretHand.id], true)
+})
+
 test('reload every phase without regenerating choices, payouts, items, marks or stock', () => {
   const storage = memory()
   function reload(active) {

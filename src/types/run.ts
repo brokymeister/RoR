@@ -1,10 +1,23 @@
 export type RunLength = 3 | 4 | 5
-type ObjectiveDifficulty = 'easy' | 'normal' | 'hard'
+export type ObjectiveDifficulty = 'easy' | 'normal' | 'hard'
+export type ObjectiveMark = boolean | number | undefined
+type Compatibility = {
+  excludesObjectives?: string[]
+  excludesPrimaryVariant?: string[]
+  excludesPrimaryDifficulty?: ObjectiveDifficulty[]
+  requiresSecondaryDifficulty?: ObjectiveDifficulty[]
+}
 export type Objective = {
   rerolled?: boolean
   id: string
   gameId: string
   description: string
+  artwork?: string
+  iconId?: string
+  blessing?: string
+  curse?: string
+  variant?: string
+  compatibility?: Compatibility
   easier?: string
   family?: string
   easiest?: string
@@ -15,23 +28,39 @@ export type Objective = {
 } & (
   | { category: 'primary' }
   | { category: 'secondary'; kind: 'normal' }
-  | { category: 'secondary'; kind: 'stretch'; thresholds: number[] }
-  | { category: 'secondary'; kind: 'timed'; seconds: number }
+  | { category: 'secondary'; kind: 'stretch'; thresholds: number[]; milestoneUnit?: { prefix?: string; suffix?: string } }
+  | { category: 'secondary'; kind: 'timed' }
 )
 
+export type NormalObjectiveChances = { timed: number; stretch: number }
+
 export interface Modifier {
+  iconId?: string
   rerolled?: boolean
+  id?: string
+  artwork?: string
+  compatibility?: Compatibility
+  effect?: { kind: 'choose-primary-variant' } | { kind: 'reduce-secondary' } |
+    { kind: 'adjust-primary-number'; prefix: string; delta: number } |
+    { kind: 'adjust-primary-option'; prefix: string; options: string[]; delta: number } |
+    { kind: 'replace-primary-text'; replacements: Record<string, string> }
+  selectedVariant?: string
+  applied?: boolean
   kind: "blessing" | "curse"
   name: string
   points: number
 }
 
 export interface Game {
-  sampleModifiers: Record<Modifier["kind"], string[]>
+  retiredModifierIds?: string[]
+  sampleModifiers: Record<Modifier['kind'], string[]>
+  modifiers?: Record<Modifier['kind'], Omit<Modifier, 'kind' | 'points' | 'rerolled'>[]>
   id: string
   name: string
   emblem: 'cards' | 'spire' | 'gem' | 'banner' | 'rain' | 'crown'
   color: string
+  normalObjectiveChances?: NormalObjectiveChances
+  primaryArtwork?: Record<string, string>
   objectives: Objective[]
 }
 

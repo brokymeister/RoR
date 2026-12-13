@@ -27,9 +27,13 @@ The goal is to create a roguelike of roguelikes: performance in earlier games pr
 9. After each non-final stage, open the mandatory reward chest, then visit a shop if scheduled.
 10. Proceed to the next stage, or calculate final score and save the run to the personal leaderboard.
 
-The selectable game pool is Balatro, Slay the Spire 2, Tiny Rogues, Guildrun, Risk of Rain 2, and 9Kings. Games cannot repeat within a run. The selected pool must contain at least as many distinct games as the run length. Use Reveal game upon entering each stage to show the game, objectives, blessings, and curses together. Each stage starts with one primary and two secondary objectives before item effects. An objective added by Bounty Contract appears immediately.
+The selectable game pool is Balatro, Slay the Spire 2, Tiny Rogues, Guildrun, Risk of Rain 2, and 9Kings. Selecting exactly one game fills all stages with that game and rolls objectives separately for each stage. If more than one game is selected, the pool must contain at least as many distinct games as the run length, and games cannot repeat. Use Reveal game upon entering each stage to show the game, objectives, blessings, and curses together. Each stage starts with one primary and two secondary objectives before item effects. An objective added by Bounty Contract appears immediately.
 
 ## 3. Games and objectives
+
+Game branding is loaded from `public/assets/games/<game-id>/`. Use `logo.png` and `icon.webp` for game cards, and `background.jpeg` for the revealed stage background.
+
+Put objective, blessing, and curse icons in the game’s `objectives` folder. The filename before the extension must match the icon ID. Use an image format the browser can display.
 
 Each supported game has its own pools of primary objectives, secondary objectives, blessings and curses. Content should be data-driven, allowing games to be added without creating new UI pages or rewriting the application logic.
 
@@ -45,7 +49,7 @@ Optional objectives that award additional score only when the primary objective 
 | Stretch | Multiple milestones with progressively higher score rewards. |
 | Timed | Complete a goal within a specified time limit. |
 
-Example content (illustrative, not a finalized game pool): Risk of Rain 2 — defeat Mithrix as a primary objective; defeat Aurelionite or use the same printer seven times as secondary objectives. Balatro — win a run or reach a specified money milestone.
+The [Balatro catalog](game-design/BALATRO.md) lists the implemented objectives and modifiers. Other games use sample content.
 
 Objective definitions should support IDs, descriptions, game ID, category, difficulty, milestone thresholds or time limits where applicable, and compatibility/prerequisite information. Avoid generating impossible combinations, objectives requiring unavailable DLC, or goals that cannot be completed within the selected stage.
 
@@ -98,8 +102,8 @@ Consumables are single-use items. Default inventory capacity is three slots, sub
 | Secondary Scroll | 50g | Reroll one secondary objective. |
 | Unstable Scroll | 50g | Reroll a blessing or curse. |
 | Broken Compass | 100g | Reroll a game; also reroll secondary objectives and curses/blessings. |
-| Wildcard | 150g | Replace an objective with one chosen by the player. |
-| Transmutation Stone | 100g | Lower an objective's difficulty without lowering its score reward. |
+| Wildcard | 100g | Choose an objective, then pick from up to three randomly rolled replacements of the same difficulty. |
+| Transmutation Stone | 125g | Lower an objective's difficulty without lowering its score reward. |
 | Holy Water | 75g | Remove a curse. |
 | Holy Chalice | 150g | Convert a curse into a random blessing. |
 | Lucky Clover | 100g | Guarantee a blessing from the next chest. |
@@ -206,9 +210,19 @@ Players choose an ascension at the start of a run. Higher levels increase diffic
 | 4 | 1.5× | Objective weights change to 10% Easy, 50% Normal and 40% Hard. |
 | 5 | 2× | Guaranteed curse on every stage. |
 
-Use the selected level's final multiplier once, not the product of all earlier multipliers. Each primary and secondary objective rolls difficulty independently. Ascensions 0–3 use 20% Easy, 60% Normal and 20% Hard. Ascensions 4–5 use 10% Easy, 50% Normal and 40% Hard.
+Use the selected level's final multiplier once, not the product of all earlier multipliers.
 
-The prototype uses the same weights for random replacements and extra objectives. It draws a tier first, then an eligible objective, excluding other variants of active tasks. Wildcard still allows direct selection. Ascension 5 adds a removable curse on entering each new stage, independently of chest rolls. Retries preserve removals and conversions.
+Each primary and secondary objective rolls difficulty separately using the objectives eligible for that draw. When all three difficulties are available, the chances are as follows.
+
+| Objective difficulty | Ascensions 0–3 | Ascensions 4–5 |
+| --- | ---: | ---: |
+| Easy | 20% | 10% |
+| Normal | 60% | 50% |
+| Hard | 20% | 40% |
+
+If a difficulty has no eligible objectives, divide each remaining tier's weight by the sum of the remaining weights. For example, if only Normal and Hard are eligible at Ascension 4, Hard has a 44.4% chance (40 ÷ 90).
+
+The prototype uses the same weights for random replacements and extra objectives. It draws a tier first, then an eligible objective, excluding other variants of active tasks. Wildcard draws its shortlist from the selected objective's current difficulty. Ascension 5 adds a removable curse on entering each new stage, independently of chest rolls. Retries preserve removals and conversions.
 
 ## 11. Scoring
 
@@ -220,8 +234,8 @@ Score is the main measure of run performance. Gold is a separate spendable resou
 | Normal | 100 | 50 |
 | Hard | 150 | 75 |
 
-- Stretch objectives: 20, 40, 60, 80 points for four milestones respectively. Whether rewards are cumulative or highest milestone only needs confirmation; highest milestone only is recommended.
-- Timed objectives: use a defined score reward; exact scoring rules are not yet specified.
+- Stretch objectives award 20, 40, 60, or 80 base points for the highest completed milestone.
+- Timed objectives use standard difficulty scoring. Players report completion against the time limit in the objective text.
 - Curses: 50 points each if the primary objective is completed.
 - Unused eligible retry tokens: 10 points each at run end.
 - Consumables and relics modify scores as specified in their tables.
@@ -314,7 +328,6 @@ Use a central run state and explicit phases to prevent opening chests twice, sco
 - Whether the base objective count will be configurable later.
 - Internal generation timing and game replacement when no unused game remains.
 - Exact game-specific objective and modifier pools.
-- Stretch milestone calculation, timed objective rewards and time-tracking method.
 - Modifier timing.
 - Objective gold rewards, if any, and shop affordability.
 - Interactions between rerolls and other bonuses.

@@ -1,27 +1,63 @@
 <script lang="ts">
-  import type { Objective } from '../types/run'
+  import type { Objective, ObjectiveMark } from '../types/run'
   import { points } from '../engine/run'
   import type { Wallet } from '../engine/shop'
-  let { wallet, objective, mark = $bindable() }: {
+  import NormalizedIcon from './NormalizedIcon.svelte'
+  let { wallet, objective, primaryArtwork, secondaryIcon, mark = $bindable() }: {
     wallet: Wallet
     objective: Objective
-    mark: boolean | undefined
+    primaryArtwork?: Record<string, string>
+    secondaryIcon?: string
+    mark: ObjectiveMark
   } = $props()
+  const stretch = $derived(objective.category === 'secondary' && objective.kind === 'stretch' ? objective : undefined)
+  const timed = $derived(objective.category === 'secondary' && objective.kind === 'timed')
+  const artwork = $derived(objective.category === 'primary' && primaryArtwork
+    ? Object.entries(primaryArtwork).filter(([label]) => objective.description.includes(label)) : [])
 </script>
 
-<article class:passed={mark === true} class:failed={mark === false}>
-  <small>{objective.category} · {objective.difficulty} · {points(objective, wallet)} pts{objective.boost ? ' · ' + objective.boost : ''}</small>
-  {objective.description}
-  <div role="group" aria-label={objective.description}>
-    <button aria-pressed={mark === true} onclick={() => mark = true}>✓ Completed</button>
-    <button aria-pressed={mark === false} onclick={() => mark = false}>✕ Failed</button>
+<article class:passed={mark === true || typeof mark === 'number'} class:failed={mark === false}>
+  <div class="objective-body" class:with-artwork={artwork.length > 0 || !!secondaryIcon}>
+    <small>{objective.category} · {objective.difficulty}{timed ? ' · Timed' : ''}{stretch ? ' · stretch' : ' · ' + points(objective, wallet) + ' pts'}{objective.boost ? ' · ' + objective.boost : ''}{objective.blessing ? ' · Blessing applied' : ''}{objective.curse ? ' · Curse applied' : ''}</small>
+    <div class="objective-description">{objective.description}</div>
+    <div class="objective-controls" role="group" aria-label={objective.description}>
+      {#if stretch}
+        {#each stretch.thresholds as threshold, i}
+          <button aria-pressed={mark === i + 1} onclick={() => mark = i + 1}>
+            {stretch.milestoneUnit?.prefix ?? ''}{threshold}{stretch.milestoneUnit?.suffix ?? ''} · {points(stretch, wallet, 0, i + 1)} pts
+          </button>
+        {/each}
+      {:else}
+        <button aria-pressed={mark === true} onclick={() => mark = true}>✓ Completed</button>
+      {/if}
+      <button aria-pressed={mark === false} onclick={() => mark = false}>✕ Failed</button>
+    </div>
+    {#if artwork.length || secondaryIcon}
+      <span class="objective-artwork" aria-hidden="true">
+        {#each artwork as [label, src], i (src)}
+          {#if i === 0}
+            <img class="stake-icon" {src} alt="" title={label} />
+          {:else}
+            <NormalizedIcon {src} title={label} compact />
+          {/if}
+        {/each}
+        {#if secondaryIcon}
+          {#key secondaryIcon}<NormalizedIcon src={secondaryIcon} />{/key}
+        {/if}
+      </span>
+    {/if}
   </div>
 </article>
 
 <style>
   article.passed { border-left-color:#78e4ba; background:linear-gradient(105deg,#193637,#19182d) }
   article.failed { border-left-color:#ff998b; background:linear-gradient(105deg,#412433,#19182d) }
-  div { flex-wrap:wrap; display:flex; gap:8px; margin-top:10px }
+  .objective-body { display:grid }
+  .with-artwork { grid-template-columns:minmax(0, 1fr) auto; column-gap:12px }
+  .with-artwork small,.with-artwork .objective-description,.with-artwork .objective-controls { grid-column:1 }
+  .objective-artwork { grid-area:1 / 2 / 4 / 3; align-self:center; display:flex; align-items:center; gap:clamp(12px, 2vw, 18px) }
+  .stake-icon { width:clamp(24px,4.5vw,34px); height:clamp(24px,4.5vw,34px); object-fit:contain }
+  .objective-controls { flex-wrap:wrap; display:flex; align-items:start; gap:8px; margin-top:10px }
   button { border:1px solid #716a87; font-size:14px; padding:7px 12px; border-radius:6px }
   [aria-pressed=true] { background:#78e4ba; color:#14222a; font-weight:bold }
   button:last-child[aria-pressed=true] { background:#ff998b }

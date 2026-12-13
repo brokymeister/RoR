@@ -1,15 +1,20 @@
 ﻿<script lang="ts">
   import ItemDescription from './ItemDescription.svelte'
   import ItemIcon from './ItemIcon.svelte'
-  import { canSwap, objectiveChoices, useItem } from '../engine/objectives'
+  import { canSwap, objectiveChoices, rollWildcard, useItem, wildcardChoices } from '../engine/objectives'
   import { capacity } from '../engine/relics'
   import { points, type Run } from '../engine/run'
-  import type { Stage } from '../types/run'
+  import type { Objective, Stage } from '../types/run'
+  import { presentedPrimary } from '../engine/blessings'
   import { modifierMenu } from '../engine/modifiers'
   import { unusedObjectives } from '../engine/generation'
 
   let { run = $bindable(), stage }: { run: Run; stage: Stage } = $props()
   let message = $state('')
+
+  function displayed(objective: Objective) {
+    return objective.category === 'primary' ? presentedPrimary({ ...stage, primary: objective }) : objective
+  }
 
   function spend(slot: number, target = '', choice = '') {
     const name = run.wallet.inventory[slot]?.name
@@ -25,8 +30,9 @@
   {#if run.guaranteedBlessing}<strong>Next chest · Blessing guaranteed</strong>{/if}
   {#each run.wallet.inventory as item, slot}
     {@const menu = modifierMenu(run, item.name)}
+    {@const wildcard = item.name === 'Wildcard' ? wildcardChoices(run, stage, slot) : undefined}
     {@const targets = [stage.primary, ...stage.secondary].map(target => ({
-      target, options: objectiveChoices(stage, item.name, target.id)
+      target: displayed(target), options: objectiveChoices(stage, item.name, target.id).map(displayed)
     })).filter(row => row.options.length)}
     {#key item.name}
       <details>
@@ -55,6 +61,13 @@
           <button disabled={!canSwap(run)} onclick={() => spend(slot)}>
             {canSwap(run) ? 'Use Compass and swap game' : 'No spare game available'}
           </button>
+        {:else if wildcard}
+          {@const target = [presentedPrimary(stage), ...stage.secondary].find(o => o.id === wildcard.targetId)}
+          <p>Replace “{target?.description}” with one of these {target?.difficulty} objectives.</p>
+          {#if target?.boost}<p>The replacement loses its {target.boost} bonus.</p>{/if}
+          {#each wildcard.options as option (option.id)}
+            <button onclick={() => spend(slot, wildcard.targetId, option.id)}>{displayed(option).description} · {points(option, run.wallet)} pts</button>
+          {/each}
         {:else if !targets.length}
           <button disabled>{item.name === 'Dice' || item.name === 'Golden Dice'
             ? 'All secondary objectives already boosted' : 'No eligible objectives'}</button>
@@ -67,10 +80,7 @@
               <p>Replacing “{target.description}” removes its {target.boost} bonus.</p>
             {/if}
             {#if item.name === 'Wildcard'}
-              <p>Replace “{target.description}” with</p>
-              {#each options as option}
-                <button onclick={() => spend(slot, target.id, option.id)}>{option.difficulty} · {option.description} · {points(option, run.wallet)} pts</button>
-              {/each}
+              <button onclick={() => rollWildcard(run, slot, target.id)}>Roll replacements · {target.description}</button>
             {:else if item.name === 'Dice' || item.name === 'Golden Dice'}
               <button onclick={() => spend(slot, target.id)}>{target.description} · {points(target, run.wallet)} → {points(options[0]!, run.wallet)} pts</button>
             {:else if item.name === 'Transmutation Stone'}

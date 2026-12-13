@@ -34,7 +34,7 @@ test('each game and reserve use exact tier boundaries for both categories', () =
         const { primary, secondary } = generateStage(game, () => i / 100, level)
         counts[primary.difficulty]++
         assert.ok(secondary.every(o => o.difficulty === primary.difficulty))
-        assert.equal(new Set(secondary.map(o => o.family)).size, 2)
+        assert.equal(new Set(secondary.map(o => o.family ?? o.id)).size, 2)
       }
       assert.deepEqual(counts, level < 4 ? { easy: 20, normal: 60, hard: 20 } :
         { easy: 10, normal: 50, hard: 40 })

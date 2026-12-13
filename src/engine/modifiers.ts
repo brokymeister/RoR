@@ -1,5 +1,6 @@
 import { curseAcquired, curseValue } from './relics.ts'
 import type { Run } from './run'
+import { presentedPrimary } from './blessings.ts'
 
 import { remaining, addModifier } from './modifierDraw.ts'
 export { addModifier } from './modifierDraw.ts'
@@ -22,7 +23,7 @@ export function modifierMenu(run: Run, item: string): Menu | undefined {
         remaining(stage, 'curse').length ? '' : 'No new curses available')
     case 'Unstable Scroll':
       return {
-        actions: stage.modifiers.filter(m => remaining(stage, m.kind).length)
+        actions: stage.modifiers.filter(m => m.selectedVariant === undefined && remaining(stage, m.kind, m).length)
           .map(m => ({ target: m.name, label: 'Reroll ' + m.kind + ' · ' + m.name })),
         reason: 'No modifiers available to reroll'
       }
@@ -49,7 +50,9 @@ export function applyModifierItem(run: Run, item: string, target: string, random
     return true
   }
   if (item === 'Devil’s Contract') {
+    const before = presentedPrimary(stage).description
     if (!addModifier(stage, 'curse', random, 100)) return false
+    if (before !== presentedPrimary(stage).description) delete run.attempt.marks[stage.primary.id]
     curseAcquired(run)
     return true
   }
@@ -57,9 +60,11 @@ export function applyModifierItem(run: Run, item: string, target: string, random
   const index = stage.modifiers.findIndex(m => m.name === target)
   const old = stage.modifiers[index]
   if (!old) return false
+  const before = presentedPrimary(stage).description
   // Draw before removing the target so a reroll cannot return the same modifier.
-  if (item === 'Unstable Scroll' && !addModifier(stage, old.kind, random, old.points, true)) return false
+  if (item === 'Unstable Scroll' && !addModifier(stage, old.kind, random, old.points, true, old)) return false
   if (item === 'Holy Chalice' && !addModifier(stage, 'blessing', random)) return false
   stage.modifiers.splice(index, 1)
+  if (before !== presentedPrimary(stage).description) delete run.attempt.marks[stage.primary.id]
   return true
 }

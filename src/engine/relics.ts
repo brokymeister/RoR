@@ -30,7 +30,7 @@ export function enterStage(run: Run, random = Math.random) {
 
 export function addBowObjective(stage: Stage, level: Ascension, random = Math.random) {
   const pool = unusedObjectives(stage, 'secondary')
-  if (pool.length) stage.secondary.push(drawObjective(pool, level, random))
+  if (pool.length) stage.secondary.push(drawObjective(pool, level, random, stage.game.normalObjectiveChances))
 }
 
 export function acquire(run: Run, relic: Item, random = Math.random) {
