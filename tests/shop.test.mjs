@@ -11,7 +11,7 @@ test('shops follow every non-final stage', () => {
 })
 
 test('shop stock, gold, capacity and sold slots', () => {
-  const wallet = { baseSlots: 3, gold: 200, inventory: [], relics: [items.find(i => i.name === 'Golden Tooth')] }
+  const wallet = { baseSlots: 3, gold: 200, inventory: [], relics: [items.find(i => i.name === 'Money Tree')] }
   const stock = stockShop(items, wallet.relics, () => 0)
   const run = { wallet, phase: { kind: 'shop', stock } }
   assert.equal(new Set(stock.map(o => o.item.name)).size, 5)
@@ -19,13 +19,13 @@ test('shop stock, gold, capacity and sold slots', () => {
   assert(!stock.some(o => wallet.relics.includes(o.item)))
   purchase(run, stock[0])
   purchase(run, stock[0])
-  assert.equal(wallet.gold, 125)
+  assert.equal(wallet.gold, 150)
   purchase(run, stock[3])
   assert.equal(wallet.relics.length, 1)
   wallet.inventory.push(items[1],items[2])
   purchase(run, stock[1])
   assert.equal(wallet.inventory.length, 3)
-  assert.equal(wallet.gold, 125)
+  assert.equal(wallet.gold, 150)
   wallet.gold = 200
   purchase(run, stock[3])
   assert.equal(wallet.relics.length, 2)

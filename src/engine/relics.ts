@@ -1,12 +1,19 @@
-import type { Ascension } from '../data/ascensions.ts'
 import { items, type Item } from '../data/items.ts'
 import type { Run } from './run'
 import type { Wallet } from './shop'
-import type { Stage, Modifier } from '../types/run'
-import { drawObjective, draw, unusedObjectives } from './generation.ts'
+import type { Modifier } from '../types/run'
+import { draw, generateStage, type ObjectiveBias } from './generation.ts'
+
+import { compatible } from './compatibility.ts'
+import { primaryAdjustmentsFit } from './primaryAdjustments.ts'
 
 export const owns = (wallet: Wallet, name: string) => wallet.relics.some(r => r.name === name)
-export const capacity = (wallet: Wallet) => wallet.baseSlots + Number(owns(wallet, 'Backpack'))
+const earlyRelics = new Set(['Angel’s Feather', 'Blessed Pendant', 'Monkey’s Paw', 'Blood Money'])
+
+export function canOfferRelic(run: Pick<Run, 'length' | 'results'>, item: Item) {
+  return item.kind !== 'relic' || !earlyRelics.has(item.name) || run.results.length < run.length - 1
+}
+export const capacity = (wallet: Wallet) => wallet.baseSlots + Number(owns(wallet, 'Utility Belt'))
 
 export function offerStarters(run: Run, random = Math.random) {
   if (run.phase.kind !== 'stage' || run.results.length || run.wallet.relics.length) return
@@ -25,26 +32,28 @@ export function enterStage(run: Run) {
   run.phase = { kind: 'stage' }
 }
 
-export function addBowObjective(stage: Stage, level: Ascension, random = Math.random) {
-  const pool = unusedObjectives(stage, 'secondary')
-  if (pool.length) stage.secondary.push(drawObjective(pool, level, random, stage.game.normalObjectiveChances))
+export function objectiveBias(wallet: Wallet): ObjectiveBias {
+  return {
+    easy: owns(wallet, 'Training Wheels'),
+    stretch: owns(wallet, 'Yoga Mat'),
+    timed: owns(wallet, 'Stopwatch'),
+  }
 }
 
 export function acquire(run: Run, relic: Item, random = Math.random) {
   const { wallet } = run
   if (relic.kind !== 'relic' || owns(wallet, relic.name)) return
   wallet.relics.push(relic)
-  switch (relic.name) {
-    case 'Golden Tooth': wallet.gold += 50; break
-    case 'Phoenix Feather': run.retries++; break
-    case 'Hunting Bow':
-      for (const stage of run.stages.slice(run.results.length)) addBowObjective(stage, run.ascension, random)
-      break
-    case 'Traveling Merchant’s Tote': {
-      const gift = draw(items.filter(i => i.kind === 'consumable'), 1, random)[0]!
-      if (wallet.inventory.length < capacity(wallet)) wallet.inventory.push(gift)
-      else run.pendingGift = gift
-      return gift
+  if (relic.name === 'Money Tree') wallet.gold += 25
+  if (relic.name === '1-Up Mushroom') run.retries++
+  if (['Training Wheels', 'Yoga Mat', 'Stopwatch'].includes(relic.name)) {
+    const bias = objectiveBias(wallet)
+    for (let index = run.results.length; index < run.stages.length; index++) {
+      const old = run.stages[index]!
+      if (old.revealedSlots !== undefined) continue
+      const stage = generateStage(old.game, random, run.ascension, index === run.length - 1, bias)
+      stage.modifiers = old.modifiers
+      if (compatible(stage) && primaryAdjustmentsFit(stage)) run.stages[index] = stage
     }
   }
 }
@@ -60,14 +69,13 @@ export function resolveGift(run: Run, slot?: number) {
   run.pendingGift = undefined
 }
 
-export function curseAcquired(run: Run) {
-  if (owns(run.wallet, 'Black Heart')) run.wallet.gold += 50
+export function curseRevealed(wallet: Wallet) {
+  if (owns(wallet, 'Blood Money')) wallet.gold += 50
 }
 
 export function curseValue(wallet: Wallet, m: Modifier) {
   if (m.kind !== 'curse') return 0
-  const flat = owns(wallet, 'Evil Tome') ? 20 : 0
-  const lens = m.rerolled && owns(wallet, 'Scholar’s Lens') ? 10 : 0
-  const reward = (50 + flat) * m.points / 50
-  return reward * (100 + lens) / 100
+  const flat = owns(wallet, 'Necronomicon') ? 5 : 0
+  const rerollBonus = m.rerolled && owns(wallet, 'Eraser') ? 10 : 0
+  return (50 + flat) * m.points / 50 + rerollBonus
 }

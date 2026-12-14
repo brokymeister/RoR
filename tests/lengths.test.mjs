@@ -1,5 +1,5 @@
-import { chooseStarter } from '../src/engine/relics.ts'
-﻿import test from 'node:test'
+import { canOfferRelic, chooseStarter } from '../src/engine/relics.ts'
+import test from 'node:test'
 import assert from 'node:assert/strict'
 import { games, reserveGame } from '../src/data/games.ts'
 import { items } from '../src/data/items.ts'
@@ -22,7 +22,7 @@ for (const [length, retries, shops] of [[3, 1, [1, 2]], [4, 2, [1, 2, 3]], [5, 2
   test(length + ' games follow the correct chest, shop and scoring schedule', () => {
     const selected = games.slice(-length)
     let run = createRun(selected, length, reserveGame, () => 0.5)
-    chooseStarter(run, 'Excalibur')
+    chooseStarter(run, 'Remote Control')
     assert.equal(run.retries, retries)
     assert.equal(run.reserve, reserveGame)
     assert.equal(run.stages.length, length)
@@ -36,8 +36,8 @@ for (const [length, retries, shops] of [[3, 1, [1, 2]], [4, 2, [1, 2, 3]], [5, 2
       if (i === length) break
       assert.equal(run.phase.kind, 'chest')
       // Keep this baseline free of score modifiers.
-      const pool = items.filter(item => item.kind === 'relic' && !run.wallet.relics.includes(item))
-      const name = ['Backpack', 'Golden Tooth', 'Black Heart', 'Evil Tome'][i - 1]
+      const pool = items.filter(item => item.kind === 'relic' && canOfferRelic(run, item) && !run.wallet.relics.includes(item))
+      const name = ['Utility Belt', 'Money Tree', 'Eraser', 'Necronomicon'][i - 1]
       const rolls = [0.9, (pool.findIndex(item => item.name === name) + 0.5) / pool.length]
       openChest(run, () => rolls.shift() ?? 0.9)
       collect(run)
@@ -53,9 +53,11 @@ for (const [length, retries, shops] of [[3, 1, [1, 2]], [4, 2, [1, 2, 3]], [5, 2
     assert.equal(totals(run).total, 200 * length + retries * 10)
   })
 
-  test(length + ' games require enough distinct selections and keep Compass inside a larger pool', () => {
+  test(length + ' games allow a short pool and keep Compass inside a larger pool', () => {
     const short = games.slice(0, length - 1)
-    assert.throws(() => createRun([...short, short[0]], length, reserveGame), /Insufficient/)
+    const shortRun = createRun([...short, short[0]], length, reserveGame, () => 0)
+    assert.equal(new Set(shortRun.stages.slice(0, length - 1).map(stage => stage.game.id)).size, length - 1)
+    assert.equal(shortRun.stages.length, length)
     const pool = games.slice(-(length + 1))
     const run = createRun(pool, length, reserveGame, () => 0.99)
     chooseStarter(run, run.phase.choices[0].name)
@@ -67,3 +69,25 @@ for (const [length, retries, shops] of [[3, 1, [1, 2]], [4, 2, [1, 2, 3]], [5, 2
     assert.ok(run.stages.every(s => pool.includes(s.game)))
   })
 }
+
+test('Compass uses unseen games first and remembers every game rerolled out of', () => {
+  const pool = games.slice(-4)
+  const run = createRun(pool, 3, reserveGame, () => 0)
+  chooseStarter(run, run.phase.choices[0].name)
+  const compass = items.find(item => item.name === 'Broken Compass')
+  run.wallet.inventory = [compass, compass, compass, compass]
+  const appeared = [run.stages[0].game.id]
+  for (let i = 0; i < 3; i++) {
+    assert.ok(useItem(run, 0, '', '', () => 0))
+    const gameId = run.stages[0].game.id
+    assert.ok(!appeared.includes(gameId))
+    assert.deepEqual(run.rerolledGameIds, appeared)
+    appeared.push(gameId)
+    if (i === 0) {
+      assert.ok(run.stages.slice(1).every(stage => !appeared.includes(stage.game.id)))
+    }
+  }
+  assert.ok(useItem(run, 0, '', '', () => 0))
+  assert.ok(appeared.includes(run.stages[0].game.id))
+  assert.notEqual(run.stages[0].game.id, appeared.at(-1))
+})

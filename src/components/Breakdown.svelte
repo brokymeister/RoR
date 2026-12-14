@@ -10,7 +10,6 @@
       <small>Attempt {result.attempts}</small>
       {#each result.modifiers as modifier}
         <p><span class="recap-label">{modifier.kind}</span> · {modifier.name}
-          {#if modifier.kind === 'curse'}(+{result.cursePoints ? modifier.points : 0} pts){/if}
         </p>
       {/each}
       {#if result.outcomes.some(o => o.objective.category === 'primary' && !o.passed)}

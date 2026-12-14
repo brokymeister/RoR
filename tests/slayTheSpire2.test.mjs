@@ -24,13 +24,15 @@ test('Slay the Spire 2 rolls all six characters at A1, A5 and A8', () => {
 test('Slay the Spire 2 excludes conflicting objectives and Act 1 curse in both draw directions', () => {
   const stage = generateStage(slayTheSpire2, () => 0)
   const target = objective('n5')
-  for (const pair of [['n2', 's2'], ['e1', 'h2'], ['h5', 's1'], ['h5', 'e3']]) {
+  for (const pair of [['n2', 's2'], ['h5', 's1'], ['h5', 'e3']]) {
     for (const [first, second] of [pair, [...pair].reverse()]) {
       stage.secondary = [objective(first), target]
       assert.ok(!replacements(stage, target.id).some(o => o.iconId === second))
       assert.ok(replacements(stage, stage.secondary[0].id).some(o => o.iconId === second))
     }
   }
+  stage.secondary = [objective('e1'), target]
+  assert.ok(replacements(stage, target.id).some(o => o.iconId === 'h2'))
   stage.secondary = [objective('n2'), target]
   assert.ok(addModifier(stage, 'curse', () => 0))
   assert.ok(!remaining(stage, 'curse', stage.modifiers[0]).some(m => m.iconId === 'c3'))

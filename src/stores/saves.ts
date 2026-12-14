@@ -1,8 +1,10 @@
 import { levels, rules, type Ascension } from '../data/ascensions.ts'
-import { items } from '../data/items.ts'
+import { items, type Item } from '../data/items.ts'
 import { games, reserveGame } from '../data/games.ts'
 import { totals, greedBonus, type Run } from '../engine/run.ts'
-import type { Objective, RunLength } from '../types/run'
+import { canOfferRelic, curseRevealed } from '../engine/relics.ts'
+import type { Wallet } from '../engine/shop'
+import type { Objective, RunLength, Stage } from '../types/run'
 
 export function record(run: Run, finished = Date.now()) {
   if (run.phase.kind !== 'finished' || run.results.length !== run.length)
@@ -17,7 +19,23 @@ export function record(run: Run, finished = Date.now()) {
 }
 
 export type Entry = ReturnType<typeof record>
-export type Save = { active: Run | null; history: Entry[] }
+export type Save = { active: Run | null; history: Entry[]; backgroundCycles?: Record<string, number> }
+
+export function revealStage(stage: Stage, backgroundCycles: NonNullable<Save['backgroundCycles']>, wallet?: Wallet) {
+  if (stage.backgroundSequence === undefined) {
+    const sequence = backgroundCycles[stage.game.id] ?? 0
+    stage.backgroundSequence = sequence
+    backgroundCycles[stage.game.id] = sequence + 1
+  }
+  stage.revealedSlots ??= []
+  if (wallet) {
+    for (const modifier of stage.modifiers) {
+      if (modifier.kind !== 'curse' || !modifier.pendingReveal) continue
+      delete modifier.pendingReveal
+      curseRevealed(wallet)
+    }
+  }
+}
 
 export function rankings(history: Entry[], length: RunLength, level?: Ascension, count?: number) {
   return history.filter(r => r.length === length && (level === undefined || r.ascension === level)
@@ -26,11 +44,30 @@ export function rankings(history: Entry[], length: RunLength, level?: Ascension,
 }
 
 const key = 'ror.save.v1'
-const currentRelicName = (name: string) => name === 'Golden Crown' ? 'Pristine Tiara' : name
+const relicSuccessors: Record<string, string> = {
+  'Traveling Merchant’s Tote': 'Loyalty Card',
+  Backpack: 'Utility Belt',
+  'Golden Tooth': 'Money Tree',
+  'Crown of Greed': 'Piggy Bank',
+  'Phoenix Feather': '1-Up Mushroom',
+  'Black Heart': 'Blood Money',
+  'Evil Tome': 'Necronomicon',
+  'Golden Crown': 'Flawless Diamond',
+  'Pristine Tiara': 'Flawless Diamond',
+  'King’s Scepter': 'Checkered Flag',
+  Excalibur: 'Black Belt',
+  'Scholar’s Lens': 'Eraser',
+}
+
+function refreshItem(item: Item) {
+  const name = item.kind === 'relic' ? relicSuccessors[item.name] ?? item.name : item.name
+  return items.find(entry => entry.name === name && entry.kind === item.kind)
+}
 
 function refreshDescription(objective: Objective, catalog: Objective[]) {
   const current = catalog.find(entry => entry.id === objective.id && entry.difficulty === objective.difficulty)
   if (current && objective.originalDifficulty === undefined) objective.description = current.description
+  if (current?.id === 'sts2-e1') delete objective.compatibility
 }
 const validResults = (run: Run | Entry) => [3, 4, 5].includes(run.length) &&
   levels.includes(run.ascension) && Array.isArray(run.usedItems) && Array.isArray(run.results) &&
@@ -46,7 +83,7 @@ function validActive(run: Run) {
   switch (run.phase.kind) {
     case 'starter': return run.phase.choices.length === 3
     case 'shop': return run.phase.stock.every(offer => offer.item?.name)
-    case 'loot': return !!run.phase.relic?.name
+    case 'loot': return Number.isFinite(run.phase.gold) && (!run.phase.relic || !!run.phase.relic.name)
     case 'chest':
     case 'stage': return true
     default: return false
@@ -60,16 +97,38 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
   if ((data.active !== null && !validActive(data.active)) || !Array.isArray(data.history) ||
       !data.history.every(r => validResults(r) && r.results.length === r.length &&
         Number.isFinite(r.score.total) && Array.isArray(r.relics))) throw new Error('Invalid save')
-  for (const entry of data.history) entry.relics = entry.relics.map(currentRelicName)
+  for (const run of [...data.history, ...(data.active ? [data.active] : [])]) {
+    for (const result of run.results) {
+      const legacy = result as typeof result & { cursePoints?: number }
+      if (legacy.cursePoints === undefined) continue
+      const primary = result.outcomes.find(outcome => outcome.objective.category === 'primary')
+      if (primary?.passed) primary.earned += legacy.cursePoints
+      delete legacy.cursePoints
+    }
+  }
   if (data.active) {
-    const { wallet, phase } = data.active
-    wallet.baseSlots = rules(data.active.ascension).slots
-    for (const game of [...data.active.stages.map(stage => stage.game), data.active.reserve]) {
-      if (game && 'stretchChance' in game && typeof game.stretchChance === 'number' && !game.normalObjectiveChances) {
-        game.normalObjectiveChances = { timed: 0, stretch: game.stretchChance * 100 }
+    const active = data.active
+    const { wallet, phase } = active
+    if (!data.active.selectedGames) {
+      const { stages, reserve, usedItems } = data.active
+      const known = [...stages.map(stage => stage.game), ...(reserve ? [reserve] : [])]
+      data.active.selectedGames = [...new Map(known.filter(game => game.id !== reserveGame.id)
+        .map(game => [game.id, game])).values()]
+      if (reserve && usedItems.some(item => item.name === 'Broken Compass')) {
+        data.active.rerolledGameIds = [reserve.id]
       }
+      data.active.reserve = reserveGame
+    }
+    for (const stage of data.active.stages) {
+      if (stage.revealedSlots && stage.backgroundSequence === undefined) {
+        revealStage(stage, data.backgroundCycles ??= {})
+      }
+    }
+    wallet.baseSlots = rules(data.active.ascension).slots
+    for (const game of [...data.active.stages.map(stage => stage.game), ...data.active.selectedGames ?? [], data.active.reserve]) {
       const current = [...games, reserveGame].find(entry => entry.id === game?.id)
       if (!game || !current) continue
+      if (current.normalObjectiveChances) game.normalObjectiveChances = current.normalObjectiveChances
       for (const objective of game.objectives) refreshDescription(objective, current.objectives)
       if (current.retiredModifierIds) game.retiredModifierIds = current.retiredModifierIds
       for (const kind of ['blessing', 'curse'] as const) {
@@ -79,16 +138,24 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
             definition.iconId = latest.iconId
             if (latest.artworkId === undefined) delete definition.artworkId
             else definition.artworkId = latest.artworkId
-            if (latest.effect?.kind === 'choose-primary-variant' || definition.name.startsWith('Reduce the primary objective’s ')) {
+            if (game.id === 'sts2' || latest.effect?.kind === 'choose-primary-variant' || definition.name.startsWith('Reduce the primary objective’s ')) {
               definition.name = latest.name
             }
           }
         }
       }
+      if (game.id === 'sts2' && game.modifiers) {
+        game.sampleModifiers.curse = game.modifiers.curse.map(modifier => modifier.name)
+      }
     }
     for (const stage of data.active.stages.slice(data.active.results.length)) {
       for (const objective of [stage.primary, ...stage.secondary]) refreshDescription(objective, stage.game.objectives)
       for (const modifier of stage.modifiers) {
+        if (stage.game.id === 'sts2' && modifier.kind === 'curse') {
+          const definition = stage.game.modifiers?.curse.find(entry => entry.id === modifier.id)
+          if (definition) modifier.name = definition.name
+          continue
+        }
         if (modifier.effect?.kind !== 'choose-primary-variant' && !modifier.name.startsWith('Reduce the primary objective’s ')) continue
         const definition = stage.game.modifiers?.blessing.find(entry => entry.id === modifier.id)
         if (definition) modifier.name = definition.name
@@ -96,24 +163,30 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
       const retired = stage.game.retiredModifierIds
       if (retired) stage.modifiers = stage.modifiers.filter(modifier => !modifier.id || !retired.includes(modifier.id))
     }
-    const relics = [
-      ...wallet.relics,
-      ...(phase.kind === 'starter' ? phase.choices : []),
-      ...(phase.kind === 'shop' ? phase.stock.map(offer => offer.item) : []),
-      ...(phase.kind === 'loot' ? [phase.relic] : []),
-    ]
-    for (const item of relics) item.name = currentRelicName(item.name)
-    const consumables = [
-      ...wallet.inventory,
-      data.active.pendingGift,
-      ...(phase.kind === 'shop' ? phase.stock.map(offer => offer.item) : []),
-      ...(phase.kind === 'loot' ? [phase.consumable] : []),
-    ]
-    for (const item of consumables) {
-      if (item?.name !== 'Wildcard' && item?.name !== 'Transmutation Stone') continue
-      const current = items.find(entry => entry.name === item.name)!
-      item.price = current.price
-      item.description = current.description
+    const relicCatalog = items.filter(item => item.kind === 'relic')
+    wallet.inventory = wallet.inventory.map(item => refreshItem(item) ?? item)
+    wallet.relics = wallet.relics.flatMap(item => refreshItem(item) ?? [])
+    if (data.active.pendingGift) {
+      data.active.pendingGift = refreshItem(data.active.pendingGift) ?? data.active.pendingGift
+    }
+    if (phase.kind === 'starter') {
+      const choices = phase.choices.flatMap(item => refreshItem(item) ?? [])
+      phase.choices = [...new Set([...choices, ...relicCatalog])].slice(0, 3)
+    }
+    if (phase.kind === 'shop') {
+      const offered = new Set(phase.stock.flatMap(offer => refreshItem(offer.item)?.name ?? []))
+      const replacements = relicCatalog.filter(item =>
+        canOfferRelic(active, item) && !offered.has(item.name) && !wallet.relics.some(relic => relic.name === item.name))
+      phase.stock = phase.stock.flatMap(offer => {
+        const current = refreshItem(offer.item)
+        const item = current && (offer.sold || canOfferRelic(active, current)) ? current : replacements.shift()
+        return item ? [{ ...offer, item }] : []
+      })
+    }
+    if (phase.kind === 'loot') {
+      if (phase.relic) phase.relic = refreshItem(phase.relic)
+      if (phase.consumable) phase.consumable = refreshItem(phase.consumable) ?? phase.consumable
+      if (phase.gift) phase.gift = refreshItem(phase.gift) ?? phase.gift
     }
   }
   return {

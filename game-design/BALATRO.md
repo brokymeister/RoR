@@ -52,7 +52,7 @@ Notes and Compatibility Rules:
 
 Confirmed roll and scoring rules:
 - The assigned starting deck is rolled from all 15 listed decks. The deck blessing lets the player select a deck once in RoR. The chosen deck stays locked for that stage, including through primary objective rerolls and retries.
-- Each Normal secondary roll has a 5% chance to draw a timed objective and a 10% chance to draw a stretch objective. Timed objectives are self-reported and earn standard Normal points. Stretch objectives score only the highest milestone reached, worth 20, 40, 60, or 80 base points.
+- Normal secondary rolls use the [shared type chances and relic adjustments](../GAME_DESIGN.md#10-ascensions). Timed objectives are self-reported and earn standard Normal points. Stretch objectives score only the highest milestone reached, worth 20, 40, 60, or 80 base points.
 - The Ante blessing and curse stack. With both active, the primary objective requires Ante 9.
 - The Stake blessing and curse stack. With both active, the primary objective keeps its assigned Stake and shows both modifiers.
 - If every eligible blessing or curse is already active, additional rolls use b1 or c1 respectively. These defaults can repeat. A reroll needs a different result from the selected modifier.

@@ -13,7 +13,7 @@
   import MainMenu from './components/MainMenu.svelte'
   import Breakdown from './components/Breakdown.svelte'
   import Records from './components/Records.svelte'
-  import { openSave, record, type Entry } from './stores/saves'
+  import { openSave, record, revealStage, type Entry } from './stores/saves'
   import RelicCard from './components/RelicCard.svelte'
   import { capacity, chooseStarter, curseValue, owns, resolveGift } from './engine/relics'
   import { levels, rules, startingRetries, type Ascension } from './data/ascensions'
@@ -26,7 +26,7 @@
   import { games, reserveGame } from './data/games'
   import Consumables from './components/Consumables.svelte'
   import type { RunLength } from './types/run'
-  import { createRun, retryValue, greedBonus, finalize, retry, review, startingGold, totals, type Run } from './engine/run'
+  import { createRun, retryValue, greedBonus, finalize, retry, review, startingGold, totals, type Run, stageRelicPercent, snowballPercent } from './engine/run'
 
   let pool = $state.raw<typeof games>([])
   const alphabeticalGames = [...games].sort((a, b) => a.name.localeCompare(b.name))
@@ -45,7 +45,6 @@
     'Harder objectives are more common',
     'Failed objectives increase the chance of a curse',
   ]
-  let missing = $derived(pool.length === 1 ? 0 : length - pool.length)
   let save: ReturnType<typeof openSave> | undefined
   let warning = $state('')
   try {
@@ -55,6 +54,7 @@
   }
   let run = $state<Run | null>(save?.data.active ?? null)
   let history = $state.raw<Entry[]>(save?.data.history ?? [])
+  let backgroundCycles = $state(save?.data.backgroundCycles ?? {})
   type Screen = 'menu' | 'settings' | 'records' | 'play'
   let screen = $state<Screen>('menu')
   let back = $state<'menu' | 'play'>('menu')
@@ -80,7 +80,6 @@
   } catch { preferenceError = true }
 
   function startSelectedRun() {
-    backgroundOverride = undefined
     run = createRun(pool, length, reserveGame, Math.random, ascension)
     try {
       localStorage.setItem(lastRunSetupKey, JSON.stringify({
@@ -104,7 +103,7 @@
 
   function deleteHistory() {
     try {
-      save?.write({ active: run?.phase.kind === 'finished' ? null : run, history: [] })
+      save?.write({ active: run?.phase.kind === 'finished' ? null : run, history: [], backgroundCycles })
       history = []
       historyStatus = 'Run history deleted.'
     } catch {
@@ -125,7 +124,7 @@
   $effect(() => {
     if (!save) return
     try {
-      save.write({ active: run?.phase.kind === 'finished' ? null : run, history })
+      save.write({ active: run?.phase.kind === 'finished' ? null : run, history, backgroundCycles })
       warning = ''
     } catch {
       warning = 'Changes are only in memory. Storage may be full or another tab changed this save.'
@@ -149,20 +148,14 @@
   let visibleGame = $derived(current?.stage.revealedSlots ? current.stage.game : undefined)
   const visibleGameData = $derived(visibleGame && (games.find(game => game.id === visibleGame.id) ?? visibleGame))
   const visibleAssets = $derived(visibleGame && gameAssets(visibleGame.id))
-  let backgroundOverride = $state<{ stageIndex: number; gameId: string; index: number }>()
-  const stageIndex = $derived(run?.results.length ?? 0)
-  const previousGameStages = $derived(run?.stages.slice(0, stageIndex)
-    .filter(stage => stage.game.id === visibleGame?.id).length ?? 0)
   const backgroundCount = $derived(visibleAssets?.backgrounds.length ?? 0)
-  const backgroundIndex = $derived(backgroundCount ? (backgroundOverride?.stageIndex === stageIndex
-    && backgroundOverride.gameId === visibleGame?.id
-    ? backgroundOverride.index : previousGameStages % backgroundCount) : 0)
+  const backgroundIndex = $derived(backgroundCount ? (current?.stage.backgroundSequence ?? 0) % backgroundCount : 0)
   const stageBackground = $derived(visibleAssets?.backgrounds[backgroundIndex] ?? visibleAssets?.background)
   let score = $derived(run && totals(run))
 </script>
 
 <svelte:head><title>Roguelike of Roguelikes · {screen === 'play' ? visibleGame?.name ?? run?.phase.kind ?? 'Run setup' : screen}</title></svelte:head>
-<main class:reduced class:quiet class:home={screen === 'menu'}>
+<main class:reduced class:quiet class:home={screen === 'menu'} class:game-setup={view === 'setup'}>
   <Landscape bright={screen === 'menu'} tint={screen === 'play' ? visibleGame?.color : undefined}
     background={screen === 'play' ? stageBackground : undefined} />
   {#if screen !== 'menu'}
@@ -195,11 +188,11 @@
         <button aria-current={screen === 'settings' ? 'page' : undefined} onclick={() => navigate('settings')}>Settings</button>
         <button onclick={() => navigate('menu')}>Menu</button>
       </nav>
-      {#if screen === 'play' && run && run.phase.kind !== 'finished'}
+      {#if screen === 'play' && run}
         <div class="bars">
           <InventoryBar label="Relics" items={run.wallet.relics} slots={1} />
           <InventoryBar label="Items" items={run.wallet.inventory} slots={capacity(run.wallet)} reverse
-            discard={index => { if (run) removeInventoryItem(run, index) }} />
+            discard={run.phase.kind === 'finished' ? undefined : index => { if (run) removeInventoryItem(run, index) }} />
         </div>
       {/if}
     </header>
@@ -311,21 +304,13 @@
     {@const active = run}
     <small>Stage {active.results.length + 1} / {active.stages.length} · Attempt {active.attempt.number}</small>
     {@const stage = current.stage}
-    <div class="stage-title">
-      <h1 aria-live="polite">{visibleGame?.name ?? 'Unknown game'}</h1>
-      {#if visibleGame && backgroundCount > 1}
-        {@const gameId = visibleGame.id}
-        <button class="switch-background" onclick={() => backgroundOverride = { stageIndex, gameId, index: (backgroundIndex + 1) % backgroundCount }}>
-          Switch background ({backgroundIndex + 1}/{backgroundCount})
-        </button>
-      {/if}
-    </div>
+    <h1 aria-live="polite" class:stage-revealed={!!visibleGame}>{visibleGame?.name ?? 'Unknown game'}</h1>
     <p>{visibleGame ? 'Play the game, then record each objective. You can correct your marks before finalizing.' : 'Reveal your game and its objectives.'}</p>
-    <div class="stage">
+    <div class="stage" class:stage-revealed={!!visibleGame}>
       {#if visibleGame}
         <GameCard game={visibleGame} selected />
       {:else}
-        <button class="reveal mystery" onclick={() => stage.revealedSlots = []}>
+        <button class="reveal mystery" onclick={() => revealStage(stage, backgroundCycles, active.wallet)}>
           <span aria-hidden="true">?</span>Reveal game
         </button>
       {/if}
@@ -333,6 +318,7 @@
         {#each current.objectives as objective, i (objective.id)}
           <div class="slot" class:hidden={!visibleGame}>
             <ObjectiveCard {objective} wallet={active.wallet} primaryArtwork={visibleGameData?.primaryArtwork}
+              curseBonus={objective.category === 'primary' ? current.curseBonus : 0}
               secondaryIcon={visibleGameData && objective.category === 'secondary' ? gameIcon(visibleGameData.id,
                 visibleGameData.objectives.find(entry => entry.id === objective.id)?.iconId ?? objective.iconId) : undefined}
               bind:mark={active.attempt.marks[objective.id]} />
@@ -387,7 +373,7 @@
       {@const icon = gameIcon(stage.game.id, definition.artworkId ?? definition.iconId)}
       <article class="curse" class:with-modifier-art={!!icon}>
         <PixelSprite path="icons/curse.png" size="36px" />
-        <div><small>Curse · +{curseValue(active.wallet, modifier)} pts on primary success</small>{modifier.name}</div>
+        <div><small>Curse · +{curseValue(active.wallet, modifier)} pts to the primary objective</small>{modifier.name}</div>
         {#if icon}
           <span class="modifier-art" aria-hidden="true">{#key icon}<NormalizedIcon src={icon} />{/key}</span>
         {/if}
@@ -411,25 +397,15 @@
             </small>
           </li>
         {/each}
-        {#each stage.modifiers.filter(m => m.kind === 'curse') as modifier}
-          <li>
-            <div><strong>Curse · {modifier.name}</strong><b>{current.primaryPassed ? curseValue(active.wallet, modifier) : 0} pts</b></div>
-            <small>
-              {#if current.primaryPassed}
-                Base 50 pts{owns(active.wallet, 'Evil Tome') ? ' · Evil Tome +20 pts' : ''}{modifier.points === 100 ? ' · Devil’s Contract ×2' : ''}{modifier.rerolled && owns(active.wallet, 'Scholar’s Lens') ? ' · Scholar’s Lens +10%' : ''}
-              {:else}Primary completion required{/if}
-            </small>
-          </li>
-        {/each}
         {#each current.stageBonuses as bonus}
-          <li><div><strong>{bonus} · +25% of subtotal</strong><b>+{current.subtotal * 25 / 100} pts</b></div></li>
+          <li><div><strong>{bonus} · +{stageRelicPercent}% of subtotal</strong><b>+{current.subtotal * stageRelicPercent / 100} pts</b></div></li>
         {/each}
       </ul>
     <footer class="attempt-actions">
       <div aria-live="polite">
         <strong class="attempt-total">Total attempt score · {current.score} pts</strong>
         {#if owns(active.wallet, 'Snowball')}
-          <p>Snowball · {current.streak * 5}% at end of attempt. Each success adds 5% up to 50% in display order. A miss resets it.</p>
+          <p>Snowball · {current.streak * snowballPercent}% at end of attempt. Each success adds {snowballPercent}% in display order. A miss resets it.</p>
         {/if}
         {#if active.attempt.marks[current.stage.primary.id] === false}
           <p>Primary failed. This stage earns 0 points.</p>
@@ -466,15 +442,15 @@
         <li><div><strong>Stage scores</strong><b>{score.stages} pts</b></div></li>
         <li>
           <div><strong>Unused retry tokens</strong><b>+{score.bonus} pts</b></div>
-          <small>{run.retries} × {retryValue(run)} pts{owns(run.wallet, 'Phoenix Feather') ? ' · Phoenix Feather doubles token value' : ''}</small>
+          <small>{run.retries} × {retryValue(run)} pts{owns(run.wallet, '1-Up Mushroom') ? ' · 1-Up Mushroom doubles token value' : ''}</small>
         </li>
         {#if run.ticketRetries}
           <li><div><strong>Unused tokens from Retry Tickets · {run.ticketRetries}</strong><b>0 pts</b></div></li>
         {/if}
-        {#if owns(run.wallet, 'Crown of Greed')}
+        {#if owns(run.wallet, 'Piggy Bank')}
           <li>
-            <div><strong>Crown of Greed</strong><b>+{greed} pts</b></div>
-            <small>{run.wallet.gold} gold × 0.5 pts</small>
+            <div><strong>Piggy Bank</strong><b>+{greed} pts</b></div>
+            <small>{run.wallet.gold} gold × 0.25 pts</small>
           </li>
         {/if}
         <li>
@@ -488,16 +464,25 @@
       <button class="action" onclick={() => run = null}>New run</button>
     </footer>
   {:else}
-    <h1>Choose your games</h1>
-    <div class="setup">
-      <div class="length" role="group" aria-label="Run length">
-        {#each lengths as count}
-          <button aria-pressed={length === count} onclick={() => length = count}>{count} games</button>
-        {/each}
-      </div>
-      <span><strong class="token-count">{tokens} retry {tokens === 1 ? 'token' : 'tokens'}</strong> · <strong class="gold-amount">{startingGold} <GoldIcon /></strong> · <strong class="shop-count">{shopCount(length)} shops</strong></span>
-    </div>
     <div class="game-controls">
+      <div>
+        <h1>Choose your games</h1>
+        <div class="setup">
+          <div class="length" role="group" aria-label="Run length">
+            {#each lengths as count}
+              <button aria-pressed={length === count} onclick={() => length = count}>{count} games</button>
+            {/each}
+          </div>
+          <span><strong class="token-count">{tokens} retry {tokens === 1 ? 'token' : 'tokens'}</strong> · <strong class="gold-amount">{startingGold} <GoldIcon /></strong> · <strong class="shop-count">{shopCount(length)} shops</strong></span>
+        </div>
+        <label class="game-sort">
+          Sort games
+          <select class="setting" bind:value={gameSort}>
+            <option value="alphabetical">Alphabetical (A–Z)</option>
+            <option value="catalog">Catalog order</option>
+          </select>
+        </label>
+      </div>
       <section class="ascension">
         <div class="setup">
           <small>Ascension</small>
@@ -510,32 +495,29 @@
         </div>
         <p class:modifier-description={ascension > 0} aria-live="polite">{ascensionDescriptions[ascension]}</p>
       </section>
-      <label class="game-sort">
-        Sort games
-        <select class="setting" bind:value={gameSort}>
-          <option value="alphabetical">Alphabetical (A–Z)</option>
-          <option value="catalog">Catalog order</option>
-        </select>
-      </label>
     </div>
-    <div class="grid">
+    <div class="grid game-grid" role="region" aria-label="Available games">
       {#each displayedGames as game (game.id)}
         <GameCard {game} selected={pool.includes(game)}
           toggle={() => pool = pool.includes(game) ? pool.filter(g => g !== game) : [...pool, game]} />
       {/each}
     </div>
-    <footer>
+    <footer class="game-selection">
       <div aria-live="polite">
-        <strong>{pool.length} of {games.length} selected</strong>
+        <strong>{pool.length} selected</strong>
         {#if pool.length === 1}
           <p>Every stage will be {pool[0]?.name}, with objectives rolled separately.</p>
         {:else if pool.length === 0}
           <p>Select a game to begin.</p>
-        {:else if missing > 0}
-          <p>Select {missing} more {missing === 1 ? 'game' : 'games'} to begin.</p>
+        {:else if pool.length < length}
+          <p>Games can repeat after every selected game has appeared.</p>
+        {:else if pool.length === length}
+          <p>Every game appears once.</p>
+        {:else}
+          <p>Each stage randomly selects a different game from your selection.</p>
         {/if}
       </div>
-      <button class="action" disabled={missing > 0} onclick={startSelectedRun}>Start {length}-game run →</button>
+      <button class="action" disabled={!pool.length} onclick={startSelectedRun}>Start {length}-game run →</button>
     </footer>
   {/if}
   {#if screen === 'play' && run && run.phase.kind !== 'finished'}
@@ -597,6 +579,8 @@
   .starter-title { font-size:clamp(29px,4vw,44px) }
   .swaps { display:flex; flex-wrap:wrap; gap:8px; padding:6px 0 }
   .swaps button { margin:0; padding:8px 12px }
+  .stage-revealed { animation:stage-reveal .3s ease-out }
+  @keyframes stage-reveal { from { opacity:.2 } to { opacity:1 } }
   .slot { position:relative; display:grid }
   .slot.hidden :global(article) { visibility:hidden }
   .reveal { display:grid; place-content:center; gap:6px; font-size:18px; font-weight:700; border:1px solid #9676c4; border-radius:8px; background:radial-gradient(ellipse at center,#362955,#19182d); box-shadow:inset 0 0 0 5px #161326 }
@@ -610,11 +594,11 @@
   nav,.hud { display:flex; gap:8px; flex-wrap:wrap }
   nav { margin-left:auto }
   nav button,.abandon button,.setting { padding:9px 14px; background:#1b1b32; border:1px solid #544669; border-radius:7px; font-weight:650 }
-  .stage-title { display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px }
-  .switch-background { min-height:30px; padding:4px 8px; background:#1b1b32; border:1px solid #544669; border-radius:7px; font-size:12px; font-weight:650 }
-  .game-controls { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px 20px; margin:16px 0 8px }
-  .game-sort { display:flex; align-items:center; gap:10px }
-  .game-sort select { color:inherit; font-family:inherit; font-size:inherit }
+  .game-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,390px); align-items:start; gap:10px 20px }
+  .game-sort { display:flex; width:fit-content; align-items:center; gap:8px; margin-top:8px; font-size:13px }
+  .game-sort select { width:auto; padding:3px 6px; color:inherit; font:inherit }
+  .game-sort select:focus { outline:1px solid #c7a8eb; outline-offset:2px }
+  @media(max-width:700px) { .game-controls { grid-template-columns:1fr } }
   nav button[aria-current="page"] { border-color:#ffd276 }
   .hud { order:3; width:100%; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; border-top:1px solid #403953; padding-top:12px }
   .hud div { padding:8px 12px }
@@ -642,6 +626,31 @@
   .length button { padding:9px 14px; font-weight:700; border-radius:6px }
   .length [aria-pressed=true] { background:#ffd276; color:#291d23 }
   .grid { margin:18px 0 }
+  .game-setup { display:flex; flex-direction:column; height:100svh; padding-block:clamp(8px, 2svh, 24px) }
+  .game-setup > header { flex:none; margin-bottom:clamp(8px, 2svh, 20px) }
+  .game-controls, .game-selection { flex:none }
+  .game-grid {
+    --game-gap:clamp(6px, 1.4vw, 14px);
+    --game-row:134px;
+    flex:0 1 calc(3 * var(--game-row) + 2 * var(--game-gap) + 10px);
+    min-height:234px; margin:10px 0 4px; padding:5px;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-auto-rows:var(--game-row);
+    gap:var(--game-gap); align-content:start;
+    overflow-y:auto; scrollbar-width:none;
+  }
+  .game-grid::-webkit-scrollbar { display:none }
+  .game-grid :global(button.card) {
+    grid-template-columns:minmax(0,1fr); justify-content:stretch;
+    min-width:0; padding:5px; gap:4px; scroll-margin:5px;
+  }
+  .game-grid :global(.card > span) { top:4px; right:4px; width:17px; height:17px; font-size:12px }
+  .game-grid :global(.game-icon), .game-grid :global(button svg) { max-width:100% }
+  .game-grid :global(button strong) { font-size:clamp(11px, 2.2vw, 16px); line-height:1.1 }
+  .game-grid :global(button:is(:hover,:active)) { transform:none }
+  .game-grid :global(button[aria-pressed="false"]:hover) { filter:grayscale(.55) brightness(1.1) }
+  @media(max-width:650px) { .game-grid { --game-row:104px } }
+  .game-selection { position:sticky; bottom:0; z-index:1; padding:10px 0 4px; background:#10101f }
   .action { flex-shrink:0 }
   .route { display:flex; gap:18px; width:100%; order:5 }
   .route span { position:relative; border:1px solid #68547f; border-radius:50%; width:32px; line-height:30px; text-align:center; font:bold 15px/30px monospace; background:#1a162c }
@@ -651,7 +660,8 @@
   .final { color:#ffdb91; text-shadow:0 3px #803f42 }
   article.curse,article.curse small { color:#ffafa1; border-color:#ff998b }
   article.blessing,article.blessing small { color:#9df2d0; border-color:#78e4ba }
-  .chest-sprite { animation:float 3s ease-in-out infinite; filter:drop-shadow(0 0 28px #fca84740); margin:2px 18px }
+  .chest-sprite { animation:float 3s ease-in-out infinite; filter:drop-shadow(0 0 28px #fca84740); margin:2px 18px; pointer-events:none }
+  .treasure button.action { transform:none }
   @keyframes float { 50% { transform:translateY(-8px) } }
   .treasure { display:grid; justify-items:center; gap:16px; padding-bottom:40px }
 </style>

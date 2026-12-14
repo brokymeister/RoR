@@ -1,6 +1,7 @@
 <script lang="ts">
   import ItemDescription from './ItemDescription.svelte'
   import ItemIcon from './ItemIcon.svelte'
+  import PixelSprite from './PixelSprite.svelte'
   import GoldIcon from './GoldIcon.svelte'
   import type { Run } from '../engine/run'
   import { owns } from '../engine/relics'
@@ -11,14 +12,29 @@
     leave: () => void
   } = $props()
   let wallet = $derived(run.wallet)
+  const upcomingModifiers = $derived(run.stages[run.results.length]?.modifiers ?? [])
   let message = $state('')
   function buy(offer: Offer) {
-    const gift = purchase(run, offer)
-    message = gift ? 'Tote gift · ' + gift.name : offer.item.name + ' purchased.'
+    purchase(run, offer)
+    if (offer.sold) message = offer.item.name + ' purchased.'
   }
 </script>
 
-<h1>Shop</h1>
+<div class="shop-heading">
+  <h1>Shop</h1>
+  {#if upcomingModifiers.length}
+    <div class="upcoming" role="group" aria-label="Next stage modifiers">
+      {#each ['blessing', 'curse'] as kind}
+        {#if upcomingModifiers.some(modifier => modifier.kind === kind)}
+          <span class="modifier" class:blessing={kind === 'blessing'} class:curse={kind === 'curse'}>
+            <PixelSprite path={'icons/' + kind + '.png'} size="24px" />
+            {kind === 'blessing' ? 'Blessing next stage' : 'Curse next stage'}
+          </span>
+        {/if}
+      {/each}
+    </div>
+  {/if}
+</div>
 <div class="stock">
   {#each stock as offer, index (offer.item.name)}
     {@const reason = unavailable(wallet, offer)}
@@ -44,11 +60,16 @@
   {/each}
 </div>
 <footer>
-  <p aria-live="polite">{message} {owns(wallet, 'Traveling Merchant’s Tote') ? '20% discount applied.' : ''}</p>
+  <p aria-live="polite">{message} {owns(wallet, 'Loyalty Card') ? '20% discount applied.' : ''}</p>
   <button class="action" onclick={leave}>Leave shop →</button>
 </footer>
 
 <style>
+  .shop-heading { display:flex; justify-content:space-between; align-items:center; gap:12px }
+  .upcoming { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px }
+  .modifier { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border:1px solid; border-radius:7px; font-size:14px }
+  .blessing { background:#193637; border-color:#78e4ba; color:#9df2d0 }
+  .curse { background:#412433; border-color:#ff998b; color:#ffafa1 }
   .stock { display:grid; gap:6px; margin:12px 0 }
   section { border:1px solid #64527b; background:linear-gradient(160deg,#322844,#17152b); padding:8px 12px; border-radius:10px; grid-template-columns:34px minmax(0,1fr) auto; align-items:center }
   .sold { opacity:.55 }

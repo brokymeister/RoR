@@ -4,9 +4,10 @@
   import type { Wallet } from '../engine/shop'
   import NormalizedIcon from './NormalizedIcon.svelte'
   import { tinyRoguesSpriteTransform } from '../data/spriteBounds'
-  let { wallet, objective, primaryArtwork, secondaryIcon, mark = $bindable() }: {
+  let { wallet, objective, curseBonus = 0, primaryArtwork, secondaryIcon, mark = $bindable() }: {
     wallet: Wallet
     objective: Objective
+    curseBonus?: number
     primaryArtwork?: Record<string, string>
     secondaryIcon?: string
     mark: ObjectiveMark
@@ -22,13 +23,13 @@
 
 <article class:passed={mark === true || typeof mark === 'number'} class:failed={mark === false}>
   <div class="objective-body" class:with-artwork={artwork.length > 0 || !!animatedSprite || !!secondaryIcon}>
-    <small>{objective.category} · {objective.difficulty}{timed ? ' · Timed' : ''}{stretch ? ' · stretch' : ' · ' + points(objective, wallet) + ' pts'}{objective.boost ? ' · ' + objective.boost : ''}{objective.blessing ? ' · Blessing applied' : ''}{objective.curse ? ' · Curse applied' : ''}</small>
+    <small>{objective.category} · {objective.difficulty}{timed ? ' · Timed' : ''}{stretch ? ' · stretch' : ' · ' + (points(objective, wallet) + curseBonus) + ' pts'}{objective.boost ? ' · ' + objective.boost : ''}{objective.blessing ? ' · Blessing applied' : ''}{objective.curse ? ' · Curse applied' : ''}</small>
     <div class="objective-description">{objective.description}</div>
     <div class="objective-controls" role="group" aria-label={objective.description}>
       {#if stretch}
         {#each stretch.thresholds as threshold, i}
           <button aria-pressed={mark === i + 1} onclick={() => mark = i + 1}>
-            {stretch.milestoneUnit?.prefix ?? ''}{threshold}{stretch.milestoneUnit?.suffix ?? ''} · {points(stretch, wallet, 0, i + 1)} pts
+            {stretch.milestoneUnit?.prefix ?? ''}{threshold}{stretch.milestoneUnit?.suffix ?? ''}
           </button>
         {/each}
       {:else}

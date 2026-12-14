@@ -24,6 +24,8 @@ Hard:
 	h3: Finish the run with every Trait in the same category.
 	h4: Finish the run without entering any armories.
 	h5: Finish the run having 100% chance for any 1 hit type. (Ruthless, Lethal, Sneaky, Critical, Lucky, Cursed, Crushing)
+Normal secondary rolls use the [shared type chances and relic adjustments](../GAME_DESIGN.md#10-ascensions).
+
 Stretch:
 	s1: Hold at least (100, 125, 150, 175) gold at any point during the run.
 	s2: Have at least (30, 35, 40, 45) points in a single core attribute.

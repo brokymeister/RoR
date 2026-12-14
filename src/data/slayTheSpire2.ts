@@ -52,8 +52,8 @@ const modifiers: NonNullable<Game['modifiers']> = {
       id: 'sts2-c3', iconId: 'c3', name: 'Do not skip any card rewards during Act 1.',
       compatibility: { excludesObjectives: ['sts2-n2'] },
     },
-    { id: 'sts2-c4', iconId: 'c4', name: 'Do not add any rare cards to your deck.' },
-    { id: 'sts2-c5', iconId: 'c5', name: 'Skip at least two relics from Elites or Treasure rooms.' },
+    { id: 'sts2-c4', iconId: 'c4', name: "Enable every other character's card pool in Custom Mode." },
+    { id: 'sts2-c5', iconId: 'c5', name: 'Enable Night Terrors and Terminal in Custom Mode.' },
   ],
 }
 
@@ -81,14 +81,14 @@ export const slayTheSpire2: Game = {
           difficulty === 'normal' ? primaryDescription(character, ascensions.easy) : undefined,
         easiest: difficulty === 'hard' ? primaryDescription(character, ascensions.easy) : undefined,
       }))),
-    secondary('e1', 'easy', 'Enable Draft in Custom Mode.', ['h2']),
+    secondary('e1', 'easy', 'Win a combat within 2 turns.'),
     secondary('e2', 'easy', 'Finish the run with at least 3 colorless cards in your deck.'),
     secondary('e3', 'easy', 'Visit at least 10 event rooms.'),
     secondary('e4', 'easy', 'Discard at least 4 potions.'),
     secondary('e5', 'easy', 'End a turn with no cards in your hand.'),
-    secondary('n1', 'normal', 'Enable every other character’s card pool in Custom Mode.'),
+    secondary('n1', 'normal', 'Skip at least 2 relics from Elites or Treasure rooms.'),
     secondary('n2', 'normal', 'Finish the run with no more than 20 cards in your deck.', ['s2']),
-    secondary('n3', 'normal', 'Enable Murderous in Custom Mode.'),
+    secondary('n3', 'normal', 'Gain at least 50 Block in a single turn.'),
     secondary('n4', 'normal', 'Defeat at least 1 elite without losing HP.'),
     secondary('n5', 'normal', 'Reach the maximum hand size through card draw during a single turn.'),
     secondary('h1', 'hard', 'Defeat at least 1 boss without losing HP.'),
@@ -101,7 +101,7 @@ export const slayTheSpire2: Game = {
     stretch('s3', 'Finish the run with at least (9, 12, 15, 18) upgraded cards in your deck.', [9, 12, 15, 18], ' upgraded cards'),
     {
       id: 'sts2-t1', iconId: 't1', gameId, category: 'secondary', kind: 'timed',
-      difficulty: 'normal', description: 'Finish the run within 40 minutes.',
+      difficulty: 'normal', description: 'Finish the run within 45 minutes.',
     },
   ],
 }

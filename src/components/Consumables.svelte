@@ -1,7 +1,7 @@
 ﻿<script lang="ts">
   import ItemDescription from './ItemDescription.svelte'
   import ItemIcon from './ItemIcon.svelte'
-  import { canSwap, objectiveChoices, rollWildcard, useItem, wildcardChoices } from '../engine/objectives'
+  import { canSwap, objectiveChoices, remoteRerollTargets, useRemoteReroll, rollWildcard, useItem, wildcardChoices } from '../engine/objectives'
   import { capacity } from '../engine/relics'
   import { points, type Run } from '../engine/run'
   import type { Objective, Stage } from '../types/run'
@@ -11,6 +11,8 @@
 
   let { run = $bindable(), stage }: { run: Run; stage: Stage } = $props()
   let message = $state('')
+  const remoteControl = $derived(run.wallet.relics.find(item => item.name === 'Remote Control'))
+  const allEasy = $derived([stage.primary, ...stage.secondary].every(objective => objective.difficulty === 'easy'))
 
   function displayed(objective: Objective) {
     return objective.category === 'primary' ? presentedPrimary({ ...stage, primary: objective }) : objective
@@ -28,6 +30,20 @@
   <small>Items · {run.wallet.inventory.length}/{capacity(run.wallet)}</small>
   <p aria-live="polite">{message}</p>
   {#if run.guaranteedBlessing}<strong>Next chest · Blessing guaranteed</strong>{/if}
+  {#if remoteControl}
+    <details>
+      <summary><ItemIcon item={remoteControl} size={28} /> Remote Control · {run.remoteRerollUsed ? 'Used this stage' : 'Free objective reroll'}</summary>
+      {#each remoteRerollTargets(run, stage) as objective (objective.id)}
+        {@const target = displayed(objective)}
+        {#if target.boost}
+          <p>Replacing “{target.description}” removes its {target.boost} bonus.</p>
+        {/if}
+        <button onclick={() => useRemoteReroll(run, objective.id)}>Reroll · {target.description}</button>
+      {:else}
+        {#if !run.remoteRerollUsed}<p>No eligible objectives.</p>{/if}
+      {/each}
+    </details>
+  {/if}
   {#each run.wallet.inventory as item, slot}
     {@const menu = modifierMenu(run, item.name)}
     {@const wildcard = item.name === 'Wildcard' ? wildcardChoices(run, stage, slot) : undefined}
@@ -70,7 +86,8 @@
           {/each}
         {:else if !targets.length}
           <button disabled>{item.name === 'Dice' || item.name === 'Golden Dice'
-            ? 'All secondary objectives already boosted' : 'No eligible objectives'}</button>
+            ? 'All secondary objectives already boosted' : item.name === 'Transmutation Stone' && allEasy
+              ? 'All objectives are already Easy' : 'No eligible objectives'}</button>
         {:else}
           {#if item.name === 'Dice' || item.name === 'Golden Dice'}
             <p>Choose a secondary without a dice or bounty bonus.</p>
@@ -84,7 +101,7 @@
             {:else if item.name === 'Dice' || item.name === 'Golden Dice'}
               <button onclick={() => spend(slot, target.id)}>{target.description} · {points(target, run.wallet)} → {points(options[0]!, run.wallet)} pts</button>
             {:else if item.name === 'Transmutation Stone'}
-              <button onclick={() => spend(slot, target.id)}>{target.description} → {options[0]?.description} · Keep {points(target, run.wallet)} pts</button>
+              <button onclick={() => spend(slot, target.id)}>{target.description} → Random {options[0]?.difficulty} objective · Keep {points(target, run.wallet)} pts</button>
             {:else}
               <button onclick={() => spend(slot, target.id)}>Reroll · {target.description}</button>
             {/if}

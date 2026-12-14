@@ -1,4 +1,4 @@
-import { curseAcquired, curseValue } from './relics.ts'
+import { curseRevealed, curseValue } from './relics.ts'
 import type { Run } from './run'
 import { presentedPrimary } from './blessings.ts'
 import type { Stage } from '../types/run'
@@ -26,8 +26,7 @@ export function modifierMenu(run: Run, item: string): Menu | undefined {
 
   switch (item) {
     case 'Lucky Clover':
-      return single('Guarantee next blessing', run.results.length + 1 >= run.length
-        ? 'No chests remaining' : run.guaranteedBlessing ? 'Blessing already guaranteed' : '')
+      return single('Generate a random blessing', remaining(stage, 'blessing').length ? '' : 'No blessings available')
     case 'Devil’s Contract':
       return single('Add a double-reward curse',
         remaining(stage, 'curse').length ? '' : 'No new curses available')
@@ -57,14 +56,17 @@ export function applyModifierItem(run: Run, item: string, target: string, random
   const stage = run.stages[run.results.length]
   if (!stage || !modifierMenu(run, item)?.actions.some(a => a.target === target)) return false
   if (item === 'Lucky Clover') {
-    run.guaranteedBlessing = true
+    const before = presentedPrimary(stage).description
+    if (!addModifier(stage, 'blessing', random)) return false
+    if (before !== presentedPrimary(stage).description) delete run.attempt.marks[stage.primary.id]
     return true
   }
   if (item === 'Devil’s Contract') {
     const before = presentedPrimary(stage).description
     if (!addModifier(stage, 'curse', random, 100)) return false
     if (before !== presentedPrimary(stage).description) delete run.attempt.marks[stage.primary.id]
-    curseAcquired(run)
+    if (stage.revealedSlots) curseRevealed(run.wallet)
+    else stage.modifiers.at(-1)!.pendingReveal = true
     return true
   }
 

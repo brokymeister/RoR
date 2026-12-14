@@ -29,12 +29,12 @@ The goal is to create a roguelike of roguelikes: performance in earlier games pr
 
 The selectable game pool includes Balatro, Slay the Spire 2, Tiny Rogues, Guildrun, Risk of Rain 2, and 9Kings. Minecraft, Stardew Valley, CloverPit, Luck be a Landlord, Dungeons & Degenerate Gamblers (D&DG), Bingle Bingle, Muck, Super Auto Pets, Terraria, and Slay the Spire are selectable with shared placeholder objectives and modifiers.
 
-Selecting exactly one game fills all stages with that game and rolls objectives separately for each stage. If more than one game is selected, the pool must contain at least as many distinct games as the run length, and games cannot repeat. Use Reveal game upon entering each stage to show the game, objectives, blessings, and curses together. Each stage starts with one primary and two secondary objectives before item effects. An objective added by Bounty Contract appears immediately.
+Select at least one game. When the selection is smaller than the run length, games can repeat after each selected game has appeared or been rerolled out of. Each stage rolls its own objectives. Use Reveal game upon entering each stage to show the game, objectives, blessings, and curses together. Each stage starts with one primary and two secondary objectives before item effects. An objective added by Bounty Contract appears immediately.
 
 ## 3. Games and objectives
 
 Game branding is loaded from `public/assets/games/<game-folder>/`. Name the game card images `logo` and `icon`, and the revealed stage image `background`, with a supported image extension such as `.webp`, `.png`, or `.jpeg`.
-For multiple stage backgrounds, use numbered names such as `background1.jpg` and `background2.webp`. Each game cycles through its numbered backgrounds in ascending order as it appears in a run.
+For multiple stage backgrounds, use numbered names such as `background1.jpg` and `background2.webp`. Each game automatically cycles through its numbered backgrounds in ascending order each time it is revealed, returning to the first after the last. The cycle is saved across runs and reloads. Retries keep the revealed stage’s background.
 Use the game ID as the folder name. Slay the Spire 2 uses `slaythespire2` for its `sts2` ID. Browser URLs start with `/assets/games/<game-folder>/`.
 
 Put objective, blessing, and curse icons in the game’s `objectives` folder. The filename before the extension must match the icon ID. Use an image format the browser can display.
@@ -65,7 +65,7 @@ Blessings and curses are **game-specific gameplay modifiers**, not global passiv
 
 For example, a Risk of Rain 2 blessing might enable Artifact of Command, while a curse might enable Artifact of Fragility. These are illustrative content ideas and must be checked for compatibility with objectives and game availability.
 
-Curses award 50 points each if the primary objective is completed. Consumables and relics can modify curse rewards and the probability of obtaining blessings or curses.
+Each curse adds 50 base points to the primary objective’s score when the primary objective is completed. Consumables and relics can modify curse rewards and the probability of obtaining blessings or curses. The Stage Overview lists each contribution under the primary objective as “Curse +50 pts,” using the actual amount. The full effect appears on the curse card.
 
 An adjustment can roll only if it changes the primary requirement after the modifiers that will remain active. A primary objective replacement must also keep its active requirement adjustments applicable.
 
@@ -85,51 +85,51 @@ Suggested implementation rules, pending confirmation: preserve modifiers during 
 
 ## 6. Reward chests
 
-Every finalized stage except the final one grants a mandatory chest, even if the primary failed. Open it exactly once before shopping or advancing. The final stage goes directly to results.
+Every finalized stage except the final one grants a mandatory chest, even if the primary failed. Open it exactly once before shopping or advancing. The final stage goes directly to results. The Open chest button stays in place on hover so its entire face remains clickable.
 
 | Reward | Probability / amount |
 |---|---|
-| Gold | Guaranteed 50–100g |
+| Gold | Guaranteed 75–100 gold |
 | Random relic | Guaranteed |
 | Random consumable | 30% |
 | Blessing | 20% |
 | Curse | 20% |
 
-These are the latest chest rules, superseding the original 50/50 blessing-or-curse chest design.
+> Chests should drop 75-100 gold now
 
 Blessing and curse rolls are independent. At base rates, a chest gives both 4% of the time, only a blessing 16%, only a curse 16%, and neither 64%. The prototype applies them to the next stage and preserves them on retry, pending confirmation of timing.
 
 ## 7. Consumables
 
-Consumables are single-use items. Default inventory capacity is three slots, with an extra slot from Backpack.
+Consumables are single-use items. Default inventory capacity is three slots, with an extra slot from Utility Belt.
 
 | Item | Price | Effect |
 |---|---:|---|
-| Primary Scroll | 75g | Reroll the primary objective. |
-| Secondary Scroll | 50g | Reroll one secondary objective. |
-| Unstable Scroll | 50g | Reroll a blessing or curse. |
-| Broken Compass | 100g | Reroll a game; also reroll secondary objectives and curses/blessings. |
-| Wildcard | 100g | Choose an objective, then pick from up to three randomly rolled replacements of the same difficulty. |
-| Transmutation Stone | 125g | Lower an objective's difficulty without lowering its score reward. |
-| Holy Water | 75g | Remove a curse. |
-| Holy Chalice | 150g | Convert a curse into a random blessing. |
-| Lucky Clover | 100g | Guarantee a blessing from the next chest. |
-| Devil’s Contract | 50g | Generate a random curse that gives 2× its score reward. |
-| Bounty Contract | 75g | Generate an additional secondary objective that gives 2× its score reward. |
-| Dice | 75g | Increase the score reward of a secondary objective by 50%. |
-| Golden Dice | 150g | Double the score reward of a secondary objective. |
-| Retry Ticket | 150g | Grant an extra retry token that does not contribute to the unused-token score bonus. |
-| Mystery Box | 75g | Receive a random consumable. |
+| Primary scroll | 50 gold | Reroll primary objective |
+| Secondary scroll | 50 gold | Reroll one secondary objective |
+| Unstable scroll | 50 gold | Reroll a blessing or curse |
+| Broken compass | 75 gold | Use to reroll a game, also rerolls secondary objectives + curses/blessings |
+| Wildcard | 75 gold | Reroll an objective into a choice of three |
+| Transmutation Stone | 100 gold | Lower the difficulty of an objective without lowering score rewards |
+| Holy Water | 100 gold | Remove a curse |
+| Holy Chalice | 125 gold | Convert a curse into a random blessing |
+| Lucky Clover | 75 gold | Generate a random blessing. |
+| Devil’s Contract | 25 gold | Generate a random curse, it gives 2x score |
+| Bounty Contract | 75 gold | Generate an additional secondary objective, it gives 2x score |
+| Dice | 75 gold | Increase score reward of a secondary objective by 50% |
+| Golden Dice | 125 gold | Double the score reward of a secondary objective |
+| Retry ticket | 125 gold | Gives an extra retry token, does not contribute to extra score at the end of the run |
+| Mystery box | 75 gold | Receive a random consumable |
 
 ### Confirmed item rules
 - Use consumables at any point during an active stage, even after recording results. Consume the item immediately on successful use. Reporting is on the honor system.
-- Rerolls exclude the current objective and duplicates. Wildcard uses normal replacement points. Transmutation Stone lowers difficulty one tier and preserves the original points.
-- Broken Compass can swap in a placeholder game when no selected game remains unused.
+- Rerolls exclude the current objective and duplicates. Wildcard uses normal replacement points. Transmutation Stone replaces the chosen objective with a random compatible objective of the same category and one difficulty tier lower, preserving the original score reward. The Stone is usable only when a compatible lower-tier objective exists. It clears the replaced objective’s mark and keeps any existing score boost.
+- Broken Compass can swap in Placeholder Arena when the current game is the only selected game.
 
 ### Prototype behavior
-Changed objectives require fresh marks. Compass swaps with a reserve game (randomly chosen from unused selected games at setup, with Placeholder Arena as the fallback), regenerates objectives and replaces active modifiers with matching types. It clears all marks. Retries keep changes and spent items stay spent.
+Changed objectives require fresh marks. Compass chooses another selected game, prioritizing games that have yet to appear in the run. Games rerolled out of count as having appeared. Compass regenerates objectives, replaces active modifiers with matching types, and adjusts later assignments so unseen games come before repeats. It clears all marks. Retries keep changes and spent items stay spent.
 
-The Phase 5B prototype keeps active modifiers distinct. Rerolls and game swaps preserve modifier type and point value, including the doubled reward from Devil’s Contract. Removing or converting a curse forfeits its points. Modifier changes preserve objective marks. Lucky Clover cannot stack or be used after the last chest.
+The Phase 5B prototype keeps active modifiers distinct. Rerolls and game swaps preserve modifier type and point value, including the doubled reward from Devil’s Contract. Removing or converting a curse forfeits its points. Lucky Clover immediately generates a random eligible blessing for the current stage, including the final stage. If a modifier changes the primary objective’s displayed requirement, clear its mark.
 
 The Phase 5C prototype applies one boost per secondary objective. Dice and Golden Dice preserve marks and cannot stack with each other or Bounty Contract. A bounty draws an unused secondary and needs its own result. Transmutation keeps boosts. Replacing an objective removes its boost, and Broken Compass resets extra objectives and boosts. Retry Tickets are spent before scoring tokens. Mystery Box replaces itself in the same slot with a random non-box consumable, even at capacity.
 
@@ -137,62 +137,48 @@ The Phase 5C prototype applies one boost per secondary objective. Dice and Golde
 - Unstable Scroll preserves modifier type (blessing to blessing, curse to curse).
 - Broken Compass also regenerates the primary objective, because objectives must belong to the replacement game. Preserve active curses without restoring removed ones.
 - Holy Water and Holy Chalice remove the corresponding curse's potential score reward.
-- Lucky Clover guarantees the blessing roll without preventing the separate curse roll.
 - Devil’s Contract and Bounty Contract multiply only their generated curse or objective reward, not the entire stage score.
 - Dice and Golden Dice cannot stack on the same objective by default; interactions with Bounty Contract and other bonuses need confirmation.
 - Mystery Box cannot generate itself.
 
 ## 8. Relics
 
-Relics are permanent passive items for the duration of the current run. They are obtained by choosing one of three at the start, from reward chests, and from shops. Shop relics cost 200g each.
+Relics are permanent passive items for the duration of the current run. They are obtained by choosing one of three at the start, from reward chests, and from shops. Shop relics cost 200 gold each.
 
 | Relic | Effect |
 |---|---|
-| Traveling Merchant’s Tote | Immediately receive one random consumable; 20% shop discount. |
-| Golden Tooth | Immediately receive 50g; receive 50g after each stage. |
-| Crown of Greed | Gain 0.5 score per unspent gold at the end of the run. |
-| Phoenix Feather | Gain one retry token; unused-token score increased by 100%. |
-| Angel’s Feather | +15% blessing probability. |
-| Devil’s Horn | +15% curse probability. |
-| Pristine Tiara | Perfectly clearing a stage grants 25% more stage score. |
-| Silver Trophy | Secondary objectives grant +10 score. |
-| Excalibur | Hard objectives grant +20 score. |
-| Hunting Bow | Generate one additional secondary objective per game. |
-| Backpack | +1 consumable slot. |
-| Snowball | Every consecutive objective completed gives 5% more score; resets upon any objective failure. |
-| King’s Scepter | The final game awards 25% more score. |
-| Scholar’s Lens | Rerolled objectives and curses grant 10% more score. |
-| Black Heart | Receive 50g whenever a curse is acquired. |
-| Evil Tome | Curses grant +20 score. |
+| Loyalty Card | 20% shop discount. |
+| Utility Belt | +1 item slot. |
+| Money Tree | +25 gold right now, +25 gold after each stage. |
+| Piggy Bank | +0.25 score for each unspent gold at end of run. |
+| 1-Up Mushroom | +1 retry token, unused token score increased by 100%. |
+| Angel’s Feather | +10% blessing probability. |
+| Blessed Pendant | -10% curse probability. |
+| Monkey’s Paw | +20% curse and blessing probability. |
+| Blood Money | +50 gold whenever you reveal a curse. |
+| Necronomicon | Curses give +5 score. |
+| Remote Control | Gain one free objective reroll each stage. |
+| Flawless Diamond | Perfect clearing a stage gives 15% more score. |
+| Checkered Flag | The final stage awards 15% more score. |
+| Black Belt | Hard objectives give +10 score. |
+| Textbook | Normal objectives give +5 score. |
+| Training Wheels | Easy objectives are more common. |
+| Yoga Mat | Stretch objectives are more common and give +5 score. |
+| Stopwatch | Timed objectives are more common and give +5 score. |
+| Snowball | Every consecutive objective completed gives 3% more score, resets on failed objective. |
+| Eraser | Rerolled objectives and curses give +10 score. |
 
-### Intended synergies
-- Curse build: Devil’s Horn, Black Heart, Evil Tome, Devil’s Contract.
-- Secondary objective build: Hunting Bow, Silver Trophy, Pristine Tiara, Bounty Contract, Dice and Golden Dice.
-- Economy build: Traveling Merchant’s Tote, Golden Tooth, Crown of Greed.
-- Completion/streak build: Snowball, Pristine Tiara and Phoenix Feather.
+This list should be the only relics in the game now
 
-### Proposed relic rules (not finalized)
-- No duplicate relics; unlimited relic inventory separate from consumables.
-- Relics activate immediately upon acquisition, without retroactive changes to finalized scores.
-- Angel’s Feather and Devil’s Horn add 15 percentage points, not a relative 15% increase.
-- Phoenix Feather's gifted token is score-eligible, unlike purchased tokens.
-- Backpack expands inventory capacity from three slots to four.
-- Snowball uses a deterministic objective evaluation order; consider capping its bonus at 50%.
-- Scholar’s Lens applies its bonus only once per objective/curse, regardless of repeated rerolls.
-- Black Heart should not generate additional gold for repeatedly rerolling the same curse; define removal and reacquisition interactions to avoid farming.
-- Evil Tome and other curse score bonuses apply only when the primary objective is completed with the curse active.
-- Define how Silver Trophy and Excalibur interact with stretch milestones, and whether Transmutation retains hard-objective relic bonuses.
+Angel’s Feather, Blessed Pendant, Monkey’s Paw, and Blood Money can appear as starting relics or in earlier chests and shops. They are excluded from the last chest and the shop that follows it.
 
-### Prototype behavior (pending confirmation)
+Blood Money pays 50 gold when a new curse is first revealed on the stage. Chest curses pay when you select Reveal game, and Devil’s Contract pays when it reveals a curse on the current stage. Curse rerolls and retries grant no extra payout.
 
-- Relics are unique. Chest relics activate before resolving that chest’s modifier chances and inventory capacity. Angel’s Feather and Devil’s Horn each add 15 percentage points. A full inventory allows swapping or declining the Tote gift.
-- Black Heart pays for new chest and contract curses, including new contracts after a removal. Rerolls and Compass swaps never pay gold. Scholar’s Lens counts scrolls and Compass replacements once per objective or curse. Wildcard is a choice and does not count as a reroll.
-- Flat bonuses precede additive item, Lens and Snowball percentages on objectives. On curses, apply the Devil’s Contract multiplier before Scholar’s Lens, so a 50-point contract curse becomes 110 points after a reroll with the Lens. Further rerolls keep the same bonus. Transmutation retains Excalibur eligibility. Snowball starts at +5% on the first success, caps at +50%, follows display order and carries across finalized stages. Each failed mark resets the streak. Discarded attempts have no effect.
-- All objectives must pass for Pristine Tiara. Its bonus adds to King’s Scepter on the last stage. Phoenix Feather grants a scoring token. Crown of Greed includes final Golden Tooth income. Round only the final total to the nearest integer.
+The Remote Control sprite appears beside the free reroll control. The reroll is available once per stage, shared across attempts.
 
 ## 9. Shops and economy
 
-A shop follows the reward chest after every non-final stage. Run setup shows two shops for three games, three for four games, and four for five games. Each shop offers three consumables and two relics. Relics cost 200g each before discounts. Consumable prices are listed above.
+A shop follows the reward chest after every non-final stage. Run setup shows two shops for three games, three for four games, and four for five games. Each shop offers three consumables and two relics. A queued blessing appears in a green box to the right of the Shop heading. A queued curse appears in a separate red box there. Each box appears only when its modifier is queued. Relics cost 200 gold each before discounts. Consumable prices are listed above.
 
 | Run length | Shop timing (after stage) |
 |---|---|
@@ -200,7 +186,7 @@ A shop follows the reward chest after every non-final stage. Run setup shows two
 | 4 games | 1, 2, and 3 |
 | 5 games | 1, 2, 3, and 4 |
 
-Each run starts with 50g. Gold is spent on shop items and resets between runs. Chests and certain relics provide gold. Consider playtesting whether 200g relics are affordable early enough to be useful, particularly in three-game runs. Do not add objective gold rewards without a design decision.
+Each run starts with 50 gold. Gold is spent on shop items and resets between runs. Chests and certain relics provide gold. Consider playtesting whether 200 gold relics are affordable early enough to be useful, particularly in three-game runs. Do not add objective gold rewards without a design decision.
 
 Suggested shop rules: no duplicate offers within a shop, exclude owned relics, handle full inventory explicitly, and prevent repeated purchases of the same stock slot. Gold may not become negative.
 
@@ -231,9 +217,13 @@ If a difficulty has no eligible objectives, divide each remaining tier's weight 
 
 At Ascension 3 and above, if the final stage rolls no Hard objective, replace one primary or secondary objective with a compatible Hard objective. This guarantee also applies when Broken Compass regenerates the final stage. Individual objective items can change the resulting objectives afterward.
 
-Random replacements and extra objectives use the same difficulty weights. They draw a tier first, then an eligible objective, excluding other variants of active tasks. Wildcard draws its shortlist from the selected objective's current difficulty.
+> Training wheels should be +10% chance for easy in all ascension levels. Yoga Mat and Stopwatch should both add +10% to their respective chances, but remember that is only withihn a normal objective. Remember that the normal objective chance is 85% normal, 10% stretch, 5% timed.
 
-At Ascension 5, each failed primary or secondary objective in the finalized attempt adds 25 percentage points to that stage's reward chest curse chance. The bonus applies only to that chest, stacks with Devil’s Horn, and caps the total chance at 100%. For example, two failures raise the base 20% chance to 70% before relic effects. The final stage has no reward chest.
+> Training Wheels should take the 10% that it adds from the normal objective chance only remember
+
+Scrolls, Remote Control, and Bounty Contract roll difficulty before choosing an eligible objective. Wildcard draws its shortlist from the selected objective’s current difficulty. Transmutation Stone draws uniformly from eligible objectives one tier below the selected objective.
+
+At Ascension 5, each failed primary or secondary objective in the finalized attempt adds 25 percentage points to that stage's reward chest curse chance. The bonus applies only to that chest, stacks with relic effects, and caps the total chance at 100%. For example, two failures raise the base 20% chance to 70% before relic effects. The final stage has no reward chest.
 
 ## 11. Scoring
 
@@ -245,9 +235,9 @@ Score is the main measure of run performance. Gold is a separate spendable resou
 | Normal | 100 | 50 |
 | Hard | 150 | 75 |
 
-- Stretch objectives award 20, 40, 60, or 80 base points for the highest completed milestone.
+- Stretch objectives award 20, 40, 60, or 80 base points for the highest completed milestone. The buttons show only the milestones. Earned points appear in the Stage Overview.
 - Timed objectives use standard difficulty scoring. Players report completion against the time limit in the objective text.
-- Curses: 50 points each if the primary objective is completed.
+- Each curse adds 50 base points to the completed primary objective after applying its own curse bonuses.
 - Unused eligible retry tokens: 10 points each at run end.
 - Consumables and relics modify scores as specified in their tables.
 - Ascension applies its multiplier to the final score.
@@ -255,11 +245,11 @@ Score is the main measure of run performance. Gold is a separate spendable resou
 
 ### Proposed calculation order (needs confirmation)
 1. Determine the completed objectives and applicable curse rewards in the latest attempt.
-2. Apply flat bonuses to each eligible objective/curse (Silver Trophy, Excalibur, Evil Tome).
-3. Apply objective/curse multipliers (Dice, Golden Dice, contracts, Scholar’s Lens and Snowball where applicable).
-4. Sum these values into the stage score.
-5. Apply eligible stage modifiers (Pristine Tiara, King’s Scepter).
-6. Sum finalized stage scores and add end-of-run bonuses (retry tokens, Crown of Greed).
+2. Apply flat bonuses to each eligible objective/curse (Black Belt, Textbook, Necronomicon).
+3. Apply objective/curse multipliers (Dice, Golden Dice, contracts and Snowball where applicable).
+4. Add curse rewards to the primary objective, then sum the objective scores.
+5. Apply eligible stage modifiers (Flawless Diamond, Checkered Flag).
+6. Sum finalized stage scores and add end-of-run bonuses (retry tokens, Piggy Bank).
 7. Apply the selected ascension multiplier once, then round consistently.
 
 Additive stacking within a multiplier category is a possible default, not a confirmed rule. Define the exact ordering, stacking, rounding and perfect-clear requirements before implementing final scoring. Display a score breakdown for transparency.
@@ -272,6 +262,8 @@ Distinguishing finished runs, victories (all primary objectives completed), and 
 
 Save active runs automatically so players may close the application between games. Preserve randomized results on reload rather than generating new rewards. Local save export/import and seeded replay are desirable later features, not required for the first prototype.
 
+On reload, active saves use current item descriptions and shop prices. Retired relics with direct successors migrate to those successors. Older curse score breakdowns move curse points into the recorded primary objective while preserving stage and run totals.
+
 ## 13. Interface and visual direction
 
 The app should look like a roguelike interface while behaving as a standard application. No game engine is required.
@@ -279,7 +271,7 @@ The app should look like a roguelike interface while behaving as a standard appl
 | Screen | Purpose |
 |---|---|
 | Main menu | Start or continue a run, view leaderboard and settings. |
-| Game selection | Select games using interactive cards with game artwork and names. |
+| Game selection | Select games from a scrollable three-by-three card grid. The selection count and Start button stay outside the scrolling grid. |
 | Run setup | Select 3–5 games, ascension and other confirmed configuration options. |
 | Starting relic selection | Choose one of three relic cards with sprites and descriptions. |
 | Active stage | Game-specific background, primary and secondary objective cards, blessings/curses, score, gold, retries, consumable inventory and relics. |
@@ -292,7 +284,9 @@ The app should look like a roguelike interface while behaving as a standard appl
 
 The main menu links to Records and Settings. Other screens share a header with Records, Settings, and Menu. When Records or Settings is opened from play, Back returns to the same run screen.
 
-Use reusable interactive cards, distinct primary/secondary styling, item sprites with hover/click descriptions, inventory slots, clear completion/failure feedback, and a consistent HUD. Backgrounds can change by game and screen. Animations may include card flips, chest reveals, score counters, item acquisition and background crossfades. Use placeholder art first; later use consistent transparent sprites and appropriately licensed game artwork.
+On Reveal game, the title, game card, and objective cards fade in together over 300 ms. The game background fades in over 650 ms after the image loads. The scenery remains visible while it loads. Both fades respect the app and system reduced-motion settings.
+
+Inventory item and relic descriptions and outlines clear when the pointer leaves, including after a click. Keyboard focus still reveals the description and highlights the sprite. Item and relic sprites use a common display size based on visible artwork. Eraser, Loyalty Card, Utility Belt, and Yoga Mat are enlarged and recentered. Flawless Diamond, Snowball, Stopwatch, and Training Wheels are recentered.
 
 ## 14. Technical direction
 

@@ -6,10 +6,14 @@ import type { Item } from '../data/items'
 import { generateStages } from './generation.ts'
 import { presentedPrimary } from './blessings.ts'
 
+export const stageRelicPercent = 15
+export const snowballPercent = 3
+
+
 export type Phase =
   | { kind: 'starter'; choices: Item[] }
   | { kind: 'stage' | 'chest' | 'finished' }
-  | { kind: 'loot'; gold: number; relic: Item; gift?: Item; consumable?: Item; overflow: boolean }
+  | { kind: 'loot'; gold: number; relic?: Item; gift?: Item; consumable?: Item; overflow: boolean }
   | { kind: 'shop'; stock: Offer[] }
 
 export function stretchPoints(milestone: number) {
@@ -29,13 +33,19 @@ function objectiveScore(objective: Objective, wallet?: Wallet, streak = 0, miles
   const base = basePoints(objective, milestone)
   const bonuses: string[] = []
   let flat = base
-  if (wallet && objective.category === 'secondary' && owns(wallet, 'Silver Trophy')) {
-    flat += 10
-    bonuses.push('Silver Trophy +10 pts')
-  }
-  if (wallet && (objective.originalDifficulty ?? objective.difficulty) === 'hard' && owns(wallet, 'Excalibur')) {
-    flat += 20
-    bonuses.push('Excalibur +20 pts')
+  const difficulty = objective.originalDifficulty ?? objective.difficulty
+  const flatBonuses = [
+    { relic: 'Black Belt', applies: difficulty === 'hard', amount: 10 },
+    { relic: 'Textbook', applies: difficulty === 'normal', amount: 5 },
+    { relic: 'Yoga Mat', applies: objective.category === 'secondary' && objective.kind === 'stretch', amount: 5 },
+    { relic: 'Stopwatch', applies: objective.category === 'secondary' && objective.kind === 'timed', amount: 5 },
+    { relic: 'Eraser', applies: objective.rerolled, amount: 10 },
+  ]
+  for (const { relic, applies, amount } of flatBonuses) {
+    if (wallet && applies && owns(wallet, relic)) {
+      flat += amount
+      bonuses.push(relic + ' +' + amount + ' pts')
+    }
   }
   let percent = 100
   if (objective.boost) {
@@ -43,12 +53,8 @@ function objectiveScore(objective: Objective, wallet?: Wallet, streak = 0, miles
     percent += boost
     bonuses.push(objective.boost + ' +' + boost + '%')
   }
-  if (wallet && objective.rerolled && owns(wallet, 'Scholar’s Lens')) {
-    percent += 10
-    bonuses.push('Scholar’s Lens +10%')
-  }
-  if (streak) bonuses.push('Snowball +' + streak * 5 + '%')
-  return { base, bonuses, total: flat * (percent + streak * 5) / 100 }
+  if (streak) bonuses.push('Snowball +' + streak * snowballPercent + '%')
+  return { base, bonuses, total: flat * (percent + streak * snowballPercent) / 100 }
 }
 
 export function points(objective: Objective, wallet?: Wallet, streak = 0, milestone?: number) {
@@ -62,7 +68,6 @@ type Attempt = {
 
 interface Result {
   modifiers: Modifier[]
-  cursePoints: number
   streak: number
   stageBonus: number
   game: string
@@ -80,8 +85,11 @@ export interface Run {
   phase: Phase
   wallet: Wallet
   stages: Stage[]
+  remoteRerollUsed?: boolean
   guaranteedBlessing?: boolean
   reserve?: Game
+  selectedGames?: Game[]
+  rerolledGameIds?: string[]
   retries: number
   ticketRetries: number
   attempt: Attempt
@@ -93,6 +101,7 @@ export function createRun(pool: Game[], length: RunLength, fallback: Game, rando
   const unused = pool.filter(game => !stages.some(stage => stage.game.id === game.id))
   const reserve = unused.length ? unused[Math.floor(random() * unused.length)] : fallback
   const run = startRun(stages, reserve, ascension)
+  run.selectedGames = [...new Map(pool.map(game => [game.id, game])).values()]
   offerStarters(run, random)
   return run
 }
@@ -114,6 +123,9 @@ export function review(run: Run) {
   const marks = run.attempt.marks
   const primaryPassed = marks[stage.primary.id] === true
   const { wallet } = run
+  const modifiers = stage.modifiers.map(m => ({ ...m, points: curseValue(wallet, m) }))
+  const curses = modifiers.filter(modifier => modifier.kind === 'curse')
+  const curseBonus = curses.reduce((sum, curse) => sum + curse.points, 0)
   let streak = run.results.at(-1)?.streak ?? 0
   const snowball = owns(wallet, 'Snowball')
   const objectiveScores = objectives.map(objective => {
@@ -123,29 +135,29 @@ export function review(run: Run) {
       stored > 0 && stored <= objective.thresholds.length ? stored : undefined
     const mark = milestone ?? (stored === false || (!stretch && stored === true) ? stored : undefined)
     const passed = mark === true || milestone !== undefined
-    if (snowball) streak = passed ? Math.min(10, streak + 1) : 0
+    if (snowball) streak = passed ? streak + 1 : 0
     const { base, bonuses, total } = objectiveScore(objective, wallet, streak, stretch ? milestone ?? 0 : undefined)
-    return { objective, mark, passed, milestone, base, bonuses, earned: primaryPassed && passed ? total : 0 }
+    const primaryBonus = objective.category === 'primary' ? curseBonus : 0
+    if (primaryBonus) bonuses.push(...curses.map(curse => 'Curse +' + curse.points + ' pts'))
+    return { objective, mark, passed, milestone, base, bonuses, earned: primaryPassed && passed ? total + primaryBonus : 0 }
   })
   const ready = objectiveScores.every(o => o.mark !== undefined)
   const outcomes = objectiveScores.map(({ objective, passed, earned, milestone }) =>
     ({ objective, passed, earned, ...(milestone !== undefined && { milestone }) }))
-  const modifiers = stage.modifiers.map(m => ({ ...m, points: curseValue(wallet, m) }))
-  const cursePoints = primaryPassed ? modifiers.reduce((total, m) => total + m.points, 0) : 0
-  const subtotal = outcomes.reduce((sum, o) => sum + o.earned, cursePoints)
-  const perfect = owns(wallet, 'Pristine Tiara') && outcomes.every(o => o.passed)
-  const last = owns(wallet, 'King’s Scepter') && run.results.length === run.length - 1
+  const subtotal = outcomes.reduce((sum, o) => sum + o.earned, 0)
+  const perfect = owns(wallet, 'Flawless Diamond') && outcomes.every(o => o.passed)
+  const last = owns(wallet, 'Checkered Flag') && run.results.length === run.length - 1
   const stageBonuses = [
-    ...(perfect ? ['Pristine Tiara'] : []),
-    ...(last ? ['King’s Scepter'] : []),
+    ...(perfect ? ['Flawless Diamond'] : []),
+    ...(last ? ['Checkered Flag'] : []),
   ]
-  const stageBonus = stageBonuses.length * 25
+  const stageBonus = stageBonuses.length * stageRelicPercent
   const score = subtotal * (100 + stageBonus) / 100
   const result: Result | null = ready
     ? { game: stage.game.name, attempts: run.attempt.number, outcomes, score,
-        modifiers, cursePoints, streak, stageBonus }
+        modifiers, streak, stageBonus }
     : null
-  return { stage, objectives, result, score, streak, stageBonus, objectiveScores, modifiers, primaryPassed, subtotal, stageBonuses,
+  return { stage, objectives, result, score, streak, stageBonus, objectiveScores, curseBonus, primaryPassed, subtotal, stageBonuses,
     canRetry: ready && run.retries + run.ticketRetries > 0 && outcomes.some(o => !o.passed) }
 }
 
@@ -161,15 +173,15 @@ export function finalize(run: Run): Run {
   const result = review(run)?.result
   if (!result) return run
   const results = [...run.results, result]
-  const wallet = owns(run.wallet, 'Golden Tooth')
-    ? { ...run.wallet, gold: run.wallet.gold + 50 } : run.wallet
-  return { ...run, wallet, results, wildcardOffers: undefined, phase: { kind: results.length === run.length ? 'finished' : 'chest' },
+  const wallet = owns(run.wallet, 'Money Tree')
+    ? { ...run.wallet, gold: run.wallet.gold + 25 } : run.wallet
+  return { ...run, wallet, results, remoteRerollUsed: undefined, wildcardOffers: undefined, phase: { kind: results.length === run.length ? 'finished' : 'chest' },
     attempt: { number: 1, marks: {} } }
 }
 
-export const retryValue = (run: Run) => owns(run.wallet, 'Phoenix Feather') ? 20 : 10
+export const retryValue = (run: Run) => owns(run.wallet, '1-Up Mushroom') ? 20 : 10
 export const greedBonus = (run: Run) => run.phase.kind === 'finished' &&
-  owns(run.wallet, 'Crown of Greed') ? run.wallet.gold / 2 : 0
+  owns(run.wallet, 'Piggy Bank') ? run.wallet.gold / 4 : 0
 
 export function totals(run: Run) {
   const stages = run.results.reduce((sum, result) => sum + result.score, 0)

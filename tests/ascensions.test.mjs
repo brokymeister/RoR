@@ -14,7 +14,7 @@ const normal = () => 0.5
 const item = name => items.find(i => i.name === name)
 function start(level, length = 3) {
   const run = createRun(games, length, reserveGame, normal, level)
-  chooseStarter(run, 'Excalibur', normal)
+  chooseStarter(run, 'Remote Control', normal)
   return run
 }
 function spend(run, name, target = '', roll = 0.5) {
@@ -63,7 +63,7 @@ test('all lengths and levels apply cumulative restrictions and one final multipl
         assert.equal(totals(run).total, totals(run).stages)
         const owned = run.wallet.relics
         const pool = items.filter(o => o.kind === 'relic' && !owned.includes(o))
-        const reward = item(['Golden Tooth', 'Backpack', 'Black Heart', 'Scholar’s Lens'][i])
+        const reward = item(['Money Tree', 'Utility Belt', 'Blood Money', 'Eraser'][i])
         const rolls = [0, (pool.indexOf(reward) + 0.5) / pool.length]
         openChest(run, () => rolls.shift() ?? 0.9)
         collect(run)
@@ -75,49 +75,47 @@ test('all lengths and levels apply cumulative restrictions and one final multipl
   }
 })
 
-test('blessing chance halves before Feather and Clover overrides it', () => {
-  for (const [feather, chance] of [[false, 0.1], [true, 0.25]]) {
-    for (const roll of [chance - 0.001, chance, 0.99]) {
+test('blessing chance halves before Feather', () => {
+  for (const [feather, chance] of [[false, 0.1], [true, 0.2]]) {
+    for (const roll of [chance - 0.001, chance]) {
       let run = start(1)
       if (feather) acquire(run, item('Angel’s Feather'))
-      if (roll === 0.99) spend(run, 'Lucky Clover')
       run = finalize(mark(run, false))
       const rolls = [0, 0.99, 0.9, roll, 0.99]
       openChest(run, () => rolls.shift() ?? 0)
-      assert.equal(run.stages[1].modifiers.length, Number(roll < chance || roll === 0.99))
+      assert.equal(run.stages[1].modifiers.length, Number(roll < chance))
     }
   }
 })
 
-test('Backpack expands three slots to four and shop respects the new limit', () => {
+test('Utility Belt expands three slots to four and shop respects the new limit', () => {
   const run = start(3)
   const offer = { item: item('Dice'), sold: false }
   run.wallet.gold = 200
   run.wallet.inventory.push(item('Holy Water'), item('Dice'), item('Primary Scroll'))
   assert.equal(unavailable(run.wallet, offer), 'Inventory full')
-  acquire(run, item('Backpack'))
+  acquire(run, item('Utility Belt'))
   assert.equal(capacity(run.wallet), 4)
   assert.equal(unavailable(run.wallet, offer), '')
   run.wallet.inventory.push(item('Holy Water'))
   assert.equal(unavailable(run.wallet, offer), 'Inventory full')
 })
 
-test('Ascension 4 weights cover scrolls, Compass, Bow and bounty with two-step transmutation', () => {
+test('Ascension 4 weights cover scrolls, Compass and bounty with two-step transmutation', () => {
   const run = start(4)
+  acquire(run, item('Black Belt'))
   const stage = run.stages[0]
   spend(run, 'Primary Scroll', stage.primary.id, 0.6)
   assert.equal(stage.primary.difficulty, 'hard')
   for (const tier of ['normal', 'easy']) {
     spend(run, 'Transmutation Stone', stage.primary.id)
     assert.equal(stage.primary.difficulty, tier)
-    assert.equal(points(stage.primary, run.wallet), 170)
+    assert.equal(points(stage.primary, run.wallet), 160)
   }
-  acquire(run, item('Hunting Bow'), () => 0.6)
-  assert.equal(stage.secondary.at(-1).difficulty, 'hard')
   spend(run, 'Broken Compass', '', 0.6)
   spend(run, 'Bounty Contract', '', 0.6)
   const goals = review(run).objectives
-  assert.equal(new Set(goals.map(o => o.family ?? o.id)).size, 5)
+  assert.equal(new Set(goals.map(o => o.family ?? o.id)).size, 4)
   assert.ok(goals.every(o => o.difficulty === 'hard'))
 })
 
@@ -134,13 +132,13 @@ test('final-stage Compass regenerates the guaranteed Hard objective', () => {
 })
 
 test('Ascension 5 adds 25 points per finalized failure to one chest', () => {
-  for (const [failedTargets, horn, chance] of [
+  for (const [failedTargets, paw, chance] of [
     [[], false, 0.2], [[0], false, 0.45], [[1], false, 0.45],
-    [[0, 1], true, 0.85], [[0, 1, 2], true, 1],
+    [[0, 1], true, 0.9], [[0, 1, 2], true, 1],
   ]) {
     for (const roll of [chance - 0.001, Math.min(chance, 0.999)]) {
       let run = retry(mark(start(5), false))
-      if (horn) acquire(run, item('Devil’s Horn'))
+      if (paw) acquire(run, item('Monkey’s Paw'))
       const objectives = review(mark(run, true)).objectives
       for (const index of failedTargets) run.attempt.marks[objectives[index].id] = false
       run = finalize(run)

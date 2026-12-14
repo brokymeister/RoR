@@ -7,15 +7,15 @@ Primary Objectives:
 
 Secondary Objectives:
 Easy:
-	e1: Enable Draft in Custom Mode.
+	e1: Win a combat within 2 turns.
 	e2: Finish the run with at least 3 colorless cards in your deck.
 	e3: Visit at least 10 event rooms.
 	e4: Discard at least 4 potions.
 	e5: End a turn with no cards in your hand.
 Normal:
-    n1: Enable every other character's card pool in Custom Mode.
+    n1: Skip at least 2 relics from Elites or Treasure rooms.
     n2: Finish the run with no more than 20 cards in your deck.
-    n3: Enable Murderous in Custom Mode.
+    n3: Gain at least 50 Block in a single turn.
     n4: Defeat at least 1 elite without losing HP.
     n5: Reach the maximum hand size through card draw during a single turn.
 Hard:
@@ -29,13 +29,13 @@ Stretch:
     s2: Finish the run with at least (30, 35, 40, 45) cards in your deck.
     s3: Finish the run with at least (9, 12, 15, 18) upgraded cards in your deck.
 Timed:
-	t1: Finish the run within 40 minutes.
+	t1: Finish the run within 45 minutes.
 Curses:
 	c1: Increase the primary objective’s Ascension requirement by 1 level.
 	c2: Enable Cursed Run in Custom Mode.
 	c3: Do not skip any card rewards during Act 1.
-	c4: Do not add any rare cards to your deck.
-	c5: Skip at least two relics from Elites or Treasure rooms.
+	c4: Enable every other character's card pool in Custom Mode.
+	c5: Enable Night Terrors and Terminal in Custom Mode.
 Blessings:
 	b1: Decrease the primary objective’s Ascension requirement by 1 level.
 	b2: Choose to play as any character.
@@ -44,11 +44,10 @@ Blessings:
 Notes and Compatibility Rules:
     The following combinations cannot be generated together:
         n2 + s2
-        e1 + h2
         c3 + n2
         h5 + s1
         h5 + e3
 
     Apply all relevant compatibility checks when rerolling objectives, blessings, or curses.
-    Normal secondary rolls have a 5% Timed and 10% Stretch chance when eligible.
+Normal secondary rolls use the [shared type chances and relic adjustments](../GAME_DESIGN.md#10-ascensions).
     The character blessing opens a picker. Apply Neow’s optional restart in Slay the Spire 2.

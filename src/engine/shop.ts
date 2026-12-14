@@ -1,7 +1,7 @@
 import type { Item } from '../data/items'
 import type { RunLength } from '../types/run'
 
-import { acquire, capacity, owns } from './relics.ts'
+import { acquire, capacity, owns, canOfferRelic } from './relics.ts'
 import type { Run } from './run'
 
 export function hasShop(length: RunLength, finished: number) {
@@ -35,7 +35,7 @@ export function stockShop(catalog: Item[], owned: Item[], random = Math.random):
 }
 
 export function price(wallet: Wallet, item: Item) {
-  return owns(wallet, 'Traveling Merchant’s Tote') ? item.price * 0.8 : item.price
+  return owns(wallet, 'Loyalty Card') ? item.price * 0.8 : item.price
 }
 
 export function unavailable(wallet: Wallet, offer: Offer) {
@@ -48,7 +48,7 @@ export function unavailable(wallet: Wallet, offer: Offer) {
 export function purchase(run: Run, offer: Offer, random = Math.random) {
   const { wallet, phase } = run
   if (phase.kind !== 'shop' || !phase.stock.includes(offer) || run.pendingGift ||
-      unavailable(wallet, offer) || owns(wallet, offer.item.name)) return
+      unavailable(wallet, offer) || owns(wallet, offer.item.name) || !canOfferRelic(run, offer.item)) return
   wallet.gold -= price(wallet, offer.item)
   offer.sold = true
   if (offer.item.kind === 'relic') return acquire(run, offer.item, random)

@@ -40,8 +40,8 @@ test('scrolls clear only changed marks, spend once and persist through retry', (
 test('Stone keeps points, Wildcard validates the selection and finalized stages lock', () => {
   const run = setup('Transmutation Stone', 'Wildcard', 'Primary Scroll')
   const stage = run.stages[0]
+  assert.ok(useItem(run, 0, stage.secondary[0].id))
   const id = stage.secondary[0].id
-  assert.ok(useItem(run, 0, id))
   assert.equal(stage.secondary[0].difficulty, 'easy')
   run.attempt.marks[id] = true
   assert.equal(review(run).score, 200)
@@ -49,7 +49,7 @@ test('Stone keeps points, Wildcard validates the selection and finalized stages 
   assert.ok(rollWildcard(run, 0, id, () => 0))
   const choice = wildcardChoices(run, stage, 0).options.at(-1)
   assert.ok(useItem(run, 0, id, choice.id))
-  assert.equal(stage.secondary[0], choice)
+  assert.deepEqual(stage.secondary[0], { ...choice, rerolled: true })
   run.attempt.marks[choice.id] = true
   run.attempt.marks[stage.primary.id] = false
   const done = finalize(run)
@@ -105,9 +105,11 @@ test('contract doubles only its own curse and survives a reroll, retry and Compa
   assert.ok(useItem(run, 0, contract.name))
   assert.equal(stage.modifiers.length, 2)
   assert.ok(stage.modifiers.every(m => m.kind === 'curse' && m.name !== contract.name))
-  assert.equal(review(run).result.cursePoints, 150)
+  assert.equal(review(run).result.outcomes[0].earned, 250)
+  assert.deepEqual(review(run).result.outcomes.slice(1).map(outcome => outcome.earned), [50, 50])
   run.attempt.marks[stage.primary.id] = false
   assert.equal(review(run).score, 0)
+  assert.equal(review(run).result.outcomes[0].earned, 0)
   const next = retry(run)
   assert.equal(next.wallet.inventory.length, 1)
   assert.ok(useItem(next, 0, '', '', () => 0.5))
@@ -134,30 +136,53 @@ test('Water and Chalice target individual curses and keep existing blessings and
   assert.equal(finalize(run).results[0].score, 200)
 })
 
-test('Clover survives retry, applies once and leaves the curse roll independent', () => {
-  for (const roll of [0.19, 0.2]) {
-    let run = setup('Lucky Clover', 'Lucky Clover')
-    assert.ok(useItem(run, 0))
+test('Clover generates a blessing immediately, including in the final stage', () => {
+  let run = setup('Lucky Clover', 'Lucky Clover')
+  assert.ok(useItem(run, 0, '', '', () => 0))
+  const firstStage = run.stages[0]
+  assert.deepEqual(firstStage.modifiers.map(m => m.kind), ['blessing'])
+  run.attempt.marks[firstStage.primary.id] = false
+  run = retry(run)
+  assert.equal(firstStage.modifiers.length, 1)
+  for (let i = 0; i < 2; i++) {
+    for (const o of review(run).objectives) run.attempt.marks[o.id] = false
+    run = finalize(run)
     assert.equal(useItem(run, 0), false)
-    run.attempt.marks[run.stages[0].primary.id] = false
-    run = retry(run)
-    assert.equal(run.guaranteedBlessing, true)
-    for (let i = 0; i < 2; i++) {
-      for (const o of review(run).objectives) run.attempt.marks[o.id] = false
-      run = finalize(run)
-      assert.equal(useItem(run, 0), false)
-      const rolls = [0.5, 0.5, 0.8, 0.99, i ? 0.9 : roll]
-      openChest(run, () => rolls.shift() ?? 0)
-      assert.equal(run.guaranteedBlessing, false)
-      collect(run)
-      leaveShop(run)
-      assert.deepEqual(review(run).stage.modifiers.map(m => m.kind),
-        i ? [] : roll < 0.2 ? ['blessing', 'curse'] : ['blessing'])
-    }
-    assert.equal(useItem(run, 0), false)
-    assert.equal(run.wallet.inventory.length, 1)
-    assert.equal(modifierMenu(run, 'Lucky Clover').reason, 'No chests remaining')
+    const rolls = [0.5, 0, 0.8, 0.99, 0.99]
+    openChest(run, () => rolls.shift() ?? 0)
+    collect(run)
+    leaveShop(run)
+    assert.deepEqual(review(run).stage.modifiers, [])
   }
+  assert.ok(useItem(run, 0, '', '', () => 0))
+  assert.deepEqual(review(run).stage.modifiers.map(m => m.kind), ['blessing'])
+  assert.equal(run.wallet.inventory.length, 0)
+})
+
+test('Stone replaces unpaired Normal secondaries, preserving reward and clearing marks', () => {
+  const game = games.find(game => game.id === 'tiny-rogues')
+  const run = startRun(generateStages([game], 3, () => 0.5))
+  const stone = items.find(item => item.name === 'Transmutation Stone')
+  run.wallet.inventory = [stone, stone]
+  const stage = run.stages[0]
+  const original = stage.secondary[0]
+  assert.equal(original.difficulty, 'normal')
+  assert.equal(original.easier, undefined)
+  run.attempt.marks[original.id] = true
+  const options = objectiveChoices(stage, stone.name, original.id)
+  assert.ok(options.length > 1)
+  assert.ok(useItem(run, 0, original.id, '', () => 0.99))
+  assert.deepEqual(stage.secondary[0], options.at(-1))
+  const replacement = stage.secondary[0]
+  assert.equal(replacement.difficulty, 'easy')
+  assert.equal(replacement.preservedPoints, 50)
+  assert.notEqual(replacement.id, original.id)
+  assert.equal(run.attempt.marks[original.id], undefined)
+  assert.equal(run.attempt.marks[replacement.id], undefined)
+
+  run.stages[0] = generateStages([game], 3, () => 0)[0]
+  for (const objective of review(run).objectives) assert.equal(useItem(run, 0, objective.id), false)
+  assert.equal(run.wallet.inventory.length, 1)
 })
 
 test('empty and exhausted pools never consume items or duplicate modifiers', () => {

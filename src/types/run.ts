@@ -35,6 +35,7 @@ export type Objective = {
 export type NormalObjectiveChances = { timed: number; stretch: number }
 
 export interface Modifier {
+  pendingReveal?: boolean
   iconId?: string
   artworkId?: string
   rerolled?: boolean
@@ -70,6 +71,7 @@ export interface Stage {
   // An empty list means the game is open. Slots stay open across objective replacements.
   // Presence marks the game and its objectives as revealed. Older saves may list individual slots.
   revealedSlots?: number[]
+  backgroundSequence?: number
   modifiers: Modifier[]
   game: Game
   primary: Objective

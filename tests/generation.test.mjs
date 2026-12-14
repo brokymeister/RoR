@@ -32,8 +32,10 @@ test('invalid targets and foreign objectives cannot be selected', () => {
   assert.deepEqual(replacements(stage, stage.primary.id), [])
 })
 
-test('duplicates cannot fill a missing game slot', () => {
-  assert.throws(() => generateStages([games[0], games[1], games[0]], 3), /Insufficient/)
+test('repeats begin after each distinct selected game has appeared', () => {
+  const stages = generateStages([games[0], games[1], games[0]], 3, () => 0)
+  assert.deepEqual(stages.map(stage => stage.game.id), [games[0].id, games[1].id, games[0].id])
+  assert.throws(() => generateStages([], 3), /Select at least one game/)
 })
 
 import { objectiveChoices } from '../src/engine/objectives.ts'

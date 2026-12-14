@@ -87,7 +87,8 @@ test('tickets spend first and never increase the end bonus', () => {
     markAll(run)
     run = finalize(run)
     if (i < 2) {
-      openChest(run, () => 0.9)
+      const rolls = [0.9, 0]
+      openChest(run, () => rolls.shift() ?? 0.9)
       collect(run)
       leaveShop(run)
     }
