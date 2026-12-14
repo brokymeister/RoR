@@ -15,7 +15,7 @@
 </script>
 
 <span class="sprite" style:width={size} style:height={size}>
-  <img src={import.meta.env.BASE_URL + 'assets/' + path} {alt} style:transform={bounds && fitArtwork(bounds)} />
+  <img src={import.meta.env.BASE_URL + 'assets/' + path} {alt} draggable="false" style:transform={bounds && fitArtwork(bounds)} />
 </span>
 
 <style>

@@ -3,7 +3,7 @@ import type { Run } from './run'
 import { presentedPrimary } from './blessings.ts'
 import type { Stage } from '../types/run'
 
-import { remaining, addModifier } from './modifierDraw.ts'
+import { remaining, addModifier, modifierKey } from './modifierDraw.ts'
 export { addModifier } from './modifierDraw.ts'
 
 type Action = { target: string; label: string }
@@ -78,6 +78,7 @@ export function applyModifierItem(run: Run, item: string, target: string, random
   if (item === 'Unstable Scroll' && !addModifier(stage, old.kind, random, old.points, true, old)) return false
   if (item === 'Holy Chalice' && !addModifier(stage, 'blessing', random, 0, false, old)) return false
   stage.modifiers.splice(index, 1)
+  stage.replacedModifierIds = [...new Set([...stage.replacedModifierIds ?? [], modifierKey(stage.game.id, old.kind, old)])]
   if (before !== presentedPrimary(stage).description) delete run.attempt.marks[stage.primary.id]
   return true
 }

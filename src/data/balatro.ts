@@ -47,7 +47,7 @@ const blessings: NonNullable<Game['modifiers']>['blessing'] = [
   {
     id: 'balatro-first-blind-restart',
     iconId: 'b4',
-    name: 'Receive 1 optional free restart immediately after completing or skipping the first Blind.',
+    name: 'Receive 1 optional free restart that can be used during Ante 1.',
   },
 ]
 

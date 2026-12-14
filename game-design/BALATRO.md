@@ -40,7 +40,7 @@ Blessings:
     b1 — Decrease the primary objective’s Ante requirement by 1 Ante.
     b2 — Choose any starting deck.
     b3 — Decrease the primary objective’s Stake requirement by 1 level.
-    b4 — Receive 1 optional free restart immediately after completing or skipping the first Blind.
+    b4 — Receive 1 optional free restart that can be used during Ante 1.
 Notes and Compatibility Rules:
     The suit removal secondary objective cannot be generated when Checkered Deck is assigned.
     The Stake reduction blessing cannot be generated when the primary objective requires White Stake.
@@ -57,5 +57,5 @@ Confirmed roll and scoring rules:
 - The Stake blessing and curse stack. With both active, the primary objective keeps its assigned Stake and shows both modifiers.
 - If every eligible blessing or curse is already active, additional rolls use b1 or c1 respectively. These defaults can repeat. A reroll needs a different result from the selected modifier.
 - The swapped modifiers still use their original artwork filenames. b1 and b3 read b3 and b1 artwork respectively. c1 and c4 read c4 and c1 artwork respectively.
-- Apply the first-Blind restart directly in Balatro.
+- Use the optional Ante 1 restart directly in Balatro.
 

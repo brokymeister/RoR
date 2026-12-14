@@ -4,6 +4,22 @@ import { compatible } from './compatibility.ts'
 import { presentedPrimary } from './blessings.ts'
 import { primaryAdjustmentsFit } from './primaryAdjustments.ts'
 
+function objectiveKey(objective: Objective) {
+  return objective.gameId + ':' + objective.id
+}
+
+export function preferUnseenObjectives(stage: Pick<Stage, 'replacedObjectiveIds'>, eligible: Objective[]) {
+  const seen = new Set(stage.replacedObjectiveIds)
+  const unseen = eligible.filter(objective => !seen.has(objectiveKey(objective)))
+  return unseen.length ? unseen : eligible
+}
+
+export function replaceObjective(stage: Stage, target: Objective, replacement: Objective) {
+  stage.replacedObjectiveIds = [...new Set([...stage.replacedObjectiveIds ?? [], objectiveKey(target)])]
+  if (target.category === 'primary') stage.primary = replacement
+  else stage.secondary = stage.secondary.map(objective => objective.id === target.id ? replacement : objective)
+}
+
 export function replacements(stage: Stage, targetId: string, allowTargetFamily = false) {
   const active = [stage.primary, ...stage.secondary]
   const target = active.find(o => o.id === targetId)
@@ -64,7 +80,8 @@ export function drawObjective(pool: Objective[], level: Ascension, random = Math
 export function drawWithinDifficulty(eligible: Objective[], random: () => number, chances?: NormalObjectiveChances, bias?: ObjectiveBias) {
   const normalSecondary = eligible[0]?.difficulty === 'normal' && eligible[0].category === 'secondary'
   if (normalSecondary && (chances || eligible.some(o => o.category === 'secondary' && o.kind !== 'normal'))) {
-    const timed = (chances?.timed ?? 5) + (bias?.timed ? 10 : 0)
+    const baseTimed = chances?.timed ?? 5
+    const timed = baseTimed + (baseTimed > 0 && bias?.timed ? 10 : 0)
     const stretch = (chances?.stretch ?? 10) + (bias?.stretch ? 10 : 0)
     const roll = random() * 100
     const kind = roll < timed ? 'timed' : roll < timed + stretch ? 'stretch' : 'normal'
@@ -87,18 +104,25 @@ export function generateStages(pool: Game[], length: RunLength, random = Math.ra
   return selected.map((game, index) => generateStage(game, random, level, index === length - 1))
 }
 
-export function generateStage(game: Game, random = Math.random, level: Ascension = 0, finalStage = false, bias?: ObjectiveBias): Stage {
+export function generateStage(game: Game, random = Math.random, level: Ascension = 0, finalStage = false, bias?: ObjectiveBias,
+  replacedObjectives?: { history?: string[]; active: Objective[] }): Stage {
   const eligible = game.objectives.filter(o => o.gameId === game.id && o.category === 'primary')
-  const stage: Stage = { game, modifiers: [], primary: drawObjective(eligible, level, random, undefined, bias), secondary: [] }
+  const history = replacedObjectives
+    ? [...new Set([...replacedObjectives.history ?? [], ...replacedObjectives.active.map(objectiveKey)])] : undefined
+  const objectiveHistory = history ? { replacedObjectiveIds: history } : {}
+  const primary = drawObjective(preferUnseenObjectives(objectiveHistory, eligible), level, random, undefined, bias)
+  const stage: Stage = { game, modifiers: [], primary, secondary: [], ...objectiveHistory }
   for (let i = 0; i < 2; i++) {
-    stage.secondary.push(drawObjective(unusedObjectives(stage, 'secondary'), level, random, game.normalObjectiveChances, bias))
+    const pool = preferUnseenObjectives(stage, unusedObjectives(stage, 'secondary'))
+    stage.secondary.push(drawObjective(pool, level, random, game.normalObjectiveChances, bias))
   }
   const objectives = [stage.primary, ...stage.secondary]
   if (finalStage && rules(level).finalStageHard && objectives.every(o => o.difficulty !== 'hard')) {
     const choices = objectives.flatMap(target => replacements(stage, target.id)
       .filter(objective => objective.difficulty === 'hard')
       .map(objective => ({ target, objective })))
-    const { target, objective } = draw(choices, 1, random)[0]!
+    const preferred = new Set(preferUnseenObjectives(stage, choices.map(choice => choice.objective)))
+    const { target, objective } = draw(choices.filter(choice => preferred.has(choice.objective)), 1, random)[0]!
     if (target.category === 'primary') stage.primary = objective
     else stage.secondary = stage.secondary.map(current => current.id === target.id ? objective : current)
   }

@@ -1,4 +1,5 @@
 import { balatro } from './balatro.ts'
+import { guildrun } from './guildrun.ts'
 import { slayTheSpire2 } from './slayTheSpire2.ts'
 import { tinyRogues } from './tinyRogues.ts'
 import type { Game, Objective } from '../types/run'
@@ -79,17 +80,7 @@ export const games = [
   balatro,
   slayTheSpire2,
   tinyRogues,
-  sample('guildrun', 'Guildrun', 'banner', '#94e69a',
-    {
-      blessing: ['Guild Favor', 'Rallying Cry', 'Shared Supplies', 'Veteran’s Luck', 'Early Reinforcements'],
-      curse: ['Skip the first upgrade.', 'Skip the first shop.', 'Pass on the first optional reward.', 'Skip the first heal.', 'Save your gold until the third battle.']
-    }, 'Win eight battles.', 'Win four battles.', 'Reach the final battle.',
-    'Win without losing an ally.', 'Win twelve battles.', {
-    team: ['Recruit three allies.', 'Recruit one ally.', 'Recruit five allies.'],
-    upgrades: ['Upgrade two different allies.', 'Upgrade an ally.', 'Upgrade four different allies.'],
-    streak: ['Win three battles without losing an ally.', 'Win one battle without losing an ally.', 'Win six battles without losing an ally.'],
-    savings: ['Hold 30 gold at once.', 'Hold 15 gold at once.', 'Hold 60 gold at once.']
-  }),
+  guildrun,
   sample('risk-of-rain-2', 'Risk of Rain 2', 'rain', '#79caff',
     {
       blessing: ['Clear Skies', 'Lunar Gift', 'Supply Drop', 'Storm Shield', 'Lucky Landing'],

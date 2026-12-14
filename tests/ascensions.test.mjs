@@ -76,7 +76,7 @@ test('all lengths and levels apply cumulative restrictions and one final multipl
 })
 
 test('blessing chance halves before Feather', () => {
-  for (const [feather, chance] of [[false, 0.1], [true, 0.2]]) {
+  for (const [feather, chance] of [[false, 0.1], [true, 0.25]]) {
     for (const roll of [chance - 0.001, chance]) {
       let run = start(1)
       if (feather) acquire(run, item('Angel’s Feather'))
@@ -88,16 +88,18 @@ test('blessing chance halves before Feather', () => {
   }
 })
 
-test('Utility Belt expands three slots to four and shop respects the new limit', () => {
+test('Utility Belt expands three slots to five and shop respects the new limit', () => {
   const run = start(3)
   const offer = { item: item('Dice'), sold: false }
   run.wallet.gold = 200
   run.wallet.inventory.push(item('Holy Water'), item('Dice'), item('Primary Scroll'))
   assert.equal(unavailable(run.wallet, offer), 'Inventory full')
   acquire(run, item('Utility Belt'))
-  assert.equal(capacity(run.wallet), 4)
+  assert.equal(capacity(run.wallet), 5)
   assert.equal(unavailable(run.wallet, offer), '')
   run.wallet.inventory.push(item('Holy Water'))
+  assert.equal(unavailable(run.wallet, offer), '')
+  run.wallet.inventory.push(item('Dice'))
   assert.equal(unavailable(run.wallet, offer), 'Inventory full')
 })
 
@@ -112,6 +114,7 @@ test('Ascension 4 weights cover scrolls, Compass and bounty with two-step transm
     assert.equal(stage.primary.difficulty, tier)
     assert.equal(points(stage.primary, run.wallet), 160)
   }
+  assert.ok(review(run).objectiveScores[0].bonuses.includes('Transmutation Stone (x2) +100 pts'))
   spend(run, 'Broken Compass', '', 0.6)
   spend(run, 'Bounty Contract', '', 0.6)
   const goals = review(run).objectives

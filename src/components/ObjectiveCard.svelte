@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Objective, ObjectiveMark } from '../types/run'
-  import { points } from '../engine/run'
+  import { objectiveBoostBonuses, points } from '../engine/run'
   import type { Wallet } from '../engine/shop'
   import NormalizedIcon from './NormalizedIcon.svelte'
   import { tinyRoguesSpriteTransform } from '../data/spriteBounds'
@@ -14,6 +14,7 @@
   } = $props()
   const stretch = $derived(objective.category === 'secondary' && objective.kind === 'stretch' ? objective : undefined)
   const timed = $derived(objective.category === 'secondary' && objective.kind === 'timed')
+  const boostLabels = $derived(objectiveBoostBonuses(objective).map(bonus => bonus.label))
   const variantArtwork = $derived(objective.category === 'primary' && objective.variant
     ? primaryArtwork?.[objective.variant] : undefined)
   const animatedSprite = $derived(variantArtwork?.endsWith('.gif') ? variantArtwork : undefined)
@@ -23,7 +24,7 @@
 
 <article class:passed={mark === true || typeof mark === 'number'} class:failed={mark === false}>
   <div class="objective-body" class:with-artwork={artwork.length > 0 || !!animatedSprite || !!secondaryIcon}>
-    <small>{objective.category} · {objective.difficulty}{timed ? ' · Timed' : ''}{stretch ? ' · stretch' : ' · ' + (points(objective, wallet) + curseBonus) + ' pts'}{objective.boost ? ' · ' + objective.boost : ''}{objective.blessing ? ' · Blessing applied' : ''}{objective.curse ? ' · Curse applied' : ''}</small>
+    <small>{objective.category} · {objective.difficulty}{timed ? ' · Timed' : ''}{stretch ? ' · stretch' : ' · ' + (points(objective, wallet) + curseBonus) + ' pts'}{boostLabels.length ? ' · ' + boostLabels.join(' · ') : ''}{objective.blessing ? ' · Blessing applied' : ''}{objective.curse ? ' · Curse applied' : ''}</small>
     <div class="objective-description">{objective.description}</div>
     <div class="objective-controls" role="group" aria-label={objective.description}>
       {#if stretch}
@@ -38,13 +39,13 @@
       <button aria-pressed={mark === false} onclick={() => mark = false}>✕ Failed</button>
     </div>
     {#if artwork.length || animatedSprite || secondaryIcon}
-      <span class="objective-artwork" aria-hidden="true">
+      <span class="objective-artwork" class:guildrun-artwork={objective.gameId === 'guildrun'} aria-hidden="true">
         {#if animatedSprite && objective.variant}
           <NormalizedIcon src={animatedSprite} title={objective.variant} animationTransform={tinyRoguesSpriteTransform(objective.variant)} />
         {/if}
         {#each artwork as [label, src], i (src)}
           {#if artwork.length > 1 && i === 0}
-            <img class="stake-icon" {src} alt="" title={label} />
+            <img class="stake-icon" {src} alt="" title={label} draggable="false" />
           {:else}
             <NormalizedIcon {src} title={label} compact={artwork.length > 1} />
           {/if}
@@ -64,6 +65,7 @@
   .with-artwork { grid-template-columns:minmax(0, 1fr) auto; column-gap:12px }
   .with-artwork small,.with-artwork .objective-description,.with-artwork .objective-controls { grid-column:1 }
   .objective-artwork { grid-area:1 / 2 / 4 / 3; align-self:center; display:flex; align-items:center; gap:clamp(12px, 2vw, 18px) }
+  .guildrun-artwork { --normalized-icon-size:clamp(46px, 9vw, 74px) }
   .stake-icon { width:clamp(24px,4.5vw,34px); height:clamp(24px,4.5vw,34px); object-fit:contain }
   .objective-controls { flex-wrap:wrap; display:flex; align-items:start; gap:8px; margin-top:10px }
   button { border:1px solid #716a87; font-size:14px; padding:7px 12px; border-radius:6px }

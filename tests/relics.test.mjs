@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { games, reserveGame } from '../src/data/games.ts'
 import { items } from '../src/data/items.ts'
 import { createRun, finalize, review, retry, totals, points } from '../src/engine/run.ts'
-import { acquire, capacity, chooseStarter, curseValue } from '../src/engine/relics.ts'
+import { acquire, capacity, chooseStarter, curseValue, discardRelic, relicDiscardReason } from '../src/engine/relics.ts'
 import { purchase } from '../src/engine/shop.ts'
 import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
 import { useItem, useRemoteReroll } from '../src/engine/objectives.ts'
@@ -57,7 +57,7 @@ for (const length of [3, 4, 5]) {
   })
 }
 
-test('Loyalty Card discounts live stock and Utility Belt adds one slot', () => {
+test('Loyalty Card discounts live stock and Utility Belt adds two slots', () => {
   const run = finalize(mark(start('Loyalty Card')))
   openChest(run, () => 0.99)
   collect(run)
@@ -67,35 +67,63 @@ test('Loyalty Card discounts live stock and Utility Belt adds one slot', () => {
   purchase(run, belt)
   purchase(run, belt)
   assert.equal(run.wallet.gold, 0)
-  assert.equal(capacity(run.wallet), 4)
+  assert.equal(capacity(run.wallet), 5)
   assert.deepEqual(run.stages.map(s => s.secondary.length), [2, 2, 2])
+})
+
+test('discarding Utility Belt preserves items and restores base capacity once they fit', () => {
+  const run = start('Utility Belt')
+  const { wallet } = run
+  wallet.inventory = Array(5).fill(item('Dice'))
+  assert.ok(relicDiscardReason(wallet, 0))
+  discardRelic(run, 0)
+  assert.equal(capacity(wallet), 5)
+  assert.equal(wallet.inventory.length, 5)
+  assert.equal(run.discardedItems, undefined)
+  wallet.inventory.splice(3)
+  discardRelic(run, 0)
+  assert.equal(wallet.relics.length, 0)
+  assert.equal(capacity(wallet), 3)
+  assert.equal(wallet.inventory.length, 3)
+  assert.deepEqual(run.discardedItems, [{ stage: 1, phase: 'stage', attempt: 1, name: 'Utility Belt' }])
 })
 
 test('chest odds stack independently and Eraser works once without another Blood Money payout', () => {
   const feather = 'Angel\u2019s Feather'
   const paw = 'Monkey\u2019s Paw'
-  for (const [blessing, curse] of [[0.499, 0.299], [0.5, 0.3]]) {
+  for (const [blessing, curse] of [[0.549, 0.249], [0.55, 0.25]]) {
     const run = finalize(mark(start()))
     give(run, feather, paw, 'Blessed Pendant', 'Blood Money', 'Necronomicon', 'Eraser')
     const rolls = [0, 0, 0.9, blessing, curse]
     openChest(run, () => rolls.shift() ?? 0)
     collect(run)
     leaveShop(run)
-    assert.equal(review(run).stage.modifiers.length, blessing < 0.5 ? 2 : 0)
+    assert.equal(review(run).stage.modifiers.length, blessing < 0.55 ? 2 : 0)
+    const chestGold = curse < 0.25 ? 175 : 125
     assert.equal(run.wallet.gold, 125)
     const cycles = {}
     revealStage(review(run).stage, cycles, run.wallet)
     revealStage(review(run).stage, cycles, run.wallet)
-    assert.equal(run.wallet.gold, curse < 0.3 ? 175 : 125)
+    assert.equal(run.wallet.gold, chestGold)
     run.wallet.inventory = ['Devil\u2019s Contract', 'Unstable Scroll', 'Unstable Scroll'].map(item)
     assert.ok(useItem(run, 0, '', '', normal))
     const gold = run.wallet.gold
-    assert.equal(gold, curse < 0.3 ? 225 : 175)
+    assert.equal(gold, chestGold + 50)
     for (let i = 0; i < 2; i++) assert.ok(useItem(run, 0, review(run).stage.modifiers.at(-1).name))
     assert.equal(run.wallet.gold, gold)
-    assert.equal(curseValue(run.wallet, review(run).stage.modifiers.at(-1)), 120)
+    assert.equal(curseValue(run.wallet, review(run).stage.modifiers.at(-1)), 130)
     assert.equal(review(mark(run, false)).score, 0)
   }
+})
+
+test('primary flat relic and curse points are included before the Snowball percentage', () => {
+  const run = mark(start('Snowball'))
+  give(run, 'Textbook', 'Necronomicon', 'Eraser')
+  const stage = run.stages[0]
+  stage.modifiers.push({ kind: 'curse', name: 'Test curse', points: 100, rerolled: true })
+  const primary = review(run).objectiveScores[0]
+  assert.deepEqual(primary.bonuses, ['Textbook +5 pts', 'Curse +130 pts', 'Snowball +3%'])
+  assert.equal(primary.earned, 242.05)
 })
 
 test('Snowball ignores discarded marks and stage multipliers add on a perfect finale', () => {
@@ -109,7 +137,7 @@ test('Snowball ignores discarded marks and stage multipliers add on a perfect fi
   assert.equal(review(mark(run, true, true, false)).result.streak, 0)
   run = finalize(run)
   advance(run)
-  assert.equal(review(mark(run)).score, 273.65)
+  assert.equal(review(mark(run)).score, 263.125)
 })
 
 test('Remote Control clears the selected mark, survives retry and resets on the next stage', () => {
@@ -121,7 +149,7 @@ test('Remote Control clears the selected mark, survives retry and resets on the 
   assert.ok(useRemoteReroll(run, target.id, normal))
   const replacement = stage.secondary[0]
   assert.notEqual(replacement.id, target.id)
-  assert.equal(points(replacement, run.wallet), points(replacement) + 10)
+  assert.equal(points(replacement, run.wallet), points(replacement) + 5)
   assert.equal(run.attempt.marks[target.id], undefined)
   run = retry(mark(run, true, false))
   assert.equal(useRemoteReroll(run, stage.primary.id), false)

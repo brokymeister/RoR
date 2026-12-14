@@ -1,7 +1,7 @@
 ﻿<script lang="ts">
   import ItemDescription from './ItemDescription.svelte'
   import ItemIcon from './ItemIcon.svelte'
-  import { canSwap, objectiveChoices, remoteRerollTargets, useRemoteReroll, rollWildcard, useItem, wildcardChoices } from '../engine/objectives'
+  import { canSwap, objectiveChoices, remoteRerollTargets, useRemoteReroll, rollWildcard, temporaryObjectiveBonuses, useItem, wildcardChoices } from '../engine/objectives'
   import { capacity } from '../engine/relics'
   import { points, type Run } from '../engine/run'
   import type { Objective, Stage } from '../types/run'
@@ -26,21 +26,28 @@
   }
 </script>
 
+{#snippet replacementWarning(objective: Objective, item?: string)}
+  {@const bonuses = temporaryObjectiveBonuses(objective)}
+  {#if bonuses.length && item !== 'Transmutation Stone' && item !== 'Dice' && item !== 'Golden Dice'}
+    <p>Replacing “{objective.description}” removes its temporary bonuses from {bonuses.join(' and ')}.</p>
+  {/if}
+{/snippet}
+
 <section aria-label="Items">
   <small>Items · {run.wallet.inventory.length}/{capacity(run.wallet)}</small>
   <p aria-live="polite">{message}</p>
   {#if run.guaranteedBlessing}<strong>Next chest · Blessing guaranteed</strong>{/if}
-  {#if remoteControl}
+  {#if remoteControl && run.remoteRerollUsed}
+    <div class="used-remote"><ItemIcon item={remoteControl} size={28} /> Remote Control · Used this stage</div>
+  {:else if remoteControl}
     <details>
-      <summary><ItemIcon item={remoteControl} size={28} /> Remote Control · {run.remoteRerollUsed ? 'Used this stage' : 'Free objective reroll'}</summary>
+      <summary><ItemIcon item={remoteControl} size={28} /> Remote Control · Free objective reroll</summary>
       {#each remoteRerollTargets(run, stage) as objective (objective.id)}
         {@const target = displayed(objective)}
-        {#if target.boost}
-          <p>Replacing “{target.description}” removes its {target.boost} bonus.</p>
-        {/if}
+        {@render replacementWarning(target)}
         <button onclick={() => useRemoteReroll(run, objective.id)}>Reroll · {target.description}</button>
       {:else}
-        {#if !run.remoteRerollUsed}<p>No eligible objectives.</p>{/if}
+        <p>No eligible objectives.</p>
       {/each}
     </details>
   {/if}
@@ -71,8 +78,12 @@
           </button>
         {:else if item.name === 'Broken Compass'}
           <p>Replaces this game and clears all marks. Active modifiers change to match the new game.</p>
-          {#if stage.secondary.some(o => o.boost) || stage.secondary.length > 2}
-            <p>Any extra objectives and score boosts will be lost.</p>
+          {@const bonuses = [...new Set([stage.primary, ...stage.secondary].flatMap(temporaryObjectiveBonuses))]}
+          {#if bonuses.length}
+            <p>Swapping games removes temporary objective bonuses from {bonuses.join(', ')}.</p>
+          {/if}
+          {#if stage.secondary.length > 2}
+            <p>Extra objectives will be lost.</p>
           {/if}
           <button disabled={!canSwap(run)} onclick={() => spend(slot)}>
             {canSwap(run) ? 'Use Compass and swap game' : 'No spare game available'}
@@ -80,22 +91,16 @@
         {:else if wildcard}
           {@const target = [presentedPrimary(stage), ...stage.secondary].find(o => o.id === wildcard.targetId)}
           <p>Replace “{target?.description}” with one of these {target?.difficulty} objectives.</p>
-          {#if target?.boost}<p>The replacement loses its {target.boost} bonus.</p>{/if}
+          {#if target}{@render replacementWarning(displayed(target))}{/if}
           {#each wildcard.options as option (option.id)}
             <button onclick={() => spend(slot, wildcard.targetId, option.id)}>{displayed(option).description} · {points(option, run.wallet)} pts</button>
           {/each}
         {:else if !targets.length}
-          <button disabled>{item.name === 'Dice' || item.name === 'Golden Dice'
-            ? 'All secondary objectives already boosted' : item.name === 'Transmutation Stone' && allEasy
+          <button disabled>{item.name === 'Transmutation Stone' && allEasy
               ? 'All objectives are already Easy' : 'No eligible objectives'}</button>
         {:else}
-          {#if item.name === 'Dice' || item.name === 'Golden Dice'}
-            <p>Choose a secondary without a dice or bounty bonus.</p>
-          {/if}
           {#each targets as { target, options }}
-            {#if target.boost && item.name !== 'Transmutation Stone'}
-              <p>Replacing “{target.description}” removes its {target.boost} bonus.</p>
-            {/if}
+            {@render replacementWarning(target, item.name)}
             {#if item.name === 'Wildcard'}
               <button onclick={() => rollWildcard(run, slot, target.id)}>Roll replacements · {target.description}</button>
             {:else if item.name === 'Dice' || item.name === 'Golden Dice'}
@@ -114,6 +119,7 @@
 
 <style>
   section { margin-bottom:20px }
+  .used-remote { font-weight:700 }
   p:empty { display:none }
   button { display:block; margin:10px 0; padding:10px 14px; border:1px solid #cfb6ff; border-radius:8px; text-align:left }
   button:enabled:hover { background:#403953 }

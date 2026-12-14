@@ -4,6 +4,10 @@ import { adjustPrimaryDescription, primaryAdjustmentFits } from './primaryAdjust
 
 type Kind = Modifier['kind']
 
+export function modifierKey(gameId: string, kind: Kind, modifier: Pick<Modifier, 'id' | 'name'>) {
+  return `${gameId}:${kind}:${modifier.id ?? modifier.name}`
+}
+
 export function remaining(stage: Stage, kind: Kind, replacing?: Modifier) {
   const definitions = stage.game.modifiers?.[kind] ?? stage.game.sampleModifiers[kind].map(name => ({ name, id: undefined, iconId: undefined, effect: undefined }))
   const modifiers = stage.modifiers.filter(m => m !== replacing)
@@ -20,7 +24,10 @@ export function remaining(stage: Stage, kind: Kind, replacing?: Modifier) {
 
 export function addModifier(stage: Stage, kind: Kind, random = Math.random,
   points = kind === 'curse' ? 50 : 0, rerolled = false, replacing?: Modifier) {
-  const pool = remaining(stage, kind, replacing)
+  const eligible = remaining(stage, kind, replacing)
+  const seen = new Set(stage.replacedModifierIds)
+  const unseen = rerolled ? eligible.filter(definition => !seen.has(modifierKey(stage.game.id, kind, definition))) : []
+  const pool = unseen.length ? unseen : eligible
   if (!pool.length) return false
   const definition = pool[Math.floor(random() * pool.length)]
   if (!definition) return false

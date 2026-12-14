@@ -14,7 +14,7 @@
         {#key assets.icon}<NormalizedIcon src={assets.icon} />{/key}
       </span>
     {:else}
-      <img class="game-icon" src={assets.icon} alt="" />
+      <img class="game-icon" src={assets.icon} alt="" draggable="false" />
     {/if}
   {:else}
   <svg viewBox="0 0 96 80" aria-hidden="true" fill="currentColor">
@@ -61,7 +61,7 @@
         {#key assets.logo}<NormalizedIcon src={assets.logo} />{/key}
       </span>
     {:else}
-      <img class="game-logo" src={assets.logo} alt={game.name} />
+      <img class="game-logo" src={assets.logo} alt={game.name} draggable="false" />
     {/if}
   {:else}
     <strong>{game.name}</strong>

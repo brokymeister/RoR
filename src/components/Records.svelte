@@ -1,17 +1,20 @@
 <script lang="ts">
-  import { untrack } from 'svelte'
-  import Breakdown from './Breakdown.svelte'
-  import GoldIcon from './GoldIcon.svelte'
+  import RunRecap from './RunRecap.svelte'
   import { rankings, type Entry } from '../stores/saves'
-  import { levels, rules, type Ascension } from '../data/ascensions'
+  import { levels, type Ascension } from '../data/ascensions'
   import type { RunLength } from '../types/run'
 
-  let { history, initialLength }: { history: Entry[]; initialLength: RunLength } = $props()
-  let length = $state(untrack(() => initialLength))
+  let { history }: { history: Entry[] } = $props()
+  type RunType = 'all' | 'stripped' | 'standard'
+  let length = $state<RunLength | undefined>()
   let level = $state<Ascension | undefined>()
+  let runType = $state<RunType>('all')
   let recent = $state(false)
-  let ranked = $derived(rankings(history, length, level))
-  let rows = $derived(recent ? history : ranked)
+  let matchingRuns = $derived(runType === 'all' ? history :
+    history.filter(entry => !!entry.strippedMode === (runType === 'stripped')))
+  let ranked = $derived(rankings(matchingRuns, length, level))
+  let rows = $derived(recent ? matchingRuns : ranked)
+
 </script>
 
 <small>Personal records · This browser</small>
@@ -20,35 +23,42 @@
   <button aria-pressed={!recent} onclick={() => recent = false}>Best scores</button>
   <button aria-pressed={recent} onclick={() => recent = true}>All runs ({history.length})</button>
 </nav>
-{#if !recent}
-  <div class="filters">
-    <label>Length
+<div class="filters">
+  {#if !recent}
+    <label>Run length
       <select bind:value={length}>
+        <option value={undefined}>All</option>
         {#each [3,4,5] as n}<option value={n}>{n} games</option>{/each}
       </select>
     </label>
+  {/if}
+  <label>Run type
+    <select bind:value={runType}>
+      <option value="all">All</option>
+      <option value="stripped">Stripped</option>
+      <option value="standard">Standard</option>
+    </select>
+  </label>
+  {#if !recent}
     <label>Ascension
       <select bind:value={level}>
-        <option value={undefined}>All levels</option>
+        <option value={undefined}>All</option>
         {#each levels as n}<option value={n}>{n}</option>{/each}
       </select>
     </label>
-  </div>
-  {#if ranked[0]}<strong>Personal best · {ranked[0].score.total} pts</strong>{/if}
-{/if}
+  {/if}
+</div>
+{#if !recent && ranked[0]}<strong>Personal best · {ranked[0].score.total} pts</strong>{/if}
 <section class="results">
   {#each rows as entry, i (entry)}
     <details>
       <summary>
         {#if !recent}<small>#{i + 1}</small>{/if}
         {entry.score.total} pts · {entry.length} games · Ascension {entry.ascension}
+        {#if entry.strippedMode}{' · Stripped mode'}{/if}
         <time>{new Date(entry.finished).toLocaleString()}</time>
       </summary>
-      <p>{entry.results.map(r => r.game).join(' → ')}</p>
-      <p>{entry.objectives} objectives · {entry.results.reduce((n, r) => n + r.attempts - 1, 0)} retries used · {entry.gold} <GoldIcon /> left</p>
-      <p>Relics · {entry.relics.join(', ')}</p>
-      <p>{entry.score.stages} stage pts + {entry.score.bonus} retry pts + {entry.greed} gold pts · ×{rules(entry.ascension).scorePercent / 100} final multiplier</p>
-      <Breakdown run={entry} />
+      <RunRecap {entry} />
     </details>
   {:else}
     <p>{history.length ? 'No scores match these filters.' : 'Finish a run to set your first personal best.'}</p>
@@ -58,9 +68,10 @@
 <style>
   nav,.filters { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 }
   button,select { padding:10px 14px; border-radius:8px; background:#30254f; color:inherit; font:inherit; border:1px solid #514466 }
-  select { display:block; margin-top:4px }
+  .filters { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; width:fit-content; max-width:100% }
+  select { display:block; width:100%; margin-top:4px }
+  @media (max-width:370px) { .filters { grid-auto-flow:row } }
   [aria-pressed=true] { background:#ffd276; color:#291d23; font-weight:bold }
   strong { color:#ffd276; font-size:22px }
   time { display:inline-block; margin-left:10px; font-size:14px; color:#cfbfdc }
-  details :global(details) { background:#161424 }
 </style>

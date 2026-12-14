@@ -1,8 +1,8 @@
-import type { Item } from '../data/items'
+import { items, type Item } from '../data/items.ts'
 import type { RunLength } from '../types/run'
 
 import { acquire, capacity, owns, canOfferRelic } from './relics.ts'
-import type { Run } from './run'
+import { stageInterlude, type Run } from './run.ts'
 
 export function hasShop(length: RunLength, finished: number) {
   return finished >= 1 && finished <= shopCount(length)
@@ -34,8 +34,33 @@ export function stockShop(catalog: Item[], owned: Item[], random = Math.random):
   return [...pick('consumable', 3), ...pick('relic', 2)]
 }
 
+export function stockForRun(run: Run, random = Math.random) {
+  return stockShop(items.filter(item => canOfferRelic(run, item)), run.wallet.relics, random)
+}
+
+export function shopRerollPrice(wallet: Wallet, rerolls = 0) {
+  return discountedPrice(wallet, (rerolls + 1) * 10)
+}
+
+export function rerollShop(run: Run, random = Math.random) {
+  const { phase, wallet } = run
+  if (phase.kind !== 'shop' || run.pendingGift) return false
+  const cost = shopRerollPrice(wallet, phase.rerolls)
+  if (wallet.gold < cost) return false
+
+  const stock = stockForRun(run, random)
+  wallet.gold -= cost
+  phase.stock = stock
+  phase.rerolls = (phase.rerolls ?? 0) + 1
+  return true
+}
+
+function discountedPrice(wallet: Wallet, amount: number) {
+  return owns(wallet, 'Loyalty Card') ? amount * 0.8 : amount
+}
+
 export function price(wallet: Wallet, item: Item) {
-  return owns(wallet, 'Loyalty Card') ? item.price * 0.8 : item.price
+  return discountedPrice(wallet, item.price)
 }
 
 export function unavailable(wallet: Wallet, offer: Offer) {
@@ -49,8 +74,12 @@ export function purchase(run: Run, offer: Offer, random = Math.random) {
   const { wallet, phase } = run
   if (phase.kind !== 'shop' || !phase.stock.includes(offer) || run.pendingGift ||
       unavailable(wallet, offer) || owns(wallet, offer.item.name) || !canOfferRelic(run, offer.item)) return
-  wallet.gold -= price(wallet, offer.item)
+  const gold = price(wallet, offer.item)
+  wallet.gold -= gold
   offer.sold = true
+  const interlude = stageInterlude(run)
+  const shop = interlude.shop ??= { purchases: [], rerolls: 0 }
+  shop.purchases.push({ name: offer.item.name, gold })
   if (offer.item.kind === 'relic') return acquire(run, offer.item, random)
   wallet.inventory.push(offer.item)
 }

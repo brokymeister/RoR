@@ -51,9 +51,9 @@
 
 <span class="icon" class:compact class:animated={!!transform} {title}>
   {#if transform}
-    <img {src} alt="" style:transform />
+    <img {src} alt="" draggable="false" style:transform />
   {:else}
-    <img {src} alt="" hidden={normalized} onload={event => {
+    <img {src} alt="" draggable="false" hidden={normalized} onload={event => {
       if (event.currentTarget instanceof HTMLImageElement) trim(event.currentTarget)
     }} />
     <canvas bind:this={canvas} hidden={!normalized}></canvas>

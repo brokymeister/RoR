@@ -1,5 +1,5 @@
 import { items, type Item } from '../data/items.ts'
-import type { Run } from './run'
+import { recordDiscard, type Run } from './run.ts'
 import type { Wallet } from './shop'
 import type { Modifier } from '../types/run'
 import { draw, generateStage, type ObjectiveBias } from './generation.ts'
@@ -13,7 +13,20 @@ const earlyRelics = new Set(['Angel’s Feather', 'Blessed Pendant', 'Monkey’s
 export function canOfferRelic(run: Pick<Run, 'length' | 'results'>, item: Item) {
   return item.kind !== 'relic' || !earlyRelics.has(item.name) || run.results.length < run.length - 1
 }
-export const capacity = (wallet: Wallet) => wallet.baseSlots + Number(owns(wallet, 'Utility Belt'))
+export const capacity = (wallet: Wallet) => wallet.baseSlots + (owns(wallet, 'Utility Belt') ? 2 : 0)
+
+export function relicDiscardReason(wallet: Wallet, index: number) {
+  if (wallet.relics[index]?.name === 'Utility Belt' && wallet.inventory.length > wallet.baseSlots) {
+    return 'Free up enough item slots to remove Utility Belt.'
+  }
+}
+
+export function discardRelic(run: Run, index: number) {
+  const item = run.wallet.relics[index]
+  if (!item || run.phase.kind === 'finished' || relicDiscardReason(run.wallet, index)) return
+  run.wallet.relics.splice(index, 1)
+  recordDiscard(run, item)
+}
 
 export function offerStarters(run: Run, random = Math.random) {
   if (run.phase.kind !== 'stage' || run.results.length || run.wallet.relics.length) return
@@ -63,7 +76,10 @@ export function resolveGift(run: Run, slot?: number) {
   if (slot !== undefined) {
     const inventory = run.wallet.inventory
     if (inventory.length < capacity(run.wallet) && slot === inventory.length) inventory.push(run.pendingGift)
-    else if (inventory[slot]) inventory[slot] = run.pendingGift
+    else if (inventory[slot]) {
+      recordDiscard(run, inventory[slot])
+      inventory[slot] = run.pendingGift
+    }
     else return
   }
   run.pendingGift = undefined
@@ -73,9 +89,11 @@ export function curseRevealed(wallet: Wallet) {
   if (owns(wallet, 'Blood Money')) wallet.gold += 50
 }
 
+export const eraserPoints = 5
+
 export function curseValue(wallet: Wallet, m: Modifier) {
   if (m.kind !== 'curse') return 0
-  const flat = owns(wallet, 'Necronomicon') ? 5 : 0
-  const rerollBonus = m.rerolled && owns(wallet, 'Eraser') ? 10 : 0
-  return (50 + flat) * m.points / 50 + rerollBonus
+  const flat = owns(wallet, 'Necronomicon') ? 10 : 0
+  const rerollBonus = m.rerolled && owns(wallet, 'Eraser') ? eraserPoints : 0
+  return (50 + flat + rerollBonus) * m.points / 50
 }

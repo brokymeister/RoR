@@ -28,7 +28,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l14-9Z"/></svg>
         Continue
       </button>
-      <p>{active.phase.kind === 'starter' ? 'Starting relic' : 'Stage ' + (active.results.length + Number(active.phase.kind === 'stage')) + ' of ' + active.length} · Ascension {active.ascension} · {active.wallet.gold} <GoldIcon /></p>
+      <p>{active.phase.kind === 'starter' ? 'Starting relic' : 'Stage ' + (active.results.length + Number(active.phase.kind === 'stage')) + ' of ' + active.length} · Ascension {active.ascension}{#if active.strippedMode}{' · Stripped mode'}{:else}{' · '}{active.wallet.gold} <GoldIcon />{/if}</p>
     {/if}
     <button class:action={!active} onclick={() => active ? replacing = true : start()}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 1 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/></svg>

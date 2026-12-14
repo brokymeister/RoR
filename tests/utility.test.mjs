@@ -18,19 +18,18 @@ function markAll(run) {
   for (const o of review(run).objectives) run.attempt.marks[o.id] = true
 }
 
-test('dice update reported points without stacking, altering the catalog or bypassing primary failure', () => {
+test('Dice and Golden Dice stack, preserve marks and leave the catalog unchanged', () => {
   const run = setup('Dice', 'Golden Dice', 'Transmutation Stone')
   const stage = run.stages[0]
   const [first, second] = stage.secondary
   assert.equal(useItem(run, 0, stage.primary.id), false)
   assert.ok(useItem(run, 0, first.id))
   assert.equal(review(run).result.score, 225)
-  assert.equal(useItem(run, 0, first.id), false)
-  assert.ok(useItem(run, 0, second.id))
+  assert.ok(useItem(run, 0, first.id))
   assert.equal(review(run).result.score, 275)
   assert.ok(useItem(run, 0, first.id))
   assert.equal(review(run).result, null)
-  assert.equal(points(stage.secondary[0]), 75)
+  assert.equal(points(stage.secondary[0]), 125)
   markAll(run)
   assert.equal(review(run).result.score, 275)
   assert.equal(points(first), 50)
@@ -42,32 +41,40 @@ test('dice update reported points without stacking, altering the catalog or bypa
   assert.equal(finalize(next).results[0].score, 275)
 })
 
-test('bounties require new marks, cannot receive dice and stop at pool exhaustion', () => {
+test('bounties require new marks, stack with multiple Dice and stop at pool exhaustion', () => {
   const run = setup('Bounty Contract', 'Dice', 'Bounty Contract')
   const stage = run.stages[0]
   assert.ok(useItem(run, 0, '', '', () => 0.5))
   const bounty = stage.secondary[2]
   assert.equal(finalize(run), run)
-  assert.equal(useItem(run, 0, bounty.id), false)
-  assert.ok(useItem(run, 1, '', '', () => 0.5))
+  assert.ok(useItem(run, 0, bounty.id))
+  run.wallet.inventory.push(items.find(i => i.name === 'Dice'))
+  assert.ok(useItem(run, 1, bounty.id))
+  assert.ok(useItem(run, 0, '', '', () => 0.5))
   assert.equal(new Set(stage.secondary.map(o => o.id)).size, 4)
   run.wallet.inventory.push(items.find(i => i.name === 'Bounty Contract'))
-  assert.equal(useItem(run, 1, '', '', () => 0.5), false)
-  assert.equal(run.wallet.inventory.length, 2)
+  assert.equal(useItem(run, 0, '', '', () => 0.5), false)
+  assert.equal(run.wallet.inventory.length, 1)
   markAll(run)
-  assert.equal(review(run).score, 400)
+  assert.equal(review(run).score, 450)
+  run.wallet.relics.push(items.find(i => i.name === 'Textbook'))
+  const scoredBounty = review(run).objectiveScores.find(row => row.objective.id === bounty.id)
+  assert.equal(scoredBounty.earned, 165)
+  assert.deepEqual(scoredBounty.bonuses, ['Textbook +5 pts', 'Bounty Contract +100%', 'Dice (x2) +100%'])
   run.attempt.marks[bounty.id] = false
   assert.ok(review(run).canRetry)
   const next = retry(run)
   markAll(next)
-  assert.equal(review(next).score, 400)
+  assert.equal(review(next).score, 490)
 })
 
-test('reroll replaces a boosted objective at normal value', () => {
-  const run = setup('Golden Dice', 'Secondary Scroll')
+test('reroll clears both legacy and stacked boosts from the replacement', () => {
+  const run = setup('Dice', 'Secondary Scroll')
   const stage = run.stages[0]
   const id = stage.secondary[0].id
+  stage.secondary[0] = { ...stage.secondary[0], boost: 'Golden Dice' }
   assert.ok(useItem(run, 0, id))
+  assert.equal(points(stage.secondary[0]), 125)
   assert.ok(useItem(run, 0, id, '', () => 0.5))
   assert.equal(review(run).result, null)
   markAll(run)

@@ -3,8 +3,9 @@
   import type { Item } from '../data/items'
   import ItemIcon from './ItemIcon.svelte'
 
-  let { label, items, slots = 0, reverse = false, discard }: {
+  let { label, items, slots = 0, reverse = false, discard, discardReason }: {
     label: string; items: Item[]; slots?: number; reverse?: boolean; discard?: (index: number) => void
+    discardReason?: (index: number) => string | undefined
   } = $props()
 
   function position(button: HTMLButtonElement) {
@@ -16,6 +17,7 @@
 <div role="group" aria-label={label} class="inventory-panel" class:reverse>
   <small>{label}</small>
   {#each items as item, index}
+    {@const reason = discardReason?.(index)}
     <div class="slot">
     <button class="icon" aria-label={item.name + '. ' + item.description}
       onpointerenter={event => position(event.currentTarget)}
@@ -25,7 +27,8 @@
     <div class="popover">
       <strong>{item.name}</strong><ItemDescription description={item.description} />
       {#if discard}
-        <button class="retry" aria-label={'Discard ' + item.name} onclick={() => discard?.(index)}>Discard</button>
+        <button class="retry" aria-label={'Discard ' + item.name} disabled={!!reason} onclick={() => discard?.(index)}>Discard</button>
+        {#if reason}<p>{reason}</p>{/if}
       {/if}
     </div>
     </div>

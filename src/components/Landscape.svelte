@@ -68,7 +68,7 @@
   </svg>
   {#if background}
     {#key background}
-      <img src={background} alt="" onload={event => event.currentTarget.classList.add('loaded')} />
+      <img src={background} alt="" draggable="false" onload={event => event.currentTarget.classList.add('loaded')} />
     {/key}
   {/if}
 </div>

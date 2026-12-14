@@ -1,5 +1,5 @@
 import type { Game, Modifier, Objective, Stage } from '../types/run'
-import { draw, replacements } from './generation.ts'
+import { draw, preferUnseenObjectives, replaceObjective, replacements } from './generation.ts'
 import { basePoints, type Run } from './run.ts'
 import { adjustPrimaryDescription } from './primaryAdjustments.ts'
 
@@ -62,14 +62,15 @@ export function reduceSecondary(run: Run, blessing: Modifier, targetId: string, 
   if (run.phase.kind !== 'stage' || !stage?.modifiers.includes(blessing)) return false
   const target = reductionTargets(stage, blessing).find(o => o.id === targetId)
   if (!target) return false
-  const [replacement] = draw(reductionPool(stage, blessing, target), 1, random)
+  const [replacement] = draw(preferUnseenObjectives(stage, reductionPool(stage, blessing, target)), 1, random)
+  const unboosted = { ...target, preservedPoints: undefined }
   // A replaced stretch pays the standard reward for its assigned tier.
-  const reward = target.category === 'secondary' && target.kind === 'stretch'
-    ? basePoints({ ...target, kind: 'normal' }) : basePoints(target)
-  stage.secondary = stage.secondary.map(o => o === target ? {
-    ...replacement, blessing: blessing.name, preservedPoints: reward,
-    originalDifficulty: target.originalDifficulty ?? target.difficulty, boost: target.boost,
-  } : o)
+  const reward = unboosted.category === 'secondary' && unboosted.kind === 'stretch'
+    ? basePoints({ ...unboosted, kind: 'normal' }) : basePoints(unboosted)
+  replaceObjective(stage, target, {
+    ...replacement!, blessing: blessing.name, preservedPoints: reward,
+    originalDifficulty: target.difficulty, rerolled: target.rerolled,
+  })
   blessing.applied = true
   delete run.attempt.marks[target.id]
   return true

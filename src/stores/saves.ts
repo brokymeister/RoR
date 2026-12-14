@@ -9,9 +9,12 @@ import type { Objective, RunLength, Stage } from '../types/run'
 export function record(run: Run, finished = Date.now()) {
   if (run.phase.kind !== 'finished' || run.results.length !== run.length)
     throw new Error('Only completed runs can be recorded.')
-  const { results, length, ascension, retries, ticketRetries, usedItems, wallet } = run
+  const { results, length, ascension, retries, ticketRetries, usedItems, discardedItems, wallet, interludes, strippedMode } = run
   return {
     finished, results, length, ascension, retries, ticketRetries, usedItems,
+    ...(interludes && { interludes }),
+    ...(discardedItems && { discardedItems }),
+    ...(strippedMode && { strippedMode }),
     score: totals(run), greed: greedBonus(run), gold: wallet.gold,
     relics: wallet.relics.map(item => item.name),
     objectives: results.reduce((n, stage) => n + stage.outcomes.length, 0)
@@ -37,8 +40,8 @@ export function revealStage(stage: Stage, backgroundCycles: NonNullable<Save['ba
   }
 }
 
-export function rankings(history: Entry[], length: RunLength, level?: Ascension, count?: number) {
-  return history.filter(r => r.length === length && (level === undefined || r.ascension === level)
+export function rankings(history: Entry[], length?: RunLength, level?: Ascension, count?: number) {
+  return history.filter(r => (length === undefined || r.length === length) && (level === undefined || r.ascension === level)
     && (count === undefined || r.objectives === count))
     .sort((a, b) => b.score.total - a.score.total || b.finished - a.finished)
 }
@@ -138,7 +141,8 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
             definition.iconId = latest.iconId
             if (latest.artworkId === undefined) delete definition.artworkId
             else definition.artworkId = latest.artworkId
-            if (game.id === 'sts2' || latest.effect?.kind === 'choose-primary-variant' || definition.name.startsWith('Reduce the primary objective’s ')) {
+            if (game.id === 'sts2' || latest.id === 'balatro-first-blind-restart' ||
+                latest.effect?.kind === 'choose-primary-variant' || definition.name.startsWith('Reduce the primary objective’s ')) {
               definition.name = latest.name
             }
           }
@@ -156,7 +160,8 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
           if (definition) modifier.name = definition.name
           continue
         }
-        if (modifier.effect?.kind !== 'choose-primary-variant' && !modifier.name.startsWith('Reduce the primary objective’s ')) continue
+        if (modifier.id !== 'balatro-first-blind-restart' && modifier.effect?.kind !== 'choose-primary-variant' &&
+            !modifier.name.startsWith('Reduce the primary objective’s ')) continue
         const definition = stage.game.modifiers?.blessing.find(entry => entry.id === modifier.id)
         if (definition) modifier.name = definition.name
       }

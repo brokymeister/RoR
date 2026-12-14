@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { games, reserveGame } from '../src/data/games.ts'
 import { items } from '../src/data/items.ts'
 import { generateStages } from '../src/engine/generation.ts'
-import { useItem, objectiveChoices, rollWildcard, wildcardChoices } from '../src/engine/objectives.ts'
+import { useItem, objectiveChoices, rollWildcard, useRemoteReroll, wildcardChoices } from '../src/engine/objectives.ts'
 import { startRun, retry, finalize, review } from '../src/engine/run.ts'
 import { addModifier, modifierMenu } from '../src/engine/modifiers.ts'
 import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
@@ -15,6 +15,50 @@ function setup(...names) {
   for (const o of review(run).objectives) run.attempt.marks[o.id] = true
   return run
 }
+
+test('objective rerolls exhaust the stage history before repeating eligible objectives', () => {
+  const run = setup('Primary Scroll', 'Wildcard', 'Primary Scroll')
+  const stage = run.stages[0]
+  const candidates = ['A', 'B', 'C', 'D'].map(id => ({
+    id, gameId: stage.game.id, description: id, category: 'primary', difficulty: 'normal',
+  }))
+  stage.game = { ...stage.game, objectives: candidates }
+  stage.primary = candidates[0]
+  run.wallet.relics = items.filter(item => item.name === 'Remote Control')
+
+  assert.ok(useItem(run, 0, 'A', '', () => 0))
+  assert.equal(stage.primary.id, 'B')
+  assert.ok(useRemoteReroll(run, 'B', () => 0))
+  assert.equal(stage.primary.id, 'C')
+  assert.ok(rollWildcard(run, 0, 'C', () => 0))
+  assert.deepEqual(wildcardChoices(run, stage, 0).options.map(objective => objective.id), ['D'])
+  assert.ok(useItem(run, 0, 'C', 'D', () => 0))
+  assert.ok(useItem(run, 0, 'D', '', () => 0))
+  assert.equal(stage.primary.id, 'A')
+  assert.equal(run.stages[1].replacedObjectiveIds, undefined)
+})
+
+test('Stone credits the score difference and rerolling removes it and Dice while applying Eraser', () => {
+  const run = setup('Dice', 'Transmutation Stone', 'Secondary Scroll')
+  const stage = run.stages[0]
+  const target = stage.secondary[0]
+  run.wallet.relics = items.filter(item => item.name === 'Eraser')
+  assert.ok(useItem(run, 0, target.id))
+  assert.ok(useItem(run, 0, target.id, '', () => 0.5))
+
+  const lowered = stage.secondary[0]
+  run.attempt.marks[lowered.id] = true
+  const before = review(run).objectiveScores.find(row => row.objective.id === lowered.id)
+  assert.equal(before.base, 25)
+  assert.deepEqual(before.bonuses, ['Transmutation Stone +25 pts', 'Dice +50%'])
+  assert.equal(before.earned, 75)
+
+  assert.ok(useItem(run, 0, lowered.id, '', () => 0.5))
+  const rerolled = stage.secondary[0]
+  assert.equal(run.attempt.marks[rerolled.id], undefined)
+  const after = review(run).objectiveScores.find(row => row.objective.id === rerolled.id)
+  assert.deepEqual(after.bonuses, ['Eraser +5 pts'])
+})
 
 test('scrolls clear only changed marks, spend once and persist through retry', () => {
   const run = setup('Secondary Scroll', 'Primary Scroll')
