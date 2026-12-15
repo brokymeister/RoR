@@ -41,7 +41,7 @@ test('repeats begin after each distinct selected game has appeared', () => {
 import { objectiveChoices } from '../src/engine/objectives.ts'
 import { points } from '../src/engine/run.ts'
 
-test('scroll previews respect category and Wildcard eligibility also respects difficulty', () => {
+test('scroll and Wildcard previews respect objective category across difficulties', () => {
   for (const stage of generateStages(games, 3, () => 0.5)) {
     for (const target of [stage.primary, ...stage.secondary]) {
       const expected = replacements(stage, target.id)
@@ -49,8 +49,7 @@ test('scroll previews respect category and Wildcard eligibility also respects di
         assert.deepEqual(objectiveChoices(stage, category + ' Scroll', target.id),
           target.category === category.toLowerCase() ? expected : [])
       }
-      assert.deepEqual(objectiveChoices(stage, 'Wildcard', target.id),
-        expected.filter(o => o.difficulty === target.difficulty))
+      assert.deepEqual(objectiveChoices(stage, 'Wildcard', target.id), expected)
     }
     assert.deepEqual(objectiveChoices(stage, 'Transmutation Stone', 'missing'), [])
   }

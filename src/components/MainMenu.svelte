@@ -51,10 +51,10 @@
     color:#ffe2a0; text-shadow:0 3px #c98047,0 7px #723853,0 12px 30px #080617 }
   span { font-size:.68em; vertical-align:.11em }
   small { text-align:center; color:#ffe6b7; letter-spacing:.18em; margin:6px 0 20px; text-shadow:0 2px 5px #090617 }
-  button { display:flex; align-items:center; gap:18px; min-height:56px; padding:12px 24px; font-size:19px; font-weight:750;
+  button { display:flex; align-items:center; gap:18px; min-height:56px; padding:12px 24px; font-family:Consolas,monospace; font-size:19px; font-weight:750;
     background:linear-gradient(110deg,#30294a,#171930); border:1px solid #73648b; border-radius:8px; box-shadow:0 4px #0a0b19 }
   button:hover { border-color:#ffdc89 }
-  button.action { background:linear-gradient(#ffdf94,#ffb954); border-color:#ffe8b8; box-shadow:0 4px #984631,0 6px 28px #ffac3930 }
+  button.action { background:linear-gradient(#ffdf94,#ffb954); border-color:#ffe8b8; box-shadow:0 4px #984631,0 6px 28px #ffac3930; font-weight:bold }
   svg { fill:currentColor; width:22px; color:#cfb6ff }
   .action svg { color:inherit }
   p { font-size:14px; color:#e7d8f4; margin:0 0 5px; text-align:center }

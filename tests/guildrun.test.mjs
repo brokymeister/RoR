@@ -70,7 +70,12 @@ test('Guildrun modifier draws repeat the eligible defaults after all distinct ch
     const stage = generateStage(guildrun, () => 0.5)
     for (let i = 0; i < count; i++) assert.ok(addModifier(stage, kind, () => 0))
     assert.deepEqual(remaining(stage, kind).map(modifier => modifier.iconId), [iconId])
-    assert.deepEqual(remaining(stage, kind, stage.modifiers[0]), [])
+    const original = stage.modifiers[0]
+    const run = startRun([stage, generateStage(guildrun), generateStage(guildrun)])
+    assert.ok(applyModifierItem(run, 'Unstable Scroll', original.name, () => 0))
+    assert.equal(stage.modifiers.length, count)
+    assert.equal(stage.modifiers.at(-1).iconId, iconId)
+    assert.equal(stage.modifiers.at(-1).points, original.points)
   }
 })
 

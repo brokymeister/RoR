@@ -7,7 +7,7 @@ Primary Objectives:
 
 Secondary Objectives:
 Easy:
-    e1: Defeat 1 boss without taking damage.
+    e1: Defeat at least 1 boss without taking damage.
     e2: Bomb at least 6 chests or Shrines in total.
         e3: Have at least 4 Potion buffs active simultaneously.
     e4: Finish the run with a complete equipment set equipped.

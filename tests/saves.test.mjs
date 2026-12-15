@@ -239,10 +239,11 @@ test('reload refreshes old shop prices and migrates retired relics without repla
   const loaded = openSave(memory(JSON.stringify({ active, history: [] }))).data.active
   assert.equal(loaded.wallet.gold, 140)
   assert.equal(loaded.wallet.relics[0].name, 'Money Tree')
-  assert.equal(loaded.wallet.inventory[0].price, 75)
-  assert.equal(loaded.phase.stock[0].item.price, 125)
+  assert.equal(loaded.wallet.inventory[0].price, 50)
+  assert.equal(loaded.phase.stock[0].item.price, 100)
   assert.equal(loaded.phase.stock[0].sold, true)
   assert.notEqual(loaded.phase.stock[1].item.name, 'Hunting Bow')
+  assert.equal(loaded.phase.stock[1].item.price, 150)
 })
 
 test('older score breakdowns move curse points into the primary without changing totals', () => {

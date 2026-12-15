@@ -1,5 +1,7 @@
 ﻿* { box-sizing:border-box }
 body { margin:0; color:#fff6df; font:16px/1.5 "Segoe UI",system-ui,sans-serif; min-height:100svh; background:#0c0d1b; color-scheme:dark }
+html { scrollbar-width:none }
+html::-webkit-scrollbar { display:none }
 main { width:min(990px,92%); margin:auto; padding:5svh 0; isolation:isolate; overflow-wrap:anywhere }
 main.quiet > div:first-child { opacity:.38 }
 @keyframes arrive { from { opacity:0; transform:translateY(10px) } }
@@ -18,7 +20,7 @@ article small { display:block; margin-bottom:6px }
 :where(:not(.slot), .slot:first-child) > article:first-child small { color:#ffcd73 }
 footer { padding:20px 0; border-top:1px solid #403953 }
 footer p { font-size:14px }
-button { font:inherit; color:inherit; cursor:pointer; background:none; border:none; transition:transform .15s }
+button { font:inherit; color:inherit; cursor:pointer; background:none; border:none; transition:transform .15s; text-transform:capitalize }
 button:enabled:hover { transform:translateY(-3px) }
 :focus-visible { outline:3px solid white; outline-offset:4px }
 .action { padding:14px 24px; background:linear-gradient(#ffde90,#ffbc5f); border:1px solid #ffe5af; color:#291d23; font-weight:800; border-radius:8px; box-shadow:0 4px #99542c }
@@ -31,7 +33,7 @@ button:disabled { opacity:.45; cursor:default }
 .results { margin:26px 0 }
 details, .used-remote { padding:18px; border:1px solid #493e61; background:linear-gradient(135deg,#242139,#171729); border-radius:8px }
 summary { cursor:pointer; font-weight:700 }
-details[open] summary { margin-bottom:12px }
+details[open] > summary { margin-bottom:12px }
 @media(max-width:650px){ .retry { margin:0 } }
 
 summary::marker { color:#ffd276 }

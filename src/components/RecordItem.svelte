@@ -37,6 +37,7 @@
   }
   button:hover, button:active { transform:none }
   .tooltip {
+    text-align:center;
     visibility:hidden;
     position:absolute;
     z-index:2;

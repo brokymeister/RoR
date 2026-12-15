@@ -1,8 +1,11 @@
 <script lang="ts">
+  import { centerTooltip } from './components/centerTooltip'
   import { discardInventoryItem } from './engine/objectives'
   import { choosePrimaryVariant, primaryVariants, reduceSecondary, reductionTargets } from './engine/blessings'
   import { temporaryObjectiveBonuses } from './engine/objectives'
   import PrimaryVariantPicker from './components/PrimaryVariantPicker.svelte'
+  import GameSettings from './components/GameSettings.svelte'
+  import { applyGameSettings, gameSettingsKey, readGameSettings, type GameSettings as GameSettingsData } from './stores/gameSettings'
   import NormalizedIcon from './components/NormalizedIcon.svelte'
   import ItemDescription from './components/ItemDescription.svelte'
   import ItemIcon from './components/ItemIcon.svelte'
@@ -10,6 +13,7 @@
   import GoldIcon from './components/GoldIcon.svelte'
   import RetryToken from './components/RetryToken.svelte'
   import InventoryBar from './components/InventoryBar.svelte'
+  import InventoryTestButtons from './components/InventoryTestButtons.svelte'
   import Landscape from './components/Landscape.svelte'
   import MainMenu from './components/MainMenu.svelte'
   import Records from './components/Records.svelte'
@@ -26,8 +30,8 @@
   import ObjectiveCard from './components/ObjectiveCard.svelte'
   import { games, reserveGame } from './data/games'
   import Consumables from './components/Consumables.svelte'
-  import type { RunLength } from './types/run'
-  import { createRun, retryValue, greedBonus, finalize, retry, review, startingGold, totals, type Run, snowballPercent } from './engine/run'
+  import type { Game, RunLength } from './types/run'
+  import { createRun, retryValue, greedBonus, finalize, retry, review, roundPointsUp, startingGold, totals, type Run, snowballPercent } from './engine/run'
 
   let pool = $state.raw<typeof games>([])
   const alphabeticalGames = [...games].sort((a, b) => a.name.localeCompare(b.name))
@@ -63,6 +67,10 @@
   let reduced = $state(false)
   let quiet = $state(false)
   let preferenceError = $state(false)
+  let gameSettings = $state.raw<GameSettingsData>({})
+  let gameSettingsError = $state(false)
+  try { gameSettings = readGameSettings(localStorage, games) }
+  catch { gameSettingsError = true }
   try {
     reduced = localStorage.getItem('ror.reduced') === 'true'
     quiet = localStorage.getItem('ror.quiet') === 'true'
@@ -83,8 +91,22 @@
     }
   } catch { preferenceError = true }
 
+  function toggleGameVariant(game: Game, variant: string) {
+    const variants = primaryVariants(game)
+    const disabled = gameSettings[game.id] ?? []
+    if (!variants.includes(variant)) return
+    if (!disabled.includes(variant) && disabled.length >= variants.length - 1) return
+    gameSettings = { ...gameSettings, [game.id]: disabled.includes(variant)
+      ? disabled.filter(value => value !== variant) : [...disabled, variant] }
+    try {
+      localStorage.setItem(gameSettingsKey, JSON.stringify(gameSettings))
+      gameSettingsError = false
+    } catch { gameSettingsError = true }
+  }
+
   function startSelectedRun() {
-    run = createRun(pool, length, reserveGame, Math.random, ascension, strippedMode)
+    const enabledPool = pool.map(game => applyGameSettings(game, gameSettings[game.id]))
+    run = createRun(enabledPool, length, reserveGame, Math.random, ascension, strippedMode)
     try {
       localStorage.setItem(lastRunSetupKey, JSON.stringify({
         length, ascension, strippedMode, sort: gameSort, gameIds: pool.map(game => game.id),
@@ -137,20 +159,23 @@
 
   // Reset scrolling on navigation, never while reporting an objective.
   let view = $derived(screen === 'play' ? run?.pendingGift ? 'gift' : run?.phase.kind ?? 'setup' : screen)
+  const centerStageProgress = $derived(view === 'starter' || view === 'chest' || view === 'loot' || view === 'shop')
   const scrollView = $derived(view === 'stage' && run?.strippedMode ? view + run.results.length : view)
   $effect(() => {
     if (scrollView) window.scrollTo(0, 0)
   })
 
-  let personalBest = $state(false)
+  let runPlace = $state(1)
+  const ordinalRules = new Intl.PluralRules('en', { type: 'ordinal' })
+  const ordinalSuffixes = { one: 'st', two: 'nd', few: 'rd', other: 'th', zero: 'th', many: 'th' }
 
   function finishStage(active: Run) {
     if (active.phase.kind !== 'stage') return
     const next = finalize(active)
     if (next.phase.kind === 'finished') {
       const entry = record(next)
-      personalBest = !history.some(previous => previous.length === entry.length &&
-        previous.score.total >= entry.score.total)
+      runPlace = 1 + history.filter(previous => previous.length === entry.length &&
+        previous.score.total >= entry.score.total).length
       history = [entry, ...history]
     }
     run = next
@@ -158,7 +183,9 @@
   }
   let current = $derived(run && review(run))
   let visibleGame = $derived(current?.stage.revealedSlots ? current.stage.game : undefined)
-  const visibleGameData = $derived(visibleGame && (games.find(game => game.id === visibleGame.id) ?? visibleGame))
+  const stageGame = $derived(current?.stage.game)
+  const stageGameData = $derived(stageGame && (games.find(game => game.id === stageGame.id) ?? stageGame))
+  const visibleGameData = $derived(visibleGame && stageGameData)
   const visibleAssets = $derived(visibleGame && gameAssets(visibleGame.id))
   const backgroundCount = $derived(visibleAssets?.backgrounds.length ?? 0)
   const backgroundIndex = $derived(backgroundCount ? (current?.stage.backgroundSequence ?? 0) % backgroundCount : 0)
@@ -166,37 +193,70 @@
   let score = $derived(run && totals(run))
 </script>
 
+{#snippet stageProgress(run: Run)}
+  <div class="route" role="group" aria-label="Stage progress">
+    {#each run.stages as _, i}
+      {@const result = run.results[i]}
+      {#if i > 0}<i aria-hidden="true"></i>{/if}
+      <span class:cleared={!!result} class:here={i === run.results.length}
+        aria-current={i === run.results.length ? 'step' : undefined}
+        aria-label={'Stage ' + (i + 1) + (result ? ' complete: ' + result.game : '')}>
+        {result ? '✓' : i + 1}
+        {#if result}<span class="stage-game-name centered-tooltip" use:centerTooltip aria-hidden="true">{result.game}</span>{/if}
+      </span>
+    {/each}
+  </div>
+{/snippet}
+
 <svelte:head><title>Roguelike of Roguelikes · {screen === 'play' ? visibleGame?.name ?? run?.phase.kind ?? 'Run setup' : screen}</title></svelte:head>
-<main class:reduced class:quiet class:home={screen === 'menu'} class:game-setup={view === 'setup'}>
+<main class:reduced class:quiet class:home={screen === 'menu'} class:game-setup={view === 'setup'}
+  class:run-screen={screen === 'play' && !!run}>
   <Landscape bright={screen === 'menu'} tint={screen === 'play' ? visibleGame?.color : undefined}
     background={screen === 'play' ? stageBackground : undefined} />
   {#if screen !== 'menu'}
-    <header class:stage-header={screen === 'play' && !!current}>
+    <header class:stage-header={(screen === 'play' && !!current) || centerStageProgress}>
       <button class="brand" aria-label="Roguelike of Roguelikes main menu" onclick={() => navigate('menu')}>RoR</button>
       {#if screen === 'play' && run && score && run.phase.kind !== 'finished'}
-        <div class="hud" class:stripped-hud={run.strippedMode}>
-          <div><small>Ascension</small><strong>{run.ascension}</strong></div>
-          <div><small>Score</small><strong>{score.total}</strong></div>
-          <div><small>Retry tokens</small><strong class="hud-amount">{run.retries + run.ticketRetries}<span class="hud-coin"><RetryToken /></span></strong>
-            {#if run.ticketRetries}<span>({run.ticketRetries} from tickets)</span>{/if}
+        {@const activeRules = rules(run.ascension)}
+        <div class="run-header">
+          <div class="hud" class:stripped-hud={run.strippedMode}>
+            <div class="level">
+              <button aria-describedby="level-effects">
+                <small>Ascension</small><strong>{run.ascension}</strong>
+              </button>
+              <ul class="centered-tooltip" use:centerTooltip id="level-effects" role="tooltip">
+                {#if run.ascension === 0}
+                  <li>{ascensionDescriptions[0]}</li>
+                {:else}
+                  <li class="score-multiplier">x{activeRules.scorePercent / 100} Final score multiplier</li>
+                  {#each ascensionDescriptions.slice(1, run.ascension + 1) as description}
+                    <li>{description}</li>
+                  {/each}
+                {/if}
+              </ul>
+            </div>
+            <div><small>Score</small><strong>{score.total}</strong></div>
+            <div><small>Retry tokens</small><strong class="hud-amount">{run.retries + run.ticketRetries}<span class="hud-coin"><RetryToken /></span></strong>
+            </div>
+            {#if !run.strippedMode}
+              <div><small>Gold</small><strong class="hud-amount">{run.wallet.gold}<span class="hud-coin"><GoldIcon /></span></strong></div>
+            {/if}
           </div>
-          {#if !run.strippedMode}
-            <div><small>Gold</small><strong class="hud-amount">{run.wallet.gold}<span class="hud-coin"><GoldIcon /></span></strong></div>
-          {/if}
-        </div>
-        <div class="route" role="group" aria-label="Stage progress">
-          {#each run.stages as _, i}
-            {@const result = run.results[i]}
-            <span class:cleared={!!result} class:here={i === run.results.length}
-              aria-current={i === run.results.length ? 'step' : undefined}
-              aria-label={'Stage ' + (i + 1) + (result ? ' complete: ' + result.game : '')}>
-              {result ? '✓' : i + 1}
-              {#if result}<span class="stage-game-name" aria-hidden="true">{result.game}</span>{/if}
-            </span>
-          {/each}
+          {#if run.phase.kind !== 'stage' && !centerStageProgress}{@render stageProgress(run)}{/if}
         </div>
       {/if}
       <nav aria-label="Main navigation">
+        {#if screen === 'play' && run && run.phase.kind !== 'finished'}
+          <div class="abandon">
+            {#if confirmAbandon}
+              <p>Are you sure?</p>
+              <button onclick={() => confirmAbandon = false}>Keep playing</button>
+              <button onclick={() => { run = null; navigate('menu') }}>Discard run</button>
+            {:else}
+              <button onclick={() => confirmAbandon = true}>Abandon run</button>
+            {/if}
+          </div>
+        {/if}
         {#if screen !== 'play' && back === 'play'}
           <button onclick={() => navigate('play')}>Back</button>
         {/if}
@@ -210,11 +270,14 @@
           <InventoryBar label="Relics" items={run.wallet.relics} slots={1}
             discard={canDiscard ? index => { if (run) discardRelic(run, index) } : undefined}
             discardReason={canDiscard ? index => run ? relicDiscardReason(run.wallet, index) : undefined : undefined} />
-          <InventoryBar label="Items" items={run.wallet.inventory} slots={capacity(run.wallet)} reverse
+          <InventoryBar label="Items" items={run.wallet.inventory} slots={capacity(run.wallet)}
             discard={canDiscard ? index => { if (run) discardInventoryItem(run, index) } : undefined} />
         </div>
       {/if}
     </header>
+    {#if centerStageProgress && run}
+      <div class="interlude-progress">{@render stageProgress(run)}</div>
+    {/if}
   {/if}
   {#if warning}<p role="alert">{warning}</p>{/if}
   {#if screen === 'menu'}
@@ -297,8 +360,8 @@
       {#each active.stages[active.results.length]?.modifiers ?? [] as modifier}
         <div class="reward">
           <PixelSprite path={'icons/' + modifier.kind + '.png'} size="32px" />
-          <div><small>{modifier.kind}</small> <strong>Next stage</strong>
-            <p>Revealed with the next game.</p>
+          <div><small>{modifier.kind}</small>
+            <p>Revealed in the next stage.</p>
           </div>
         </div>
       {/each}
@@ -311,7 +374,7 @@
         </div>
       {/if}
     </section>
-    <footer class="loot-actions">
+    <footer class="loot-actions reward-actions">
       <button class="action" onclick={() => collect(active)}>
         {needsSwap ? 'Keep current inventory and continue' : hasShop(run.length, run.results.length) ? 'Visit shop' : 'Next stage'} →
       </button>
@@ -323,30 +386,29 @@
     {@const active = run}
     <small>Stage {active.results.length + 1} / {active.stages.length} · Attempt {active.attempt.number}</small>
     {@const stage = current.stage}
-    <h1 aria-live="polite" class:stage-revealed={!!visibleGame}>{visibleGame?.name ?? 'Unknown game'}</h1>
-    <p>{visibleGame ? 'Play the game, then record each objective. You can correct your marks before finalizing.' : 'Reveal your game and its objectives.'}</p>
-    <div class="stage" class:stage-revealed={!!visibleGame}>
-      {#if visibleGame}
-        <GameCard game={visibleGame} selected />
-      {:else}
-        <button class="reveal mystery" onclick={() => revealStage(stage, backgroundCycles, active.wallet)}>
+    <div class="game-heading">
+      <h1 aria-live="polite" class:stage-revealed={!!visibleGame}>{visibleGame?.name ?? 'Unknown game'}</h1>
+      {@render stageProgress(active)}
+    </div>
+    <div class="stage">
+      <div class="slot game-slot" class:hidden={!visibleGame}>
+        <GameCard game={stage.game} selected />
+        <button class="reveal mystery" disabled={!!visibleGame} onclick={() => revealStage(stage, backgroundCycles, active.wallet)}>
           <span aria-hidden="true">?</span>Reveal game
         </button>
-      {/if}
+      </div>
       <section>
         {#each current.objectives as objective, i (objective.id)}
           <div class="slot" class:hidden={!visibleGame}>
-            <ObjectiveCard {objective} wallet={active.wallet} primaryArtwork={visibleGameData?.primaryArtwork}
+            <ObjectiveCard {objective} wallet={active.wallet} primaryArtwork={stageGameData?.primaryArtwork}
               curseBonus={objective.category === 'primary' ? current.curseBonus : 0}
-              secondaryIcon={visibleGameData && objective.category === 'secondary' ? gameIcon(visibleGameData.id,
-                visibleGameData.objectives.find(entry => entry.id === objective.id)?.iconId ?? objective.iconId) : undefined}
+              secondaryIcon={stageGameData && objective.category === 'secondary' ? gameIcon(stageGameData.id,
+                stageGameData.objectives.find(entry => entry.id === objective.id)?.iconId ?? objective.iconId) : undefined}
               bind:mark={active.attempt.marks[objective.id]} />
-            {#if !visibleGame}
-              <div class="reveal">
-                <small>{i ? 'Secondary ' + i : 'Primary'}</small>
-                Locked
-              </div>
-            {/if}
+            <div class="reveal" aria-hidden={!!visibleGame}>
+              <small>{i ? 'Secondary ' + i : 'Primary'}</small>
+              Locked
+            </div>
           </div>
         {/each}
       </section>
@@ -366,6 +428,7 @@
               <p class="blessing-choices">{modifier.selectedVariant}{variantSuffix} chosen</p>
             {:else}
               <PrimaryVariantPicker variants={primaryVariants(stage.game)} label={variantLabel} suffix={variantSuffix}
+                gameId={stage.game.id} artwork={(visibleGameData ?? stage.game).primaryArtwork}
                 choose={variant => choosePrimaryVariant(active, modifier, variant)} />
             {/if}
           {:else if modifier.effect?.kind === 'reduce-secondary'}
@@ -403,17 +466,20 @@
       </article>
     {/each}
     {#if !active.strippedMode}
+      {#if stage.modifiers.length}
+        <hr class="stage-overview-divider" />
+      {/if}
       {#key active.attempt}
         <Consumables bind:run stage={current.stage} />
       {/key}
     {/if}
     <hr class="stage-overview-divider" />
-    <section class="attempt-breakdown" aria-labelledby="stage-overview-heading">
+    <section class="attempt-breakdown stage-overview" aria-labelledby="stage-overview-heading">
       <h2 id="stage-overview-heading">Stage Overview</h2>
       <ul>
         {#each current.objectiveScores as row (row.objective.id)}
           <li>
-            <div><strong>{row.objective.description}</strong><b>{row.earned} pts</b></div>
+            <div><span>{row.objective.description}</span><b>{row.earned} pts</b></div>
             <small>
               {#if row.mark === undefined}Unmarked
               {:else if !row.mark}Failed
@@ -424,7 +490,7 @@
           </li>
         {/each}
         {#each current.stageBonuses as bonus}
-          <li><div><strong>{bonus.name} · +{bonus.percent}% of subtotal</strong><b>+{current.subtotal * bonus.percent / 100} pts</b></div></li>
+          <li class="stage-bonus"><div><strong>{bonus.name} · +{bonus.percent}% of subtotal</strong><b>+{roundPointsUp(current.subtotal * bonus.percent / 100)} pts</b></div></li>
         {/each}
       </ul>
     <footer class="attempt-actions">
@@ -439,7 +505,7 @@
           <p>Secondary points count only if you complete the primary.</p>
         {/if}
         {#if !current.result}
-          <p>Mark all objectives to continue.</p>
+          <p>Unmarked objectives count as failed when you finish.</p>
         {:else if current.canRetry}
           <p>Retrying discards these {current.score} points, even if you score less.</p>
         {:else}
@@ -447,9 +513,9 @@
         {/if}
       </div>
       {#if current.canRetry}
-        <button class="retry" onclick={() => run = retry(active)}>Retry ({active.ticketRetries ? '1 ticket' : '1 token'})</button>
+        <button class="retry" onclick={() => run = retry(active)}>Retry <RetryToken /></button>
       {/if}
-      <button class="action" disabled={!current.result} onclick={() => finishStage(active)}>
+      <button class="action" onclick={() => finishStage(active)}>
         {active.results.length + 1 === active.stages.length ? 'Finish run' : 'End stage'} →
       </button>
     </footer>
@@ -457,43 +523,47 @@
     {/if}
   {:else if run && score && run.phase.kind === 'finished'}
     {@const greed = greedBonus(run)}
-    {@const subtotal = score.stages + score.bonus + greed}
+    {@const subtotal = roundPointsUp(score.stages + score.bonus + greed)}
     {@const multiplier = rules(run.ascension).scorePercent / 100}
     <small>Run complete</small>
-    <h1 class="final">Final score · {score.total}</h1>
+    <h1 class="final">Final Score: {score.total}</h1>
+    <ol class="played-games" role="list" aria-label="Games played in order">
+      {#each run.stages as stage, index}
+        <li>
+          {#if index > 0}<span class="game-arrow" aria-hidden="true">→</span>{/if}
+          <GameCard game={stage.game} selected compact />
+        </li>
+      {/each}
+    </ol>
     <details class="final-recap">
-      <summary>Run overview</summary>
+      <summary>Run Overview</summary>
       <RunRecap entry={record(run)} />
     </details>
     <section class="attempt-breakdown run-end" aria-labelledby="run-score-heading">
-      <h2 id="run-score-heading">Run score breakdown</h2>
+      <h2 id="run-score-heading">Run Score Breakdown</h2>
       <ul>
-        <li><div><strong>Stage scores</strong><b>{score.stages} pts</b></div></li>
-        <li>
-          <div><strong>Unused retry tokens</strong><b>+{score.bonus} pts</b></div>
-          <small>{run.retries} × {retryValue(run)} pts{owns(run.wallet, '1-Up Mushroom') ? ' · 1-Up Mushroom doubles token value' : ''}</small>
-        </li>
-        {#if run.ticketRetries}
-          <li><div><strong>Unused tokens from Retry Tickets · {run.ticketRetries}</strong><b>0 pts</b></div></li>
-        {/if}
-        {#if owns(run.wallet, 'Piggy Bank')}
-          <li>
-            <div><strong>Piggy Bank</strong><b>+{greed} pts</b></div>
-            <small>{run.wallet.gold} gold × 0.25 pts</small>
+        {#snippet scoreRow(label: string, value: string, detail: string)}
+          <li class="run-score-row">
+            <strong>{label}</strong>
+            <small>{detail}</small>
+            <b>{value}</b>
           </li>
+        {/snippet}
+        {@render scoreRow('Stage scores', `${score.stages} pts`, run.results.map(result => `${roundPointsUp(result.score)} pts`).join(' + '))}
+        {@render scoreRow('Unused retry tokens', `+${score.bonus} pts`, `${run.retries} × ${retryValue(run)} pts${owns(run.wallet, '1-Up Mushroom') ? ' · 1-Up Mushroom doubles token value' : ''}`)}
+        {#if owns(run.wallet, 'Piggy Bank')}
+          {@render scoreRow('Piggy Bank', `+${greed} pts`, `${run.wallet.gold} gold × 0.25 pts`)}
         {/if}
-        <li>
-          <div><strong>Ascension {run.ascension}</strong><b>×{multiplier}</b></div>
-          <small>{subtotal} pts before multiplier · Final result rounded to the nearest point</small>
-        </li>
+        {@render scoreRow(`Ascension ${run.ascension}`, `×${multiplier}`, `${subtotal} pts before multiplier`)}
+        {@render scoreRow('Final score', `${score.total} pts`, 'Rounded to the nearest point')}
       </ul>
-      <div class="run-total">
-        <strong>Final score</strong>
-        <strong class="attempt-total">{score.total} pts</strong>
-      </div>
     </section>
     <footer class="loot-actions">
-      {#if personalBest}<p class="personal-best">New personal record! · {run.length} games</p>{/if}
+      <p class="run-placement">
+        {#if runPlace === 1}<strong class="personal-best">New personal record!</strong>{/if}
+        <span>This run placed {runPlace}{ordinalSuffixes[ordinalRules.select(runPlace)]} out of
+          {history.filter(entry => entry.length === run?.length).length} completed {run.length}-game runs.</span>
+      </p>
       <button class="action" onclick={() => navigate('menu')}>Main menu</button>
     </footer>
   {:else}
@@ -505,7 +575,7 @@
             <small id="run-length-label">Run length</small>
             <div class="length" role="group" aria-labelledby="run-length-label">
               {#each lengths as count}
-                <button aria-pressed={length === count} onclick={() => length = count}>{count} games</button>
+                <button aria-pressed={length === count} onclick={() => length = count}>{count} stages</button>
               {/each}
             </div>
           </div>
@@ -536,9 +606,10 @@
       <div class="stripped-option">
         <label><input type="checkbox" bind:checked={strippedMode} aria-describedby="stripped-tooltip"
           onchange={event => { if (event.currentTarget.checked) ascension = 0 }} /> Stripped mode</label>
-        <span class="stripped-help" aria-hidden="true">?</span>
-        <span class="stripped-tooltip" id="stripped-tooltip" role="tooltip">
-          Relics and items are disabled for a more focused gameplay experience.
+        <span class="stripped-help">?
+          <span class="stripped-tooltip centered-tooltip" use:centerTooltip id="stripped-tooltip" role="tooltip">
+            Relics and items are disabled for a more focused gameplay experience.
+          </span>
         </span>
       </div>
     </div>
@@ -550,7 +621,7 @@
     </div>
     <footer class="game-selection">
       <div aria-live="polite">
-        <strong>{pool.length} selected</strong>
+        <strong>{pool.length} {pool.length === 1 ? 'game' : 'games'} selected</strong>
         {#if pool.length === 1}
           <p>Every stage will be {pool[0]?.name}, with objectives rolled separately.</p>
         {:else if pool.length === 0}
@@ -563,53 +634,57 @@
           <p>Each stage randomly selects a different game from your selection.</p>
         {/if}
       </div>
-      <button class="action" disabled={!pool.length} onclick={startSelectedRun}>Start {length}-game run →</button>
+      <div class="game-selection-actions">
+        <GameSettings games={pool} settings={gameSettings} toggle={toggleGameVariant} storageError={gameSettingsError} />
+        <button class="action" disabled={!pool.length} onclick={startSelectedRun}>Start {length}-game run →</button>
+      </div>
     </footer>
   {/if}
-  {#if screen === 'play' && run && run.phase.kind !== 'finished'}
-    <footer class="abandon">
-      {#if confirmAbandon}
-        <p>Discard this run and its progress?</p>
-        <div class="abandon-actions">
-          <button onclick={() => confirmAbandon = false}>Keep playing</button>
-          <button onclick={() => { run = null; navigate('menu') }}>Discard run</button>
-        </div>
-      {:else}
-        <button onclick={() => confirmAbandon = true}>Abandon run</button>
-      {/if}
-    </footer>
+  {#if screen === 'play' && run && run.phase.kind === 'stage' && !run.strippedMode && !confirmAbandon}
+    <InventoryTestButtons {run} />
   {/if}
 </main>
 
 <style>
+  main { --game-reveal-duration:.65s }
   main:not(.home) { padding-top:clamp(10px, 2svh, 22px) }
   header { flex-wrap:wrap }
+  .run-header,.game-heading { display:flex; flex-wrap:wrap; align-items:center; width:100%; row-gap:12px }
+  header:has(.run-header, .bars)::after { content:''; order:2; width:100%; border-top:1px solid #403953 }
+  .run-header { order:3; justify-content:center; flex-direction:column }
+  .run-header .route { align-self:flex-end }
+  .interlude-progress .route { justify-content:center; margin:0 0 16px }
   header.stage-header { margin-bottom:12px }
-  .bars { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7%; width:100%; order:4 }
-  .bars :global(.inventory-panel) { width:fit-content; max-width:100% }
-  .bars :global(.inventory-panel:last-child) { justify-self:end }
+  .bars { display:flex; justify-content:center; gap:10px; width:100%; min-width:0; order:4 }
+  .bars :global(.inventory-panel) { min-width:0; max-width:100% }
   .loot-actions { justify-content:flex-end }
-  .abandon { justify-content:flex-end; flex-wrap:wrap; gap:10px 16px }
-  .abandon p { margin:0; margin-right:auto }
+  .reward-actions { border-top:0 }
+  .treasure,.loot,.reward-actions { animation:chest-fade-in .3s ease-out }
+  @keyframes chest-fade-in { from { opacity:0 } to { opacity:1 } }
+  .abandon { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-right:16px }
   .abandon-actions { display:flex; flex-wrap:wrap; gap:8px }
   .abandon-actions button { margin:0 }
   .history-confirmation { display:grid; gap:8px; padding:12px; border:1px solid #544669; border-radius:8px }
   .attempt-breakdown { padding:12px 16px; margin-bottom:16px }
   .stage-overview-divider { border:0; border-top:1px solid #544669; margin:24px 0 16px }
-  #stage-overview-heading { margin:0 0 2px; font-size:18px }
-  .attempt-actions { padding:12px 0 4px }
-  .attempt-total { color:#ffd276 }
+  .attempt-breakdown h2 { margin:0 0 2px; font-size:18px }
+  .stage-overview { row-gap:0 }
+  .stage-overview h2 { margin-bottom:8px }
+  .attempt-actions { padding:8px 0 4px; border-top-color:#544669 }
+  .attempt-total, .run-score-row:last-child b { color:#ffd276 }
   .attempt-breakdown ul { margin:0; padding:0; list-style:none }
   .attempt-breakdown li { border-top:1px solid #544669; padding:8px 0 }
+  .attempt-breakdown .stage-bonus { padding-block:11px }
   .attempt-breakdown li div { display:flex; justify-content:space-between; gap:12px }
   .attempt-breakdown b { white-space:nowrap }
   .attempt-breakdown small { letter-spacing:0; text-transform:none }
-  .run-end { gap:6px; padding:12px 16px }
-  .run-end h2 { margin:0 0 2px; font-size:18px; line-height:1.4 }
-  .run-end li { display:grid; align-content:center; min-height:52px; padding:6px 0 }
-  .run-end small { display:block; font-size:13px; line-height:1.35 }
-  .run-total { display:flex; justify-content:space-between; gap:12px; border-top:1px solid #68547f; padding-top:8px }
-  .personal-best { display:flex; align-items:center; gap:6px; margin-inline-end:auto; color:#ffd276; font-weight:700 }
+  .run-end { margin:12px 0; padding-bottom:0 }
+  .run-end ul { display:grid; grid-auto-rows:1fr }
+  .run-score-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:center; column-gap:12px }
+  .run-score-row small { grid-column:1 }
+  .run-score-row b { grid-area:1 / 2 / 3; align-self:center }
+  .run-placement { display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px; margin-inline-end:auto; line-height:20px }
+  .personal-best { display:inline-flex; align-items:center; gap:6px; color:#ffd276; font-weight:700 }
   .personal-best::before {
     content:''; flex:none; width:16px; height:16px; background:currentColor;
     clip-path:polygon(43.75% 0,56.25% 0,56.25% 18.75%,62.5% 18.75%,62.5% 37.5%,100% 37.5%,
@@ -618,7 +693,7 @@
       31.25% 87.5%,31.25% 93.75%,18.75% 93.75%,18.75% 68.75%,25% 68.75%,25% 56.25%,
       12.5% 56.25%,12.5% 50%,0 50%,0 37.5%,37.5% 37.5%,37.5% 18.75%,43.75% 18.75%);
   }
-  .curse,.blessing { display:grid; grid-template-columns:36px 1fr; align-items:center; gap:12px; margin-bottom:14px }
+  .curse,.blessing { display:grid; grid-template-columns:36px 1fr; align-items:center; gap:12px; margin-bottom:14px; border-radius:0 }
   .with-modifier-art { grid-template-columns:36px minmax(0, 1fr) auto }
   .modifier-art { align-self:center; --normalized-icon-size:36px }
   .blessing { align-items:start }
@@ -642,18 +717,26 @@
   .stage-revealed { animation:stage-reveal .3s ease-out }
   @keyframes stage-reveal { from { opacity:.2 } to { opacity:1 } }
   .slot { position:relative; display:grid }
-  .slot.hidden :global(article) { visibility:hidden }
-  .reveal { display:grid; place-content:center; gap:6px; font-size:18px; font-weight:700; border:1px solid #9676c4; border-radius:8px; background:radial-gradient(ellipse at center,#362955,#19182d); box-shadow:inset 0 0 0 5px #161326 }
-  .slot .reveal { position:absolute; inset:0; width:100%; height:100%; text-align:center }
+  .slot.hidden > :global(article), .slot.hidden > :global(.stage-card) { visibility:hidden }
+  .game-slot.hidden > :global(.stage-card) { border-color:#ffcd73 }
+  .reveal { position:absolute; inset:0; width:100%; height:100%; display:grid; place-content:center; gap:6px;
+    text-align:center; font-size:18px; font-weight:700; border:1px solid #493c60; border-left:3px solid #b894ec;
+    background:linear-gradient(115deg,#292441,#19182d); opacity:0; pointer-events:none; transition:opacity .3s ease-out }
+  .slot.hidden > .reveal { opacity:1; pointer-events:auto }
   .slot:first-child .reveal,.mystery { border-color:#ffcd73 }
   .slot:first-child small,.mystery span { color:#ffcd73 }
-  .mystery { min-height:206px; border-radius:12px; font-size:19px }
+  .game-slot { min-height:206px }
+  .mystery { border:1px solid #ffcd73; font-size:19px; transition-duration:var(--game-reveal-duration);
+    background:radial-gradient(ellipse at 50% 35%,#3b332f,transparent 73%),#191829; box-shadow:inset 0 -5px #100f20 }
+  .mystery:enabled:hover,.mystery:enabled:active { transform:none; filter:none }
   .mystery span { font:700 88px/1 Georgia,serif; text-shadow:0 4px #714266 }
   .home { width:min(1140px,90%) }
   .brand { font:900 clamp(19px,3vw,29px) Georgia,serif; color:#ffdb91; text-shadow:0 3px #985833; letter-spacing:-.025em; text-align:left }
-  nav,.hud { display:flex; gap:8px; flex-wrap:wrap }
+  nav { display:flex; gap:8px; flex-wrap:wrap }
   nav { margin-left:auto }
-  nav button,.abandon button,.setting { padding:9px 14px; background:#1b1b32; border:1px solid #544669; border-radius:7px; font-weight:650 }
+  nav button,.setting { padding:9px 14px; background:#1b1b32; border:1px solid #544669; border-radius:7px }
+  nav button { font-family:Consolas,monospace }
+  .setting { font-weight:650 }
   .game-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,390px); align-items:start; gap:10px 20px }
   .game-sort { display:flex; width:fit-content; align-items:center; gap:8px; font-size:13px }
   .game-sort select { width:auto; padding:3px 6px; color:inherit; font:inherit }
@@ -661,26 +744,40 @@
   .stripped-option { position:relative; display:flex; width:fit-content; align-items:center; align-self:center; justify-self:end; gap:8px; font-size:14px }
   .stripped-option label { display:inline-flex; align-items:center; gap:5px; cursor:pointer }
   .stripped-option input { accent-color:#ffd276 }
-  .stripped-help { color:#cfb6ff; font-weight:700; cursor:help }
-  .stripped-tooltip { visibility:hidden; pointer-events:none; position:absolute; z-index:4; top:100%; right:0; width:220px; margin:4px 0; padding:8px;
-    border:1px solid #68547f; border-radius:6px; background:#17152b; color:#fff6df; text-align:left }
-  .stripped-help:hover + .stripped-tooltip { visibility:visible }
+  .stripped-help { position:relative; color:#cfb6ff; font-weight:700; cursor:help }
+  .stripped-tooltip { visibility:hidden; pointer-events:none; position:absolute; z-index:4; top:100%; width:220px; margin:4px 0; padding:8px;
+    border:1px solid #68547f; border-radius:6px; background:#17152b; color:#fff6df; font-weight:400 }
+  .stripped-help:hover .stripped-tooltip { visibility:visible }
   @media(max-width:700px) { .game-controls { grid-template-columns:1fr } }
   nav button[aria-current="page"] { border-color:#ffd276 }
-  .hud { order:3; width:100%; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; border-top:1px solid #403953; padding-top:12px }
-  .stripped-hud { grid-template-columns:repeat(3,minmax(0,1fr)) }
-  .hud div { padding:8px 12px }
-  .hud div,.bars :global(.inventory-panel),.attempt-breakdown { border:1px solid #68547f; border-radius:8px; background:#242039 }
+  .hud { width:min(100%, 680px); display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding:8px 0 }
+  .stripped-hud { width:min(100%, 510px); grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .hud > div { padding:0 8px; text-align:center }
+  .hud > div + div { border-left:1px solid #cfb6ff38 }
+  .hud,.bars :global(.inventory-panel),.attempt-breakdown { border:1px solid #68547f; border-radius:8px; background:#242039 }
+  .level { position:relative }
+  .level button { padding:0; text-align:center; cursor:help }
+  .level button:enabled:hover { transform:none }
+  #level-effects { visibility:hidden; position:absolute; top:100%; z-index:6; width:min(320px,89vw); list-style:disc; text-align:left;
+    margin:0; padding:12px 16px 12px 32px; background:#17152b; color:#fff6df; border:1px solid #9576bc;
+    border-radius:8px; font-size:14px; box-shadow:0 8px 24px #090815aa }
+  #level-effects li + li { margin-top:6px }
+  #level-effects .score-multiplier { color:#ffd276 }
+  .level:is(:hover,:focus-within) #level-effects { visibility:visible }
   .hud small { display:block; letter-spacing:1px }
   .hud strong { font:800 23px/1.2 monospace; color:#fff6df }
   .hud div:last-child strong { color:#ffda86 }
-  .hud div > span { font-size:12px }
   .hud-amount { display:inline-flex; align-items:center; gap:6px }
   .hud-coin { display:inline-grid; place-items:center; width:20px; height:20px; font-size:19px; line-height:1 }
   .setting { display:flex; justify-content:space-between; padding:20px }
   .setting strong { color:#d2b5ff }
   .setting[aria-pressed=true] strong { color:#78e4ba }
-  @media(max-width:500px) { .hud { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+  @media(max-width:560px) {
+    .hud { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:8px }
+    .hud > div:nth-child(odd) { border-left:0 }
+    .hud > div:nth-child(n+3) { border-top:1px solid #cfb6ff38; padding-top:8px }
+    .stripped-hud > div:last-child { grid-column:1/-1 }
+  }
   [role=alert] { color:#ff998b; margin-bottom:18px }
   .ascension { min-width:0; background:#201d32; border:1px solid #504267; border-radius:12px; padding:14px 18px }
   .ascension .setup { margin:0 }
@@ -690,10 +787,13 @@
   .token-count,.ascension .modifier-description { color:#ff998b }
   .shop-count { color:#a5d4ff }
   .setup { display:flex; align-items:center; flex-wrap:wrap; gap:12px 22px; margin-top:20px; color:#cfbfdc; font-size:14px }
+  .game-controls h1 + .setup { margin-top:28px }
   .run-length { position:relative }
-  .run-length small { position:absolute; bottom:100%; left:0; font-size:11px; letter-spacing:1px }
+  .run-length small { position:absolute; bottom:calc(100% + 4px); left:0; font-size:11px; letter-spacing:1px }
   .length { display:flex; background:#191829; padding:4px; border:1px solid #514466; border-radius:10px }
   .length button { padding:9px 14px; font-weight:700; border-radius:6px }
+  .run-length .length button { padding-block:4px; line-height:1.25 }
+  .run-length button:is(:hover,:active) { transform:none }
   .length [aria-pressed=true] { background:#ffd276; color:#291d23 }
   .grid { margin:18px 0 }
   .game-setup { display:flex; flex-direction:column; height:100svh; padding-block:clamp(8px, 2svh, 24px) }
@@ -711,6 +811,7 @@
   }
   .game-grid::-webkit-scrollbar { display:none }
   .game-grid :global(button.card) {
+    border-radius:12px;
     grid-template-columns:minmax(0,1fr); justify-content:stretch;
     min-width:0; padding:5px; gap:4px; scroll-margin:5px;
   }
@@ -721,19 +822,32 @@
   .game-grid :global(button[aria-pressed="false"]:hover) { filter:grayscale(.55) brightness(1.1) }
   @media(max-width:650px) { .game-grid { --game-row:104px } }
   .game-selection { position:sticky; bottom:0; z-index:1; padding:10px 0 4px; background:#10101f }
+  .game-selection-actions { display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:8px }
   .action { flex-shrink:0 }
-  .route { display:flex; gap:18px; width:100%; order:5 }
-  .route > span { position:relative; border:1px solid #68547f; border-radius:50%; width:32px; line-height:30px; text-align:center; font:bold 15px/30px monospace; background:#1a162c }
-  .route > span + span::before { content:''; width:18px; height:2px; position:absolute; top:14px; left:-19px; background:#68547f }
+  .run-screen :global(button.action), .game-setup :global(button.action), .game-setup .length button[aria-pressed=true] {
+    font-family:Consolas,monospace; font-weight:bold
+  }
+  .game-heading,.run-header { column-gap:18px }
+  .route { display:flex; align-items:center; margin-left:auto }
+  .route i { width:20px; height:2px; background:#68547f }
+  .route > span { position:relative; border:1px solid #68547f; border-radius:50%; width:40px; text-align:center; font:bold 18px/38px monospace; background:#1a162c }
   .route .here { background:#ffcf75; color:#191326; box-shadow:0 0 18px #ffcf7544 }
   .route .cleared { color:#80edc4; border-color:currentColor }
+  .route .cleared + i { background:#80edc4 }
   .stage-game-name {
-    visibility:hidden; position:absolute; top:100%; left:0; z-index:2; width:max-content;
-    max-width:calc(100vw - 232px); min-width:100px; padding:5px 8px; border:1px solid #68547f;
+    visibility:hidden; position:absolute; top:100%; z-index:2; width:max-content;
+    max-width:40vw; padding:5px 8px; border:1px solid #68547f;
     border-radius:6px; background:#17152b; color:#fff6df; font:600 14px/1.4 "Segoe UI",system-ui,sans-serif;
   }
+  .centered-tooltip { left:50%; text-align:center;
+    translate:clamp(calc(-1 * var(--space-left, 50%)), -50%, calc(var(--space-right, 50%) - 100%)) }
   .cleared:hover .stage-game-name { visibility:visible }
   .final-recap { margin:12px 0 }
+  .played-games { --arrow-space:clamp(12px,4vw,32px); display:flex; justify-content:center; gap:var(--arrow-space);
+    list-style:none; margin:16px 0; padding:0; animation:arrive .28s ease-out }
+  .played-games li { position:relative; flex:1 1 92px; min-width:0; max-width:92px }
+  .game-arrow { position:absolute; right:100%; top:50%; translate:0 -50%; width:var(--arrow-space);
+    color:#cfb6ff; text-align:center; font-size:clamp(12px,3vw,20px) }
   .final { color:#ffdb91; text-shadow:0 3px #803f42 }
   article.curse,article.curse small { color:#ffafa1; border-color:#ff998b }
   article.blessing,article.blessing small { color:#9df2d0; border-color:#78e4ba }

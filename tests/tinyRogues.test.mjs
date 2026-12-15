@@ -50,6 +50,17 @@ test('Cinder and Ascension adjustments respect the effective bounds and the modi
       stage.modifiers = [existing]
       assert.ok(remaining(stage, kind).some(m => m.id === blocked.id))
       assert.ok(!remaining(stage, kind, existing).some(m => m.id === blocked.id))
+
+      stage.modifiers = remaining({ ...stage, modifiers: [] }, kind)
+        .map(modifier => ({ ...modifier, kind, points: 0 }))
+      const before = presentedPrimary(stage).description
+      assert.deepEqual(remaining(stage, kind).map(modifier => modifier.id), [blocked.id])
+      assert.ok(addModifier(stage, kind, () => 0))
+      assert.equal(presentedPrimary(stage).description, before)
+      assert.deepEqual(remaining(stage, kind, stage.modifiers.at(-1)).map(modifier => modifier.id), [blocked.id])
+      assert.ok(addModifier(stage, kind, () => 0, 0, true, stage.modifiers[0]))
+      assert.equal(stage.modifiers.at(-1).id, blocked.id)
+      assert.equal(presentedPrimary(stage).description, before)
     }
   }
 
@@ -60,5 +71,5 @@ test('Cinder and Ascension adjustments respect the effective bounds and the modi
   assert.ok(addModifier(stage, 'blessing', () => 0))
   assert.ok(addModifier(stage, 'curse', () => 0))
   const run = startRun([stage, generateStage(tinyRogues), generateStage(tinyRogues)])
-  assert.deepEqual(modifierMenu(run, 'Holy Chalice').actions, [])
+  assert.equal(modifierMenu(run, 'Holy Chalice').actions.length, 1)
 })

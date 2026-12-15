@@ -61,7 +61,7 @@ export const slayTheSpire2: Game = {
   id: gameId,
   name: 'Slay the Spire 2',
   emblem: 'spire',
-  color: '#78e4d7',
+  color: '#c69af4',
   normalObjectiveChances: { timed: 5, stretch: 10 },
   primaryVariantLabel: 'character',
   primaryArtwork: Object.fromEntries(Object.entries(characterArtwork).map(([character, filename]) =>

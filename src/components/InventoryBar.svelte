@@ -3,8 +3,8 @@
   import type { Item } from '../data/items'
   import ItemIcon from './ItemIcon.svelte'
 
-  let { label, items, slots = 0, reverse = false, discard, discardReason }: {
-    label: string; items: Item[]; slots?: number; reverse?: boolean; discard?: (index: number) => void
+  let { label, items, slots = 0, discard, discardReason }: {
+    label: string; items: Item[]; slots?: number; discard?: (index: number) => void
     discardReason?: (index: number) => string | undefined
   } = $props()
 
@@ -14,7 +14,7 @@
   }
 </script>
 
-<div role="group" aria-label={label} class="inventory-panel" class:reverse>
+<div role="group" aria-label={label} class="inventory-panel">
   <small>{label}</small>
   {#each items as item, index}
     {@const reason = discardReason?.(index)}
@@ -40,7 +40,6 @@
 
 <style>
   [role=group] { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px 12px }
-  .reverse { flex-direction:row-reverse; text-align:right }
   small { padding:0 4px; letter-spacing:1px }
   @media(max-width:700px) {
     [role=group] { padding:6px; gap:4px }
@@ -51,8 +50,8 @@
   .icon,i { width:42px; height:42px; border:1px solid #65507e; border-radius:7px; background:#302741; display:grid; place-content:center }
   i { background:#100f20; border-style:dashed; border-color:#423855 }
   .icon:enabled:is(:hover,:focus-visible,:active) { border-color:#ffd276; transform:none; filter:none }
-  .popover { display:none; position:absolute; z-index:4; top:100%; width:min(260px,90vw); left:50%; translate:clamp(calc(5vw - var(--center)), -50%, calc(95vw - var(--center) - 100%)); text-align:left; background:#151324; border:1px solid #9576bc; border-radius:8px; padding:12px; font-size:14px; box-shadow:0 8px 24px #090815aa }
+  .popover { display:none; position:absolute; z-index:4; top:100%; width:min(260px,90vw); left:50%; translate:clamp(calc(5vw - var(--center)), -50%, calc(95vw - var(--center) - 100%)); text-align:center; background:#151324; border:1px solid #9576bc; border-radius:8px; padding:12px; font-size:14px; box-shadow:0 8px 24px #090815aa }
   .slot:is(:hover,:has(:focus-visible)) .popover { display:block }
-  .popover button { display:block; margin:8px 0 0; padding:5px 10px }
+  .popover button { display:block; margin:8px auto 0; padding:5px 10px }
   strong { display:block; color:#ffd276; margin-bottom:4px; font-size:16px }
 </style>

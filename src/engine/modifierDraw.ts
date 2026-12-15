@@ -1,6 +1,6 @@
 import type { Modifier, Stage } from '../types/run'
 import { compatible } from './compatibility.ts'
-import { adjustPrimaryDescription, primaryAdjustmentFits } from './primaryAdjustments.ts'
+import { adjustPrimaryDescription, isDefaultModifier, primaryAdjustmentAtBound, primaryAdjustmentFits } from './primaryAdjustments.ts'
 
 type Kind = Modifier['kind']
 
@@ -12,14 +12,13 @@ export function remaining(stage: Stage, kind: Kind, replacing?: Modifier) {
   const definitions = stage.game.modifiers?.[kind] ?? stage.game.sampleModifiers[kind].map(name => ({ name, id: undefined, iconId: undefined, effect: undefined }))
   const modifiers = stage.modifiers.filter(m => m !== replacing)
   const description = modifiers.reduce((current, { effect }) => adjustPrimaryDescription(current, effect), stage.primary.description)
-  const eligible = definitions.filter(definition => !stage.game.retiredModifierIds?.includes(definition.id ?? '') &&
-    primaryAdjustmentFits(description, definition.effect) &&
+  const compatibleDefinitions = definitions.filter(definition => !stage.game.retiredModifierIds?.includes(definition.id ?? '') &&
     compatible({ ...stage, modifiers: [...modifiers, { ...definition, kind, points: 0 }] }))
-  const distinct = eligible.filter(definition => !stage.modifiers.some(m => m.name === definition.name))
+  const distinct = compatibleDefinitions.filter(definition => primaryAdjustmentFits(description, definition.effect) &&
+    !stage.modifiers.some(m => m.name === definition.name))
   if (distinct.length) return distinct
-  const fallbackId = kind === 'blessing' ? 'b1' : 'c1'
-  return eligible.filter(definition => definition.iconId === fallbackId &&
-    definition.name !== replacing?.name)
+  return compatibleDefinitions.filter(definition => isDefaultModifier(kind, definition.iconId) &&
+    (primaryAdjustmentFits(description, definition.effect) || primaryAdjustmentAtBound(description, definition.effect)))
 }
 
 export function addModifier(stage: Stage, kind: Kind, random = Math.random,

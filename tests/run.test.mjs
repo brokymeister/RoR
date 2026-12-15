@@ -25,12 +25,24 @@ test('a missed secondary allows a retry and the lower score replaces the first',
   assert.equal(next.retries, 0)
   assert.deepEqual(review(next).objectives, review(first).objectives)
   assert.deepEqual(next.attempt.marks, {})
-  assert.equal(finalize(next), next)
+  assert.equal(review(next).canRetry, false)
   const done = finalize(mark(next, false, false, true))
   assert.equal(done.results[0].score, 0)
   assert.equal(done.results[0].attempts, 2)
   assert.equal(done.retries, 0)
   assert.equal(finalize(done), done)
+})
+
+test('ending a stage records unmarked objectives as failures and keeps marked results', () => {
+  const empty = finalize(start())
+  assert.equal(empty.phase.kind, 'chest')
+  assert.equal(empty.results[0].score, 0)
+  assert.deepEqual(empty.results[0].outcomes.map(outcome => outcome.passed), [false, false, false])
+
+  const partial = finalize(mark(start(), true, undefined, false))
+  assert.deepEqual(partial.results[0].outcomes.map(outcome => outcome.passed), [true, false, false])
+  assert.equal(partial.results[0].score, partial.results[0].outcomes[0].earned)
+  assert.ok(partial.results[0].score > 0)
 })
 
 test('secondary marks survive primary corrections but earn points only on success', () => {

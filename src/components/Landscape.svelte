@@ -4,6 +4,17 @@
   const stars = Array.from({ length: 105 }, (_, i) => ({
     x: (i * 179 + 23) % 480, y: (i * i * 13 + 29 * i + 7) % 142
   }))
+
+  async function showBackground(event: Event) {
+    const image = event.currentTarget
+    if (!(image instanceof HTMLImageElement)) return
+    try {
+      await image.decode()
+    } catch {
+      return
+    }
+    if (image.isConnected) image.classList.add('loaded')
+  }
 </script>
 
 <div class:bright style:--tint={tint ?? '#8360be'} aria-hidden="true">
@@ -68,17 +79,17 @@
   </svg>
   {#if background}
     {#key background}
-      <img src={background} alt="" draggable="false" onload={event => event.currentTarget.classList.add('loaded')} />
+      <img src={background} alt="" draggable="false" decoding="async" onload={showBackground} />
     {/key}
   {/if}
 </div>
 
 <style>
-  div { position:fixed; inset:0; pointer-events:none; z-index:-1; background:#0c0d1b }
-  svg { width:100%; height:100%; opacity:.16; transition:opacity .45s }
-  img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0 }
-  img:global(.loaded) { opacity:.24; animation:background-reveal .65s ease-out }
-  div:has(img:global(.loaded)) svg { opacity:0; transition-duration:.65s; transition-timing-function:ease-out }
+  div { position:fixed; inset:0; overflow:clip; pointer-events:none; z-index:-1; background:#0c0d1b }
+  svg { display:block; width:100%; height:100%; opacity:.16; transition:opacity .45s }
+  img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; opacity:0 }
+  img:global(.loaded) { opacity:.24; animation:background-reveal var(--game-reveal-duration) ease-out }
+  div:has(img:global(.loaded)) svg { opacity:0; transition-duration:var(--game-reveal-duration); transition-timing-function:ease-out }
   @keyframes background-reveal { from { opacity:0 } to { opacity:.24 } }
   div::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 75% 0%,color-mix(in srgb,var(--tint) 22%,transparent),transparent 65%),linear-gradient(#0c0d1b33,#0c0d1bcc) }
   .bright svg { opacity:1 }

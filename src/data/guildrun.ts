@@ -47,7 +47,7 @@ export const guildrun: Game = {
   id: gameId,
   name: 'Guildrun',
   emblem: 'banner',
-  color: '#94e69a',
+  color: '#72c99b',
   primaryArtwork: Object.fromEntries(tierOptions.map(tier =>
     [`${primaryPrefix}${tier} difficulty`, `/assets/games/guildrun/difficulties/${tier.replace('-tier', '').toLowerCase()}.webp`])),
   normalObjectiveChances: { timed: 0, stretch: 10 },

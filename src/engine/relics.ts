@@ -92,8 +92,17 @@ export function curseRevealed(wallet: Wallet) {
 export const eraserPoints = 5
 
 export function curseValue(wallet: Wallet, m: Modifier) {
-  if (m.kind !== 'curse') return 0
+  return m.kind === 'curse' ? curseScore(wallet, m).total : 0
+}
+
+export function curseScore(wallet: Wallet, m: Modifier) {
   const flat = owns(wallet, 'Necronomicon') ? 10 : 0
   const rerollBonus = m.rerolled && owns(wallet, 'Eraser') ? eraserPoints : 0
-  return (50 + flat + rerollBonus) * m.points / 50
+  const subtotal = 50 + flat + rerollBonus
+  const total = subtotal * m.points / 50
+  return { total, bonuses: [
+    ...(flat ? [{ name: 'Necronomicon', label: '+' + flat + ' curse pts' }] : []),
+    ...(rerollBonus ? [{ name: 'Eraser', label: '+' + rerollBonus + ' curse pts' }] : []),
+    ...(m.points === 100 ? [{ name: 'Devil’s Contract', label: '×2 curse pts' }] : []),
+  ] }
 }

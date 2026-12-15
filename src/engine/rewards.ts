@@ -10,12 +10,12 @@ export function openChest(run: Run, random = Math.random) {
   const { wallet } = run
   const gold = 75 + Math.floor(random() * 26)
   const relics = items.filter(i => i.kind === 'relic' && canOfferRelic(run, i) && !owns(wallet, i.name))
-  const relic = relics[Math.floor(random() * relics.length)]!
+  const relic = relics[Math.floor(random() * relics.length)]
   const pool = items.filter(i => i.kind === 'consumable')
   const consumable = random() < 0.3 ? pool[Math.floor(random() * pool.length)] : undefined
   const blessingRoll = random()
   const curseRoll = random()
-  acquire(run, relic, random)
+  if (relic) acquire(run, relic, random)
   const overflow = !!consumable && wallet.inventory.length >= capacity(wallet)
   const next = run.stages[run.results.length]!
   const settings = rules(run.ascension)

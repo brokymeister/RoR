@@ -43,8 +43,8 @@
 <div class="stock">
   {#each stock as offer, index (offer.item.name)}
     {@const reason = unavailable(wallet, offer)}
-    {#if index > 0 && offer.item.kind !== stock[index - 1]?.item.kind}
-      <hr />
+    {#if offer.item.kind !== stock[index - 1]?.item.kind}
+      <small>{offer.item.kind === 'relic' ? 'Relics' : 'Items'}</small>
     {/if}
     <section class:sold={offer.sold}>
       <ItemIcon item={offer.item} size={34} />
@@ -75,6 +75,7 @@
 </footer>
 
 <style>
+  footer { border-top:0 }
   .shop-heading { display:flex; justify-content:space-between; align-items:center; gap:12px }
   .upcoming { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px }
   .modifier { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border:1px solid; border-radius:7px; font-size:14px }
@@ -86,7 +87,7 @@
   .sold { opacity:.55 }
   .offer-heading { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 6px }
   .cost { color:#ffd276; white-space:nowrap }
-  hr { width:100%; border:0; border-top:1px solid #b894ec40; margin:6px 0 }
+  .stock > section + small { margin-top:10px }
   p { margin:0; font-size:14px }
   section button { padding:6px 10px; font-size:14px }
 </style>

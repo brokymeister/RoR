@@ -48,7 +48,7 @@ export const tinyRogues: Game = {
   id: gameId,
   name: 'Tiny Rogues',
   emblem: 'gem',
-  color: '#c39aff',
+  color: '#e8bd65',
   primaryVariantLabel: 'class',
   primaryArtwork: Object.fromEntries(classes.map(name =>
     [name, `/assets/games/tinyrogues/characters/${name.replaceAll(' ', '_')}.gif`])),
@@ -68,7 +68,7 @@ export const tinyRogues: Game = {
           difficulty === 'normal' ? primaryDescription(variant, cinders.easy) : undefined,
         easiest: difficulty === 'hard' ? primaryDescription(variant, cinders.easy) : undefined,
       }))),
-    secondary('e1', 'easy', 'Defeat 1 boss without taking damage.', { excludesObjectives: ['tiny-rogues-h2'] }),
+    secondary('e1', 'easy', 'Defeat at least 1 boss without taking damage.', { excludesObjectives: ['tiny-rogues-h2'] }),
     secondary('e2', 'easy', 'Bomb at least 6 chests or Shrines in total.'),
     secondary('e3', 'easy', 'Have at least 4 Potion buffs active simultaneously.'),
     secondary('e4', 'easy', 'Finish the run with a complete equipment set equipped.'),

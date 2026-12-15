@@ -1,10 +1,11 @@
 <script lang="ts">
   import type { Entry } from '../stores/saves'
-  import { objectiveBoostBonuses } from '../engine/run'
+  import { objectiveBoostBonuses, recordedStageBonuses } from '../engine/run'
   import GoldIcon from './GoldIcon.svelte'
   import PixelSprite from './PixelSprite.svelte'
   import RecordItem from './RecordItem.svelte'
-  let { run }: { run: Pick<Entry, 'results' | 'usedItems' | 'interludes' | 'discardedItems'> } = $props()
+  let { run }: { run: Pick<Entry, 'results' | 'usedItems' | 'interludes' | 'discardedItems' | 'relics'> } = $props()
+  const knownRelics = $derived([...run.relics, ...run.discardedItems?.map(discard => discard.name) ?? []])
 </script>
 
 <section class="results">
@@ -23,11 +24,13 @@
       {#each result.outcomes as outcome}
         <p><span class="outcome-mark" class:passed={outcome.passed} role="img" aria-label={outcome.passed ? 'Completed' : 'Failed'}>{outcome.passed ? '✓' : '✕'}</span>
           <span class="recap-label">{outcome.objective.difficulty}</span> · {outcome.objective.description}
-          {#each objectiveBoostBonuses(outcome.objective) as bonus} · {bonus.label}{/each}
           {#if outcome.milestone !== undefined && outcome.objective.category === 'secondary' && outcome.objective.kind === 'stretch'}
             · Milestone {outcome.objective.thresholds[outcome.milestone - 1]}
           {/if}
           (+{outcome.earned})</p>
+        {#each outcome.bonuses ?? objectiveBoostBonuses(outcome.objective) as bonus}
+          <p class="objective-bonus"><RecordItem name={bonus.name} /> {bonus.label}</p>
+        {/each}
       {/each}
       {#each run.usedItems.filter(use => use.stage === i + 1) as use}
         <p>Attempt {use.attempt} · Used <RecordItem name={use.name} /></p>
@@ -35,15 +38,17 @@
       {#each run.discardedItems?.filter(discard => discard.stage + (discard.phase === 'stage' ? 0 : 1) === i + 1) ?? [] as discard}
         <p>Discarded <RecordItem name={discard.name} /></p>
       {/each}
-      {#if result.stageBonus}<p>Stage relic bonus · +{result.stageBonus}%</p>{/if}
+      {#each recordedStageBonuses(result, knownRelics) as bonus}
+        <p><RecordItem name={bonus.name} /> +{bonus.percent}% stage score</p>
+      {/each}
     </details>
     {#if interlude?.chest || interlude?.shop}
       <details>
-        <summary>After stage {i + 1} · Chest and shop</summary>
+        <summary>After Stage {i + 1} · Rewards &amp; Purchases</summary>
         <div class="interlude">
           {#if interlude.chest}
-            <section class="interlude-panel" aria-label="Chest rewards after stage {i + 1}">
-              <h3>Chest rewards</h3>
+            <section class="interlude-panel" aria-label="Chest Rewards after stage {i + 1}">
+              <h3>Chest Rewards</h3>
               <p>+{interlude.chest.gold} <GoldIcon />
                 {#if interlude.chest.relic} · <RecordItem name={interlude.chest.relic} />{/if}
                 {#if interlude.chest.consumable} · <RecordItem name={interlude.chest.consumable} />{/if}
@@ -75,6 +80,7 @@
 
 <style>
   .recap-label { text-transform:capitalize }
+  .objective-bonus { margin:4px 0 4px 1.5em; color:#e0c8ff; font-size:14px }
   .outcome-mark { display:inline-block; min-width:1.25em; color:#ff998b; font-size:1.15em; font-weight:900; text-align:center }
   .outcome-mark.passed { color:#78e4ba }
   .interlude { display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap:8px }

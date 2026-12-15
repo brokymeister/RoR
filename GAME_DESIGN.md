@@ -31,6 +31,8 @@ The selectable game pool includes Balatro, Slay the Spire 2, Tiny Rogues, Guildr
 
 Select at least one game. When the selection is smaller than the run length, games can repeat after each selected game has appeared or been rerolled out of. Each stage rolls its own objectives. Use Reveal game upon entering each stage to show the game, objectives, blessings, and curses together. Each stage starts with one primary and two secondary objectives before item effects. An objective added by Bounty Contract appears immediately.
 
+Game settings lists the selected games and lets players enable or disable their starting choices. Keep at least one choice enabled per game. Settings persist in the browser and apply when starting a run. Disabled choices are excluded from primary objective rolls, replacements, and blessings that let players choose a starting variant.
+
 Stripped mode is optional at game selection and locks Ascension to 0. It skips the starting relic, items, gold, and the chest and shop between stages. With no chest or item rewards, stages have no blessings or curses. Finalizing a stage goes straight to the next game reveal. Normal retry tokens and objective scoring still apply. Run overview and Records identify Stripped mode and omit the economy details.
 
 ## 3. Games and objectives
@@ -41,7 +43,7 @@ Use the game ID as the folder name. Slay the Spire 2 uses `slaythespire2` for it
 
 Put objective, blessing, and curse icons in the game’s `objectives` folder. The filename before the extension must match the icon ID. Use an image format the browser can display.
 
-Reserve b1 and c1 for each game’s default blessing and curse. If no distinct eligible modifier remains, the roll can repeat the eligible default. Rerolls prefer eligible modifiers that have never appeared in that stage and always require a result different from the target. Define the defaults so they remain applicable when the other choices run out.
+Reserve b1 and c1 for each game’s default blessing and curse. If no distinct eligible modifier remains, the roll can repeat the compatible default, including when rerolling that default. A default rolled at its difficulty bound still appears and uses its normal scoring rules while leaving the requirement at that bound. Rerolls prefer eligible modifiers that have never appeared in that stage.
 
 Each supported game has its own pools of primary objectives, secondary objectives, blessings and curses. Content should be data-driven, allowing games to be added without creating new UI pages or rewriting the application logic.
 
@@ -57,7 +59,7 @@ Optional objectives that award additional score only when the primary objective 
 | Stretch | Multiple milestones with progressively higher score rewards. |
 | Timed | Complete a goal within a specified time limit. |
 
-The [Balatro catalog](game-design/BALATRO.md), [Slay the Spire 2 catalog](game-design/SLAYTHESPIRE2.md), [Tiny Rogues catalog](game-design/TINYROGUES.md), and [Guildrun catalog](game-design/GUILDRUN.md) list the implemented objectives and modifiers. Other games use sample content. Guildrun has a 10% stretch chance and a 0% timed chance within Normal difficulty. Stopwatch has no effect on Guildrun stages.
+The [Balatro catalog](game-design/BALATRO.md), [Slay the Spire 2 catalog](game-design/SLAYTHESPIRE2.md), [Tiny Rogues catalog](game-design/TINYROGUES.md), [Guildrun catalog](game-design/GUILDRUN.md), and [Risk of Rain 2 catalog](game-design/RISKOFRAIN2.md) list the implemented objectives and modifiers. Other games use sample content. Guildrun has a 10% stretch chance and a 0% timed chance within Normal difficulty. Stopwatch has no effect on Guildrun stages.
 
 Objective definitions should support IDs, descriptions, game ID, category, difficulty, milestone thresholds or time limits where applicable, and compatibility/prerequisite information. Avoid generating impossible combinations, objectives requiring unavailable DLC, or goals that cannot be completed within the selected stage.
 
@@ -65,11 +67,11 @@ Objective definitions should support IDs, descriptions, game ID, category, diffi
 
 Blessings and curses are **game-specific gameplay modifiers**, not global passive effects. They affect the game to which they are assigned, rather than every remaining game. Each game needs its own blessing and curse pool, based on its mechanics.
 
-For example, a Risk of Rain 2 blessing might enable Artifact of Command, while a curse might enable Artifact of Fragility. These are illustrative content ideas and must be checked for compatibility with objectives and game availability.
+In Risk of Rain 2, the Artifact of Command blessing excludes the 3D Printer and item-scrapping objectives. The compatibility rule applies to both modifier draws and objective replacements.
 
 Each curse adds 50 base points to the primary objective’s score when the primary objective is completed. Consumables and relics can modify curse rewards and the probability of obtaining blessings or curses. The Stage Overview lists each contribution under the primary objective as “Curse +50 pts,” using the actual amount. The full effect appears on the curse card.
 
-An adjustment can roll only if it changes the primary requirement after the modifiers that will remain active. A primary objective replacement must also keep its active requirement adjustments applicable.
+Check adjustments against the primary requirement after applying the modifiers that will remain active. An adjustment must change the requirement to enter the regular roll pool. A default adjustment at its bound is eligible as a fallback. Primary objective replacements must keep active adjustments applicable, including defaults that leave the requirement at a bound.
 
 ## 5. Retry tokens
 
@@ -79,6 +81,7 @@ An adjustment can roll only if it changes the primary requirement after the modi
 - A retry costs one token and requires at least one failed objective in the latest attempt. A failed secondary qualifies even when the primary succeeded. A perfect attempt cannot be retried.
 - Spending the token discards the previous result. Only the latest attempt counts, even if it scores lower. Never combine objectives across attempts. Keep the same objectives and start with all results unmarked.
 - Finalized stages cannot be revisited.
+- Ending a stage counts every unmarked objective as failed and keeps any results already marked.
 - Running out of retry tokens does not end the run.
 - Unused score-eligible tokens award 10 points each at the end of the run, before any applicable bonuses.
 - Retry Tickets grant extra tokens that do not contribute to the unused-token score bonus.
@@ -107,21 +110,21 @@ Consumables are single-use items. Base inventory capacity depends on Ascension. 
 
 | Item | Price | Effect |
 |---|---:|---|
-| Primary scroll | 50 gold | Reroll primary objective |
-| Secondary scroll | 50 gold | Reroll one secondary objective |
-| Unstable scroll | 50 gold | Reroll a blessing or curse |
-| Broken compass | 75 gold | Use to reroll a game, also rerolls secondary objectives + curses/blessings |
-| Wildcard | 75 gold | Reroll an objective into a choice of three |
-| Transmutation Stone | 100 gold | Lower the difficulty of an objective without lowering score rewards |
-| Holy Water | 100 gold | Remove a curse |
-| Holy Chalice | 125 gold | Convert a curse into a random blessing |
-| Lucky Clover | 75 gold | Generate a random blessing. |
+| Primary scroll | 25 gold | Reroll primary objective |
+| Secondary scroll | 25 gold | Reroll one secondary objective |
+| Unstable scroll | 25 gold | Reroll a blessing or curse |
+| Broken compass | 50 gold | Use to reroll a game, also rerolls secondary objectives + curses/blessings |
+| Wildcard | 50 gold | Reroll an objective into a choice of up to three replacements of any difficulty |
+| Transmutation Stone | 50 gold | Lower the difficulty of an objective without lowering score rewards |
+| Holy Water | 75 gold | Remove a curse |
+| Holy Chalice | 100 gold | Convert a curse into a random blessing |
+| Lucky Clover | 50 gold | Generate a random blessing. |
 | Devil’s Contract | 25 gold | Generate a random curse, it gives 2x score |
-| Bounty Contract | 75 gold | Generate an additional secondary objective, it gives 2x score |
+| Bounty Contract | 50 gold | Generate an additional secondary objective, it gives 2x score |
 | Dice | 75 gold | Increase score reward of a secondary objective by 50% |
-| Golden Dice | 125 gold | Add a +100% score bonus to a secondary objective |
-| Retry ticket | 125 gold | Gives an extra retry token, does not contribute to extra score at the end of the run |
-| Mystery box | 75 gold | Receive a random consumable |
+| Golden Dice | 100 gold | Add a +100% score bonus to a secondary objective |
+| Retry ticket | 100 gold | Gives an extra retry token, does not contribute to extra score at the end of the run |
+| Mystery box | 50 gold | Receive a random consumable |
 
 ### Confirmed item rules
 - Use consumables at any point during an active stage, even after recording results. Consume the item immediately on successful use. Reporting is on the honor system.
@@ -146,7 +149,7 @@ Dice and Golden Dice preserve marks and can stack with each other and with Bount
 
 ## 8. Relics
 
-Relics grant passive effects while held during the run. Choose one of three at the start or obtain them from reward chests and shops. Shop relics cost 200 gold each. Hover over a relic slot or focus it with the keyboard to reveal the Discard control. Utility Belt can be discarded once the remaining items fit in the base inventory. Discarding a relic ends its ongoing effects. Gold and retry tokens already granted stay with the player.
+Relics grant passive effects while held during the run. Choose one of three at the start or obtain them from reward chests and shops. Shop relics cost 150 gold each. Hover over a relic slot or focus it with the keyboard to reveal the Discard control. Utility Belt can be discarded once the remaining items fit in the base inventory. Discarding a relic ends its ongoing effects. Gold and retry tokens already granted stay with the player.
 
 | Relic | Effect |
 |---|---|
@@ -161,8 +164,8 @@ Relics grant passive effects while held during the run. Choose one of three at t
 | Blood Money | +50 gold whenever you reveal a curse. |
 | Necronomicon | Curses give +10 score. |
 | Remote Control | Gain one free objective reroll each stage. |
-| Flawless Diamond | Perfect clearing a stage gives 15% more score. |
-| Checkered Flag | The final game awards 10% more score. |
+| Flawless Diamond | Clearing all objectives in a stage gives 15% more score. |
+| Checkered Flag | The final stage gives 10% more score. |
 | Black Belt | Hard objectives give +10 score. |
 | Textbook | Normal objectives give +5 score. |
 | Training Wheels | Easy objectives are more common. |
@@ -181,7 +184,7 @@ The Remote Control sprite appears beside the free reroll control. The reroll is 
 
 ## 9. Shops and economy
 
-A shop follows the reward chest after every non-final stage. Run setup shows two shops for three games, three for four games, and four for five games. Each shop offers three consumables and two relics. A queued blessing appears in a green box to the right of the Shop heading. A queued curse appears in a separate red box there. Each box appears only when its modifier is queued. Relics cost 200 gold each before discounts. Consumable prices are listed above.
+A shop follows the reward chest after every non-final stage. Run setup shows two shops for three games, three for four games, and four for five games. Each shop offers three consumables and two relics. A queued blessing appears in a green box to the right of the Shop heading. A queued curse appears in a separate red box there. Each box appears only when its modifier is queued. Relics cost 150 gold each before discounts. Consumable prices are listed above.
 
 | Run length | Shop timing (after stage) |
 |---|---|
@@ -189,7 +192,7 @@ A shop follows the reward chest after every non-final stage. Run setup shows two
 | 4 games | 1, 2, and 3 |
 | 5 games | 1, 2, 3, and 4 |
 
-Each run starts with 50 gold. Gold is spent on shop items and resets between runs. Chests and certain relics provide gold. Consider playtesting whether 200 gold relics are affordable early enough to be useful, particularly in three-game runs. Do not add objective gold rewards without a design decision.
+Each run starts with 50 gold. Gold is spent on shop items and resets between runs. Chests and certain relics provide gold. Consider playtesting whether 150 gold relics are affordable early enough to be useful, particularly in three-game runs. Do not add objective gold rewards without a design decision.
 
 Suggested shop rules: no duplicate offers within a shop, exclude owned relics, handle full inventory explicitly, and prevent repeated purchases of the same stock slot. Gold may not become negative.
 
@@ -226,7 +229,7 @@ At Ascension 3 and above, if the final stage rolls no Hard objective, replace on
 
 > Training Wheels should take the 10% that it adds from the normal objective chance only remember
 
-Scrolls, Remote Control, and Bounty Contract roll difficulty before choosing an eligible objective. Wildcard draws its shortlist from the selected objective’s current difficulty. Transmutation Stone draws uniformly from eligible objectives one tier below the selected objective.
+Scrolls, Remote Control, Bounty Contract, and Wildcard roll difficulty before choosing an eligible objective. Wildcard rolls up to three distinct replacements in the selected objective’s category. Transmutation Stone draws uniformly from eligible objectives one tier below the selected objective.
 
 At Ascension 5, each failed primary or secondary objective in the finalized attempt adds 25 percentage points to that stage's reward chest curse chance. The bonus applies only to that chest, stacks with relic effects, and caps the total chance at 100%. For example, two failures raise the base 20% chance to 70% before relic effects. The final stage has no reward chest.
 
@@ -255,7 +258,9 @@ Score is the main measure of run performance. Gold is a separate spendable resou
 4. Sum the objective scores.
 5. Apply eligible stage modifiers (Flawless Diamond, Checkered Flag).
 6. Sum finalized stage scores and add end-of-run bonuses (retry tokens, Piggy Bank).
-7. Apply the selected ascension multiplier once, then round consistently.
+7. Apply the selected ascension multiplier once, then round the final score to the nearest whole point.
+
+Round fractional objective scores and each stage bonus up to two decimal places before summing them. Carry at most two decimal places into the final score calculation.
 
 Display a score breakdown that identifies flat bonuses, grouped percentage bonuses, and stage multipliers. For example, a 50-point secondary with Textbook, two Dice, and Bounty Contract earns `(50 + 5) × (1 + 0.50 + 0.50 + 1.00) = 165 points`. The Stage Overview shows `Textbook +5 pts`, `Dice (x2) +100%`, and `Bounty Contract +100%`.
 
@@ -291,7 +296,15 @@ The app should look like a roguelike interface while behaving as a standard appl
 
 The main menu links to Records and Settings. Other screens share a header with Records, Settings, and Menu. When Records or Settings is opened from play, Back returns to the same run screen.
 
-On Reveal game, the title, game card, and objective cards fade in together over 300 ms. The game background fades in over 650 ms after the image loads. The scenery remains visible while it loads. Both fades respect the app and system reduced-motion settings.
+On Reveal Game, the title fades in and the card covers fade away in place over 300 ms. Reveal covers share the stage cards’ border and background styles. The game background fades in over 650 ms after loading. The chest screen and revealed rewards use a 300 ms fade. These animations respect the app and system reduced-motion settings.
+
+The centered run overview groups Ascension, score, retry tokens, and gold in equal-width cells with subtle dividers. Hover over or focus Ascension to see its active modifiers. Items and Relics sit beneath the overview. Stage progress sits beside the game title during a stage and is centered below the inventory divider on starting relic, chest, rewards, and shop screens.
+
+Objective cards name applied consumables, such as Dice and Transmutation Stone. Stage Overview shows the corresponding point breakdown. The Retry button shows the retry token icon alongside its label. Abandon Run sits to the left of the header menu buttons and asks “Are you sure?” before discarding a run.
+
+The shop uses separate Items and Relics headings. Queued blessings and curses on the rewards screen read “Revealed in the next stage.” The recap groups chest rewards and shop activity under “After Stage X · Rewards & Purchases.”
+
+The final score breakdown shows the individual stage scores and the rounding note beneath Final score. The results footer shows the run’s rank and total number of completed runs at that length, including the just-completed run. Earlier runs take precedence on tied scores. First place adds “New personal record!” before the placement message.
 
 Inventory item and relic descriptions and outlines clear when the pointer leaves, including after a click. Keyboard focus still reveals the description and highlights the sprite. Item and relic sprites use a common display size based on visible artwork. Eraser, Loyalty Card, Utility Belt, and Yoga Mat are enlarged and recentered. Flawless Diamond, Snowball, Stopwatch, and Training Wheels are recentered.
 

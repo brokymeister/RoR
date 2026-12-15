@@ -46,7 +46,7 @@ test('bounties require new marks, stack with multiple Dice and stop at pool exha
   const stage = run.stages[0]
   assert.ok(useItem(run, 0, '', '', () => 0.5))
   const bounty = stage.secondary[2]
-  assert.equal(finalize(run), run)
+  assert.equal(finalize(run).results[0].outcomes.find(outcome => outcome.objective.id === bounty.id).passed, false)
   assert.ok(useItem(run, 0, bounty.id))
   run.wallet.inventory.push(items.find(i => i.name === 'Dice'))
   assert.ok(useItem(run, 1, bounty.id))

@@ -102,16 +102,18 @@ test('Stone keeps points, Wildcard validates the selection and finalized stages 
   assert.equal(done.wallet.inventory.length, 1)
 })
 
-test('Wildcard rolls three distinct same-tier options and only accepts its saved shortlist', () => {
+test('Wildcard rolls distinct options across difficulties and only accepts its saved shortlist', () => {
   const balatro = games.find(game => game.id === 'balatro')
   let run = startRun(generateStages([balatro], 3, () => 0.5))
   run.wallet.inventory = ['Retry Ticket', 'Wildcard'].map(name => items.find(item => item.name === name))
   const target = run.stages[0].primary
-  assert.ok(rollWildcard(run, 1, target.id, () => 0.5))
+  const rolls = [0, 0, 0.5, 0, 0.99, 0]
+  assert.ok(rollWildcard(run, 1, target.id, () => rolls.shift()))
   assert.equal(rollWildcard(run, 1, target.id, () => 0), false)
   const offered = wildcardChoices(run, run.stages[0], 1).options
   assert.equal(new Set(offered.map(o => o.id)).size, 3)
-  assert.ok(offered.every(o => o.difficulty === target.difficulty && o.category === target.category))
+  assert.deepEqual(offered.map(o => o.difficulty), ['easy', 'normal', 'hard'])
+  assert.ok(offered.every(o => o.category === target.category))
   const unoffered = objectiveChoices(run.stages[0], 'Wildcard', target.id)
     .find(o => !offered.some(option => option.id === o.id))
   assert.equal(useItem(run, 1, target.id, unoffered.id), false)

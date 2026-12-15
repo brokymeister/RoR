@@ -12,7 +12,11 @@ function gameDirectory(gameId: string) {
   return `/assets/games/${gameFolders[gameId] ?? gameId}`
 }
 
-const gameFolders: Record<string, string> = { sts2: 'slaythespire2', 'tiny-rogues': 'tinyrogues' }
+const gameFolders: Record<string, string> = {
+  sts2: 'slaythespire2',
+  'tiny-rogues': 'tinyrogues',
+  'risk-of-rain-2': 'riskofrain2',
+}
 
 export function gameIcon(gameId: string, iconId?: string) {
   if (!iconId) return undefined

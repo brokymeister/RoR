@@ -17,7 +17,7 @@
 
 </script>
 
-<small>Personal records · This browser</small>
+<small>Records</small>
 <h1>{recent ? 'Run history' : 'Leaderboard'}</h1>
 <nav>
   <button aria-pressed={!recent} onclick={() => recent = false}>Best scores</button>
@@ -48,10 +48,9 @@
     </label>
   {/if}
 </div>
-{#if !recent && ranked[0]}<strong>Personal best · {ranked[0].score.total} pts</strong>{/if}
 <section class="results">
   {#each rows as entry, i (entry)}
-    <details>
+    <details class:best-score={!recent && i === 0}>
       <summary>
         {#if !recent}<small>#{i + 1}</small>{/if}
         {entry.score.total} pts · {entry.length} games · Ascension {entry.ascension}
@@ -72,6 +71,7 @@
   select { display:block; width:100%; margin-top:4px }
   @media (max-width:370px) { .filters { grid-auto-flow:row } }
   [aria-pressed=true] { background:#ffd276; color:#291d23; font-weight:bold }
-  strong { color:#ffd276; font-size:22px }
+  .best-score { border-color:#ffd276 }
+  .best-score > summary, .best-score > summary > small { color:#ffd276 }
   time { display:inline-block; margin-left:10px; font-size:14px; color:#cfbfdc }
 </style>

@@ -1,5 +1,6 @@
 import { balatro } from './balatro.ts'
 import { guildrun } from './guildrun.ts'
+import { riskOfRain2 } from './riskOfRain2.ts'
 import { slayTheSpire2 } from './slayTheSpire2.ts'
 import { tinyRogues } from './tinyRogues.ts'
 import type { Game, Objective } from '../types/run'
@@ -81,17 +82,7 @@ export const games = [
   slayTheSpire2,
   tinyRogues,
   guildrun,
-  sample('risk-of-rain-2', 'Risk of Rain 2', 'rain', '#79caff',
-    {
-      blessing: ['Clear Skies', 'Lunar Gift', 'Supply Drop', 'Storm Shield', 'Lucky Landing'],
-      curse: ['Skip the first chest you find.', 'Avoid shrines on stage 1.', 'No drones on stage 1.', 'Skip the first multishop.', 'No equipment on stage 1.']
-    }, 'Clear four stages.', 'Clear two stages.', 'Reach the moon.',
-    'Win without reviving.', 'Clear eight stages.', {
-    drone: ['Repair three drones.', 'Repair one drone.', 'Repair six drones.'],
-    printer: ['Use the same 3D printer five times.', 'Use a 3D printer once.', 'Use the same 3D printer ten times.'],
-    shrine: ['Activate three different shrines.', 'Activate one shrine.', 'Activate six different shrines.'],
-    stacks: ['Collect five copies of one item.', 'Collect three copies of one item.', 'Collect ten copies of one item.']
-  }),
+  riskOfRain2,
   sample('9kings', '9Kings', 'crown', '#ffd36b',
     {
       blessing: ['Royal Treasury', 'Bountiful Harvest', 'Castle Guard', 'Golden Decree', 'Crown Jewel'],

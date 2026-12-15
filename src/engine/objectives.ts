@@ -1,6 +1,6 @@
 import { owns, objectiveBias } from './relics.ts'
 import type { Objective, Stage } from '../types/run'
-import { draw, drawObjective, drawWithinDifficulty, generateStage, preferUnseenObjectives, replaceObjective, replacements, unusedObjectives } from './generation.ts'
+import { draw, drawObjective, generateStage, preferUnseenObjectives, replaceObjective, replacements, unusedObjectives } from './generation.ts'
 import { basePoints, objectiveBoosts, recordDiscard, review, type Run } from './run.ts'
 import { items } from '../data/items.ts'
 import { applyModifierItem, modifierMenu } from './modifiers.ts'
@@ -25,7 +25,7 @@ export function objectiveChoices(stage: Stage, item: string, targetId: string): 
     case 'Secondary Scroll':
       return target.category === 'secondary' ? replacements(stage, targetId) : []
     case 'Wildcard':
-      return replacements(stage, targetId).filter(o => o.difficulty === target.difficulty)
+      return replacements(stage, targetId)
     case 'Transmutation Stone': {
       if (target.difficulty === 'easy') return []
       const difficulty = target.difficulty === 'hard' ? 'normal' : 'easy'
@@ -48,7 +48,7 @@ export function objectiveChoices(stage: Stage, item: string, targetId: string): 
 export function wildcardChoices(run: Run, stage: Stage, slot: number) {
   const offer = run.wildcardOffers?.find(o => o.slot === slot)
   if (!offer) return undefined
-  const eligible = preferUnseenObjectives(stage, objectiveChoices(stage, 'Wildcard', offer.targetId))
+  const eligible = objectiveChoices(stage, 'Wildcard', offer.targetId)
   const options = offer.choices.flatMap(id => eligible.filter(o => o.id === id))
   if (options.length) return { targetId: offer.targetId, options }
 }
@@ -62,7 +62,7 @@ export function rollWildcard(run: Run, slot: number, targetId: string, random = 
   const choices: string[] = []
   for (let i = 0; i < Math.min(3, pool.length); i++) {
     const remaining = pool.filter(o => !choices.includes(o.id))
-    choices.push(drawWithinDifficulty(remaining, random, stage.game.normalObjectiveChances, objectiveBias(run.wallet)).id)
+    choices.push(drawObjective(remaining, run.ascension, random, stage.game.normalObjectiveChances, objectiveBias(run.wallet)).id)
   }
   run.wildcardOffers = [...(run.wildcardOffers ?? []).filter(o => o.slot !== slot), { slot, targetId, choices }]
   return true

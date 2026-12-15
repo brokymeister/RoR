@@ -2,12 +2,15 @@
   import type { Game } from '../types/run'
   import { gameAssets } from '../data/gameAssets'
   import NormalizedIcon from './NormalizedIcon.svelte'
-  let { game, selected, toggle }: { game: Game; selected: boolean; toggle?: () => void } = $props()
+  let { game, selected, toggle, compact = false }: { game: Game; selected: boolean; toggle?: () => void; compact?: boolean } = $props()
   const assets = $derived(gameAssets(game.id))
   const normalizeStageBranding = $derived(!toggle && game.id === 'sts2')
 </script>
 
 {#snippet face()}
+  {#if game.id === 'risk-of-rain-2' && assets.icon}
+    <img class="combined-brand" src={assets.icon} alt={game.name} draggable="false" />
+  {:else}
   {#if assets.icon}
     {#if normalizeStageBranding}
       <span class="game-icon cropped-brand" aria-hidden="true">
@@ -66,6 +69,7 @@
   {:else}
     <strong>{game.name}</strong>
   {/if}
+  {/if}
 {/snippet}
 
 {#if toggle}
@@ -74,25 +78,32 @@
     {@render face()}
   </button>
 {:else}
-  <div class="card stage-card" style:--accent={game.color}>{@render face()}</div>
+  <div class="card" class:stage-card={!compact} class:compact style:--accent={game.color}>{@render face()}</div>
 {/if}
 
 <style>
-  .card { align-content:center; position:relative; display:grid; place-items:center; gap:14px; padding:34px 6px 24px; color:var(--accent); border:1px solid var(--accent); border-radius:12px; background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 73%),#191829; box-shadow:inset 0 -5px #100f20; }
+  .card { align-content:center; position:relative; display:grid; place-items:center; gap:14px; padding:34px 6px 24px; color:var(--accent); border:1px solid var(--accent); background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 73%),#191829; box-shadow:inset 0 -5px #100f20; }
   svg { width:130px; filter:drop-shadow(0 6px 0 #100f2080) }
   .game-icon { width:104px; height:80px; object-fit:contain; filter:drop-shadow(0 6px 0 #100f2080) }
   .game-logo { display:block; width:min(156px,100%); height:36px; object-fit:contain }
-  .stage-card { --brand-scale:1.8 }
+  .combined-brand { display:block; width:min(156px,100%); height:122px; object-fit:contain; filter:drop-shadow(0 6px 0 #100f2080) }
+  .stage-card { --brand-scale:1.8; transition:border-color var(--game-reveal-duration) ease-out }
   .stage-card .game-icon { width:min(calc(104px * var(--brand-scale)), 90%); height:calc(80px * var(--brand-scale)) }
   .stage-card .game-logo { width:min(calc(156px * var(--brand-scale)), 90%); height:calc(36px * var(--brand-scale)) }
+  .stage-card .combined-brand { width:min(calc(156px * var(--brand-scale)), 90%); height:calc(116px * var(--brand-scale) + 14px) }
   .cropped-brand { --normalized-icon-size:100%; display:block }
   .stage-card .game-logo.cropped-brand { height:56px }
   strong { color:#fff7e5; font-size:19px }
+  .compact { aspect-ratio:3/4; gap:4px; padding:5px 3px; text-align:center }
+  .compact svg,.compact .game-icon { width:80%; height:clamp(20px,5vw,44px) }
+  .compact .game-logo { width:100%; height:clamp(12px,3vw,23px) }
+  .compact .combined-brand { width:100%; height:clamp(36px,8vw,72px) }
+  .compact strong { font-size:clamp(9px,2.2vw,13px); line-height:1.1; overflow-wrap:anywhere }
   button > span { position:absolute; right:12px; top:12px; width:21px; height:21px; border:1px solid var(--accent); border-radius:5px; background:var(--accent); color:#141422; font-weight:bold }
   button.card:enabled:hover { box-shadow:0 5px 26px color-mix(in srgb,var(--accent) 18%,transparent), inset 0 -5px #100f20 }
   [aria-pressed=false] { filter:grayscale(1); opacity:.6 }
   [aria-pressed=false] span { background:none }
   @media(min-width:651px){ button.card { padding:15px 6px; gap:6px } button svg { width:102px } }
   @media(max-width:650px){ button.card { grid-template-columns:68px auto; justify-content:start; padding:8px 42px 8px 8px; gap:6px } button svg { width:74px } strong { font-size:16px } }
-  @media(max-width:650px){ button .game-icon { width:64px; height:54px } button .game-logo { max-width:124px } }
+  @media(max-width:650px){ button .game-icon { width:64px; height:54px } button .game-logo { max-width:124px } button .combined-brand { grid-column:1/-1; height:94px } }
 </style>

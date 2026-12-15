@@ -2,7 +2,7 @@ import { levels, rules, type Ascension } from '../data/ascensions.ts'
 import { items, type Item } from '../data/items.ts'
 import { games, reserveGame } from '../data/games.ts'
 import { totals, greedBonus, type Run } from '../engine/run.ts'
-import { canOfferRelic, curseRevealed } from '../engine/relics.ts'
+import { canOfferRelic, capacity, curseRevealed } from '../engine/relics.ts'
 import type { Wallet } from '../engine/shop'
 import type { Objective, RunLength, Stage } from '../types/run'
 
@@ -131,6 +131,7 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
     for (const game of [...data.active.stages.map(stage => stage.game), ...data.active.selectedGames ?? [], data.active.reserve]) {
       const current = [...games, reserveGame].find(entry => entry.id === game?.id)
       if (!game || !current) continue
+      game.color = current.color
       if (current.normalObjectiveChances) game.normalObjectiveChances = current.normalObjectiveChances
       for (const objective of game.objectives) refreshDescription(objective, current.objectives)
       if (current.retiredModifierIds) game.retiredModifierIds = current.retiredModifierIds
@@ -171,6 +172,7 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
     const relicCatalog = items.filter(item => item.kind === 'relic')
     wallet.inventory = wallet.inventory.map(item => refreshItem(item) ?? item)
     wallet.relics = wallet.relics.flatMap(item => refreshItem(item) ?? [])
+    wallet.baseSlots += Math.max(0, wallet.inventory.length - capacity(wallet))
     if (data.active.pendingGift) {
       data.active.pendingGift = refreshItem(data.active.pendingGift) ?? data.active.pendingGift
     }

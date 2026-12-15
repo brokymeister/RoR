@@ -63,7 +63,7 @@ test('Loyalty Card discounts live stock and Utility Belt adds two slots', () => 
   collect(run)
   const belt = { item: item('Utility Belt'), sold: false }
   run.phase.stock = [belt]
-  run.wallet.gold = 160
+  run.wallet.gold = 120
   purchase(run, belt)
   purchase(run, belt)
   assert.equal(run.wallet.gold, 0)
@@ -121,9 +121,17 @@ test('primary flat relic and curse points are included before the Snowball perce
   give(run, 'Textbook', 'Necronomicon', 'Eraser')
   const stage = run.stages[0]
   stage.modifiers.push({ kind: 'curse', name: 'Test curse', points: 100, rerolled: true })
-  const primary = review(run).objectiveScores[0]
+  const scoring = review(run)
+  const primary = scoring.objectiveScores[0]
   assert.deepEqual(primary.bonuses, ['Textbook +5 pts', 'Curse +130 pts', 'Snowball +3%'])
   assert.equal(primary.earned, 242.05)
+  assert.deepEqual(scoring.result.outcomes[0].bonuses, [
+    { name: 'Textbook', label: '+5 pts' },
+    { name: 'Snowball', label: '+3%' },
+    { name: 'Necronomicon', label: '+10 curse pts' },
+    { name: 'Eraser', label: '+5 curse pts' },
+    { name: 'Devil’s Contract', label: '×2 curse pts' },
+  ])
 })
 
 test('Snowball ignores discarded marks and stage multipliers add on a perfect finale', () => {
@@ -131,13 +139,18 @@ test('Snowball ignores discarded marks and stage multipliers add on a perfect fi
   give(run, 'Snowball', 'Flawless Diamond', 'Checkered Flag')
   run = retry(mark(run, true, false))
   assert.equal(review(mark(run)).result.streak, 3)
-  assert.equal(review(run).score, 210.5 * 1.15)
+  assert.equal(review(run).score, 242.08)
   run = finalize(run)
   advance(run)
   assert.equal(review(mark(run, true, true, false)).result.streak, 0)
   run = finalize(run)
   advance(run)
-  assert.equal(review(mark(run)).score, 263.125)
+  const finale = review(mark(run)).result
+  assert.equal(finale.score, 263.13)
+  assert.deepEqual(finale.stageBonuses, [
+    { name: 'Flawless Diamond', percent: 15 },
+    { name: 'Checkered Flag', percent: 10 },
+  ])
 })
 
 test('Remote Control clears the selected mark, survives retry and resets on the next stage', () => {

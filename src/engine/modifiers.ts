@@ -74,7 +74,7 @@ export function applyModifierItem(run: Run, item: string, target: string, random
   if (!selection) return false
   const { index, modifier: old } = selection
   const before = presentedPrimary(stage).description
-  // Draw before removing the target so a reroll cannot return the same modifier.
+  // Keep the target in the stage until the replacement draw succeeds.
   if (item === 'Unstable Scroll' && !addModifier(stage, old.kind, random, old.points, true, old)) return false
   if (item === 'Holy Chalice' && !addModifier(stage, 'blessing', random, 0, false, old)) return false
   stage.modifiers.splice(index, 1)
