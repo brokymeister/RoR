@@ -27,7 +27,7 @@ The goal is to create a roguelike of roguelikes: performance in earlier games pr
 9. After each non-final stage, open the mandatory reward chest, then visit a shop.
 10. Proceed to the next stage, or calculate final score and save the run to the personal leaderboard.
 
-The selectable game pool includes Balatro, Slay the Spire 2, Tiny Rogues, Guildrun, Risk of Rain 2, and 9Kings. Minecraft, Stardew Valley, CloverPit, Luck be a Landlord, Dungeons & Degenerate Gamblers (D&DG), Bingle Bingle, Muck, Super Auto Pets, Terraria, and Slay the Spire are selectable with shared placeholder objectives and modifiers.
+The game selection lists Balatro, Slay the Spire 2, Slay the Spire, Tiny Rogues, Guildrun, Risk of Rain 2, and 9Kings in that order. Minecraft, Stardew Valley, CloverPit, Luck be a Landlord, Dungeons & Degenerate Gamblers (D&DG), Bingle Bingle, Muck, Super Auto Pets, and Terraria are selectable with shared placeholder objectives and modifiers.
 
 Select at least one game. When the selection is smaller than the run length, games can repeat after each selected game has appeared or been rerolled out of. Each stage rolls its own objectives. Use Reveal game upon entering each stage to show the game, objectives, blessings, and curses together. Each stage starts with one primary and two secondary objectives before item effects. An objective added by Bounty Contract appears immediately.
 
@@ -39,7 +39,16 @@ Stripped mode is optional at game selection and locks Ascension to 0. It skips t
 
 Game branding is loaded from `public/assets/games/<game-folder>/`. Name the game card images `logo` and `icon`, and the revealed stage image `background`, with a supported image extension such as `.webp`, `.png`, or `.jpeg`.
 For multiple stage backgrounds, use numbered names such as `background1.jpg` and `background2.webp`. Each game automatically cycles through its numbered backgrounds in ascending order each time it is revealed, returning to the first after the last. The cycle is saved across runs and reloads. Retries keep the revealed stage’s background.
-Use the game ID as the folder name. Slay the Spire 2 uses `slaythespire2` for its `sts2` ID. Browser URLs start with `/assets/games/<game-folder>/`.
+
+| Game | Accent |
+| --- | --- |
+| Balatro | Coral Red `#FF907A` |
+| Slay the Spire 2 | Mystic Purple `#C69AF4` |
+| Slay the Spire | `#C75B68` |
+| Risk of Rain 2 | Sky Blue `#68B5E8` |
+| Tiny Rogues | Golden Amber `#E8BD65` |
+| Guildrun | Emerald Green `#72C99B` |
+Use the game ID as the folder name. Slay the Spire uses `slaythespire` for its `slay-the-spire` ID, and Slay the Spire 2 uses `slaythespire2` for its `sts2` ID. Browser URLs start with `/assets/games/<game-folder>/`.
 
 Put objective, blessing, and curse icons in the game’s `objectives` folder. The filename before the extension must match the icon ID. Use an image format the browser can display.
 
@@ -59,7 +68,7 @@ Optional objectives that award additional score only when the primary objective 
 | Stretch | Multiple milestones with progressively higher score rewards. |
 | Timed | Complete a goal within a specified time limit. |
 
-The [Balatro catalog](game-design/BALATRO.md), [Slay the Spire 2 catalog](game-design/SLAYTHESPIRE2.md), [Tiny Rogues catalog](game-design/TINYROGUES.md), [Guildrun catalog](game-design/GUILDRUN.md), and [Risk of Rain 2 catalog](game-design/RISKOFRAIN2.md) list the implemented objectives and modifiers. Other games use sample content. Guildrun has a 10% stretch chance and a 0% timed chance within Normal difficulty. Stopwatch has no effect on Guildrun stages.
+The [Balatro catalog](game-design/BALATRO.md), [Slay the Spire catalog](game-design/SLAYTHESPIRE.md), [Slay the Spire 2 catalog](game-design/SLAYTHESPIRE2.md), [Tiny Rogues catalog](game-design/TINYROGUES.md), [Guildrun catalog](game-design/GUILDRUN.md), and [Risk of Rain 2 catalog](game-design/RISKOFRAIN2.md) list the implemented objectives and modifiers. Other games use sample content. Guildrun has a 10% stretch chance and a 0% timed chance within Normal difficulty. Stopwatch has no effect on Guildrun stages.
 
 Objective definitions should support IDs, descriptions, game ID, category, difficulty, milestone thresholds or time limits where applicable, and compatibility/prerequisite information. Avoid generating impossible combinations, objectives requiring unavailable DLC, or goals that cannot be completed within the selected stage.
 
@@ -266,7 +275,7 @@ Display a score breakdown that identifies flat bonuses, grouped percentage bonus
 
 ## 12. Personal leaderboards and saving
 
-Record completed runs locally, including score, run length, run type, ascension, games, objective results, relics, item use, and retries. Best scores filters by Run length, Run type, and Ascension, in that order. All runs can be filtered by Run type. Run type offers All, Stripped, and Standard. All filters default to All each time Records opens, and older records without a run type count as Standard. Settings offers a confirmed action to delete completed history while preserving the active run.
+Record completed runs locally, including score, run length, run type, ascension, games, objective results, relics, item use, and retries. Best scores filters by Run length, Run type, and Ascension, in that order, and highlights the top matching run in yellow. All runs can be filtered by Run type. Run type offers All, Stripped, and Standard. All filters default to All each time Records opens, and older records without a run type count as Standard. Settings offers a confirmed action to delete completed history while preserving the active run.
 
 The run recap uses colored objective result marks and item and relic icons with descriptions on hover or focus. Each stage lists items and relics discarded during that stage or in the chest and shop before it. It shows unused retry tokens and gold, plus a score equation that includes gold points when they were earned or a gold-scoring relic applies. Collapsed sections between stages show collected chest rewards, shop purchases at their paid prices, and the number of shop rerolls. Blessing and curse icons appear alongside chest loot, and the modifier name appears in the stage where it applies.
 
@@ -296,15 +305,17 @@ The app should look like a roguelike interface while behaving as a standard appl
 
 The main menu links to Records and Settings. Other screens share a header with Records, Settings, and Menu. When Records or Settings is opened from play, Back returns to the same run screen.
 
-On Reveal Game, the title fades in and the card covers fade away in place over 300 ms. Reveal covers share the stage cards’ border and background styles. The game background fades in over 650 ms after loading. The chest screen and revealed rewards use a 300 ms fade. These animations respect the app and system reduced-motion settings.
+Main menu and header navigation buttons use Consolas. Yellow buttons in the main menu, run setup, and run screens use bold Consolas. Run setup leaves extra space beneath “Choose your games.” The page scrollbar is hidden and page scrolling remains enabled.
 
-The centered run overview groups Ascension, score, retry tokens, and gold in equal-width cells with subtle dividers. Hover over or focus Ascension to see its active modifiers. Items and Relics sit beneath the overview. Stage progress sits beside the game title during a stage and is centered below the inventory divider on starting relic, chest, rewards, and shop screens.
+On Reveal Game, the title fades in and the objective covers fade away in place over 300 ms. The game card cover fades away and its border transitions from yellow to the game’s accent over 650 ms. The background fills the viewport with a centered crop and fades in over 650 ms after decoding. The chest screen and revealed rewards use a 300 ms fade. These animations respect the app and system reduced-motion settings.
+
+The centered run overview groups Ascension, score, retry tokens, and gold in equal-width cells with subtle dividers. Hover over or focus Ascension to see a left-aligned bulleted list with a yellow score multiplier and cumulative modifier descriptions from Choose Games. Items and Relics sit beneath the overview. Stage progress sits beside the game title during a stage and is centered below the inventory divider on starting relic, chest, rewards, and shop screens. Completed stage markers and their outgoing connectors are green.
 
 Objective cards name applied consumables, such as Dice and Transmutation Stone. Stage Overview shows the corresponding point breakdown. The Retry button shows the retry token icon alongside its label. Abandon Run sits to the left of the header menu buttons and asks “Are you sure?” before discarding a run.
 
 The shop uses separate Items and Relics headings. Queued blessings and curses on the rewards screen read “Revealed in the next stage.” The recap groups chest rewards and shop activity under “After Stage X · Rewards & Purchases.”
 
-The final score breakdown shows the individual stage scores and the rounding note beneath Final score. The results footer shows the run’s rank and total number of completed runs at that length, including the just-completed run. Earlier runs take precedence on tied scores. First place adds “New personal record!” before the placement message.
+The results screen uses the heading `Final Score: X`. A single row of compact vertical game cards fades in with the heading, with arrows showing the order played. Run Overview shows completed objectives out of the total, such as “13/15 objectives completed.” Run Score Breakdown shows the individual stage scores and the rounding note beneath Final score. The results footer shows the run’s rank and total number of completed runs at that length, including the just-completed run. Earlier runs take precedence on tied scores. First place adds “New personal record!” before the placement message.
 
 Inventory item and relic descriptions and outlines clear when the pointer leaves, including after a click. Keyboard focus still reveals the description and highlights the sprite. Item and relic sprites use a common display size based on visible artwork. Eraser, Loyalty Card, Utility Belt, and Yoga Mat are enlarged and recentered. Flawless Diamond, Snowball, Stopwatch, and Training Wheels are recentered.
 

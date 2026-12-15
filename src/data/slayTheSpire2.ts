@@ -41,6 +41,7 @@ const modifiers: NonNullable<Game['modifiers']> = {
       effect: { kind: 'choose-primary-variant' },
     },
     { id: 'sts2-b3', iconId: 'b3', name: 'Receive 1 optional free restart immediately after viewing Neow’s starting options.' },
+    { id: 'sts2-b4', iconId: 'b4', name: 'You may enable Flight in Custom Mode.' },
   ],
   curse: [
     {
@@ -52,7 +53,10 @@ const modifiers: NonNullable<Game['modifiers']> = {
       id: 'sts2-c3', iconId: 'c3', name: 'Do not skip any card rewards during Act 1.',
       compatibility: { excludesObjectives: ['sts2-n2'] },
     },
-    { id: 'sts2-c4', iconId: 'c4', name: "Enable every other character's card pool in Custom Mode." },
+    {
+      id: 'sts2-c4', iconId: 'c4', name: 'You must take a path with the most Elites possible in each Act.',
+      compatibility: { excludesObjectives: ['sts2-s1', 'sts2-e3'] },
+    },
     { id: 'sts2-c5', iconId: 'c5', name: 'Enable Night Terrors and Terminal in Custom Mode.' },
   ],
 }
@@ -95,7 +99,7 @@ export const slayTheSpire2: Game = {
     secondary('h2', 'hard', 'Finish the run with no basic Strike cards in your deck.'),
     secondary('h3', 'hard', 'Finish the run with no more than 2 powers in your deck.'),
     secondary('h4', 'hard', 'Smith at no more than 3 Rest Sites throughout the run.'),
-    secondary('h5', 'hard', 'Take the path with the most Elite encounters in each Act.', ['s1', 'e3']),
+    secondary('h5', 'hard', "Enable all other characters' card pools in Custom Mode. Finish the run with at most 3 cards from your own pool."),
     stretch('s1', 'Defeat at least (6, 8, 10, 12) Elites throughout the run.', [6, 8, 10, 12], ' Elites'),
     stretch('s2', 'Finish the run with at least (30, 35, 40, 45) cards in your deck.', [30, 35, 40, 45], ' cards'),
     stretch('s3', 'Finish the run with at least (9, 12, 15, 18) upgraded cards in your deck.', [9, 12, 15, 18], ' upgraded cards'),

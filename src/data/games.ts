@@ -1,6 +1,7 @@
 import { balatro } from './balatro.ts'
 import { guildrun } from './guildrun.ts'
 import { riskOfRain2 } from './riskOfRain2.ts'
+import { slayTheSpire } from './slayTheSpire.ts'
 import { slayTheSpire2 } from './slayTheSpire2.ts'
 import { tinyRogues } from './tinyRogues.ts'
 import type { Game, Objective } from '../types/run'
@@ -80,6 +81,7 @@ export const reserveGame = sample('reserve', 'Placeholder Arena', 'gem', '#ffd27
 export const games = [
   balatro,
   slayTheSpire2,
+  slayTheSpire,
   tinyRogues,
   guildrun,
   riskOfRain2,
@@ -103,5 +105,4 @@ export const games = [
   placeholder('muck', 'Muck', 'gem', '#aed477'),
   placeholder('super-auto-pets', 'Super Auto Pets', 'banner', '#83dbdc'),
   placeholder('terraria', 'Terraria', 'gem', '#8ebaf5'),
-  placeholder('slay-the-spire', 'Slay the Spire', 'spire', '#e8a476'),
 ]

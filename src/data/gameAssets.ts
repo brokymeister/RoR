@@ -13,6 +13,7 @@ function gameDirectory(gameId: string) {
 }
 
 const gameFolders: Record<string, string> = {
+  'slay-the-spire': 'slaythespire',
   sts2: 'slaythespire2',
   'tiny-rogues': 'tinyrogues',
   'risk-of-rain-2': 'riskofrain2',

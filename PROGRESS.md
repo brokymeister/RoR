@@ -15,7 +15,7 @@ Balatro objective definitions still reference /favicon.svg as placeholder artwor
 | Area | Current behavior |
 | --- | --- |
 | Setup | Runs last 3, 4, or 5 stages. Select at least one game. A short pool repeats only after all selected games have appeared or been rerolled out of, and every stage rolls its objectives separately. Standard runs offer Ascensions 0–5 and begin with a choice of three relics. Stripped mode locks Ascension to 0 and skips relics, items, gold, chests, and shops while keeping objectives and retry tokens. |
-| Content | Balatro, Slay the Spire 2, Tiny Rogues, Guildrun, and Risk of Rain 2 have custom objective and modifier catalogs. 9Kings and the reserve arena use sample content. |
+| Content | Balatro, Slay the Spire 2, Slay the Spire, Tiny Rogues, Guildrun, and Risk of Rain 2 have custom objective and modifier catalogs. 9Kings and the reserve arena use sample content. |
 | Generation | Each stage starts with one primary and two secondary objectives. Easy/Normal/Hard weights are 30/50/20 at A0–1, 15/65/20 at A2–3, and 15/45/40 at A4–5. Objective draws prioritize eligible objectives unseen that stage before allowing repeats. |
 | Reporting | Reveal each stage, then report objective results. Stretch objectives use the highest milestone selected. Timed objectives are self-reported and use standard difficulty scoring. Primary success unlocks secondary points and adds curse points to the primary objective. The Stage Overview shows curse bonuses by amount and Stretch buttons show milestones only. |
 | Retries and economy | Retries clear attempt marks while preserving the assigned stage, modifiers, and spent items. Every non-final stage has a chest that grants 75–100 gold and a relic. Shop rerolls cost 10 gold plus 10 per previous reroll in that shop, with Loyalty Card applying its discount. The shop heading shows modifiers queued for the next stage. |
@@ -31,13 +31,19 @@ Balatro objective definitions still reference /favicon.svg as placeholder artwor
 - The Ante blessing and curse apply relative adjustments of −1 and +2. Stake modifiers move one level in opposite directions. Both kinds of change appear on the primary card. Blessing b5 has been retired and is removed from unfinished stages on save reload.
 - Game branding is discovered under public/assets/games/<game-id>/. Secondary objective, blessing, and curse artwork is looked up by icon ID in the game’s objectives folder. Primary Stake and deck icons follow the displayed requirement. Deck and secondary artwork trim transparent padding during rendering. Modifier cards keep their default icon on the left and show available game artwork on the right.
 
+## Slay the Spire implementation
+
+- The original Slay the Spire follows Slay the Spire 2 in game selection and uses the accent color `#C75B68`. Its four characters roll at Ascension 1, 6, or 14 by objective difficulty, and Ascension modifiers respect the 0–20 bounds. [Slay the Spire catalog](game-design/SLAYTHESPIRE.md)
+- Slay the Spire artwork lives under `public/assets/games/slaythespire/`. The app cycles through the three numbered backgrounds and trims transparent padding around objective, modifier, and character sprites. Ironclad and Watcher are scaled to match the average visible pixel area of Silent and Defect on objective cards and in character pickers.
+- Slay the Spire 2 includes the Flight blessing as `b4`. The card pool challenge uses `h5`. The Elite path curse uses `c4` and excludes `s1` and `e3`. [Slay the Spire 2 catalog](game-design/SLAYTHESPIRE2.md)
+
 ## Saves and code map
 
 - src/stores/saves.ts handles the browser’s ror.save.v1 snapshot, active-run migrations, completed records, and ranking filters. Active objective text refreshes from the catalog on reload where applicable. History preserves finalized results.
 - src/data/games.ts registers the custom catalogs and sample content. src/data/gameAssets.ts discovers game artwork. src/stores/gameSettings.ts handles saved starting choices.
 - src/engine/generation.ts and src/engine/compatibility.ts handle objective draws and eligibility. src/engine/blessings.ts handles displayed primary requirements and deck changes. src/engine/modifierDraw.ts and src/engine/modifiers.ts handle modifier draws and item interactions.
 - src/engine/run.ts owns scoring, retries, stage finalization, and totals. src/engine/objectives.ts handles objective consumables and Wildcard offers. src/engine/rewards.ts and src/engine/shop.ts handle the between-stage economy.
-- src/App.svelte owns the screen and run state. ObjectiveCard.svelte, PrimaryVariantPicker.svelte, NormalizedIcon.svelte, GameCard.svelte, and Landscape.svelte render the game-specific UI.
+- src/App.svelte owns the screen and run state. ObjectiveCard.svelte, PrimaryVariantButtons.svelte, NormalizedIcon.svelte, GameCard.svelte, and Landscape.svelte render the game-specific UI.
 
 ## Verification
 

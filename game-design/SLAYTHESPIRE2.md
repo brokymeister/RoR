@@ -23,7 +23,7 @@ Hard:
     h2: Finish the run with no basic Strike cards in your deck.
     h3: Finish the run with no more than 2 powers in your deck.
     h4: Smith at no more than 3 Rest Sites throughout the run.
-    h5: Take the path with the most Elite encounters in each Act.
+    h5: Enable all other characters' card pools in Custom Mode. Finish the run with at most 3 cards from your own pool.
 Stretch:
     s1: Defeat at least (6, 8, 10, 12) Elites throughout the run.
     s2: Finish the run with at least (30, 35, 40, 45) cards in your deck.
@@ -34,19 +34,20 @@ Curses:
 	c1: Increase the primary objective’s Ascension requirement by 1 level.
 	c2: Enable Cursed Run in Custom Mode.
 	c3: Do not skip any card rewards during Act 1.
-	c4: Enable every other character's card pool in Custom Mode.
+	c4: You must take a path with the most Elites possible in each Act.
 	c5: Enable Night Terrors and Terminal in Custom Mode.
 Blessings:
 	b1: Decrease the primary objective’s Ascension requirement by 1 level.
 	b2: Choose to play as any character.
 	b3: Receive 1 optional free restart immediately after viewing Neow’s starting options.
+    b4: You may enable Flight in Custom Mode.
 
 Notes and Compatibility Rules:
     The following combinations cannot be generated together:
         n2 + s2
         c3 + n2
-        h5 + s1
-        h5 + e3
+        c4 + s1
+        c4 + e3
 
     Apply all relevant compatibility checks when rerolling objectives, blessings, or curses.
 Normal secondary rolls use the [shared type chances and relic adjustments](../GAME_DESIGN.md#10-ascensions).

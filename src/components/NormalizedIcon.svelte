@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { objectiveAnimationTransform } from '../data/spriteBounds'
+  import { characterAreaScale, objectiveAnimationTransform } from '../data/spriteBounds'
 
   let { src, title, compact = false, animationTransform }: {
     src: string; title?: string; compact?: boolean; animationTransform?: string
@@ -49,7 +49,7 @@
   }
 </script>
 
-<span class="icon" class:compact class:animated={!!transform} {title}>
+<span class="icon" class:compact class:animated={!!transform} style:--character-area-scale={characterAreaScale(src)} {title}>
   {#if transform}
     <img {src} alt="" draggable="false" style:transform />
   {:else}
@@ -62,7 +62,7 @@
 
 <style>
   .icon {
-    --icon-size: var(--normalized-icon-size, clamp(52px, 10vw, 84px));
+    --icon-size: calc(var(--normalized-icon-size, clamp(52px, 10vw, 84px)) * var(--character-area-scale, 1));
     display:grid;
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     place-items:center;

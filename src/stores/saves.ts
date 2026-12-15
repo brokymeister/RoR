@@ -70,7 +70,7 @@ function refreshItem(item: Item) {
 function refreshDescription(objective: Objective, catalog: Objective[]) {
   const current = catalog.find(entry => entry.id === objective.id && entry.difficulty === objective.difficulty)
   if (current && objective.originalDifficulty === undefined) objective.description = current.description
-  if (current?.id === 'sts2-e1') delete objective.compatibility
+  if (current?.id === 'sts2-e1' || current?.id === 'sts2-h5') delete objective.compatibility
 }
 const validResults = (run: Run | Entry) => [3, 4, 5].includes(run.length) &&
   levels.includes(run.ascension) && Array.isArray(run.usedItems) && Array.isArray(run.results) &&
@@ -142,6 +142,7 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
             definition.iconId = latest.iconId
             if (latest.artworkId === undefined) delete definition.artworkId
             else definition.artworkId = latest.artworkId
+            if (latest.id === 'sts2-c4') definition.compatibility = latest.compatibility
             if (game.id === 'sts2' || latest.id === 'balatro-first-blind-restart' ||
                 latest.effect?.kind === 'choose-primary-variant' || definition.name.startsWith('Reduce the primary objective’s ')) {
               definition.name = latest.name
@@ -150,6 +151,11 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
         }
       }
       if (game.id === 'sts2' && game.modifiers) {
+        const flight = current.modifiers?.blessing.find(definition => definition.id === 'sts2-b4')
+        if (flight && !game.modifiers.blessing.some(definition => definition.id === flight.id)) {
+          game.modifiers.blessing.push(flight)
+        }
+        game.sampleModifiers.blessing = game.modifiers.blessing.map(modifier => modifier.name)
         game.sampleModifiers.curse = game.modifiers.curse.map(modifier => modifier.name)
       }
     }
@@ -159,6 +165,7 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
         if (stage.game.id === 'sts2' && modifier.kind === 'curse') {
           const definition = stage.game.modifiers?.curse.find(entry => entry.id === modifier.id)
           if (definition) modifier.name = definition.name
+          if (definition?.id === 'sts2-c4') modifier.compatibility = definition.compatibility
           continue
         }
         if (modifier.id !== 'balatro-first-blind-restart' && modifier.effect?.kind !== 'choose-primary-variant' &&

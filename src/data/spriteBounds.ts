@@ -109,3 +109,13 @@ const objectiveAnimations: Partial<Record<string, string>> = {
 export function objectiveAnimationTransform(src: string) {
   return objectiveAnimations[src]
 }
+
+// Match the average visible pixel area of Silent and Defect after trimming transparent padding.
+const characterAreaScales: Partial<Record<string, number>> = {
+  '/assets/games/slaythespire/characters/Ironclad.webp': 1.37,
+  '/assets/games/slaythespire/characters/Watcher.webp': 1.51,
+}
+
+export function characterAreaScale(src: string) {
+  return characterAreaScales[src]
+}

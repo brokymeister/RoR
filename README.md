@@ -18,4 +18,5 @@ RoR uses Svelte, TypeScript, and Vite. Saves and display preferences are stored 
 - [AGENTS.md](AGENTS.md) contains project and development instructions.
 - [GAME_DESIGN.md](GAME_DESIGN.md) contains confirmed rules and open design questions.
 - [Balatro](game-design/BALATRO.md) contains its objective and modifier catalog, compatibility rules, and artwork IDs.
+- [Slay the Spire](game-design/SLAYTHESPIRE.md) and [Slay the Spire 2](game-design/SLAYTHESPIRE2.md) list their objectives, modifiers, and compatibility rules.
 - [PROGRESS.md](PROGRESS.md) describes what is implemented, how to verify it, and where to resume.
