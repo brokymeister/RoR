@@ -67,7 +67,8 @@
       </span>
     {:else}
       <img class="game-logo" class:spire-logo={game.id === 'slay-the-spire'} class:larger-logo={largerLogo}
-        class:muck-logo={game.id === 'muck'} src={assets.logo} alt={game.name} draggable="false" />
+        class:minecraft-logo={game.id === 'minecraft'} class:muck-logo={game.id === 'muck'}
+        src={assets.logo} alt={game.name} draggable="false" />
     {/if}
   {:else}
     <strong>{game.name}</strong>
@@ -94,6 +95,7 @@
   .spire-logo { --logo-width:192px; --logo-height:44px }
   /* Scale the wordmark without changing the card's icon or logo row. */
   .larger-logo { transform:scale(1.33) }
+  .minecraft-logo { transform:scale(2) }
   .muck-logo { transform:scale(.65) }
   .combined-brand { display:block; width:min(156px,100%); height:122px; object-fit:contain; filter:drop-shadow(0 6px 0 #100f2080) }
   .stage-card { --brand-scale:1.8; transition:border-color var(--game-reveal-duration) ease-out }

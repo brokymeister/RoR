@@ -49,7 +49,9 @@ export function rankings(history: Entry[], length?: RunLength, level?: Ascension
 }
 
 const key = 'ror.save.v1'
-const restartBlessingIds = new Set(['balatro-first-blind-restart', 'guildrun-b2', 'sts2-b3', '9kings-b3', 'muck-b2'])
+const updatedBlessingIds = new Set([
+  'balatro-first-blind-restart', 'guildrun-b2', 'sts2-b3', '9kings-b3', 'muck-b2', 'minecraft-b1',
+])
 const relicSuccessors: Record<string, string> = {
   'Traveling Merchant’s Tote': 'Loyalty Card',
   Backpack: 'Utility Belt',
@@ -158,7 +160,7 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
             if (latest.artworkId === undefined) delete definition.artworkId
             else definition.artworkId = latest.artworkId
             if (latest.id === 'sts2-c4') definition.compatibility = latest.compatibility
-            if (game.id === 'sts2' || restartBlessingIds.has(latest.id ?? '') ||
+            if (game.id === 'sts2' || updatedBlessingIds.has(latest.id ?? '') ||
                 latest.effect?.kind === 'choose-primary-variant' || definition.name.startsWith('Reduce the primary objective’s ')) {
               definition.name = latest.name
             }
@@ -183,7 +185,7 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
           if (definition?.id === 'sts2-c4') modifier.compatibility = definition.compatibility
           continue
         }
-        if (!restartBlessingIds.has(modifier.id ?? '') && modifier.effect?.kind !== 'choose-primary-variant' &&
+        if (!updatedBlessingIds.has(modifier.id ?? '') && modifier.effect?.kind !== 'choose-primary-variant' &&
             !modifier.name.startsWith('Reduce the primary objective’s ')) continue
         const definition = stage.game.modifiers?.blessing.find(entry => entry.id === modifier.id)
         if (definition) modifier.name = definition.name

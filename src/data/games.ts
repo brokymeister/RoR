@@ -2,6 +2,7 @@ import { balatro } from './balatro.ts'
 import { cloverPit } from './cloverPit.ts'
 import { guildrun } from './guildrun.ts'
 import { luckBeALandlord } from './luckBeALandlord.ts'
+import { minecraft } from './minecraft.ts'
 import { muck } from './muck.ts'
 import { nineKings } from './nineKings.ts'
 import { riskOfRain2 } from './riskOfRain2.ts'
@@ -70,7 +71,7 @@ export const games = [
   placeholder('dungeons-and-degenerate-gamblers', 'Dungeons & Degenerate Gamblers (D&DG)', 'cards', '#e17e89'),
   placeholder('bingle-bingle', 'Bingle Bingle', 'gem', '#e893cb'),
   placeholder('super-auto-pets', 'Super Auto Pets', 'banner', '#83dbdc'),
-  placeholder('minecraft', 'Minecraft', 'gem', '#83cf73'),
+  minecraft,
   placeholder('stardew-valley', 'Stardew Valley', 'banner', '#f1b36d'),
   placeholder('terraria', 'Terraria', 'gem', '#8ebaf5'),
   muck,

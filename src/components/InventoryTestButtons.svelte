@@ -26,8 +26,8 @@
 </script>
 
 <div role="group" aria-label="Stage testing">
-  <button disabled={!available.length} onclick={addRelic}>+ Relic</button>
-  <button onclick={addItem}>+ Item</button>
+  <button disabled={run.strippedMode || !available.length} onclick={addRelic}>+ Relic</button>
+  <button disabled={run.strippedMode} onclick={addItem}>+ Item</button>
   <button disabled={!stage || !remaining(stage, 'curse').length} onclick={() => addStageModifier(run, 'curse')}>+ Curse</button>
   <button disabled={!stage || !remaining(stage, 'blessing').length} onclick={() => addStageModifier(run, 'blessing')}>+ Blessing</button>
   <button class="reroll" onclick={() => rerollAllObjectives(run)}>Reroll all objectives</button>

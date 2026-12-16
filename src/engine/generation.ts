@@ -59,7 +59,7 @@ export function draw<T>(pool: T[], count: number, random: () => number): T[] {
 
 export type ObjectiveBias = Partial<Record<'easy' | 'stretch' | 'timed', boolean>>
 type ObjectiveWeights = ReturnType<typeof rules>['weights']
-const strippedWeights: ObjectiveWeights = { easy: 33, normal: 34, hard: 33 }
+export const strippedWeights: ObjectiveWeights = { easy: 33, normal: 34, hard: 33 }
 
 export function drawObjective(pool: Objective[], level: Ascension, random = Math.random, chances?: NormalObjectiveChances,
   bias?: ObjectiveBias, tierWeights = rules(level).weights) {

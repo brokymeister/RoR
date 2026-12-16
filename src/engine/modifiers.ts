@@ -61,7 +61,7 @@ export function modifierMenu(run: Run, item: string): Menu | undefined {
 
 export function addStageModifier(run: Run, kind: Modifier['kind'], random = Math.random, points?: number) {
   const stage = run.stages[run.results.length]
-  if (!stage || run.phase.kind !== 'stage' || run.strippedMode) return false
+  if (!stage || run.phase.kind !== 'stage') return false
   const before = presentedPrimary(stage).description
   if (!addModifier(stage, kind, random, points)) return false
   if (before !== presentedPrimary(stage).description) delete run.attempt.marks[stage.primary.id]

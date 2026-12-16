@@ -2,7 +2,7 @@ import { items, type Item } from '../data/items.ts'
 import { recordDiscard, type Run } from './run.ts'
 import type { Wallet } from './shop'
 import type { Modifier } from '../types/run'
-import { draw, generateStage, replaceObjective, replacements, type ObjectiveBias } from './generation.ts'
+import { draw, generateStage, replaceObjective, replacements, strippedWeights, type ObjectiveBias } from './generation.ts'
 
 import { compatible } from './compatibility.ts'
 import { primaryAdjustmentsFit } from './primaryAdjustments.ts'
@@ -80,7 +80,8 @@ export function acquire(run: Run, relic: Item, random = Math.random) {
     for (let index = run.results.length; index < run.stages.length; index++) {
       const old = run.stages[index]!
       if (old.revealedSlots !== undefined) continue
-      const stage = generateStage(old.game, random, run.ascension, index === run.length - 1, bias)
+      const stage = generateStage(old.game, random, run.ascension, index === run.length - 1, bias,
+        undefined, run.strippedMode ? strippedWeights : undefined)
       stage.modifiers = old.modifiers
       if (index === run.results.length && run.guaranteedEasyObjective && !ensureEasyObjective(stage, random)) continue
       if (compatible(stage) && primaryAdjustmentsFit(stage)) run.stages[index] = stage

@@ -27,7 +27,7 @@ The goal is to create a roguelike of roguelikes: performance in earlier games pr
 9. After each non-final stage, open the mandatory reward chest, then visit a shop.
 10. Proceed to the next stage, or calculate final score and save the run to the personal leaderboard.
 
-The game selection order is Balatro, Slay the Spire 2, Slay the Spire, Tiny Rogues, Guildrun, Risk of Rain 2, 9Kings, Luck be a Landlord, CloverPit, Dungeons & Degenerate Gamblers (D&DG), Bingle Bingle, Super Auto Pets, Minecraft, Stardew Valley, Terraria, and Muck. The six games from Dungeons & Degenerate Gamblers through Terraria use shared placeholder objectives and modifiers.
+The game selection order is Balatro, Slay the Spire 2, Slay the Spire, Tiny Rogues, Guildrun, Risk of Rain 2, 9Kings, Luck be a Landlord, CloverPit, Dungeons & Degenerate Gamblers (D&DG), Bingle Bingle, Super Auto Pets, Minecraft, Stardew Valley, Terraria, and Muck. Dungeons & Degenerate Gamblers, Bingle Bingle, Super Auto Pets, Stardew Valley, and Terraria use shared placeholder objectives and modifiers.
 
 Select at least one game. When the selection is smaller than the run length, games can repeat after each selected game has appeared or been rerolled out of. Each stage rolls its own objectives. Use Reveal game upon entering each stage to show the game, objectives, blessings, and curses together. Each stage starts with one primary and two secondary objectives before item effects. An objective added by Bounty Contract appears immediately.
 
@@ -53,6 +53,7 @@ For multiple stage backgrounds, use numbered names such as `bg1.jpg` and `bg2.we
 | 9Kings | `#4E9D98` |
 | Luck be a Landlord | `#F4D35E` |
 | CloverPit | `#8CAA47` |
+| Minecraft | `#36B85C` |
 Use the game ID as the folder name. Slay the Spire uses `slaythespire` for its `slay-the-spire` ID, and Slay the Spire 2 uses `slaythespire2` for its `sts2` ID. Luck be a Landlord uses `luckbealandlord` for its `luck-be-a-landlord` ID. Browser URLs start with `/assets/games/<game-folder>/`.
 
 Put objective, blessing, and curse icons in the game’s `objectives` folder. The filename before the extension must match the icon ID. Use an image format the browser can display.
@@ -75,9 +76,11 @@ Optional objectives that award additional score only when the primary objective 
 | Stretch | Multiple milestones with progressively higher score rewards. |
 | Timed | Complete a goal within a specified time limit. |
 
-The [Balatro catalog](game-design/BALATRO.md), [Slay the Spire catalog](game-design/SLAYTHESPIRE.md), [Slay the Spire 2 catalog](game-design/SLAYTHESPIRE2.md), [Tiny Rogues catalog](game-design/TINYROGUES.md), [Guildrun catalog](game-design/GUILDRUN.md), [Risk of Rain 2 catalog](game-design/RISKOFRAIN2.md), [9Kings catalog](game-design/9KINGS.md), [Luck be a Landlord catalog](game-design/LUCKBEALANDLORD.md), [CloverPit catalog](game-design/CLOVERPIT.md), and [Muck catalog](game-design/MUCK.md) list the implemented objectives and modifiers. Other games use sample content. Guildrun, 9Kings, Luck be a Landlord, and CloverPit have a 10% stretch chance and a 0% timed chance within Normal difficulty. Stopwatch has no effect on those stages.
+The [Balatro catalog](game-design/BALATRO.md), [Slay the Spire catalog](game-design/SLAYTHESPIRE.md), [Slay the Spire 2 catalog](game-design/SLAYTHESPIRE2.md), [Tiny Rogues catalog](game-design/TINYROGUES.md), [Guildrun catalog](game-design/GUILDRUN.md), [Risk of Rain 2 catalog](game-design/RISKOFRAIN2.md), [9Kings catalog](game-design/9KINGS.md), [Luck be a Landlord catalog](game-design/LUCKBEALANDLORD.md), [CloverPit catalog](game-design/CLOVERPIT.md), and [Muck catalog](game-design/MUCK.md) list those games' implemented objectives and modifiers. Guildrun, 9Kings, Luck be a Landlord, and CloverPit have a 10% stretch chance and a 0% timed chance within Normal difficulty. Stopwatch has no effect on those stages.
 
 Objective definitions should support IDs, descriptions, game ID, category, difficulty, milestone thresholds or time limits where applicable, and compatibility/prerequisite information. Avoid generating impossible combinations, objectives requiring unavailable DLC, or goals that cannot be completed within the selected stage.
+
+The [Minecraft catalog](game-design/MINECRAFT.md) defines its game rules, objectives, and modifiers. Minecraft rolls primary difficulty using the standard odds, then picks uniformly from the eligible objectives in that tier. Primary and secondary objective icons use the catalog IDs as filenames in the game's `objectives` folder.
 
 ## 4. Blessings and curses
 

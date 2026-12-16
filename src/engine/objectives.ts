@@ -1,6 +1,6 @@
 import { owns, objectiveBias } from './relics.ts'
 import type { Objective, Stage } from '../types/run'
-import { draw, drawObjective, generateStage, preferUnseenObjectives, replaceObjective, replacements, unusedObjectives } from './generation.ts'
+import { draw, drawObjective, generateStage, preferUnseenObjectives, replaceObjective, replacements, strippedWeights, unusedObjectives } from './generation.ts'
 import { basePoints, objectiveBoosts, recordDiscard, review, type Run } from './run.ts'
 import { items } from '../data/items.ts'
 import { applyModifierItem, modifierMenu } from './modifiers.ts'
@@ -62,7 +62,7 @@ export function rollWildcard(run: Run, slot: number, targetId: string, random = 
   const choices: string[] = []
   for (let i = 0; i < Math.min(3, pool.length); i++) {
     const remaining = pool.filter(o => !choices.includes(o.id))
-    choices.push(drawObjective(remaining, run.ascension, random, stage.game.normalObjectiveChances, objectiveBias(run.wallet)).id)
+    choices.push(drawRunObjective(run, stage, remaining, random).id)
   }
   run.wildcardOffers = [...(run.wildcardOffers ?? []).filter(o => o.slot !== slot), { slot, targetId, choices }]
   return true
@@ -101,7 +101,7 @@ function swapGame(run: Run, stage: Stage, random: () => number) {
     candidates.splice(candidates.indexOf(game), 1)
     const next = generateStage(game, random, run.ascension, index === run.length - 1, bias, {
       history: stage.replacedObjectiveIds, active: [stage.primary, ...stage.secondary],
-    })
+    }, run.strippedMode ? strippedWeights : undefined)
     next.replacedModifierIds = [...new Set([
       ...stage.replacedModifierIds ?? [],
       ...stage.modifiers.map(modifier => modifierKey(stage.game.id, modifier.kind, modifier)),
@@ -123,7 +123,8 @@ function swapGame(run: Run, stage: Stage, random: () => number) {
       }
       if (!unseen.some(game => game.id === planned.game.id)) {
         const replacement = draw(unseen, 1, random)[0]!
-        run.stages[future] = generateStage(replacement, random, run.ascension, future === run.length - 1, bias)
+        run.stages[future] = generateStage(replacement, random, run.ascension, future === run.length - 1, bias,
+          undefined, run.strippedMode ? strippedWeights : undefined)
       }
       used.add(run.stages[future]!.game.id)
     }
@@ -152,7 +153,7 @@ export function useItem(run: Run, slot: number, targetId = '', choiceId = '', ra
   } else if (item.name === 'Bounty Contract') {
     const pool = preferUnseenObjectives(stage, unusedObjectives(stage, 'secondary'))
     if (!pool.length) return false
-    const extra = drawObjective(pool, run.ascension, random, stage.game.normalObjectiveChances, objectiveBias(run.wallet))
+    const extra = drawRunObjective(run, stage, pool, random)
     stage.secondary.push({ ...extra, boosts: ['Bounty Contract'] })
   } else if (item.name === 'Broken Compass') {
     if (!swapGame(run, stage, random)) return false
@@ -166,7 +167,7 @@ export function useItem(run: Run, slot: number, targetId = '', choiceId = '', ra
       ? (offer?.targetId === targetId ? offer.options.find(o => o.id === choiceId) : undefined)
       : options.length === 1 ? options[0]
       : item.name === 'Transmutation Stone' ? draw(options, 1, random)[0]
-      : drawObjective(options, run.ascension, random, stage.game.normalObjectiveChances, objectiveBias(run.wallet))
+      : drawRunObjective(run, stage, options, random)
     if (!replacement) return false
     if (item.name.endsWith(' Scroll') || item.name === 'Wildcard') replacement = { ...replacement, rerolled: true }
     if (item.name === 'Dice' || item.name === 'Golden Dice') {
@@ -199,7 +200,7 @@ export function useRemoteReroll(run: Run, targetId: string, random = Math.random
 function rerollObjective(run: Run, stage: Stage, target: Objective, random: () => number) {
   const pool = preferUnseenObjectives(stage, replacements(stage, target.id))
   if (!pool.length) return false
-  const replacement = { ...drawObjective(pool, run.ascension, random, stage.game.normalObjectiveChances, objectiveBias(run.wallet)), rerolled: true }
+  const replacement = { ...drawRunObjective(run, stage, pool, random), rerolled: true }
   replaceObjective(stage, target, replacement)
   delete run.attempt.marks[target.id]
   return true
@@ -212,4 +213,9 @@ export function rerollAllObjectives(run: Run, random = Math.random) {
   for (const target of [stage.primary, ...stage.secondary]) {
     if (rerollObjective(run, stage, target, random)) run.wildcardOffers = undefined
   }
+}
+
+function drawRunObjective(run: Run, stage: Stage, pool: Objective[], random: () => number) {
+  return drawObjective(pool, run.ascension, random, stage.game.normalObjectiveChances, objectiveBias(run.wallet),
+    run.strippedMode ? strippedWeights : undefined)
 }

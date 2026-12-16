@@ -1,5 +1,6 @@
 <script lang="ts">
   import { centerTooltip } from './components/centerTooltip'
+  import { gameRules } from './data/gameRules'
   import { discardInventoryItem } from './engine/objectives'
   import { choosePrimaryVariant, primaryVariants, reduceSecondary, reductionTargets } from './engine/blessings'
   import { temporaryObjectiveBonuses } from './engine/objectives'
@@ -265,14 +266,18 @@
         <button aria-current={screen === 'settings' ? 'page' : undefined} onclick={() => navigate('settings')}>Settings</button>
         <button onclick={() => navigate('menu')}>Menu</button>
       </nav>
-      {#if screen === 'play' && run && !run.strippedMode}
+      {#if screen === 'play' && run && (!run.strippedMode || run.wallet.relics.length || run.wallet.inventory.length)}
         {@const canDiscard = run.phase.kind !== 'finished'}
         <div class="bars">
-          <InventoryBar label="Relics" items={run.wallet.relics} slots={1}
-            discard={canDiscard ? index => { if (run) discardRelic(run, index) } : undefined}
-            discardReason={canDiscard ? index => run ? relicDiscardReason(run.wallet, index) : undefined : undefined} />
-          <InventoryBar label="Items" items={run.wallet.inventory} slots={capacity(run.wallet)}
-            discard={canDiscard ? index => { if (run) discardInventoryItem(run, index) } : undefined} />
+          {#if !run.strippedMode || run.wallet.relics.length}
+            <InventoryBar label="Relics" items={run.wallet.relics} slots={1}
+              discard={canDiscard ? index => { if (run) discardRelic(run, index) } : undefined}
+              discardReason={canDiscard ? index => run ? relicDiscardReason(run.wallet, index) : undefined : undefined} />
+          {/if}
+          {#if !run.strippedMode || run.wallet.inventory.length}
+            <InventoryBar label="Items" items={run.wallet.inventory} slots={capacity(run.wallet)}
+              discard={canDiscard ? index => { if (run) discardInventoryItem(run, index) } : undefined} />
+          {/if}
         </div>
       {/if}
     </header>
@@ -387,8 +392,19 @@
     {@const active = run}
     <small>Stage {active.results.length + 1} / {active.stages.length} · Attempt {active.attempt.number}</small>
     {@const stage = current.stage}
+    {@const rulesDescription = visibleGame && gameRules[visibleGame.id]}
     <div class="game-heading">
-      <h1 aria-live="polite" class:stage-revealed={!!visibleGame}>{visibleGame?.name ?? 'Unknown game'}</h1>
+      <div class="game-title">
+        <h1 aria-live="polite" class:stage-revealed={!!visibleGame}>{visibleGame?.name ?? 'Unknown game'}</h1>
+        {#if rulesDescription}
+          <div class="game-rules">
+            <button type="button" aria-describedby="game-rules-tooltip">Game Rules</button>
+            <div class="game-rules-tooltip centered-tooltip" use:centerTooltip id="game-rules-tooltip" role="tooltip">
+              {rulesDescription}
+            </div>
+          </div>
+        {/if}
+      </div>
       {@render stageProgress(active)}
     </div>
     <div class="stage">
@@ -400,13 +416,13 @@
       </div>
       <section>
         {#each current.objectives as objective, i (objective.id)}
+          {@const iconId = stageGameData?.objectives.find(entry => entry.id === objective.id)?.iconId ?? objective.iconId}
+          {@const icon = gameIcon(objective.gameId, iconId)}
           <div class="slot" class:hidden={!visibleGame}>
             <ObjectiveCard {objective} wallet={active.wallet} primaryArtwork={stagePrimaryArtwork}
               curseBonus={objective.category === 'primary' ? current.curseBonus : 0}
-              objectiveIcon={objective.category === 'primary'
-                ? (stagePrimaryArtwork ? undefined : difficultyIcon(objective.gameId, objective.difficulty))
-                : stageGameData && gameIcon(stageGameData.id,
-                  stageGameData.objectives.find(entry => entry.id === objective.id)?.iconId ?? objective.iconId)}
+              objectiveIcon={icon ?? (objective.category === 'primary' && !stagePrimaryArtwork
+                ? difficultyIcon(objective.gameId, objective.difficulty) : undefined)}
               bind:mark={active.attempt.marks[objective.id]} />
             <div class="reveal" aria-hidden={!!visibleGame}>
               <small>{i ? 'Secondary ' + i : 'Primary'}</small>
@@ -473,7 +489,7 @@
         {/if}
       </article>
     {/each}
-    {#if !active.strippedMode}
+    {#if !active.strippedMode || active.wallet.inventory.length || owns(active.wallet, 'Remote Control')}
       {#if stage.modifiers.length}
         <hr class="stage-overview-divider" />
       {/if}
@@ -650,7 +666,7 @@
       </div>
     </footer>
   {/if}
-  {#if screen === 'play' && run && run.phase.kind === 'stage' && !run.strippedMode && !confirmAbandon}
+  {#if screen === 'play' && run && run.phase.kind === 'stage' && !confirmAbandon}
     <InventoryTestButtons {run} />
   {/if}
 </main>
@@ -730,6 +746,21 @@
   .chest-item-actions button { margin:0; padding:8px 12px }
   .chest-item-actions button:disabled { color:#aaa; border-color:#888 }
   .stage-revealed { animation:stage-reveal .3s ease-out }
+  .game-title { display:flex; flex-wrap:wrap; align-items:center; gap:8px 32px; min-width:0 }
+  .game-rules { position:relative }
+  .game-rules button {
+    padding:6px 10px; border:1px solid #68547f; border-radius:6px;
+    background:#19182d; color:#fff6df; font-size:14px; font-weight:600;
+  }
+  .game-rules button:hover { transform:none }
+  .game-rules-tooltip.centered-tooltip {
+    visibility:hidden; position:absolute; top:100%; z-index:5;
+    width:min(340px, calc(100vw - 24px)); max-height:50vh; overflow:auto; padding:10px 12px;
+    border:1px solid #68547f; border-radius:6px; background:#17152b; color:#fff6df;
+    font-size:14px; line-height:1.4; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere;
+  }
+  .game-rules:hover .game-rules-tooltip,
+  .game-rules:focus-within .game-rules-tooltip { visibility:visible }
   @keyframes stage-reveal { from { opacity:.2 } to { opacity:1 } }
   .slot { position:relative; display:grid }
   .slot.hidden > :global(article), .slot.hidden > :global(.stage-card) { visibility:hidden }
@@ -737,7 +768,12 @@
   .reveal { position:absolute; inset:0; width:100%; height:100%; display:grid; place-content:center; gap:6px;
     text-align:center; font-size:18px; font-weight:700; border:1px solid #493c60; border-left:3px solid #b894ec;
     background:linear-gradient(115deg,#292441,#19182d); opacity:0; pointer-events:none; transition:opacity .3s ease-out }
-  .slot.hidden > .reveal { opacity:1; pointer-events:auto }
+  .slot.hidden > .reveal {
+    opacity:1; pointer-events:auto; transition-duration:var(--game-reveal-duration);
+  }
+  @starting-style {
+    .slot.hidden > .reveal { opacity:0 }
+  }
   .slot:first-child .reveal,.mystery { border-color:#ffcd73 }
   .slot:first-child small,.mystery span { color:#ffcd73 }
   .game-slot { min-height:206px }
