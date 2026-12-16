@@ -4,6 +4,11 @@ import { adjustPrimaryDescription, isDefaultModifier, primaryAdjustmentAtBound, 
 
 type Kind = Modifier['kind']
 
+export function queueStageModifiers(stage: Stage, blessing: boolean, curse: boolean, random: () => number) {
+  if (blessing) addModifier(stage, 'blessing', random)
+  if (curse && addModifier(stage, 'curse', random)) stage.modifiers.at(-1)!.pendingReveal = true
+}
+
 export function modifierKey(gameId: string, kind: Kind, modifier: Pick<Modifier, 'id' | 'name'>) {
   return `${gameId}:${kind}:${modifier.id ?? modifier.name}`
 }

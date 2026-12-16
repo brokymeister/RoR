@@ -1,10 +1,12 @@
 import { levels, rules, type Ascension } from '../data/ascensions.ts'
 import { items, type Item } from '../data/items.ts'
-import { games, reserveGame } from '../data/games.ts'
+import { games } from '../data/games.ts'
+import { generateStage } from '../engine/generation.ts'
+import { addModifier } from '../engine/modifierDraw.ts'
 import { totals, type Run } from '../engine/run.ts'
 import { canOfferRelic, capacity, curseRevealed } from '../engine/relics.ts'
 import type { Wallet } from '../engine/shop'
-import type { Objective, RunLength, Stage } from '../types/run'
+import type { Game, Objective, RunLength, Stage } from '../types/run'
 
 export function record(run: Run, finished = Date.now()) {
   if (run.phase.kind !== 'finished' || run.results.length !== run.length)
@@ -112,15 +114,28 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
   if (data.active) {
     const active = data.active
     const { wallet, phase } = active
-    if (!data.active.selectedGames) {
-      const { stages, reserve, usedItems } = data.active
-      const known = [...stages.map(stage => stage.game), ...(reserve ? [reserve] : [])]
-      data.active.selectedGames = [...new Map(known.filter(game => game.id !== reserveGame.id)
-        .map(game => [game.id, game])).values()]
-      if (reserve && usedItems.some(item => item.name === 'Broken Compass')) {
-        data.active.rerolledGameIds = [reserve.id]
+    const legacy = active as Run & { reserve?: Game }
+    const reserve = legacy.reserve
+    const known = active.selectedGames ?? [...active.stages.map(stage => stage.game), ...(reserve ? [reserve] : [])]
+    const selected = [...new Map(known.filter(game => game.id !== 'reserve').map(game => [game.id, game])).values()]
+    active.selectedGames = selected.length ? selected : [games[0]!]
+    if (reserve && reserve.id !== 'reserve' && !active.rerolledGameIds &&
+        active.usedItems.some(item => item.name === 'Broken Compass')) {
+      active.rerolledGameIds = [reserve.id]
+    }
+    delete legacy.reserve
+    for (let index = active.results.length; index < active.stages.length; index++) {
+      const stage = active.stages[index]!
+      if (stage.game.id !== 'reserve') continue
+      const replacement = generateStage(active.selectedGames[0]!, Math.random, active.ascension, index === active.length - 1)
+      for (const modifier of stage.modifiers) {
+        addModifier(replacement, modifier.kind, Math.random, modifier.points, modifier.rerolled)
       }
-      data.active.reserve = reserveGame
+      active.stages[index] = replacement
+      if (index === active.results.length) {
+        active.attempt.marks = {}
+        active.wildcardOffers = undefined
+      }
     }
     for (const stage of data.active.stages) {
       if (stage.revealedSlots && stage.backgroundSequence === undefined) {
@@ -128,9 +143,9 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
       }
     }
     wallet.baseSlots = rules(data.active.ascension).slots
-    for (const game of [...data.active.stages.map(stage => stage.game), ...data.active.selectedGames ?? [], data.active.reserve]) {
-      const current = [...games, reserveGame].find(entry => entry.id === game?.id)
-      if (!game || !current) continue
+    for (const game of [...active.stages.map(stage => stage.game), ...active.selectedGames]) {
+      const current = games.find(entry => entry.id === game.id)
+      if (!current) continue
       game.color = current.color
       if (current.normalObjectiveChances) game.normalObjectiveChances = current.normalObjectiveChances
       for (const objective of game.objectives) refreshDescription(objective, current.objectives)

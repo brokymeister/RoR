@@ -1,7 +1,8 @@
 ﻿import test from 'node:test'
 import assert from 'node:assert/strict'
 import { games } from '../src/data/games.ts'
-import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
+import { openChest, collect, leaveShop, takeChestItem } from '../src/engine/rewards.ts'
+import { discardInventoryItem } from '../src/engine/objectives.ts'
 
 function advance(run) {
   const rolls = [0.9, 0]
@@ -10,7 +11,7 @@ function advance(run) {
   leaveShop(run)
 }
 import { generateStages } from '../src/engine/generation.ts'
-import { startRun, review, retry, finalize, totals } from '../src/engine/run.ts'
+import { createRun, startRun, review, retry, finalize, totals } from '../src/engine/run.ts'
 
 const start = () => startRun(generateStages(games, 3, () => 0.5))
 function mark(run, ...values) {
@@ -116,16 +117,28 @@ test('mandatory chest after failures, one payout per stage, none after the final
   assert.equal(start().wallet.gold, 50)
 })
 
-test('full inventory keeps existing items until a replacement is selected', () => {
-  const run = finalize(mark(start(), true, true, true))
-  const filler = { name: 'Test item', kind: 'consumable' }
-  run.wallet.inventory = [filler, filler, filler]
-  openChest(run, () => 0)
-  assert.equal(run.phase.overflow, true)
-  const reward = run.phase.consumable
-  assert.equal(run.wallet.inventory[1], filler)
-  collect(run, 1)
-  assert.deepEqual(run.wallet.inventory, [filler, reward, filler])
+test('a chest item stays pending until explicitly taken after making space', () => {
+  for (const takeItem of [true, false]) {
+    const run = finalize(mark(start(), true, true, true))
+    const filler = { name: 'Test item', kind: 'consumable' }
+    run.wallet.inventory = [filler, filler, filler]
+    openChest(run, () => 0)
+    assert.equal(run.phase.overflow, true)
+    const reward = run.phase.consumable
+    assert.equal(takeChestItem(run), false)
+    assert.deepEqual(run.wallet.inventory, [filler, filler, filler])
+    discardInventoryItem(run, 1)
+    assert.deepEqual(run.wallet.inventory, [filler, filler])
+    if (takeItem) {
+      assert.ok(takeChestItem(run))
+      assert.equal(run.phase.kind, 'loot')
+      assert.equal(takeChestItem(run), false)
+    }
+    collect(run)
+    assert.equal(run.phase.kind, 'shop')
+    assert.deepEqual(run.wallet.inventory, takeItem ? [filler, filler, reward] : [filler, filler])
+    assert.equal(run.interludes[1].chest.consumable, takeItem ? reward.name : undefined)
+  }
 })
 
 test('independent chest rolls allow all four combinations at the 20% boundary', () => {
@@ -146,6 +159,25 @@ test('independent chest rolls allow all four combinations at the 20% boundary', 
       assert.equal(done.results[1].score, 0)
       advance(done)
       assert.deepEqual(review(done).stage.modifiers, [])
+    }
+  }
+})
+
+test('Stripped mode rolls both chest modifier chances directly for the next stage', () => {
+  for (const blessing of [0.199, 0.2]) {
+    for (const curse of [0.199, 0.2]) {
+      const game = games.find(game => game.id === 'cloverpit')
+      const run = createRun([game], 3, () => 0.5, 0, true)
+      const rolls = [blessing, curse]
+      const next = finalize(run, () => rolls.shift() ?? 0)
+      assert.equal(next.phase.kind, 'stage')
+      assert.deepEqual(run.stages[1].modifiers, [])
+      assert.deepEqual(next.stages[2].modifiers, [])
+      const modifiers = review(next).stage.modifiers
+      assert.equal(modifiers.some(modifier => modifier.kind === 'blessing'), blessing < 0.2)
+      assert.equal(modifiers.some(modifier => modifier.kind === 'curse' && modifier.pendingReveal && modifier.points === 50), curse < 0.2)
+      const last = finalize(next, () => 0.5)
+      assert.equal(finalize(last, () => assert.fail('The last stage has no reward roll')).phase.kind, 'finished')
     }
   }
 })

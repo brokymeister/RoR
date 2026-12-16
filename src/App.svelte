@@ -23,12 +23,12 @@
   import { capacity, chooseStarter, curseValue, discardRelic, owns, relicDiscardReason, resolveGift } from './engine/relics'
   import { levels, rules, startingRetries, type Ascension } from './data/ascensions'
   import GameCard from './components/GameCard.svelte'
-  import { gameAssets, gameIcon, primaryArtworkFor } from './data/gameAssets'
+  import { difficultyIcon, gameAssets, gameIcon, primaryArtworkFor } from './data/gameAssets'
   import Shop from './components/Shop.svelte'
-  import { openChest, collect, leaveShop } from './engine/rewards'
+  import { openChest, collect, leaveShop, takeChestItem } from './engine/rewards'
   import { hasShop, shopCount } from './engine/shop'
   import ObjectiveCard from './components/ObjectiveCard.svelte'
-  import { games, reserveGame } from './data/games'
+  import { games } from './data/games'
   import Consumables from './components/Consumables.svelte'
   import type { Game, RunLength } from './types/run'
   import { createRun, retryValue, finalize, retry, review, roundPointsUp, startingGold, totals, type Run, snowballPercent } from './engine/run'
@@ -106,7 +106,7 @@
 
   function startSelectedRun() {
     const enabledPool = pool.map(game => applyGameSettings(game, gameSettings[game.id]))
-    run = createRun(enabledPool, length, reserveGame, Math.random, ascension, strippedMode)
+    run = createRun(enabledPool, length, Math.random, ascension, strippedMode)
     try {
       localStorage.setItem(lastRunSetupKey, JSON.stringify({
         length, ascension, strippedMode, sort: gameSort, gameIds: pool.map(game => game.id),
@@ -341,7 +341,7 @@
   {:else if run && run.phase.kind === 'loot'}
     {@const active = run}
     {@const loot = run.phase}
-    {@const needsSwap = loot.overflow && active.wallet.inventory.length >= capacity(active.wallet)}
+    {@const inventoryFull = active.wallet.inventory.length >= capacity(active.wallet)}
     <section class="loot" aria-live="polite">
       <h1>Stage {run.results.length} rewards</h1>
       <div class="reward">
@@ -350,11 +350,19 @@
       </div>
       {#each [loot.relic, loot.gift, loot.consumable] as item, i}
         {#if item}
-          <div class="reward">
+          <div class="reward" class:pending-chest-item={i === 2 && loot.overflow}>
             <ItemIcon {item} size={32} />
             <div><small>{i === 1 ? 'Tote gift' : item.kind === 'relic' ? 'Relic' : 'Item'}</small> <strong>{item.name}</strong>
               <p><ItemDescription description={item.description} /></p>
             </div>
+            {#if i === 2 && loot.overflow}
+              <div class="chest-item-actions">
+                {#if inventoryFull}
+                  <p>Inventory full! Discard an item to make space.</p>
+                {/if}
+                <button class="retry" disabled={inventoryFull} onclick={() => takeChestItem(active)}>Take item</button>
+              </div>
+            {/if}
           </div>
         {/if}
       {/each}
@@ -366,18 +374,10 @@
           </div>
         </div>
       {/each}
-      {#if needsSwap}
-        <p>Inventory full. Replace one item or leave the new item behind.</p>
-        <div class="swaps">
-          {#each active.wallet.inventory as item, i}
-            <button class="retry" onclick={() => collect(active, i)}>Replace {item.name}</button>
-          {/each}
-        </div>
-      {/if}
     </section>
     <footer class="loot-actions reward-actions">
       <button class="action" onclick={() => collect(active)}>
-        {needsSwap ? 'Keep current inventory and continue' : hasShop(run.length, run.results.length) ? 'Visit shop' : 'Next stage'} →
+        {hasShop(run.length, run.results.length) ? 'Visit shop' : 'Next stage'} →
       </button>
     </footer>
   {:else if run && run.phase.kind === 'shop'}
@@ -403,8 +403,10 @@
           <div class="slot" class:hidden={!visibleGame}>
             <ObjectiveCard {objective} wallet={active.wallet} primaryArtwork={stagePrimaryArtwork}
               curseBonus={objective.category === 'primary' ? current.curseBonus : 0}
-              secondaryIcon={stageGameData && objective.category === 'secondary' ? gameIcon(stageGameData.id,
-                stageGameData.objectives.find(entry => entry.id === objective.id)?.iconId ?? objective.iconId) : undefined}
+              objectiveIcon={objective.category === 'primary'
+                ? (stagePrimaryArtwork ? undefined : difficultyIcon(objective.gameId, objective.difficulty))
+                : stageGameData && gameIcon(stageGameData.id,
+                  stageGameData.objectives.find(entry => entry.id === objective.id)?.iconId ?? objective.iconId)}
               bind:mark={active.attempt.marks[objective.id]} />
             <div class="reveal" aria-hidden={!!visibleGame}>
               <small>{i ? 'Secondary ' + i : 'Primary'}</small>
@@ -596,13 +598,21 @@
           {strippedMode ? 'Ascensions are disabled in Stripped mode.' : ascensionDescriptions[ascension]}
         </p>
       </section>
-      <label class="game-sort">
-        Sort games
-        <select class="setting" bind:value={gameSort}>
-          <option value="alphabetical">Alphabetical (A–Z)</option>
-          <option value="catalog">Catalog order</option>
-        </select>
-      </label>
+      <div class="game-list-controls">
+        <label class="game-sort">
+          Sort games
+          <select class="setting" bind:value={gameSort}>
+            <option value="alphabetical">Alphabetical (A–Z)</option>
+            <option value="catalog">Catalog order</option>
+          </select>
+        </label>
+        <label class="select-all">
+          <input type="checkbox" checked={pool.length === games.length}
+            indeterminate={pool.length > 0 && pool.length < games.length}
+            onchange={event => pool = event.currentTarget.checked ? [...games] : []} />
+          Select all
+        </label>
+      </div>
       <div class="stripped-option">
         <label><input type="checkbox" bind:checked={strippedMode} aria-describedby="stripped-tooltip"
           onchange={event => { if (event.currentTarget.checked) ascension = 0 }} /> Stripped mode</label>
@@ -715,8 +725,10 @@
   .reward small { margin-right:6px }
   .reward p { margin:0; font-size:14px }
   .starter-title { font-size:clamp(29px,4vw,44px) }
-  .swaps { display:flex; flex-wrap:wrap; gap:8px; padding:6px 0 }
-  .swaps button { margin:0; padding:8px 12px }
+  .pending-chest-item { grid-template-columns:36px minmax(0, 1fr) fit-content(45%) }
+  .chest-item-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:8px 12px; text-align:right }
+  .chest-item-actions button { margin:0; padding:8px 12px }
+  .chest-item-actions button:disabled { color:#aaa; border-color:#888 }
   .stage-revealed { animation:stage-reveal .3s ease-out }
   @keyframes stage-reveal { from { opacity:.2 } to { opacity:1 } }
   .slot { position:relative; display:grid }
@@ -741,6 +753,9 @@
   nav button { font-family:Consolas,monospace }
   .setting { font-weight:650 }
   .game-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,390px); align-items:start; gap:10px 20px }
+  .game-list-controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px }
+  .select-all { display:inline-flex; align-items:center; gap:5px; font-size:14px; cursor:pointer }
+  .select-all input { accent-color:#ffd276 }
   .game-sort { display:flex; width:fit-content; align-items:center; gap:8px; font-size:13px }
   .game-sort select { width:auto; padding:3px 6px; color:inherit; font:inherit }
   .game-sort select:focus { outline:1px solid #c7a8eb; outline-offset:2px }

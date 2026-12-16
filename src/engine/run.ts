@@ -5,6 +5,7 @@ import type { Wallet, Offer } from './shop'
 import type { Item } from '../data/items'
 import { generateStages } from './generation.ts'
 import { presentedPrimary } from './blessings.ts'
+import { queueStageModifiers } from './modifierDraw.ts'
 
 export const snowballPercent = 3
 export function roundPointsUp(value: number) {
@@ -142,8 +143,7 @@ export interface Run {
   remoteRerollUsed?: boolean
   guaranteedBlessing?: boolean
   guaranteedEasyObjective?: boolean
-  reserve?: Game
-  selectedGames?: Game[]
+  selectedGames: Game[]
   rerolledGameIds?: string[]
   retries: number
   ticketRetries: number
@@ -165,13 +165,11 @@ export function recordDiscard(run: Run, item: Item) {
   run.discardedItems.push({ stage, phase, name: item.name, ...(attempt !== undefined && { attempt }) })
 }
 
-export function createRun(pool: Game[], length: RunLength, fallback: Game, random = Math.random, ascension: Ascension = 0,
+export function createRun(pool: Game[], length: RunLength, random = Math.random, ascension: Ascension = 0,
   strippedMode = false) {
   const level = strippedMode ? 0 : ascension
-  const stages = generateStages(pool, length, random, level)
-  const unused = pool.filter(game => !stages.some(stage => stage.game.id === game.id))
-  const reserve = unused.length ? unused[Math.floor(random() * unused.length)] : fallback
-  const run = startRun(stages, reserve, level, strippedMode)
+  const stages = generateStages(pool, length, random, level, strippedMode)
+  const run = startRun(stages, level, strippedMode)
   run.selectedGames = [...new Map(pool.map(game => [game.id, game])).values()]
   if (!strippedMode) offerStarters(run, random)
   return run
@@ -179,12 +177,13 @@ export function createRun(pool: Game[], length: RunLength, fallback: Game, rando
 
 export const startingGold = 50
 
-export function startRun(stages: Stage[], reserve?: Game, ascension: Ascension = 0, strippedMode = false): Run {
+export function startRun(stages: Stage[], ascension: Ascension = 0, strippedMode = false): Run {
   const length = stages.length
   if (length !== 3 && length !== 4 && length !== 5) throw new Error('Invalid run length')
   const wallet = { baseSlots: strippedMode ? 0 : rules(ascension).slots, gold: strippedMode ? 0 : startingGold,
     inventory: [], relics: [] }
-  return { usedItems: [], ascension, length, stages, reserve, phase: { kind: 'stage' }, wallet,
+  const selectedGames = [...new Map(stages.map(({ game }) => [game.id, game])).values()]
+  return { usedItems: [], ascension, length, stages, selectedGames, phase: { kind: 'stage' }, wallet,
     ...(strippedMode && { strippedMode }),
     retries: startingRetries(length), ticketRetries: 0, attempt: { number: 1, marks: {} }, results: [] }
 }
@@ -259,16 +258,26 @@ export function retry(run: Run): Run {
     attempt: { number: run.attempt.number + 1, marks: {} } }
 }
 
-export function finalize(run: Run): Run {
+export function finalize(run: Run, random = Math.random): Run {
   const result = review(run, { includeUnmarked: true })?.result
   if (!result) return run
   const results = [...run.results, result]
   const wallet = owns(run.wallet, 'Money Tree')
     ? { ...run.wallet, gold: run.wallet.gold + moneyTreeGold } : run.wallet
   const kind = results.length === run.length ? 'finished' : run.strippedMode ? 'stage' : 'chest'
+  let stages = run.stages
+  if (kind === 'stage') {
+    const next = run.stages[results.length]!
+    const stage = { ...next, modifiers: [...next.modifiers] }
+    const { blessingPercent, cursePercent } = rules(0)
+    const blessing = random() < blessingPercent / 100
+    const curse = random() < cursePercent / 100
+    queueStageModifiers(stage, blessing, curse, random)
+    stages = run.stages.with(results.length, stage)
+  }
   const guaranteedEasyObjective = kind === 'chest' &&
     (run.guaranteedEasyObjective || (owns(wallet, 'Pillow') && result.outcomes.some(o => !o.passed)))
-  return { ...run, wallet, results, remoteRerollUsed: undefined, wildcardOffers: undefined, phase: { kind },
+  return { ...run, wallet, results, stages, remoteRerollUsed: undefined, wildcardOffers: undefined, phase: { kind },
     guaranteedEasyObjective: guaranteedEasyObjective || undefined,
     attempt: { number: 1, marks: {} } }
 }

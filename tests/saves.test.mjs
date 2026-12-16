@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { proxy } from 'svelte/internal/client'
-import { games, reserveGame } from '../src/data/games.ts'
+import { games } from '../src/data/games.ts'
 import { items } from '../src/data/items.ts'
 import { createRun, review, finalize, retry, totals } from '../src/engine/run.ts'
 import { chooseStarter, discardRelic } from '../src/engine/relics.ts'
@@ -15,10 +15,29 @@ function memory(value = null) {
 }
 const normal = () => 0.5
 
+test('legacy arena stages still to be played are replaced with a selected game', () => {
+  const game = games.find(game => game.id === 'luck-be-a-landlord')
+  const run = createRun([game], 3, normal)
+  run.phase = { kind: 'stage' }
+  run.reserve = { ...game, id: 'reserve' }
+  run.stages[0].game = run.reserve
+  run.attempt.marks[run.stages[0].primary.id] = true
+  run.stages[0].modifiers.push({ kind: 'curse', name: 'Legacy curse', points: 100 })
+
+  const storage = memory(JSON.stringify({ active: run, history: [] }))
+  const { active } = openSave(storage).data
+  assert.equal(active.reserve, undefined)
+  assert.deepEqual(active.selectedGames.map(game => game.id), [game.id])
+  assert.ok(active.stages.every(stage => stage.game.id === game.id))
+  assert.deepEqual(active.attempt.marks, {})
+  assert.equal(active.stages[0].modifiers[0].points, 100)
+  assert.ok(game.modifiers.curse.some(curse => curse.id === active.stages[0].modifiers[0].id))
+})
+
 test('Stripped mode skips the economy, keeps retries and persists into completed records', () => {
   for (const length of [3, 4, 5]) {
     const storage = memory()
-    let run = createRun(games, length, reserveGame, normal, 3, true)
+    let run = createRun(games, length, normal, 3, true)
     const startingTokens = run.retries
     assert.equal(run.phase.kind, 'stage')
     assert.equal(run.ascension, 0)
@@ -35,7 +54,7 @@ test('Stripped mode skips the economy, keeps retries and persists into completed
       for (const objective of review(run).objectives) {
         run.attempt.marks[objective.id] = objective.kind === 'stretch' ? 1 : true
       }
-      run = finalize(run)
+      run = finalize(run, normal)
       if (i === 0) {
         openSave(storage).write({ active: run, history: [] })
         run = openSave(storage).data.active
@@ -60,7 +79,7 @@ test('Stripped mode skips the economy, keeps retries and persists into completed
 
 test('the first discard of an unrevealed stage is saved from Svelte state and reaches the completed record', () => {
   const storage = memory()
-  const active = proxy(createRun(games, 3, reserveGame, normal))
+  const active = proxy(createRun(games, 3, normal))
   const starter = active.phase.choices[0].name
   chooseStarter(active, starter)
   assert.equal(active.stages[0].revealedSlots, undefined)
@@ -76,7 +95,7 @@ test('the first discard of an unrevealed stage is saved from Svelte state and re
     run = finalize(run)
     if (run.phase.kind === 'chest') {
       openChest(run, () => 0.95)
-      collect(run, undefined, normal)
+      collect(run, normal)
       leaveShop(run)
     }
   }
@@ -86,7 +105,7 @@ test('the first discard of an unrevealed stage is saved from Svelte state and re
 test('background cycles persist across runs and a revealed stage keeps its place', () => {
   const game = games[0]
   const other = games[1]
-  const active = createRun([game], 3, reserveGame, normal)
+  const active = createRun([game], 3, normal)
   const backgroundCycles = {}
   revealStage(active.stages[0], backgroundCycles)
   assert.equal(active.stages[0].backgroundSequence, 0)
@@ -99,19 +118,19 @@ test('background cycles persist across runs and a revealed stage keeps its place
   resumed.write({ ...resumed.data, active: null })
 
   const saved = openSave(storage).data
-  const next = createRun([game], 3, reserveGame, normal)
+  const next = createRun([game], 3, normal)
   revealStage(next.stages[0], saved.backgroundCycles)
   revealStage(next.stages[1], saved.backgroundCycles)
   assert.equal(next.stages[0].backgroundSequence, 1)
   assert.equal(next.stages[1].backgroundSequence, 2)
-  const anotherGame = createRun([other], 3, reserveGame, normal)
+  const anotherGame = createRun([other], 3, normal)
   revealStage(anotherGame.stages[0], saved.backgroundCycles)
   assert.equal(anotherGame.stages[0].backgroundSequence, 0)
 })
 
 test('active objective wording refreshes on reload without changing marks or transmuted descriptions', () => {
   const game = games.find(entry => entry.id === 'balatro')
-  const active = createRun([game], 3, reserveGame, normal)
+  const active = createRun([game], 3, normal)
   const stage = active.stages[0]
   const secretHand = game.objectives.find(o => o.iconId === 'h1')
   stage.secondary[0] = { ...secretHand, description: 'Old wording' }
@@ -131,7 +150,7 @@ test('reload every phase without regenerating choices, payouts, items, marks or 
     assert.deepEqual(copy, JSON.parse(JSON.stringify(active)))
     return copy
   }
-  let run = reload(createRun(games, 3, reserveGame, normal, 5))
+  let run = reload(createRun(games, 3, normal, 5))
   assert.throws(() => record(run))
   chooseStarter(run, run.phase.choices[0].name)
   const id = review(run).stage.primary.id
@@ -162,7 +181,7 @@ test('reload every phase without regenerating choices, payouts, items, marks or 
       modifiers: i === 0 ? [{ kind: 'blessing' }] : [] })
     run = reload(run)
     openChest(run, () => assert.fail('rerolled loot'))
-    collect(run, undefined, normal)
+    collect(run, normal)
     if (i === 1) {
       const offer = run.phase.stock[3]
       expectedPurchase = { name: offer.item.name, gold: price(run.wallet, offer.item) }
@@ -218,7 +237,7 @@ test('invalid saves, stale tabs and failed writes leave previous storage intact'
   }
   const storage = memory()
   const stale = openSave(storage)
-  const run = createRun(games, 4, reserveGame)
+  const run = createRun(games, 4)
   openSave(storage).write({ active: run, history: [] })
   assert.throws(() => stale.write(stale.data), /another tab/)
   storage.setItem = () => { throw new Error('quota') }
@@ -227,7 +246,7 @@ test('invalid saves, stale tabs and failed writes leave previous storage intact'
 })
 
 test('reload refreshes old shop prices and migrates retired relics without replaying acquisition', () => {
-  const active = createRun(games, 3, reserveGame, normal)
+  const active = createRun(games, 3, normal)
   const oldItem = (name, kind, price) => ({ name, kind, price, description: 'Old description' })
   active.wallet.gold = 140
   active.wallet.relics = [oldItem('Golden Tooth', 'relic', 200)]
@@ -247,7 +266,7 @@ test('reload refreshes old shop prices and migrates retired relics without repla
 })
 
 test('older score breakdowns move curse points into the primary without changing totals', () => {
-  let active = createRun(games, 3, reserveGame, normal)
+  let active = createRun(games, 3, normal)
   chooseStarter(active, active.phase.choices[0].name)
   active.stages[0].modifiers.push({ kind: 'curse', name: 'Example curse', points: 50 })
   for (const objective of review(active).objectives) active.attempt.marks[objective.id] = true

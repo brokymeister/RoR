@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { games, reserveGame } from '../src/data/games.ts'
+import { games } from '../src/data/games.ts'
 import { items } from '../src/data/items.ts'
 import { createRun, finalize, review, retry, totals, points } from '../src/engine/run.ts'
 import { acquire, capacity, chooseStarter, curseValue, discardRelic, relicDiscardReason } from '../src/engine/relics.ts'
@@ -14,7 +14,7 @@ const item = name => items.find(i => i.name === name)
 const normal = () => 0.5
 
 function start(name, length = 3) {
-  const run = createRun(games, length, reserveGame, normal)
+  const run = createRun(games, length, normal)
   assert.equal(review(run), null)
   assert.equal(new Set(run.phase.choices.map(i => i.name)).size, 3)
   chooseStarter(run, 'invalid')
@@ -53,7 +53,7 @@ test('Band-Aid scores failures and Spare Parts scores completed secondaries afte
 
 test('Pillow counts primary failures on retried attempts and secondary failures when finalizing', () => {
   for (const game of games) {
-    let run = createRun([game], 3, reserveGame, normal, 3)
+    let run = createRun([game], 3, normal, 3)
     run.phase.choices[0] = item('Pillow')
     chooseStarter(run, 'Pillow', normal)
     run = retry(mark(run, false))
@@ -64,7 +64,7 @@ test('Pillow counts primary failures on retried attempts and secondary failures 
     assert.equal(run.guaranteedEasyObjective, undefined)
     run = finalize(mark(run, true, false))
     openChest(run, () => 0.9)
-    collect(run, undefined, normal)
+    collect(run, normal)
     leaveShop(run)
     const difficulties = review(run).objectives.map(objective => objective.difficulty)
     assert.ok(difficulties.includes('easy'), game.id)
@@ -75,7 +75,7 @@ test('Pillow counts primary failures on retried attempts and secondary failures 
 test('Catalogue makes the first reroll free in each shop and starts paid rerolls at 10 gold', () => {
   let run = finalize(mark(start('Catalogue')))
   openChest(run, () => 0.9)
-  collect(run, undefined, normal)
+  collect(run, normal)
   run.wallet.gold = 0
   assert.equal(shopRerollPrice(run.wallet, run.phase.rerolls), 0)
   assert.ok(rerollShop(run, normal))
@@ -90,7 +90,7 @@ test('Catalogue makes the first reroll free in each shop and starts paid rerolls
   leaveShop(run)
   run = finalize(mark(run))
   openChest(run, () => 0.9)
-  collect(run, undefined, normal)
+  collect(run, normal)
   assert.equal(shopRerollPrice(run.wallet, run.phase.rerolls), 0)
 })
 
@@ -289,7 +289,7 @@ test('chest relics and shop stock exclude the four relics starting at the final 
       const finalRolls = [0, roll]
       openChest(last, () => finalRolls.shift() ?? 0.9)
       assert.ok(!restricted.includes(last.phase.relic.name))
-      collect(last, undefined, () => roll)
+      collect(last, () => roll)
       assert.equal(last.phase.stock.filter(offer => offer.item.kind === 'relic').length, 2)
       assert.ok(last.phase.stock.every(offer => !restricted.includes(offer.item.name)))
     }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
-import { games, reserveGame } from '../src/data/games.ts'
+import { games } from '../src/data/games.ts'
 import { items } from '../src/data/items.ts'
-import { generateStages } from '../src/engine/generation.ts'
+import { generateStage, generateStages } from '../src/engine/generation.ts'
 import { useItem, objectiveChoices, rollWildcard, useRemoteReroll, wildcardChoices } from '../src/engine/objectives.ts'
 import { startRun, retry, finalize, review } from '../src/engine/run.ts'
 import { addModifier, modifierMenu } from '../src/engine/modifiers.ts'
@@ -10,7 +10,8 @@ import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
 import test from 'node:test'
 
 function setup(...names) {
-  const run = startRun(generateStages(games, 3, () => 0.5), reserveGame)
+  const gameIds = ['bingle-bingle', 'luck-be-a-landlord', 'dungeons-and-degenerate-gamblers']
+  const run = startRun(gameIds.map(id => generateStage(games.find(game => game.id === id), () => 0.5)))
   run.wallet.inventory = names.map(name => items.find(i => i.name === name))
   for (const o of review(run).objectives) run.attempt.marks[o.id] = true
   return run
@@ -125,18 +126,25 @@ test('Wildcard rolls distinct options across difficulties and only accepts its s
   assert.deepEqual(run.wallet.inventory, [])
 })
 
-test('Compass swaps only the current game and maps active modifiers', () => {
-  const run = setup('Broken Compass', 'Broken Compass')
+test('Compass rerolls only the current stage when a single game is selected', () => {
+  const game = games.find(game => game.id === 'luck-be-a-landlord')
+  const run = startRun(generateStages([game], 3, () => 0.5))
+  const compass = items.find(item => item.name === 'Broken Compass')
+  run.wallet.inventory = [compass, compass]
   const [first, ...future] = run.stages
-  first.modifiers.push({ kind: 'curse', name: 'old', points: 50 })
-  assert.ok(useItem(run, 0))
-  assert.equal(run.stages[0].game, reserveGame)
-  assert.ok(reserveGame.sampleModifiers.curse.includes(run.stages[0].modifiers[0].name))
+  assert.ok(addModifier(first, 'curse', () => 0, 100))
+  run.attempt.marks[first.primary.id] = true
+  assert.ok(useItem(run, 0, '', '', () => 0.5))
+  assert.equal(run.stages[0].game, game)
+  assert.notEqual(run.stages[0].primary.id, first.primary.id)
+  assert.ok(run.stages[0].secondary.every(objective => !first.secondary.some(old => old.id === objective.id)))
+  assert.notEqual(run.stages[0].modifiers[0].id, first.modifiers[0].id)
+  assert.equal(run.stages[0].modifiers[0].points, 100)
   assert.equal(run.stages[0].modifiers.length, 1)
   assert.deepEqual(run.attempt.marks, {})
-  assert.ok(review(run).objectives.every(o => o.gameId === reserveGame.id))
+  assert.ok(review(run).objectives.every(o => o.gameId === game.id))
   assert.deepEqual(run.stages.slice(1), future)
-  assert.ok(useItem(run, 0))
+  assert.ok(useItem(run, 0, '', '', () => 0.5))
   assert.equal(run.stages[0].game, first.game)
   assert.equal(run.wallet.inventory.length, 0)
 })

@@ -5,7 +5,7 @@
   let { game, selected, toggle, compact = false }: { game: Game; selected: boolean; toggle?: () => void; compact?: boolean } = $props()
   const assets = $derived(gameAssets(game.id))
   const normalizeStageBranding = $derived(!toggle && game.id === 'sts2')
-  const largerLogo = $derived(game.id === '9kings' || game.id === 'guildrun')
+  const largerLogo = $derived(game.id === '9kings' || game.id === 'guildrun' || game.id === 'cloverpit')
 </script>
 
 {#snippet face()}
@@ -18,7 +18,8 @@
         {#key assets.icon}<NormalizedIcon src={assets.icon} />{/key}
       </span>
     {:else}
-      <img class="game-icon" class:spire-icon={game.id === 'slay-the-spire'} src={assets.icon} alt="" draggable="false" />
+      <img class="game-icon" class:spire-icon={game.id === 'slay-the-spire'}
+        class:cloverpit-icon={game.id === 'cloverpit'} src={assets.icon} alt="" draggable="false" />
     {/if}
   {:else}
   <svg viewBox="0 0 96 80" aria-hidden="true" fill="currentColor">
@@ -88,6 +89,7 @@
   svg { width:130px; filter:drop-shadow(0 6px 0 #100f2080) }
   .game-icon { width:104px; height:80px; object-fit:contain; filter:drop-shadow(0 6px 0 #100f2080) }
   .spire-icon { transform:translateY(4px) }
+  .cloverpit-icon { transform:translateX(5px) }
   .game-logo { display:block; width:min(var(--logo-width, 156px),100%); height:var(--logo-height, 36px); object-fit:contain }
   .spire-logo { --logo-width:192px; --logo-height:44px }
   /* Scale the wordmark without changing the card's icon or logo row. */

@@ -1,5 +1,7 @@
 import { balatro } from './balatro.ts'
+import { cloverPit } from './cloverPit.ts'
 import { guildrun } from './guildrun.ts'
+import { luckBeALandlord } from './luckBeALandlord.ts'
 import { muck } from './muck.ts'
 import { nineKings } from './nineKings.ts'
 import { riskOfRain2 } from './riskOfRain2.ts'
@@ -19,19 +21,6 @@ function tiers(gameId: string, key: string, easy: string, normal: string, hard: 
     { ...base, id: family, difficulty: 'normal', description: normal, easier: easy },
     { ...base, id: family + '-hard', difficulty: 'hard', description: hard, easier: normal, easiest: easy }
   ]
-}
-
-function sample(id: string, name: string, emblem: Game['emblem'], color: string,
-  sampleModifiers: Game['sampleModifiers'], alternate: string, easyPrimary: string, easyWin: string,
-  hardWin: string, hardAdvance: string, extras: Record<string, [string, string, string]>): Game {
-  return {
-    id, name, emblem, color, sampleModifiers,
-    objectives: [
-      ...tiers(id, 'win', easyWin, 'Win a run.', hardWin, true),
-      ...tiers(id, 'advance', easyPrimary, alternate, hardAdvance, true),
-      ...Object.entries(extras).flatMap(([key, tasks]) => tiers(id, key, ...tasks))
-    ]
-  }
 }
 
 function placeholder(id: string, name: string, emblem: Game['emblem'], color: string): Game {
@@ -68,28 +57,16 @@ function placeholder(id: string, name: string, emblem: Game['emblem'], color: st
   }
 }
 
-export const reserveGame = sample('reserve', 'Placeholder Arena', 'gem', '#ffd276',
-  {
-      blessing: ["Second Chance", "Quick Recovery", "Arena Favor", "Extra Shield", "Coin Rush"],
-      curse: ["Skip the first upgrade.", "Skip the first chest.", "Skip the first shop.", "Skip the second upgrade.", "Skip the first heal."]
-    }, 'Clear wave 6.', 'Clear wave 3.', 'Clear wave 8.',
-    'Clear wave 10 without a revive.', 'Clear wave 9.', {
-    coins: ['Collect 20 coins.', 'Collect 10 coins.', 'Collect 40 coins.'],
-    combo: ['Reach a combo of 10.', 'Reach a combo of 5.', 'Reach a combo of 20.'],
-    hits: ['Clear two waves without taking damage.', 'Clear one wave without taking damage.', 'Clear four waves without taking damage.'],
-    upgrades: ['Buy three upgrades.', 'Buy one upgrade.', 'Buy five upgrades.']
-  })
-
 export const games = [
   balatro,
   slayTheSpire2,
   slayTheSpire,
-  tinyRogues,
   guildrun,
+  tinyRogues,
   riskOfRain2,
   nineKings,
-  placeholder('luck-be-a-landlord', 'Luck be a Landlord', 'crown', '#efcb6d'),
-  placeholder('cloverpit', 'CloverPit', 'cards', '#a1d663'),
+  luckBeALandlord,
+  cloverPit,
   placeholder('dungeons-and-degenerate-gamblers', 'Dungeons & Degenerate Gamblers (D&DG)', 'cards', '#e17e89'),
   placeholder('bingle-bingle', 'Bingle Bingle', 'gem', '#e893cb'),
   placeholder('super-auto-pets', 'Super Auto Pets', 'banner', '#83dbdc'),

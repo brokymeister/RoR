@@ -1,5 +1,5 @@
 import assetPaths from 'virtual:public-game-assets'
-import type { Game } from '../types/run'
+import type { Game, ObjectiveDifficulty } from '../types/run'
 
 // Vite discovers files on disk. The app indexes them by their public URL paths.
 const artwork = new Map<string, string>()
@@ -18,11 +18,16 @@ const gameFolders: Record<string, string> = {
   sts2: 'slaythespire2',
   'tiny-rogues': 'tinyrogues',
   'risk-of-rain-2': 'riskofrain2',
+  'luck-be-a-landlord': 'luckbealandlord',
 }
 
 export function gameIcon(gameId: string, iconId?: string) {
   if (!iconId) return undefined
   return artwork.get(`${gameDirectory(gameId)}/objectives/${iconId}`)
+}
+
+export function difficultyIcon(gameId: string, difficulty: ObjectiveDifficulty) {
+  return artwork.get(`${gameDirectory(gameId)}/difficulties/${difficulty}`)
 }
 
 export function primaryArtworkFor(game: Game) {

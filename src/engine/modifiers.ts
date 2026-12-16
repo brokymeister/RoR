@@ -1,7 +1,7 @@
 import { curseRevealed, curseValue } from './relics.ts'
 import type { Run } from './run'
 import { presentedPrimary } from './blessings.ts'
-import type { Stage } from '../types/run'
+import type { Modifier, Stage } from '../types/run'
 
 import { remaining, addModifier, modifierKey } from './modifierDraw.ts'
 export { addModifier } from './modifierDraw.ts'
@@ -59,23 +59,24 @@ export function modifierMenu(run: Run, item: string): Menu | undefined {
   }
 }
 
+export function addStageModifier(run: Run, kind: Modifier['kind'], random = Math.random, points?: number) {
+  const stage = run.stages[run.results.length]
+  if (!stage || run.phase.kind !== 'stage' || run.strippedMode) return false
+  const before = presentedPrimary(stage).description
+  if (!addModifier(stage, kind, random, points)) return false
+  if (before !== presentedPrimary(stage).description) delete run.attempt.marks[stage.primary.id]
+  if (kind === 'curse') {
+    if (stage.revealedSlots) curseRevealed(run.wallet)
+    else stage.modifiers.at(-1)!.pendingReveal = true
+  }
+  return true
+}
+
 export function applyModifierItem(run: Run, item: string, target: string, random = Math.random) {
   const stage = run.stages[run.results.length]
   if (!stage || !modifierMenu(run, item)?.actions.some(a => a.target === target)) return false
-  if (item === 'Lucky Clover') {
-    const before = presentedPrimary(stage).description
-    if (!addModifier(stage, 'blessing', random)) return false
-    if (before !== presentedPrimary(stage).description) delete run.attempt.marks[stage.primary.id]
-    return true
-  }
-  if (item === 'Devil’s Contract') {
-    const before = presentedPrimary(stage).description
-    if (!addModifier(stage, 'curse', random, 100)) return false
-    if (before !== presentedPrimary(stage).description) delete run.attempt.marks[stage.primary.id]
-    if (stage.revealedSlots) curseRevealed(run.wallet)
-    else stage.modifiers.at(-1)!.pendingReveal = true
-    return true
-  }
+  if (item === 'Lucky Clover') return addStageModifier(run, 'blessing', random)
+  if (item === 'Devil’s Contract') return addStageModifier(run, 'curse', random, 100)
 
   const selection = modifierTargets(stage).find(entry => entry.target === target)
   if (!selection) return false

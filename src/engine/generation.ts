@@ -58,9 +58,12 @@ export function draw<T>(pool: T[], count: number, random: () => number): T[] {
 }
 
 export type ObjectiveBias = Partial<Record<'easy' | 'stretch' | 'timed', boolean>>
+type ObjectiveWeights = ReturnType<typeof rules>['weights']
+const strippedWeights: ObjectiveWeights = { easy: 33, normal: 34, hard: 33 }
 
-export function drawObjective(pool: Objective[], level: Ascension, random = Math.random, chances?: NormalObjectiveChances, bias?: ObjectiveBias) {
-  const weights = { ...rules(level).weights }
+export function drawObjective(pool: Objective[], level: Ascension, random = Math.random, chances?: NormalObjectiveChances,
+  bias?: ObjectiveBias, tierWeights = rules(level).weights) {
+  const weights = { ...tierWeights }
   const tiers = (['easy', 'normal', 'hard'] as const).filter(t => pool.some(o => o.difficulty === t))
   const total = tiers.reduce((sum, t) => sum + weights[t], 0)
   if (bias?.easy && tiers.includes('easy') && tiers.includes('normal')) {
@@ -93,7 +96,8 @@ export function drawWithinDifficulty(eligible: Objective[], random: () => number
   return draw(eligible, 1, random)[0]!
 }
 
-export function generateStages(pool: Game[], length: RunLength, random = Math.random, level: Ascension = 0): Stage[] {
+export function generateStages(pool: Game[], length: RunLength, random = Math.random, level: Ascension = 0,
+  strippedMode = false): Stage[] {
   const distinct = [...new Map(pool.map(game => [game.id, game])).values()]
   if (!distinct.length) throw new Error('Select at least one game.')
   const selected: Game[] = []
@@ -101,20 +105,21 @@ export function generateStages(pool: Game[], length: RunLength, random = Math.ra
     const count = Math.min(distinct.length, length - selected.length)
     selected.push(...(distinct.length === 1 ? distinct : draw(distinct, count, random)))
   }
-  return selected.map((game, index) => generateStage(game, random, level, index === length - 1))
+  const weights = strippedMode ? strippedWeights : undefined
+  return selected.map((game, index) => generateStage(game, random, level, index === length - 1, undefined, undefined, weights))
 }
 
 export function generateStage(game: Game, random = Math.random, level: Ascension = 0, finalStage = false, bias?: ObjectiveBias,
-  replacedObjectives?: { history?: string[]; active: Objective[] }): Stage {
+  replacedObjectives?: { history?: string[]; active: Objective[] }, weights?: ObjectiveWeights): Stage {
   const eligible = game.objectives.filter(o => o.gameId === game.id && o.category === 'primary')
   const history = replacedObjectives
     ? [...new Set([...replacedObjectives.history ?? [], ...replacedObjectives.active.map(objectiveKey)])] : undefined
   const objectiveHistory = history ? { replacedObjectiveIds: history } : {}
-  const primary = drawObjective(preferUnseenObjectives(objectiveHistory, eligible), level, random, undefined, bias)
+  const primary = drawObjective(preferUnseenObjectives(objectiveHistory, eligible), level, random, undefined, bias, weights)
   const stage: Stage = { game, modifiers: [], primary, secondary: [], ...objectiveHistory }
   for (let i = 0; i < 2; i++) {
     const pool = preferUnseenObjectives(stage, unusedObjectives(stage, 'secondary'))
-    stage.secondary.push(drawObjective(pool, level, random, game.normalObjectiveChances, bias))
+    stage.secondary.push(drawObjective(pool, level, random, game.normalObjectiveChances, bias, weights))
   }
   const objectives = [stage.primary, ...stage.secondary]
   if (finalStage && rules(level).finalStageHard && objectives.every(o => o.difficulty !== 'hard')) {

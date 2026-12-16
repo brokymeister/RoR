@@ -1,9 +1,9 @@
 import { rules } from '../data/ascensions.ts'
 import { enterStage, acquire, capacity, owns, canOfferRelic, ensureEasyObjective } from './relics.ts'
-import { addModifier } from './modifiers.ts'
+import { queueStageModifiers } from './modifierDraw.ts'
 import { items } from '../data/items.ts'
 import { hasShop, stockForRun } from './shop.ts'
-import { recordDiscard, stageInterlude, type Run } from './run.ts'
+import { stageInterlude, type Run } from './run.ts'
 
 export function openChest(run: Run, random = Math.random) {
   if (run.phase.kind !== 'chest') return
@@ -24,34 +24,31 @@ export function openChest(run: Run, random = Math.random) {
   const chance = settings.blessingPercent + (owns(wallet, 'Angel’s Feather') ? 15 : 0) + pawBonus
   const blessing = blessingRoll < Math.min(chance, 100) / 100 || run.guaranteedBlessing
   const failures = run.results.at(-1)?.outcomes.filter(outcome => !outcome.passed).length ?? 0
-  const curseChance = 20 + pawBonus - (owns(wallet, 'Blessed Pendant') ? 15 : 0) + failures * settings.cursePercentPerFailure
+  const curseChance = settings.cursePercent + pawBonus - (owns(wallet, 'Blessed Pendant') ? 15 : 0) + failures * settings.cursePercentPerFailure
   const curse = curseRoll < Math.max(0, Math.min(curseChance, 100)) / 100
-  if (blessing) addModifier(next, 'blessing', random)
-  if (curse && addModifier(next, 'curse', random)) next.modifiers.at(-1)!.pendingReveal = true
+  queueStageModifiers(next, !!blessing, curse, random)
   run.guaranteedBlessing = false
   wallet.gold += gold
   if (consumable && !overflow) wallet.inventory.push(consumable)
   run.phase = { kind: 'loot', gold, relic, consumable, overflow }
 }
 
-export function collect(run: Run, replace?: number, random = Math.random) {
+export function takeChestItem(run: Run) {
+  const loot = run.phase
+  if (run.pendingGift || loot.kind !== 'loot' || !loot.overflow || !loot.consumable ||
+      run.wallet.inventory.length >= capacity(run.wallet)) return false
+  run.wallet.inventory.push(loot.consumable)
+  loot.overflow = false
+  return true
+}
+
+export function collect(run: Run, random = Math.random) {
   const loot = run.phase
   if (run.pendingGift || loot.kind !== 'loot') return
-  let keptItem = loot.overflow ? undefined : loot.consumable
-  if (loot.overflow && loot.consumable && replace !== undefined) {
-    const discarded = run.wallet.inventory[replace]
-    if (!discarded) return
-    recordDiscard(run, discarded)
-    run.wallet.inventory[replace] = loot.consumable
-    keptItem = loot.consumable
-  } else if (loot.overflow && loot.consumable && run.wallet.inventory.length < capacity(run.wallet)) {
-    run.wallet.inventory.push(loot.consumable)
-    keptItem = loot.consumable
-  }
   stageInterlude(run).chest = {
     gold: loot.gold,
     relic: loot.relic?.name,
-    consumable: keptItem?.name,
+    consumable: loot.overflow ? undefined : loot.consumable?.name,
     modifiers: (run.stages[run.results.length]?.modifiers ?? []).map(({ kind }) => ({ kind })),
   }
   if (hasShop(run.length, run.results.length)) {

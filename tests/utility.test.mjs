@@ -2,13 +2,14 @@
 import assert from 'node:assert/strict'
 import { games } from '../src/data/games.ts'
 import { items } from '../src/data/items.ts'
-import { generateStages } from '../src/engine/generation.ts'
+import { generateStage } from '../src/engine/generation.ts'
 import { useItem } from '../src/engine/objectives.ts'
 import { startRun, retry, finalize, review, totals, points } from '../src/engine/run.ts'
 import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
 
 function setup(...names) {
-  const run = startRun(generateStages(games, 3, () => 0.5))
+  const gameIds = ['bingle-bingle', 'luck-be-a-landlord', 'dungeons-and-degenerate-gamblers']
+  const run = startRun(gameIds.map(id => generateStage(games.find(game => game.id === id), () => 0.5)))
   run.wallet.inventory = names.map(name => items.find(i => i.name === name))
   markAll(run)
   return run

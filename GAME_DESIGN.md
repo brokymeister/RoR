@@ -27,13 +27,15 @@ The goal is to create a roguelike of roguelikes: performance in earlier games pr
 9. After each non-final stage, open the mandatory reward chest, then visit a shop.
 10. Proceed to the next stage, or calculate final score and save the run to the personal leaderboard.
 
-The game selection order is Balatro, Slay the Spire 2, Slay the Spire, Tiny Rogues, Guildrun, Risk of Rain 2, 9Kings, Luck be a Landlord, CloverPit, Dungeons & Degenerate Gamblers (D&DG), Bingle Bingle, Super Auto Pets, Minecraft, Stardew Valley, Terraria, and Muck. The eight games from Luck be a Landlord through Terraria use shared placeholder objectives and modifiers.
+The game selection order is Balatro, Slay the Spire 2, Slay the Spire, Tiny Rogues, Guildrun, Risk of Rain 2, 9Kings, Luck be a Landlord, CloverPit, Dungeons & Degenerate Gamblers (D&DG), Bingle Bingle, Super Auto Pets, Minecraft, Stardew Valley, Terraria, and Muck. The six games from Dungeons & Degenerate Gamblers through Terraria use shared placeholder objectives and modifiers.
 
 Select at least one game. When the selection is smaller than the run length, games can repeat after each selected game has appeared or been rerolled out of. Each stage rolls its own objectives. Use Reveal game upon entering each stage to show the game, objectives, blessings, and curses together. Each stage starts with one primary and two secondary objectives before item effects. An objective added by Bounty Contract appears immediately.
 
+The Select all checkbox selects every game when checked and clears the selection when unchecked. It shows a mixed state when only some games are selected.
+
 Game settings lists the selected games and lets players enable or disable their starting choices. Keep at least one choice enabled per game. Settings persist in the browser and apply when starting a run. Disabled choices are excluded from primary objective rolls, replacements, and blessings that let players choose a starting variant.
 
-Stripped mode is optional at game selection and locks Ascension to 0. It skips the starting relic, items, gold, and the chest and shop between stages. With no chest or item rewards, stages have no blessings or curses. Finalizing a stage goes straight to the next game reveal. Normal retry tokens and objective scoring still apply. Run overview and Records identify Stripped mode and omit the economy details.
+Stripped mode is optional at game selection and locks Ascension to 0. Primary and secondary objective tiers roll at 33% Easy, 34% Normal, and 33% Hard. It skips the starting relic, items, gold, and the chest and shop between stages. Finalizing a non-final stage independently rolls a 20% blessing chance and a 20% curse chance for the next stage, then goes straight to the next game reveal. Normal retry tokens and objective scoring still apply. Run overview and Records identify Stripped mode and omit the economy details.
 
 ## 3. Games and objectives
 
@@ -46,12 +48,16 @@ For multiple stage backgrounds, use numbered names such as `bg1.jpg` and `bg2.we
 | Slay the Spire 2 | Mystic Purple `#C69AF4` |
 | Slay the Spire | `#C75B68` |
 | Risk of Rain 2 | Sky Blue `#68B5E8` |
-| Tiny Rogues | Golden Amber `#E8BD65` |
+| Tiny Rogues | `#E89A55` |
 | Guildrun | Emerald Green `#72C99B` |
 | 9Kings | `#4E9D98` |
-Use the game ID as the folder name. Slay the Spire uses `slaythespire` for its `slay-the-spire` ID, and Slay the Spire 2 uses `slaythespire2` for its `sts2` ID. Browser URLs start with `/assets/games/<game-folder>/`.
+| Luck be a Landlord | `#F4D35E` |
+| CloverPit | `#8CAA47` |
+Use the game ID as the folder name. Slay the Spire uses `slaythespire` for its `slay-the-spire` ID, and Slay the Spire 2 uses `slaythespire2` for its `sts2` ID. Luck be a Landlord uses `luckbealandlord` for its `luck-be-a-landlord` ID. Browser URLs start with `/assets/games/<game-folder>/`.
 
 Put objective, blessing, and curse icons in the game’s `objectives` folder. The filename before the extension must match the icon ID. Use an image format the browser can display.
+
+For primary cards that use the objective’s scoring tier as artwork, put `easy`, `normal`, and `hard` sprites in the game’s `difficulties` folder. Luck be a Landlord and CloverPit use these sprites even when a modifier changes the target Floor or Deadline.
 
 Reserve b1 and c1 for each game’s default blessing and curse. If no distinct eligible modifier remains, the roll can repeat the compatible default, including when rerolling that default. A default rolled at its difficulty bound still appears and uses its normal scoring rules while leaving the requirement at that bound. Rerolls prefer eligible modifiers that have never appeared in that stage.
 
@@ -69,7 +75,7 @@ Optional objectives that award additional score only when the primary objective 
 | Stretch | Multiple milestones with progressively higher score rewards. |
 | Timed | Complete a goal within a specified time limit. |
 
-The [Balatro catalog](game-design/BALATRO.md), [Slay the Spire catalog](game-design/SLAYTHESPIRE.md), [Slay the Spire 2 catalog](game-design/SLAYTHESPIRE2.md), [Tiny Rogues catalog](game-design/TINYROGUES.md), [Guildrun catalog](game-design/GUILDRUN.md), [Risk of Rain 2 catalog](game-design/RISKOFRAIN2.md), [9Kings catalog](game-design/9KINGS.md), and [Muck catalog](game-design/MUCK.md) list the implemented objectives and modifiers. Other games use sample content. Guildrun and 9Kings have a 10% stretch chance and a 0% timed chance within Normal difficulty. Stopwatch has no effect on those stages.
+The [Balatro catalog](game-design/BALATRO.md), [Slay the Spire catalog](game-design/SLAYTHESPIRE.md), [Slay the Spire 2 catalog](game-design/SLAYTHESPIRE2.md), [Tiny Rogues catalog](game-design/TINYROGUES.md), [Guildrun catalog](game-design/GUILDRUN.md), [Risk of Rain 2 catalog](game-design/RISKOFRAIN2.md), [9Kings catalog](game-design/9KINGS.md), [Luck be a Landlord catalog](game-design/LUCKBEALANDLORD.md), [CloverPit catalog](game-design/CLOVERPIT.md), and [Muck catalog](game-design/MUCK.md) list the implemented objectives and modifiers. Other games use sample content. Guildrun, 9Kings, Luck be a Landlord, and CloverPit have a 10% stretch chance and a 0% timed chance within Normal difficulty. Stopwatch has no effect on those stages.
 
 Objective definitions should support IDs, descriptions, game ID, category, difficulty, milestone thresholds or time limits where applicable, and compatibility/prerequisite information. Avoid generating impossible combinations, objectives requiring unavailable DLC, or goals that cannot be completed within the selected stage.
 
@@ -112,6 +118,8 @@ Every finalized stage except the final one grants a mandatory chest, even if the
 
 > Chests should drop 75-100 gold now
 
+When a chest awards an item and the Items bar is full, the right side of the item’s reward row displays “Inventory full! Discard an item to make space.” Take item stays disabled until there is room. Taking the item keeps the rewards screen open. Visit shop or Next stage keeps its usual label and leaves an unclaimed item behind.
+
 Blessing and curse rolls are independent. At base rates, a chest gives both 4% of the time, only a blessing 16%, only a curse 16%, and neither 64%. The prototype applies them to the next stage and preserves them on retry, pending confirmation of timing.
 
 ## 7. Consumables
@@ -141,10 +149,10 @@ Consumables are single-use items. Base inventory capacity depends on Ascension. 
 - Rerolls exclude the current objective and duplicates. Wildcard uses normal replacement points. Transmutation Stone replaces the chosen objective with a random compatible objective of the same category and one difficulty tier lower, preserving the original score reward. The Stone is usable only when a compatible lower-tier objective exists. It clears the replaced objective’s mark and keeps any existing score boost.
 - Objective draws during a stage prioritize eligible objectives that have not appeared in that stage. Repeats are allowed once the eligible unseen pool is exhausted, and active objectives are always excluded from replacements. History persists across retries and game swaps within the stage.
 - Once the objective is marked complete and eligible to score, the Stage Overview shows the replacement's base value and any points preserved by Transmutation Stone separately. Rerolling the objective clears temporary objective bonuses, including preserved Stone points and Dice, Golden Dice, or Bounty Contract boosts. Relics still apply according to their own rules. Warn about affected bonuses before the player commits to a replacement that removes them.
-- Broken Compass can swap in Placeholder Arena when the current game is the only selected game.
+- Broken Compass rerolls the current game’s objectives and active modifiers when it is the only selected game.
 
 ### Prototype behavior
-Changed objectives require fresh marks. Compass chooses another selected game, prioritizing games that have yet to appear in the run. Games rerolled out of count as having appeared. Compass regenerates objectives, replaces active modifiers with matching types, and adjusts later assignments so unseen games come before repeats. It clears all marks. Retries keep changes and spent items stay spent.
+Changed objectives require fresh marks. With multiple selected games, Compass chooses another selected game and prioritizes games that have yet to appear in the run. Games rerolled out of count as having appeared. Compass regenerates objectives, replaces active modifiers with matching types, and adjusts later assignments after a game change so unseen games come before repeats. It clears all marks. Retries keep changes and spent items stay spent.
 
 The Phase 5B prototype keeps active modifiers distinct. Rerolls preserve modifier type and reset Devil’s Contract curses to the standard reward. Game swaps preserve modifier type and point value. Removing or converting a curse forfeits its points. Warn about the lost Devil’s Contract bonus before rerolling or converting its curse. Lucky Clover immediately generates a random eligible blessing for the current stage, including the final stage. If a modifier changes the primary objective’s displayed requirement, clear its mark.
 
@@ -230,11 +238,11 @@ Apply the selected level's final multiplier once. At Ascension 1 and above, the 
 
 Each primary and secondary objective rolls difficulty separately using the objectives eligible for that draw. When all three difficulties are available, the chances are as follows.
 
-| Objective difficulty | Ascensions 0–1 | Ascensions 2–3 | Ascensions 4–5 |
-| --- | ---: | ---: | ---: |
-| Easy | 30% | 15% | 15% |
-| Normal | 50% | 65% | 45% |
-| Hard | 20% | 20% | 40% |
+| Objective difficulty | Ascensions 0–1 | Ascensions 2–3 | Ascensions 4–5 | Stripped mode |
+| --- | ---: | ---: | ---: | ---: |
+| Easy | 30% | 15% | 15% | 33% |
+| Normal | 50% | 65% | 45% | 34% |
+| Hard | 20% | 20% | 40% | 33% |
 
 If a difficulty has no eligible objectives, divide each remaining tier's weight by the sum of the remaining weights. For example, if only Normal and Hard are eligible at Ascension 4, Hard has a 47.1% chance (40 ÷ 85).
 
@@ -318,6 +326,8 @@ On Reveal Game, the title fades in and the objective covers fade away in place o
 The centered run overview groups Ascension, score, retry tokens, and gold in equal-width cells with subtle dividers. Hover over or focus Ascension to see a left-aligned bulleted list with a yellow score multiplier and cumulative modifier descriptions from Choose Games. Items and Relics sit beneath the overview. Stage progress sits beside the game title during a stage and is centered below the inventory divider on starting relic, chest, rewards, and shop screens. Completed stage markers and their outgoing connectors are green.
 
 Objective cards name applied consumables, such as Dice and Transmutation Stone. Stage Overview shows the corresponding point breakdown. The Retry button shows the retry token icon alongside its label. Abandon Run sits to the left of the header menu buttons and asks “Are you sure?” before discarding a run.
+
+On standard stages, a collapsed Items menu shows the used and total slot counts. Opening it reveals one expandable row per consumable. An empty inventory still shows its count. Remote Control has its own row.
 
 The shop uses separate Items and Relics headings. Queued blessings and curses on the rewards screen read “Revealed in the next stage.” The recap groups chest rewards and shop activity under “After Stage X · Rewards & Purchases.”
 

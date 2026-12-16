@@ -5,12 +5,12 @@
   import NormalizedIcon from './NormalizedIcon.svelte'
   import { temporaryObjectiveBonuses } from '../engine/objectives'
   import { tinyRoguesSpriteTransform } from '../data/spriteBounds'
-  let { wallet, objective, curseBonus = 0, primaryArtwork, secondaryIcon, mark = $bindable() }: {
+  let { wallet, objective, curseBonus = 0, primaryArtwork, objectiveIcon, mark = $bindable() }: {
     wallet: Wallet
     objective: Objective
     curseBonus?: number
     primaryArtwork?: Record<string, string>
-    secondaryIcon?: string
+    objectiveIcon?: string
     mark: ObjectiveMark
   } = $props()
   const stretch = $derived(objective.category === 'secondary' && objective.kind === 'stretch' ? objective : undefined)
@@ -28,14 +28,14 @@
 </script>
 
 <article class:passed={mark === true || typeof mark === 'number'} class:failed={mark === false}>
-  <div class="objective-body" class:with-artwork={artwork.length > 0 || !!animatedSprite || !!secondaryIcon}>
+  <div class="objective-body" class:with-artwork={artwork.length > 0 || !!animatedSprite || !!objectiveIcon}>
     <small>{objective.category} · {objective.difficulty}{timed ? ' · Timed' : ''}{stretch ? ' · stretch' : ' · ' + (points(objective, wallet) + curseBonus) + ' pts'}{boostLabels.length ? ' · ' + boostLabels.join(' · ') : ''}{objective.blessing ? ' · Blessing applied' : ''}{objective.curse ? ' · Curse applied' : ''}</small>
     <div class="objective-description">{objective.description}</div>
     <div class="objective-controls" role="group" aria-label={objective.description}>
       {#if stretch}
         {#each stretch.thresholds as threshold, i}
           <button aria-pressed={mark === i + 1} onclick={() => mark = i + 1}>
-            {stretch.milestoneUnit?.prefix ?? ''}{threshold}{stretch.milestoneUnit?.suffix ?? ''}
+            {stretch.milestoneUnit?.prefix ?? ''}{threshold.toLocaleString('en-US')}{stretch.milestoneUnit?.suffix ?? ''}
           </button>
         {/each}
       {:else}
@@ -43,7 +43,7 @@
       {/if}
       <button aria-pressed={mark === false} onclick={() => mark = false}>✕ Failed</button>
     </div>
-    {#if artwork.length || animatedSprite || secondaryIcon}
+    {#if artwork.length || animatedSprite || objectiveIcon}
       <span class="objective-artwork" class:guildrun-artwork={objective.gameId === 'guildrun'}
         class:rain-primary={objective.gameId === 'risk-of-rain-2' && objective.category === 'primary'} aria-hidden="true">
         {#if animatedSprite && objective.variant}
@@ -56,8 +56,8 @@
             <NormalizedIcon {src} title={label} compact={artwork.length > 1} />
           {/if}
         {/each}
-        {#if secondaryIcon}
-          {#key secondaryIcon}<NormalizedIcon src={secondaryIcon} />{/key}
+        {#if objectiveIcon}
+          {#key objectiveIcon}<NormalizedIcon src={objectiveIcon} />{/key}
         {/if}
       </span>
     {/if}

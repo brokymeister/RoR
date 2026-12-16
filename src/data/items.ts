@@ -9,7 +9,7 @@ export const items: Item[] = [
   { name: 'Primary Scroll', kind: 'consumable', price: 25, description: "Reroll the primary objective." },
   { name: 'Secondary Scroll', kind: 'consumable', price: 25, description: "Reroll one secondary objective." },
   { name: 'Unstable Scroll', kind: 'consumable', price: 25, description: "Reroll a blessing or curse." },
-  { name: 'Broken Compass', kind: 'consumable', price: 50, description: "Reroll a game; also reroll secondary objectives and curses/blessings." },
+  { name: 'Broken Compass', kind: 'consumable', price: 50, description: 'Reroll the game, objectives, and active modifiers. With one selected game, reroll that game’s objectives and modifiers.' },
   { name: 'Wildcard', kind: 'consumable', price: 50, description: 'Replace an objective with your choice of up to three randomly rolled objectives of any difficulty.' },
   { name: 'Transmutation Stone', kind: 'consumable', price: 50, description: "Lower an objective's difficulty without lowering its score reward." },
   { name: 'Holy Water', kind: 'consumable', price: 75, description: "Remove a curse." },

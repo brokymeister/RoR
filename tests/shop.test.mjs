@@ -38,7 +38,7 @@ test('shop rerolls replace stock, persist their price and reset at the next shop
 
   resumed.phase = { kind: 'loot', gold: 0, overflow: false }
   resumed.results.push({})
-  collect(resumed, undefined, () => 0)
+  collect(resumed, () => 0)
   assert.equal(resumed.phase.kind, 'shop')
   assert.equal(shopRerollPrice(resumed.wallet, resumed.phase.rerolls), 8)
 })

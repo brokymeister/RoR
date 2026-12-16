@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { games, reserveGame } from '../src/data/games.ts'
+import { games } from '../src/data/games.ts'
 import { items } from '../src/data/items.ts'
 import { levels } from '../src/data/ascensions.ts'
 import { generateStage } from '../src/engine/generation.ts'
@@ -13,7 +13,7 @@ import { unavailable } from '../src/engine/shop.ts'
 const normal = () => 0.5
 const item = name => items.find(i => i.name === name)
 function start(level, length = 3) {
-  const run = createRun(games, length, reserveGame, normal, level)
+  const run = createRun(games, length, normal, level)
   run.phase.choices[0] = item('Remote Control')
   chooseStarter(run, 'Remote Control', normal)
   return run
@@ -27,8 +27,8 @@ function mark(run, passed) {
   return run
 }
 
-test('each game and reserve use exact tier boundaries for both categories', () => {
-  for (const game of [...games, reserveGame]) {
+test('each game uses exact tier boundaries for both categories', () => {
+  for (const game of games) {
     for (const level of levels) {
       const counts = { easy: 0, normal: 0, hard: 0 }
       for (let i = 0; i < 100; i++) {

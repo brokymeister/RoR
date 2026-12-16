@@ -85,15 +85,8 @@ function removeInventoryItem(run: Run, slot: number) {
 }
 
 function swapCandidates(run: Run, current: Stage) {
-  const selected = run.selectedGames?.filter(game => game.id !== current.game.id) ?? []
-  if (selected.length) return selected
-  if (run.selectedGames && run.reserve?.id !== current.game.id && run.reserve) return [run.reserve]
-  return run.reserve && !run.stages.some(stage => stage.game.id === run.reserve?.id) ? [run.reserve] : []
-}
-
-export function canSwap(run: Run) {
-  const current = run.stages[run.results.length]
-  return run.phase.kind === 'stage' && !!current && swapCandidates(run, current).length > 0
+  const alternatives = run.selectedGames.filter(game => game.id !== current.game.id)
+  return alternatives.length ? alternatives : [current.game]
 }
 
 function swapGame(run: Run, stage: Stage, random: () => number) {
@@ -117,12 +110,11 @@ function swapGame(run: Run, stage: Stage, random: () => number) {
 
     next.primary = { ...next.primary, rerolled: true }
     next.secondary = next.secondary.map(o => ({ ...o, rerolled: true }))
-    run.rerolledGameIds = [...new Set([...run.rerolledGameIds ?? [], stage.game.id])]
-    if (!run.selectedGames) run.reserve = stage.game
+    const changedGame = game.id !== stage.game.id
+    if (changedGame) run.rerolledGameIds = [...new Set([...run.rerolledGameIds ?? [], stage.game.id])]
     run.stages[index] = next
     used.add(game.id)
-    for (let future = index + 1; future < run.stages.length; future++) {
-      if (!run.selectedGames) break
+    for (let future = index + 1; changedGame && future < run.stages.length; future++) {
       const planned = run.stages[future]!
       let unseen = run.selectedGames.filter(game => !used.has(game.id))
       if (!unseen.length) {
@@ -199,11 +191,25 @@ export function useRemoteReroll(run: Run, targetId: string, random = Math.random
   const stage = run.stages[run.results.length]
   if (!stage) return false
   const target = remoteRerollTargets(run, stage).find(objective => objective.id === targetId)
-  if (!target) return false
-  const pool = preferUnseenObjectives(stage, replacements(stage, targetId))
-  const replacement = { ...drawObjective(pool, run.ascension, random, stage.game.normalObjectiveChances, objectiveBias(run.wallet)), rerolled: true }
-  replaceObjective(stage, target, replacement)
-  delete run.attempt.marks[targetId]
+  if (!target || !rerollObjective(run, stage, target, random)) return false
   run.remoteRerollUsed = true
   return true
+}
+
+function rerollObjective(run: Run, stage: Stage, target: Objective, random: () => number) {
+  const pool = preferUnseenObjectives(stage, replacements(stage, target.id))
+  if (!pool.length) return false
+  const replacement = { ...drawObjective(pool, run.ascension, random, stage.game.normalObjectiveChances, objectiveBias(run.wallet)), rerolled: true }
+  replaceObjective(stage, target, replacement)
+  delete run.attempt.marks[target.id]
+  return true
+}
+
+export function rerollAllObjectives(run: Run, random = Math.random) {
+  const current = review(run)
+  if (!current) return
+  const { stage } = current
+  for (const target of [stage.primary, ...stage.secondary]) {
+    if (rerollObjective(run, stage, target, random)) run.wildcardOffers = undefined
+  }
 }
