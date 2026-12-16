@@ -22,6 +22,7 @@ for (const [length, retries, shops] of [[3, 1, [1, 2]], [4, 2, [1, 2, 3]], [5, 2
   test(length + ' games follow the correct chest, shop and scoring schedule', () => {
     const selected = games.slice(-length)
     let run = createRun(selected, length, reserveGame, () => 0.5)
+    run.phase.choices[0] = items.find(item => item.name === 'Remote Control')
     chooseStarter(run, 'Remote Control')
     assert.equal(run.retries, retries)
     assert.equal(run.reserve, reserveGame)

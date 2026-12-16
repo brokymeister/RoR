@@ -63,6 +63,7 @@
         <p><ItemDescription description={item.description} /></p>
         {#if menu}
           {#each menu.actions as action}
+            {#if action.note}<p>{action.note}</p>{/if}
             <button onclick={() => spend(slot, action.target)}>{action.label}</button>
           {:else}
             <button disabled>{menu.reason}</button>

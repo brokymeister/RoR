@@ -6,8 +6,11 @@ import type { Stage } from '../types/run'
 import { remaining, addModifier, modifierKey } from './modifierDraw.ts'
 export { addModifier } from './modifierDraw.ts'
 
-type Action = { target: string; label: string }
+type Action = { target: string; label: string; note?: string }
 type Menu = { actions: Action[]; reason: string }
+
+const contractBonusWarning = (action: string, label: string) =>
+  `${action} “${label}” removes its temporary bonus from Devil’s Contract.`
 
 function modifierTargets(stage: Stage) {
   return stage.modifiers.map((modifier, index) => {
@@ -34,7 +37,10 @@ export function modifierMenu(run: Run, item: string): Menu | undefined {
       return {
         actions: modifierTargets(stage).filter(({ modifier }) =>
           modifier.selectedVariant === undefined && remaining(stage, modifier.kind, modifier).length)
-          .map(({ modifier, target, label }) => ({ target, label: 'Reroll ' + modifier.kind + ' · ' + label })),
+          .map(({ modifier, target, label }) => ({
+            target, label: 'Reroll ' + modifier.kind + ' · ' + label,
+            note: modifier.kind === 'curse' && modifier.points === 100 ? contractBonusWarning('Replacing', label) : undefined,
+          })),
         reason: 'No modifiers available to reroll'
       }
     case 'Holy Water':
@@ -44,8 +50,9 @@ export function modifierMenu(run: Run, item: string): Menu | undefined {
       return {
         actions: curses.filter(({ modifier }) => !convert || remaining(stage, 'blessing', modifier).length)
           .map(({ modifier, target, label }) => ({
-          target, label: (convert ? 'Convert' : 'Remove') + ' · ' + label + ' (lose ' + curseValue(run.wallet, modifier) + ' potential pts)'
-        })),
+            target, label: (convert ? 'Convert' : 'Remove') + ' · ' + label + ' (lose ' + curseValue(run.wallet, modifier) + ' potential pts)',
+            note: convert && modifier.points === 100 ? contractBonusWarning('Converting', label) : undefined,
+          })),
         reason: convert && curses.length ? 'No new blessings available' : 'No active curses'
       }
     }
@@ -75,7 +82,8 @@ export function applyModifierItem(run: Run, item: string, target: string, random
   const { index, modifier: old } = selection
   const before = presentedPrimary(stage).description
   // Keep the target in the stage until the replacement draw succeeds.
-  if (item === 'Unstable Scroll' && !addModifier(stage, old.kind, random, old.points, true, old)) return false
+  const rerollPoints = old.kind === 'curse' && old.points === 100 ? 50 : old.points
+  if (item === 'Unstable Scroll' && !addModifier(stage, old.kind, random, rerollPoints, true, old)) return false
   if (item === 'Holy Chalice' && !addModifier(stage, 'blessing', random, 0, false, old)) return false
   stage.modifiers.splice(index, 1)
   stage.replacedModifierIds = [...new Set([...stage.replacedModifierIds ?? [], modifierKey(stage.game.id, old.kind, old)])]

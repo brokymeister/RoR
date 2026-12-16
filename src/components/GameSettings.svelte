@@ -1,5 +1,6 @@
 <script lang="ts">
   import { primaryVariants } from '../engine/blessings'
+  import { primaryArtworkFor } from '../data/gameAssets'
   import type { GameSettings } from '../stores/gameSettings'
   import type { Game } from '../types/run'
   import PrimaryVariantButtons from './PrimaryVariantButtons.svelte'
@@ -25,7 +26,7 @@
     <details>
       <summary>{game.name} · {variants.length - disabled.length}/{variants.length} enabled</summary>
       <PrimaryVariantButtons {variants} suffix={(game.primaryVariantLabel ?? 'starting deck') === 'starting deck' ? ' Deck' : ''}
-        gameId={game.id} artwork={game.primaryArtwork} disabledVariants={disabled}
+        gameId={game.id} artwork={primaryArtworkFor(game)} disabledVariants={disabled}
         select={variant => toggle(game, variant)} />
     </details>
   {/each}

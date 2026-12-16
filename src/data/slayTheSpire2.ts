@@ -40,7 +40,7 @@ const modifiers: NonNullable<Game['modifiers']> = {
       id: 'sts2-b2', iconId: 'b2', name: 'Choose to play as any character.',
       effect: { kind: 'choose-primary-variant' },
     },
-    { id: 'sts2-b3', iconId: 'b3', name: 'Receive 1 optional free restart immediately after viewing Neow’s starting options.' },
+    { id: 'sts2-b3', iconId: 'b3', name: 'You may restart the run once for free after viewing Neow’s starting options.' },
     { id: 'sts2-b4', iconId: 'b4', name: 'You may enable Flight in Custom Mode.' },
   ],
   curse: [

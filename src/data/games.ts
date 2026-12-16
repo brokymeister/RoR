@@ -1,5 +1,7 @@
 import { balatro } from './balatro.ts'
 import { guildrun } from './guildrun.ts'
+import { muck } from './muck.ts'
+import { nineKings } from './nineKings.ts'
 import { riskOfRain2 } from './riskOfRain2.ts'
 import { slayTheSpire } from './slayTheSpire.ts'
 import { slayTheSpire2 } from './slayTheSpire2.ts'
@@ -85,24 +87,14 @@ export const games = [
   tinyRogues,
   guildrun,
   riskOfRain2,
-  sample('9kings', '9Kings', 'crown', '#ffd36b',
-    {
-      blessing: ['Royal Treasury', 'Bountiful Harvest', 'Castle Guard', 'Golden Decree', 'Crown Jewel'],
-      curse: ['Skip the first shop.', 'No rerolls for three years.', 'Skip the first optional upgrade.', 'Do not sell cards for five years.', 'Skip the first optional expansion.']
-    }, 'Survive 20 years.', 'Survive 10 years.', 'Survive 25 years.',
-    'Win without taking castle damage.', 'Survive 30 years.', {
-    royal: ['Upgrade your castle twice.', 'Upgrade your castle once.', 'Upgrade your castle three times.'],
-    units: ['Field three different unit types.', 'Field two different unit types.', 'Field five different unit types.'],
-    building: ['Build four different buildings.', 'Build two different buildings.', 'Build eight different buildings.'],
-    defense: ['Win five battles without castle damage.', 'Win one battle without castle damage.', 'Win ten battles without castle damage.']
-  }),
-  placeholder('minecraft', 'Minecraft', 'gem', '#83cf73'),
-  placeholder('stardew-valley', 'Stardew Valley', 'banner', '#f1b36d'),
-  placeholder('cloverpit', 'CloverPit', 'cards', '#a1d663'),
+  nineKings,
   placeholder('luck-be-a-landlord', 'Luck be a Landlord', 'crown', '#efcb6d'),
+  placeholder('cloverpit', 'CloverPit', 'cards', '#a1d663'),
   placeholder('dungeons-and-degenerate-gamblers', 'Dungeons & Degenerate Gamblers (D&DG)', 'cards', '#e17e89'),
   placeholder('bingle-bingle', 'Bingle Bingle', 'gem', '#e893cb'),
-  placeholder('muck', 'Muck', 'gem', '#aed477'),
   placeholder('super-auto-pets', 'Super Auto Pets', 'banner', '#83dbdc'),
+  placeholder('minecraft', 'Minecraft', 'gem', '#83cf73'),
+  placeholder('stardew-valley', 'Stardew Valley', 'banner', '#f1b36d'),
   placeholder('terraria', 'Terraria', 'gem', '#8ebaf5'),
+  muck,
 ]

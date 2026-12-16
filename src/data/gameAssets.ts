@@ -1,4 +1,5 @@
 import assetPaths from 'virtual:public-game-assets'
+import type { Game } from '../types/run'
 
 // Vite discovers files on disk. The app indexes them by their public URL paths.
 const artwork = new Map<string, string>()
@@ -24,9 +25,20 @@ export function gameIcon(gameId: string, iconId?: string) {
   return artwork.get(`${gameDirectory(gameId)}/objectives/${iconId}`)
 }
 
+export function primaryArtworkFor(game: Game) {
+  if (game.id !== '9kings') return game.primaryArtwork
+  const kings = new Set(game.objectives.flatMap(objective =>
+    objective.category === 'primary' && objective.variant ? [objective.variant] : []))
+  return Object.fromEntries([...kings].flatMap(king => {
+    const filename = king.replace(/^King of /, '').toLowerCase()
+    const url = artwork.get(`${gameDirectory(game.id)}/kings/${filename}`)
+    return url ? [[king, url]] : []
+  }))
+}
+
 export function gameAssets(gameId: string) {
   const directory = gameDirectory(gameId)
-  const prefix = `${directory}/background`
+  const prefix = `${directory}/bg`
   const backgrounds = [...artwork].flatMap(([path, url]) => {
     const suffix = path.slice(prefix.length)
     return path.startsWith(prefix) && /^\d+$/.test(suffix) ? [{ number: Number(suffix), url }] : []

@@ -18,9 +18,6 @@
         <p><span class="recap-label">{modifier.kind}</span> · {modifier.name}
         </p>
       {/each}
-      {#if result.outcomes.some(o => o.objective.category === 'primary' && !o.passed)}
-        <p>Primary failed. Completed secondaries earned no points.</p>
-      {/if}
       {#each result.outcomes as outcome}
         <p><span class="outcome-mark" class:passed={outcome.passed} role="img" aria-label={outcome.passed ? 'Completed' : 'Failed'}>{outcome.passed ? '✓' : '✕'}</span>
           <span class="recap-label">{outcome.objective.difficulty}</span> · {outcome.objective.description}

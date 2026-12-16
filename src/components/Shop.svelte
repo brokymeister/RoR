@@ -12,7 +12,9 @@
   } = $props()
   let wallet = $derived(run.wallet)
   const stock = $derived(run.phase.kind === 'shop' ? run.phase.stock : [])
-  const rerollCost = $derived(shopRerollPrice(wallet, run.phase.kind === 'shop' ? run.phase.rerolls : undefined))
+  const rerollCost = $derived(run.phase.kind === 'shop'
+    ? shopRerollPrice(wallet, run.phase.rerolls, run.phase.freeRerollUsed)
+    : 0)
   const upcomingModifiers = $derived(run.stages[run.results.length]?.modifiers ?? [])
   let message = $state('')
   function buy(offer: Offer) {
@@ -68,7 +70,7 @@
   <p aria-live="polite">{message} {owns(wallet, 'Loyalty Card') ? '20% discount applied.' : ''}</p>
   <div class="shop-actions">
     <button class="action" disabled={wallet.gold < rerollCost || !!run.pendingGift} onclick={restock}>
-      Reroll shop · {rerollCost} <GoldIcon />
+      Reroll shop · {#if rerollCost === 0}Free{:else}{rerollCost} <GoldIcon />{/if}
     </button>
     <button class="action" onclick={leave}>Leave shop →</button>
   </div>
@@ -76,7 +78,8 @@
 
 <style>
   footer { border-top:0 }
-  .shop-heading { display:flex; justify-content:space-between; align-items:center; gap:12px }
+  .shop-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; padding-block:4px }
+  .shop-heading h1 { margin:0 }
   .upcoming { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px }
   .modifier { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border:1px solid; border-radius:7px; font-size:14px }
   .blessing { background:#193637; border-color:#78e4ba; color:#9df2d0 }

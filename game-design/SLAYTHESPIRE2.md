@@ -39,7 +39,7 @@ Curses:
 Blessings:
 	b1: Decrease the primary objective’s Ascension requirement by 1 level.
 	b2: Choose to play as any character.
-	b3: Receive 1 optional free restart immediately after viewing Neow’s starting options.
+	b3: You may restart the run once for free after viewing Neow’s starting options.
     b4: You may enable Flight in Custom Mode.
 
 Notes and Compatibility Rules:

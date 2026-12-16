@@ -57,7 +57,7 @@ test('Stone credits the score difference and rerolling removes it and Dice while
   const rerolled = stage.secondary[0]
   assert.equal(run.attempt.marks[rerolled.id], undefined)
   const after = review(run).objectiveScores.find(row => row.objective.id === rerolled.id)
-  assert.deepEqual(after.bonuses, ['Eraser +5 pts'])
+  assert.deepEqual(after.bonuses, ['Eraser +10 pts'])
 })
 
 test('scrolls clear only changed marks, spend once and persist through retry', () => {
@@ -141,17 +141,21 @@ test('Compass swaps only the current game and maps active modifiers', () => {
   assert.equal(run.wallet.inventory.length, 0)
 })
 
-test('contract doubles only its own curse and survives a reroll, retry and Compass', () => {
+test('contract doubles only its own curse and an Unstable Scroll removes the bonus', () => {
   const run = setup('Devil’s Contract', 'Unstable Scroll', 'Broken Compass')
   const stage = run.stages[0]
   addModifier(stage, 'curse', () => 0)
   assert.ok(useItem(run, 0))
   assert.equal(review(run).score, 350)
   const contract = stage.modifiers[1]
+  const actions = modifierMenu(run, 'Unstable Scroll').actions
+  assert.equal(actions.find(action => action.target === contract.name).note,
+    `Replacing “${contract.name}” removes its temporary bonus from Devil’s Contract.`)
+  assert.equal(actions.find(action => action.target === stage.modifiers[0].name).note, undefined)
   assert.ok(useItem(run, 0, contract.name))
   assert.equal(stage.modifiers.length, 2)
   assert.ok(stage.modifiers.every(m => m.kind === 'curse' && m.name !== contract.name))
-  assert.equal(review(run).result.outcomes[0].earned, 250)
+  assert.equal(review(run).result.outcomes[0].earned, 200)
   assert.deepEqual(review(run).result.outcomes.slice(1).map(outcome => outcome.earned), [50, 50])
   run.attempt.marks[stage.primary.id] = false
   assert.equal(review(run).score, 0)
@@ -159,9 +163,9 @@ test('contract doubles only its own curse and survives a reroll, retry and Compa
   const next = retry(run)
   assert.equal(next.wallet.inventory.length, 1)
   assert.ok(useItem(next, 0, '', '', () => 0.5))
-  assert.deepEqual(next.stages[0].modifiers.map(m => m.points), [50, 100])
+  assert.deepEqual(next.stages[0].modifiers.map(m => m.points), [50, 50])
   next.attempt.marks[next.stages[0].primary.id] = true
-  assert.equal(review(next).score, 250)
+  assert.equal(review(next).score, 200)
 })
 
 test('Water and Chalice target individual curses and keep existing blessings and marks', () => {
@@ -175,6 +179,8 @@ test('Water and Chalice target individual curses and keep existing blessings and
   assert.ok(useItem(run, 0, curse.name))
   assert.equal(review(run).score, 300)
   assert.equal(useItem(run, 0, curse.name), false)
+  assert.equal(modifierMenu(run, 'Holy Chalice').actions[0].note,
+    `Converting “${stage.modifiers[1].name}” removes its temporary bonus from Devil’s Contract.`)
   assert.ok(useItem(run, 0, stage.modifiers[1].name))
   assert.equal(stage.modifiers[0], blessing)
   assert.equal(stage.modifiers[1].kind, 'blessing')

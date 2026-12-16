@@ -20,7 +20,7 @@
   {#if !entry.strippedMode}
     <p>Relics · {#each entry.relics as name, i}{#if i > 0}{', '}{/if}<RecordItem {name} />{:else}None{/each}</p>
   {/if}
-  <p>({entry.score.stages} stage pts + {entry.score.bonus} retry pts{#if !entry.strippedMode && (entry.greed > 0 || entry.relics.some(name => name === 'Piggy Bank' || name === 'Crown of Greed'))}{' + '}{entry.greed} gold pts{/if}) x {rules(entry.ascension).scorePercent / 100} final multiplier = {entry.score.total} pts</p>
+  <p>({entry.score.stages} stage pts + {entry.score.bonus} retry pts{#if entry.greed}{' + '}{entry.greed} gold pts{/if}) x {rules(entry.ascension).scorePercent / 100} final multiplier = {entry.score.total} pts</p>
   <Breakdown run={entry} />
 </div>
 

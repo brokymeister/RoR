@@ -40,7 +40,7 @@ Blessings:
     b1 — Decrease the primary objective’s Ante requirement by 1 Ante.
     b2 — Choose any starting deck.
     b3 — Decrease the primary objective’s Stake requirement by 1 level.
-    b4 — Receive 1 optional free restart that can be used during Ante 1.
+    b4 — You may restart the run once for free during Ante 1.
 Notes and Compatibility Rules:
     The suit removal secondary objective cannot be generated when Checkered Deck is assigned.
     The Stake reduction blessing cannot be generated when the primary objective requires White Stake.

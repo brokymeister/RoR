@@ -23,7 +23,7 @@ const modifiers: NonNullable<Game['modifiers']> = {
       id: 'guildrun-b1', iconId: 'b1', name: 'Decrease the primary objective’s difficulty requirement by 1 tier.',
       effect: { kind: 'adjust-primary-option', prefix: primaryPrefix, options: tierOptions, delta: -1 },
     },
-    { id: 'guildrun-b2', iconId: 'b2', name: 'Receive 1 optional free restart that can be used before the first Challenge Combat.' },
+    { id: 'guildrun-b2', iconId: 'b2', name: 'You may restart the run once for free before the first Challenge Combat.' },
   ],
   curse: [
     {

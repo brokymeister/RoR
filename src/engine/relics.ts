@@ -2,12 +2,13 @@ import { items, type Item } from '../data/items.ts'
 import { recordDiscard, type Run } from './run.ts'
 import type { Wallet } from './shop'
 import type { Modifier } from '../types/run'
-import { draw, generateStage, type ObjectiveBias } from './generation.ts'
+import { draw, generateStage, replaceObjective, replacements, type ObjectiveBias } from './generation.ts'
 
 import { compatible } from './compatibility.ts'
 import { primaryAdjustmentsFit } from './primaryAdjustments.ts'
 
 export const owns = (wallet: Wallet, name: string) => wallet.relics.some(r => r.name === name)
+export const moneyTreeGold = 50
 const earlyRelics = new Set(['Angel’s Feather', 'Blessed Pendant', 'Monkey’s Paw', 'Blood Money'])
 
 export function canOfferRelic(run: Pick<Run, 'length' | 'results'>, item: Item) {
@@ -42,7 +43,22 @@ export function chooseStarter(run: Run, name: string, random = Math.random) {
 }
 
 export function enterStage(run: Run) {
+  run.guaranteedEasyObjective = undefined
   run.phase = { kind: 'stage' }
+}
+
+export function ensureEasyObjective(stage: Run['stages'][number], random: () => number) {
+  const objectives = [stage.primary, ...stage.secondary]
+  if (objectives.some(objective => objective.difficulty === 'easy')) return true
+  const hardCount = objectives.filter(objective => objective.difficulty === 'hard').length
+  const choices = objectives.filter(target => target.difficulty !== 'hard' || hardCount > 1)
+    .flatMap(target => replacements(stage, target.id, true)
+      .filter(replacement => replacement.difficulty === 'easy')
+      .map(replacement => ({ target, replacement })))
+  if (!choices.length) return false
+  const [{ target, replacement }] = draw(choices, 1, random)
+  replaceObjective(stage, target, replacement)
+  return true
 }
 
 export function objectiveBias(wallet: Wallet): ObjectiveBias {
@@ -57,7 +73,7 @@ export function acquire(run: Run, relic: Item, random = Math.random) {
   const { wallet } = run
   if (relic.kind !== 'relic' || owns(wallet, relic.name)) return
   wallet.relics.push(relic)
-  if (relic.name === 'Money Tree') wallet.gold += 25
+  if (relic.name === 'Money Tree') wallet.gold += moneyTreeGold
   if (relic.name === '1-Up Mushroom') run.retries++
   if (['Training Wheels', 'Yoga Mat', 'Stopwatch'].includes(relic.name)) {
     const bias = objectiveBias(wallet)
@@ -66,6 +82,7 @@ export function acquire(run: Run, relic: Item, random = Math.random) {
       if (old.revealedSlots !== undefined) continue
       const stage = generateStage(old.game, random, run.ascension, index === run.length - 1, bias)
       stage.modifiers = old.modifiers
+      if (index === run.results.length && run.guaranteedEasyObjective && !ensureEasyObjective(stage, random)) continue
       if (compatible(stage) && primaryAdjustmentsFit(stage)) run.stages[index] = stage
     }
   }
@@ -86,10 +103,10 @@ export function resolveGift(run: Run, slot?: number) {
 }
 
 export function curseRevealed(wallet: Wallet) {
-  if (owns(wallet, 'Blood Money')) wallet.gold += 50
+  if (owns(wallet, 'Blood Money')) wallet.gold += 100
 }
 
-export const eraserPoints = 5
+export const eraserPoints = 10
 
 export function curseValue(wallet: Wallet, m: Modifier) {
   return m.kind === 'curse' ? curseScore(wallet, m).total : 0

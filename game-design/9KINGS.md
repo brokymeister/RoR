@@ -1,0 +1,47 @@
+Kings: Nothing, Spells, Greed, Blood, Nature, Nomads, Stone, Progress, Time
+
+Primary Objectives:
+    Easy: Beat year 33 as King of [King] on Squire difficulty.
+	Normal: Beat year 33 as King of [King] on Count difficulty.
+    Hard: Beat year 33 as King of [King] on King difficulty.
+
+Secondary Objectives:
+Easy:
+    e1: Discard at least 5 cards into the Pit.
+    e2: Upgrade at least 4 plots to level 3 or higher.
+    e3: Surround one plot with 4 adjacent support Buildings.
+    e4: Apply the same Enchantment at least 4 times to a single plot.
+    e5: Use at least 8 tomes.
+Normal:
+    n1: Destroy at least 6 occupied plots.
+    n2: Finish the run with at least 4 copies of the same card on different plots.
+    n3: Fill all 9 original plots with different cards.
+    n4: Prevent your Prophet’s blessing from granting any benefits.
+    n5: Finish the run with cards from at least 5 different Kings in your Kingdom.
+Hard:
+    h1: Finish the run without placing any Troop cards. (Excluding your base)
+    h2: Use only one plot to deal damage at any time. (Excluding your base)
+    h3: Beat year 33 without losing a single life.
+    h4: Equip Lunatic as your only perk. 
+    h5: Finish the run with all 9 original plots at level 3 or higher.
+Stretched:
+    s1: Reach year (40, 50, 60, 70) in Endless mode.
+    s2: Have at least (60, 80, 100, 120) units in a single plot.
+    s3: Have at least (3, 5, 7, 9) different Enchantments on a single plot.
+Curses:
+    c1: Increase the primary objective’s difficulty requirement by 1 tier.
+    c2: You must leave at least 1 perk slot empty.
+    c3: You may not use any rerolls.
+    c4: You must have at least 2 empty plots at all times.
+Blessings:
+	b1: Decrease the primary objective’s difficulty requirement by 1 tier.
+	b2: Choose to play as any King.
+	b3: You may restart the run once for free after viewing the opposing Kings.
+
+Notes and Compatibility Rules
+    Prevent:
+        h1 + e4/s2/s3
+        h4 + c2
+    Bounds:
+        Lower: Peasant
+        Upper: King IX IX

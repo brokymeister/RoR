@@ -23,7 +23,7 @@
   import { capacity, chooseStarter, curseValue, discardRelic, owns, relicDiscardReason, resolveGift } from './engine/relics'
   import { levels, rules, startingRetries, type Ascension } from './data/ascensions'
   import GameCard from './components/GameCard.svelte'
-  import { gameAssets, gameIcon } from './data/gameAssets'
+  import { gameAssets, gameIcon, primaryArtworkFor } from './data/gameAssets'
   import Shop from './components/Shop.svelte'
   import { openChest, collect, leaveShop } from './engine/rewards'
   import { hasShop, shopCount } from './engine/shop'
@@ -31,7 +31,7 @@
   import { games, reserveGame } from './data/games'
   import Consumables from './components/Consumables.svelte'
   import type { Game, RunLength } from './types/run'
-  import { createRun, retryValue, greedBonus, finalize, retry, review, roundPointsUp, startingGold, totals, type Run, snowballPercent } from './engine/run'
+  import { createRun, retryValue, finalize, retry, review, roundPointsUp, startingGold, totals, type Run, snowballPercent } from './engine/run'
 
   let pool = $state.raw<typeof games>([])
   const alphabeticalGames = [...games].sort((a, b) => a.name.localeCompare(b.name))
@@ -185,6 +185,7 @@
   let visibleGame = $derived(current?.stage.revealedSlots ? current.stage.game : undefined)
   const stageGame = $derived(current?.stage.game)
   const stageGameData = $derived(stageGame && (games.find(game => game.id === stageGame.id) ?? stageGame))
+  const stagePrimaryArtwork = $derived(stageGameData && primaryArtworkFor(stageGameData))
   const visibleGameData = $derived(visibleGame && stageGameData)
   const visibleAssets = $derived(visibleGame && gameAssets(visibleGame.id))
   const backgroundCount = $derived(visibleAssets?.backgrounds.length ?? 0)
@@ -400,7 +401,7 @@
       <section>
         {#each current.objectives as objective, i (objective.id)}
           <div class="slot" class:hidden={!visibleGame}>
-            <ObjectiveCard {objective} wallet={active.wallet} primaryArtwork={stageGameData?.primaryArtwork}
+            <ObjectiveCard {objective} wallet={active.wallet} primaryArtwork={stagePrimaryArtwork}
               curseBonus={objective.category === 'primary' ? current.curseBonus : 0}
               secondaryIcon={stageGameData && objective.category === 'secondary' ? gameIcon(stageGameData.id,
                 stageGameData.objectives.find(entry => entry.id === objective.id)?.iconId ?? objective.iconId) : undefined}
@@ -416,7 +417,10 @@
     {#if visibleGame}
     {#each stage.modifiers.filter(m => m.kind === 'blessing') as modifier}
       {@const definition = visibleGameData?.modifiers?.blessing.find(entry => entry.id === modifier.id) ?? modifier}
-      {@const icon = gameIcon(stage.game.id, definition.artworkId ?? definition.iconId)}
+      {@const blessingIcon = gameIcon(stage.game.id, definition.artworkId ?? definition.iconId)}
+      {@const flippedCurseIcon = !blessingIcon && stage.game.id === '9kings' && definition.iconId === 'b1'
+        ? gameIcon(stage.game.id, 'c1') : undefined}
+      {@const icon = blessingIcon ?? flippedCurseIcon}
       {@const variantLabel = (visibleGameData ?? stage.game).primaryVariantLabel ?? 'starting deck'}
       {@const variantSuffix = variantLabel === 'starting deck' ? ' Deck' : ''}
       <article class="blessing" class:with-modifier-art={!!icon}>
@@ -428,7 +432,7 @@
               <p class="blessing-choices">{modifier.selectedVariant}{variantSuffix} chosen</p>
             {:else}
               <PrimaryVariantPicker variants={primaryVariants(stage.game)} label={variantLabel} suffix={variantSuffix}
-                gameId={stage.game.id} artwork={(visibleGameData ?? stage.game).primaryArtwork}
+                gameId={stage.game.id} artwork={stagePrimaryArtwork}
                 choose={variant => choosePrimaryVariant(active, modifier, variant)} />
             {/if}
           {:else if modifier.effect?.kind === 'reduce-secondary'}
@@ -450,7 +454,9 @@
           {/if}
         </div>
         {#if icon}
-          <span class="modifier-art" aria-hidden="true">{#key icon}<NormalizedIcon src={icon} />{/key}</span>
+          <span class="modifier-art" class:upside-down={!!flippedCurseIcon} aria-hidden="true">
+            {#key icon}<NormalizedIcon src={icon} />{/key}
+          </span>
         {/if}
       </article>
     {/each}
@@ -482,8 +488,8 @@
             <div><span>{row.objective.description}</span><b>{row.earned} pts</b></div>
             <small>
               {#if row.mark === undefined}Unmarked
-              {:else if !row.mark}Failed
-              {:else if !current.primaryPassed}Primary completion required
+              {:else if !row.mark}Failed{row.earned ? ' · ' + row.bonuses.join(' · ') : ''}
+              {:else if !row.eligible}Primary completion required
               {:else}Base {row.base} pts{row.bonuses.length ? ' · ' + row.bonuses.join(' · ') : ''}
               {/if}
             </small>
@@ -499,9 +505,7 @@
         {#if owns(active.wallet, 'Snowball')}
           <p>Snowball · {current.streak * snowballPercent}% at end of attempt. Each success adds {snowballPercent}% in display order. A miss resets it.</p>
         {/if}
-        {#if active.attempt.marks[current.stage.primary.id] === false}
-          <p>Primary failed. This stage earns 0 points.</p>
-        {:else if active.attempt.marks[current.stage.primary.id] !== true}
+        {#if !current.spareParts && active.attempt.marks[current.stage.primary.id] !== true}
           <p>Secondary points count only if you complete the primary.</p>
         {/if}
         {#if !current.result}
@@ -522,8 +526,7 @@
     </section>
     {/if}
   {:else if run && score && run.phase.kind === 'finished'}
-    {@const greed = greedBonus(run)}
-    {@const subtotal = roundPointsUp(score.stages + score.bonus + greed)}
+    {@const subtotal = roundPointsUp(score.stages + score.bonus)}
     {@const multiplier = rules(run.ascension).scorePercent / 100}
     <small>Run complete</small>
     <h1 class="final">Final Score: {score.total}</h1>
@@ -551,9 +554,6 @@
         {/snippet}
         {@render scoreRow('Stage scores', `${score.stages} pts`, run.results.map(result => `${roundPointsUp(result.score)} pts`).join(' + '))}
         {@render scoreRow('Unused retry tokens', `+${score.bonus} pts`, `${run.retries} × ${retryValue(run)} pts${owns(run.wallet, '1-Up Mushroom') ? ' · 1-Up Mushroom doubles token value' : ''}`)}
-        {#if owns(run.wallet, 'Piggy Bank')}
-          {@render scoreRow('Piggy Bank', `+${greed} pts`, `${run.wallet.gold} gold × 0.25 pts`)}
-        {/if}
         {@render scoreRow(`Ascension ${run.ascension}`, `×${multiplier}`, `${subtotal} pts before multiplier`)}
         {@render scoreRow('Final score', `${score.total} pts`, 'Rounded to the nearest point')}
       </ul>
@@ -650,6 +650,8 @@
   main:not(.home) { padding-top:clamp(10px, 2svh, 22px) }
   header { flex-wrap:wrap }
   .run-header,.game-heading { display:flex; flex-wrap:wrap; align-items:center; width:100%; row-gap:12px }
+  .game-heading + .stage { margin-top:26px }
+  @media(max-width:650px){ .game-heading + .stage { margin-top:14px } }
   header:has(.run-header, .bars)::after { content:''; order:2; width:100%; border-top:1px solid #403953 }
   .run-header { order:3; justify-content:center; flex-direction:column }
   .run-header .route { align-self:flex-end }
@@ -696,6 +698,7 @@
   .curse,.blessing { display:grid; grid-template-columns:36px 1fr; align-items:center; gap:12px; margin-bottom:14px; border-radius:0 }
   .with-modifier-art { grid-template-columns:36px minmax(0, 1fr) auto }
   .modifier-art { align-self:center; --normalized-icon-size:36px }
+  .modifier-art.upside-down { transform:rotate(180deg) }
   .blessing { align-items:start }
   .blessing-content { min-width:0 }
   .blessing-choices { display:grid; gap:10px; margin:12px 0 0 }

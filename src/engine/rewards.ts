@@ -1,5 +1,5 @@
 import { rules } from '../data/ascensions.ts'
-import { enterStage, acquire, capacity, owns, canOfferRelic } from './relics.ts'
+import { enterStage, acquire, capacity, owns, canOfferRelic, ensureEasyObjective } from './relics.ts'
 import { addModifier } from './modifiers.ts'
 import { items } from '../data/items.ts'
 import { hasShop, stockForRun } from './shop.ts'
@@ -18,6 +18,7 @@ export function openChest(run: Run, random = Math.random) {
   if (relic) acquire(run, relic, random)
   const overflow = !!consumable && wallet.inventory.length >= capacity(wallet)
   const next = run.stages[run.results.length]!
+  if (run.guaranteedEasyObjective) ensureEasyObjective(next, random)
   const settings = rules(run.ascension)
   const pawBonus = owns(wallet, 'Monkey’s Paw') ? 20 : 0
   const chance = settings.blessingPercent + (owns(wallet, 'Angel’s Feather') ? 15 : 0) + pawBonus

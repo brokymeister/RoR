@@ -14,6 +14,7 @@ const normal = () => 0.5
 const item = name => items.find(i => i.name === name)
 function start(level, length = 3) {
   const run = createRun(games, length, reserveGame, normal, level)
+  run.phase.choices[0] = item('Remote Control')
   chooseStarter(run, 'Remote Control', normal)
   return run
 }

@@ -27,7 +27,7 @@ The goal is to create a roguelike of roguelikes: performance in earlier games pr
 9. After each non-final stage, open the mandatory reward chest, then visit a shop.
 10. Proceed to the next stage, or calculate final score and save the run to the personal leaderboard.
 
-The game selection lists Balatro, Slay the Spire 2, Slay the Spire, Tiny Rogues, Guildrun, Risk of Rain 2, and 9Kings in that order. Minecraft, Stardew Valley, CloverPit, Luck be a Landlord, Dungeons & Degenerate Gamblers (D&DG), Bingle Bingle, Muck, Super Auto Pets, and Terraria are selectable with shared placeholder objectives and modifiers.
+The game selection order is Balatro, Slay the Spire 2, Slay the Spire, Tiny Rogues, Guildrun, Risk of Rain 2, 9Kings, Luck be a Landlord, CloverPit, Dungeons & Degenerate Gamblers (D&DG), Bingle Bingle, Super Auto Pets, Minecraft, Stardew Valley, Terraria, and Muck. The eight games from Luck be a Landlord through Terraria use shared placeholder objectives and modifiers.
 
 Select at least one game. When the selection is smaller than the run length, games can repeat after each selected game has appeared or been rerolled out of. Each stage rolls its own objectives. Use Reveal game upon entering each stage to show the game, objectives, blessings, and curses together. Each stage starts with one primary and two secondary objectives before item effects. An objective added by Bounty Contract appears immediately.
 
@@ -38,7 +38,7 @@ Stripped mode is optional at game selection and locks Ascension to 0. It skips t
 ## 3. Games and objectives
 
 Game branding is loaded from `public/assets/games/<game-folder>/`. Name the game card images `logo` and `icon`, and the revealed stage image `background`, with a supported image extension such as `.webp`, `.png`, or `.jpeg`.
-For multiple stage backgrounds, use numbered names such as `background1.jpg` and `background2.webp`. Each game automatically cycles through its numbered backgrounds in ascending order each time it is revealed, returning to the first after the last. The cycle is saved across runs and reloads. Retries keep the revealed stage’s background.
+For multiple stage backgrounds, use numbered names such as `bg1.jpg` and `bg2.webp`. Each game automatically cycles through its numbered backgrounds in ascending order each time it is revealed, returning to the first after the last. The cycle is saved across runs and reloads. Retries keep the revealed stage’s background.
 
 | Game | Accent |
 | --- | --- |
@@ -48,6 +48,7 @@ For multiple stage backgrounds, use numbered names such as `background1.jpg` and
 | Risk of Rain 2 | Sky Blue `#68B5E8` |
 | Tiny Rogues | Golden Amber `#E8BD65` |
 | Guildrun | Emerald Green `#72C99B` |
+| 9Kings | `#4E9D98` |
 Use the game ID as the folder name. Slay the Spire uses `slaythespire` for its `slay-the-spire` ID, and Slay the Spire 2 uses `slaythespire2` for its `sts2` ID. Browser URLs start with `/assets/games/<game-folder>/`.
 
 Put objective, blessing, and curse icons in the game’s `objectives` folder. The filename before the extension must match the icon ID. Use an image format the browser can display.
@@ -68,7 +69,7 @@ Optional objectives that award additional score only when the primary objective 
 | Stretch | Multiple milestones with progressively higher score rewards. |
 | Timed | Complete a goal within a specified time limit. |
 
-The [Balatro catalog](game-design/BALATRO.md), [Slay the Spire catalog](game-design/SLAYTHESPIRE.md), [Slay the Spire 2 catalog](game-design/SLAYTHESPIRE2.md), [Tiny Rogues catalog](game-design/TINYROGUES.md), [Guildrun catalog](game-design/GUILDRUN.md), and [Risk of Rain 2 catalog](game-design/RISKOFRAIN2.md) list the implemented objectives and modifiers. Other games use sample content. Guildrun has a 10% stretch chance and a 0% timed chance within Normal difficulty. Stopwatch has no effect on Guildrun stages.
+The [Balatro catalog](game-design/BALATRO.md), [Slay the Spire catalog](game-design/SLAYTHESPIRE.md), [Slay the Spire 2 catalog](game-design/SLAYTHESPIRE2.md), [Tiny Rogues catalog](game-design/TINYROGUES.md), [Guildrun catalog](game-design/GUILDRUN.md), [Risk of Rain 2 catalog](game-design/RISKOFRAIN2.md), [9Kings catalog](game-design/9KINGS.md), and [Muck catalog](game-design/MUCK.md) list the implemented objectives and modifiers. Other games use sample content. Guildrun and 9Kings have a 10% stretch chance and a 0% timed chance within Normal difficulty. Stopwatch has no effect on those stages.
 
 Objective definitions should support IDs, descriptions, game ID, category, difficulty, milestone thresholds or time limits where applicable, and compatibility/prerequisite information. Avoid generating impossible combinations, objectives requiring unavailable DLC, or goals that cannot be completed within the selected stage.
 
@@ -145,7 +146,7 @@ Consumables are single-use items. Base inventory capacity depends on Ascension. 
 ### Prototype behavior
 Changed objectives require fresh marks. Compass chooses another selected game, prioritizing games that have yet to appear in the run. Games rerolled out of count as having appeared. Compass regenerates objectives, replaces active modifiers with matching types, and adjusts later assignments so unseen games come before repeats. It clears all marks. Retries keep changes and spent items stay spent.
 
-The Phase 5B prototype keeps active modifiers distinct. Rerolls and game swaps preserve modifier type and point value, including the doubled reward from Devil’s Contract. Removing or converting a curse forfeits its points. Lucky Clover immediately generates a random eligible blessing for the current stage, including the final stage. If a modifier changes the primary objective’s displayed requirement, clear its mark.
+The Phase 5B prototype keeps active modifiers distinct. Rerolls preserve modifier type and reset Devil’s Contract curses to the standard reward. Game swaps preserve modifier type and point value. Removing or converting a curse forfeits its points. Warn about the lost Devil’s Contract bonus before rerolling or converting its curse. Lucky Clover immediately generates a random eligible blessing for the current stage, including the final stage. If a modifier changes the primary objective’s displayed requirement, clear its mark.
 
 Dice and Golden Dice preserve marks and can stack with each other and with Bounty Contract on a secondary objective. Percentage increases add together. Two Dice give +100%, and two Dice with Bounty Contract give +200% in total. Show repeated modifiers with their count and combined change, such as Dice (x2) +100%. A bounty draws an unused secondary and needs its own result. Transmutation keeps boosts. Rerolling an objective removes its boosts, and Broken Compass resets extra objectives and boosts. Retry Tickets are spent before scoring tokens. Mystery Box replaces itself in the same slot with a random non-box consumable, even at capacity.
 
@@ -164,13 +165,12 @@ Relics grant passive effects while held during the run. Choose one of three at t
 |---|---|
 | Loyalty Card | Gain a 20% discount in shops. |
 | Utility Belt | +2 item slots. |
-| Money Tree | +25 gold right now, +25 gold after each stage. |
-| Piggy Bank | +0.25 score for each unspent gold at end of run. |
+| Money Tree | +50 gold right now, +50 gold after each stage. |
 | 1-Up Mushroom | +1 retry token, unused token score increased by 100%. |
 | Angel’s Feather | +15% blessing probability. |
 | Blessed Pendant | -15% curse probability. |
 | Monkey’s Paw | +20% curse and blessing probability. |
-| Blood Money | +50 gold whenever you reveal a curse. |
+| Blood Money | +100 gold whenever you reveal a curse. |
 | Necronomicon | Curses give +10 score. |
 | Remote Control | Gain one free objective reroll each stage. |
 | Flawless Diamond | Clearing all objectives in a stage gives 15% more score. |
@@ -181,13 +181,19 @@ Relics grant passive effects while held during the run. Choose one of three at t
 | Yoga Mat | Stretch objectives are more common and give +5 score. |
 | Stopwatch | Timed objectives are more common and give +5 score. |
 | Snowball | Every consecutive objective completed gives 3% more score, resets on failed objective. |
-| Eraser | Rerolled objectives and curses give +5 score. |
+| Eraser | Rerolled objectives and curses give +10 score. |
+| Band-Aid | Each failed objective gives +5 score. |
+| Pillow | Failing a primary or secondary objective guarantees at least one Easy objective in the next stage's starting lineup. |
+| Spare Parts | Completed secondary objectives score even if the primary objective fails. |
+| Catalogue | The first reroll in each shop is free. |
 
 This list should be the only relics in the game now
 
 Angel’s Feather, Blessed Pendant, Monkey’s Paw, and Blood Money can appear as starting relics or in earlier chests and shops. They are excluded from the last chest and the shop that follows it.
 
-Blood Money pays 50 gold when a new curse is first revealed. Chest curses pay when you select Reveal game. Devil’s Contract pays immediately on a revealed stage, or when you reveal the stage if it was hidden. Curse rerolls and retries grant no extra payout. Eraser adds its 5 points once per rerolled objective or curse, even after multiple rerolls.
+Blood Money pays 100 gold when a new curse is first revealed. Chest curses pay when you select Reveal game. Devil’s Contract pays immediately on a revealed stage, or when you reveal the stage if it was hidden. Curse rerolls and retries grant no extra payout. Eraser adds its 10 points once per rerolled objective or curse, even after multiple rerolls.
+
+Band-Aid gives 5 points per failure before stage score bonuses. Objectives left unmarked when ending the stage count as failures. Pillow remembers a failure across retries and preserves Ascension's final-stage Hard objective. Multiple failures still guarantee one Easy objective.
 
 The Remote Control sprite appears beside the free reroll control. The reroll is available once per stage, shared across attempts. After use, the control becomes a non-expanding status row for the rest of the stage.
 
@@ -205,7 +211,7 @@ Each run starts with 50 gold. Gold is spent on shop items and resets between run
 
 Suggested shop rules: no duplicate offers within a shop, exclude owned relics, handle full inventory explicitly, and prevent repeated purchases of the same stock slot. Gold may not become negative.
 
-Rerolling replaces all shop offers under the usual stock eligibility rules. Before discounts, the first reroll costs 10 gold, and each subsequent reroll in that shop costs 10 more. The price resets at the next shop. Loyalty Card discounts item purchases and shop rerolls by 20%.
+Rerolling replaces all shop offers under the usual stock eligibility rules. Before discounts, the first paid reroll costs 10 gold, and each subsequent paid reroll in that shop costs 10 more. Catalogue's free reroll leaves the first paid reroll at 10 gold. The price resets at the next shop. Loyalty Card discounts item purchases and shop rerolls by 20%.
 
 ## 10. Ascensions
 
@@ -258,7 +264,7 @@ Score is the main measure of run performance. Gold is a separate spendable resou
 - Unused eligible retry tokens: 10 points each at run end.
 - Consumables and relics modify scores as specified in their tables.
 - Ascension applies its multiplier to the final score.
-- A failed primary makes the stage worth zero points. Keep secondary completion records, but award no secondary points or bonuses. Failure does not terminate the run.
+- A failed primary normally blocks secondary points and bonuses. Spare Parts allows completed secondaries to score as usual, and Band-Aid still pays for failures. Failure does not terminate the run.
 
 ### Proposed calculation order (needs confirmation)
 1. Determine the completed objectives and applicable curse rewards in the latest attempt.
@@ -266,7 +272,7 @@ Score is the main measure of run performance. Gold is a separate spendable resou
 3. Apply percentage bonuses after flat bonuses. Devil’s Contract multiplies the curse reward after its flat curse bonuses. Add the resulting curse points to the primary before applying its percentage bonuses. Add applicable objective percentages from Dice, Golden Dice, Bounty Contract, and Snowball, then apply the combined percentage to the objective.
 4. Sum the objective scores.
 5. Apply eligible stage modifiers (Flawless Diamond, Checkered Flag).
-6. Sum finalized stage scores and add end-of-run bonuses (retry tokens, Piggy Bank).
+6. Sum finalized stage scores and add the unused retry token bonus.
 7. Apply the selected ascension multiplier once, then round the final score to the nearest whole point.
 
 Round fractional objective scores and each stage bonus up to two decimal places before summing them. Carry at most two decimal places into the final score calculation.

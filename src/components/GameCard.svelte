@@ -5,6 +5,7 @@
   let { game, selected, toggle, compact = false }: { game: Game; selected: boolean; toggle?: () => void; compact?: boolean } = $props()
   const assets = $derived(gameAssets(game.id))
   const normalizeStageBranding = $derived(!toggle && game.id === 'sts2')
+  const largerLogo = $derived(game.id === '9kings' || game.id === 'guildrun')
 </script>
 
 {#snippet face()}
@@ -64,7 +65,8 @@
         {#key assets.logo}<NormalizedIcon src={assets.logo} />{/key}
       </span>
     {:else}
-      <img class="game-logo" class:spire-logo={game.id === 'slay-the-spire'} src={assets.logo} alt={game.name} draggable="false" />
+      <img class="game-logo" class:spire-logo={game.id === 'slay-the-spire'} class:larger-logo={largerLogo}
+        class:muck-logo={game.id === 'muck'} src={assets.logo} alt={game.name} draggable="false" />
     {/if}
   {:else}
     <strong>{game.name}</strong>
@@ -88,6 +90,9 @@
   .spire-icon { transform:translateY(4px) }
   .game-logo { display:block; width:min(var(--logo-width, 156px),100%); height:var(--logo-height, 36px); object-fit:contain }
   .spire-logo { --logo-width:192px; --logo-height:44px }
+  /* Scale the wordmark without changing the card's icon or logo row. */
+  .larger-logo { transform:scale(1.33) }
+  .muck-logo { transform:scale(.65) }
   .combined-brand { display:block; width:min(156px,100%); height:122px; object-fit:contain; filter:drop-shadow(0 6px 0 #100f2080) }
   .stage-card { --brand-scale:1.8; transition:border-color var(--game-reveal-duration) ease-out }
   .stage-card .game-icon { width:min(calc(104px * var(--brand-scale)), 90%); height:calc(80px * var(--brand-scale)) }

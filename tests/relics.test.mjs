@@ -4,7 +4,7 @@ import { games, reserveGame } from '../src/data/games.ts'
 import { items } from '../src/data/items.ts'
 import { createRun, finalize, review, retry, totals, points } from '../src/engine/run.ts'
 import { acquire, capacity, chooseStarter, curseValue, discardRelic, relicDiscardReason } from '../src/engine/relics.ts'
-import { purchase } from '../src/engine/shop.ts'
+import { purchase, rerollShop, shopRerollPrice } from '../src/engine/shop.ts'
 import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
 import { useItem, useRemoteReroll } from '../src/engine/objectives.ts'
 import { drawObjective, drawWithinDifficulty } from '../src/engine/generation.ts'
@@ -40,20 +40,74 @@ function advance(run) {
   leaveShop(run)
 }
 
+test('Band-Aid scores failures and Spare Parts scores completed secondaries after primary failure', () => {
+  let run = mark(start('Band-Aid'), false, true, false)
+  assert.deepEqual(review(run).objectiveScores.map(row => row.earned), [5, 0, 5])
+  give(run, 'Spare Parts')
+  const secondary = review(run).objectives[1]
+  delete run.attempt.marks[review(run).objectives[2].id]
+  assert.deepEqual(review(run).objectiveScores.map(row => row.earned), [5, points(secondary), 0])
+  run = finalize(run)
+  assert.deepEqual(run.results[0].outcomes.map(outcome => outcome.earned), [5, points(secondary), 5])
+})
+
+test('Pillow counts primary failures on retried attempts and secondary failures when finalizing', () => {
+  for (const game of games) {
+    let run = createRun([game], 3, reserveGame, normal, 3)
+    run.phase.choices[0] = item('Pillow')
+    chooseStarter(run, 'Pillow', normal)
+    run = retry(mark(run, false))
+    run = finalize(mark(run))
+    assert.equal(run.guaranteedEasyObjective, true)
+    advance(run)
+    assert.ok(review(run).objectives.some(objective => objective.difficulty === 'easy'), game.id)
+    assert.equal(run.guaranteedEasyObjective, undefined)
+    run = finalize(mark(run, true, false))
+    openChest(run, () => 0.9)
+    collect(run, undefined, normal)
+    leaveShop(run)
+    const difficulties = review(run).objectives.map(objective => objective.difficulty)
+    assert.ok(difficulties.includes('easy'), game.id)
+    assert.ok(difficulties.includes('hard'), game.id)
+  }
+})
+
+test('Catalogue makes the first reroll free in each shop and starts paid rerolls at 10 gold', () => {
+  let run = finalize(mark(start('Catalogue')))
+  openChest(run, () => 0.9)
+  collect(run, undefined, normal)
+  run.wallet.gold = 0
+  assert.equal(shopRerollPrice(run.wallet, run.phase.rerolls), 0)
+  assert.ok(rerollShop(run, normal))
+  assert.equal(run.wallet.gold, 0)
+  assert.equal(shopRerollPrice(run.wallet, run.phase.rerolls, run.phase.freeRerollUsed), 10)
+  assert.equal(rerollShop(run, normal), false)
+  give(run, 'Loyalty Card')
+  run.wallet.gold = 8
+  assert.ok(rerollShop(run, normal))
+  assert.equal(run.wallet.gold, 0)
+  assert.equal(shopRerollPrice(run.wallet, run.phase.rerolls, run.phase.freeRerollUsed), 16)
+  leaveShop(run)
+  run = finalize(mark(run))
+  openChest(run, () => 0.9)
+  collect(run, undefined, normal)
+  assert.equal(shopRerollPrice(run.wallet, run.phase.rerolls), 0)
+})
+
 for (const length of [3, 4, 5]) {
   test(length + ' stages pay Money Tree once each and apply end bonuses once', () => {
     let run = start('Money Tree', length)
-    assert.equal(run.wallet.gold, 75)
-    give(run, 'Money Tree', '1-Up Mushroom', '1-Up Mushroom', 'Piggy Bank')
+    assert.equal(run.wallet.gold, 100)
+    give(run, 'Money Tree', '1-Up Mushroom', '1-Up Mushroom')
     assert.equal(run.retries, length === 3 ? 2 : 3)
     run.ticketRetries = 2
     for (let i = 0; i < length; i++) {
       run = finalize(mark(run, false))
       assert.equal(finalize(run), run)
-      assert.equal(run.wallet.gold, 100 + i * 100)
+      assert.equal(run.wallet.gold, 150 + i * 125)
       if (i < length - 1) advance(run)
     }
-    assert.equal(totals(run).total, run.retries * 20 + run.wallet.gold / 4)
+    assert.equal(totals(run).total, run.retries * 20)
   })
 }
 
@@ -99,7 +153,7 @@ test('chest odds stack independently and Eraser works once without another Blood
     collect(run)
     leaveShop(run)
     assert.equal(review(run).stage.modifiers.length, blessing < 0.55 ? 2 : 0)
-    const chestGold = curse < 0.25 ? 175 : 125
+    const chestGold = curse < 0.25 ? 225 : 125
     assert.equal(run.wallet.gold, 125)
     const cycles = {}
     revealStage(review(run).stage, cycles, run.wallet)
@@ -108,10 +162,10 @@ test('chest odds stack independently and Eraser works once without another Blood
     run.wallet.inventory = ['Devil\u2019s Contract', 'Unstable Scroll', 'Unstable Scroll'].map(item)
     assert.ok(useItem(run, 0, '', '', normal))
     const gold = run.wallet.gold
-    assert.equal(gold, chestGold + 50)
+    assert.equal(gold, chestGold + 100)
     for (let i = 0; i < 2; i++) assert.ok(useItem(run, 0, review(run).stage.modifiers.at(-1).name))
     assert.equal(run.wallet.gold, gold)
-    assert.equal(curseValue(run.wallet, review(run).stage.modifiers.at(-1)), 130)
+    assert.equal(curseValue(run.wallet, review(run).stage.modifiers.at(-1)), 70)
     assert.equal(review(mark(run, false)).score, 0)
   }
 })
@@ -123,13 +177,13 @@ test('primary flat relic and curse points are included before the Snowball perce
   stage.modifiers.push({ kind: 'curse', name: 'Test curse', points: 100, rerolled: true })
   const scoring = review(run)
   const primary = scoring.objectiveScores[0]
-  assert.deepEqual(primary.bonuses, ['Textbook +5 pts', 'Curse +130 pts', 'Snowball +3%'])
-  assert.equal(primary.earned, 242.05)
+  assert.deepEqual(primary.bonuses, ['Textbook +5 pts', 'Curse +140 pts', 'Snowball +3%'])
+  assert.equal(primary.earned, 252.35)
   assert.deepEqual(scoring.result.outcomes[0].bonuses, [
     { name: 'Textbook', label: '+5 pts' },
     { name: 'Snowball', label: '+3%' },
     { name: 'Necronomicon', label: '+10 curse pts' },
-    { name: 'Eraser', label: '+5 curse pts' },
+    { name: 'Eraser', label: '+10 curse pts' },
     { name: 'Devil’s Contract', label: '×2 curse pts' },
   ])
 })
@@ -162,7 +216,7 @@ test('Remote Control clears the selected mark, survives retry and resets on the 
   assert.ok(useRemoteReroll(run, target.id, normal))
   const replacement = stage.secondary[0]
   assert.notEqual(replacement.id, target.id)
-  assert.equal(points(replacement, run.wallet), points(replacement) + 5)
+  assert.equal(points(replacement, run.wallet), points(replacement) + 10)
   assert.equal(run.attempt.marks[target.id], undefined)
   run = retry(mark(run, true, false))
   assert.equal(useRemoteReroll(run, stage.primary.id), false)

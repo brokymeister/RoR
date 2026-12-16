@@ -33,7 +33,7 @@ Curses:
     c5: You may only select “Your Heroes gain +10% basic stats next combat.” as a campfire reward.
 Blessings:
     b1: Decrease the primary objective’s difficulty requirement by 1 tier.
-    b2: Receive 1 optional free restart that can be used before the first Challenge Combat.
+    b2: You may restart the run once for free before the first Challenge Combat.
 
 Notes and Compatibilty Rules:
     h3 cannot be generated with c2 or c3

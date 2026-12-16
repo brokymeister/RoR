@@ -38,20 +38,22 @@ export function stockForRun(run: Run, random = Math.random) {
   return stockShop(items.filter(item => canOfferRelic(run, item)), run.wallet.relics, random)
 }
 
-export function shopRerollPrice(wallet: Wallet, rerolls = 0) {
-  return discountedPrice(wallet, (rerolls + 1) * 10)
+export function shopRerollPrice(wallet: Wallet, rerolls = 0, freeRerollUsed = false) {
+  if (rerolls === 0 && owns(wallet, 'Catalogue')) return 0
+  return discountedPrice(wallet, (rerolls + (freeRerollUsed ? 0 : 1)) * 10)
 }
 
 export function rerollShop(run: Run, random = Math.random) {
   const { phase, wallet } = run
   if (phase.kind !== 'shop' || run.pendingGift) return false
-  const cost = shopRerollPrice(wallet, phase.rerolls)
+  const cost = shopRerollPrice(wallet, phase.rerolls, phase.freeRerollUsed)
   if (wallet.gold < cost) return false
 
   const stock = stockForRun(run, random)
   wallet.gold -= cost
   phase.stock = stock
   phase.rerolls = (phase.rerolls ?? 0) + 1
+  if (cost === 0) phase.freeRerollUsed = true
   return true
 }
 
