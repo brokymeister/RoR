@@ -19,6 +19,8 @@ const gameFolders: Record<string, string> = {
   'tiny-rogues': 'tinyrogues',
   'risk-of-rain-2': 'riskofrain2',
   'luck-be-a-landlord': 'luckbealandlord',
+  'stardew-valley': 'stardewvalley',
+  'league-of-legends': 'leagueoflegends',
 }
 
 export function gameIcon(gameId: string, iconId?: string) {

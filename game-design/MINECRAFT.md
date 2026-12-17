@@ -5,11 +5,11 @@ Easy:
     pe1: Craft a Cake.
     pe2: Plant 7 different types of crops.
 Normal:
-    ne1: Discover 5 different types of naturally generated structures.
-    ne2: Craft a full set of Iron Armor.
+    pn1: Discover 5 different types of naturally generated structures.
+    pn2: Craft a full set of Iron Armor.
 Hard:
-    he1: Enter the Nether.
-    he2: Obtain a Diamond.
+    ph1: Enter the Nether.
+    ph2: Obtain a Diamond.
 
 Secondary Objectives:
 Easy:

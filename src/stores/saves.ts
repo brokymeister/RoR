@@ -71,6 +71,17 @@ function refreshItem(item: Item) {
   return items.find(entry => entry.name === name && entry.kind === item.kind)
 }
 
+function renamedPrimaryId(id: string) {
+  return id.replace(/(^|:)((?:minecraft|stardew-valley)-)([nh])e([1-3])$/, '$1$2p$3$4')
+}
+
+function refreshPrimaryId(objective: Objective) {
+  const id = renamedPrimaryId(objective.id)
+  if (id === objective.id) return
+  objective.id = id
+  objective.iconId = id.slice(id.lastIndexOf('-') + 1)
+}
+
 function refreshDescription(objective: Objective, catalog: Objective[]) {
   const current = catalog.find(entry => entry.id === objective.id && entry.difficulty === objective.difficulty)
   if (current && objective.originalDifficulty === undefined) objective.description = current.description
@@ -106,6 +117,7 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
         Number.isFinite(r.score.total) && Array.isArray(r.relics))) throw new Error('Invalid save')
   for (const run of [...data.history, ...(data.active ? [data.active] : [])]) {
     for (const result of run.results) {
+      for (const { objective } of result.outcomes) refreshPrimaryId(objective)
       const legacy = result as typeof result & { cursePoints?: number }
       if (legacy.cursePoints === undefined) continue
       const primary = result.outcomes.find(outcome => outcome.objective.category === 'primary')
@@ -116,6 +128,12 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
   if (data.active) {
     const active = data.active
     const { wallet, phase } = active
+    active.attempt.marks = Object.fromEntries(Object.entries(active.attempt.marks)
+      .map(([id, mark]) => [renamedPrimaryId(id), mark]))
+    for (const offer of active.wildcardOffers ?? []) {
+      offer.targetId = renamedPrimaryId(offer.targetId)
+      offer.choices = offer.choices.map(renamedPrimaryId)
+    }
     const legacy = active as Run & { reserve?: Game }
     const reserve = legacy.reserve
     const known = active.selectedGames ?? [...active.stages.map(stage => stage.game), ...(reserve ? [reserve] : [])]
@@ -140,6 +158,8 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
       }
     }
     for (const stage of data.active.stages) {
+      refreshPrimaryId(stage.primary)
+      if (stage.replacedObjectiveIds) stage.replacedObjectiveIds = stage.replacedObjectiveIds.map(renamedPrimaryId)
       if (stage.revealedSlots && stage.backgroundSequence === undefined) {
         revealStage(stage, data.backgroundCycles ??= {})
       }
@@ -150,7 +170,10 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
       if (!current) continue
       game.color = current.color
       if (current.normalObjectiveChances) game.normalObjectiveChances = current.normalObjectiveChances
-      for (const objective of game.objectives) refreshDescription(objective, current.objectives)
+      for (const objective of game.objectives) {
+        refreshPrimaryId(objective)
+        refreshDescription(objective, current.objectives)
+      }
       if (current.retiredModifierIds) game.retiredModifierIds = current.retiredModifierIds
       for (const kind of ['blessing', 'curse'] as const) {
         for (const definition of game.modifiers?.[kind] ?? []) {

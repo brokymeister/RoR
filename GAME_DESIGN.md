@@ -27,7 +27,7 @@ The goal is to create a roguelike of roguelikes: performance in earlier games pr
 9. After each non-final stage, open the mandatory reward chest, then visit a shop.
 10. Proceed to the next stage, or calculate final score and save the run to the personal leaderboard.
 
-The game selection order is Balatro, Slay the Spire 2, Slay the Spire, Tiny Rogues, Guildrun, Risk of Rain 2, 9Kings, Luck be a Landlord, CloverPit, Dungeons & Degenerate Gamblers (D&DG), Bingle Bingle, Super Auto Pets, Minecraft, Stardew Valley, Terraria, and Muck. Dungeons & Degenerate Gamblers, Bingle Bingle, Super Auto Pets, Stardew Valley, and Terraria use shared placeholder objectives and modifiers.
+The game selection order is Balatro, Slay the Spire 2, Slay the Spire, Tiny Rogues, Guildrun, Risk of Rain 2, 9Kings, Luck be a Landlord, CloverPit, Dungeons & Degenerate Gamblers (D&DG), Bingle Bingle, Super Auto Pets, Minecraft, Stardew Valley, Terraria, Muck, League of Legends, and Valorant. Dungeons & Degenerate Gamblers, Bingle Bingle, Super Auto Pets, League of Legends, and Valorant use shared placeholder objectives and modifiers.
 
 Select at least one game. When the selection is smaller than the run length, games can repeat after each selected game has appeared or been rerolled out of. Each stage rolls its own objectives. Use Reveal game upon entering each stage to show the game, objectives, blessings, and curses together. Each stage starts with one primary and two secondary objectives before item effects. An objective added by Bounty Contract appears immediately.
 
@@ -53,8 +53,13 @@ For multiple stage backgrounds, use numbered names such as `bg1.jpg` and `bg2.we
 | 9Kings | `#4E9D98` |
 | Luck be a Landlord | `#F4D35E` |
 | CloverPit | `#8CAA47` |
-| Minecraft | `#36B85C` |
-Use the game ID as the folder name. Slay the Spire uses `slaythespire` for its `slay-the-spire` ID, and Slay the Spire 2 uses `slaythespire2` for its `sts2` ID. Luck be a Landlord uses `luckbealandlord` for its `luck-be-a-landlord` ID. Browser URLs start with `/assets/games/<game-folder>/`.
+| Minecraft | `#1B6535` |
+| Stardew Valley | `#E9B44C` |
+| Terraria | `#32A653` |
+| Muck | `#B58A60` |
+| League of Legends | `#087EAB` |
+| Valorant | `#FF4655` |
+Use the game ID as the folder name. Slay the Spire uses `slaythespire` for its `slay-the-spire` ID, and Slay the Spire 2 uses `slaythespire2` for its `sts2` ID. Luck be a Landlord uses `luckbealandlord` for its `luck-be-a-landlord` ID. Stardew Valley uses `stardewvalley` for its `stardew-valley` ID. League of Legends uses `leagueoflegends` for its `league-of-legends` ID. Browser URLs start with `/assets/games/<game-folder>/`.
 
 Put objective, blessing, and curse icons in the game’s `objectives` folder. The filename before the extension must match the icon ID. Use an image format the browser can display.
 
@@ -80,7 +85,7 @@ The [Balatro catalog](game-design/BALATRO.md), [Slay the Spire catalog](game-des
 
 Objective definitions should support IDs, descriptions, game ID, category, difficulty, milestone thresholds or time limits where applicable, and compatibility/prerequisite information. Avoid generating impossible combinations, objectives requiring unavailable DLC, or goals that cannot be completed within the selected stage.
 
-The [Minecraft catalog](game-design/MINECRAFT.md) defines its game rules, objectives, and modifiers. Minecraft rolls primary difficulty using the standard odds, then picks uniformly from the eligible objectives in that tier. Primary and secondary objective icons use the catalog IDs as filenames in the game's `objectives` folder.
+The [Minecraft catalog](game-design/MINECRAFT.md), [Stardew Valley catalog](game-design/STARDEWVALLEY.md), and [Terraria catalog](game-design/TERRARIA.md) define their respective game rules, objectives, and modifiers. These games roll primary difficulty using the standard odds, then pick uniformly from the eligible objectives in that tier. Primary and secondary objective icons use the catalog IDs as filenames in the game's `objectives` folder. Stardew Valley has a 10% stretch chance and a 0% timed chance within Normal difficulty.
 
 ## 4. Blessings and curses
 
@@ -324,7 +329,7 @@ The main menu links to Records and Settings. Other screens share a header with R
 
 Main menu and header navigation buttons use Consolas. Yellow buttons in the main menu, run setup, and run screens use bold Consolas. Run setup leaves extra space beneath “Choose your games.” The page scrollbar is hidden and page scrolling remains enabled.
 
-On Reveal Game, the title fades in and the objective covers fade away in place over 300 ms. The game card cover fades away and its border transitions from yellow to the game’s accent over 650 ms. The background fills the viewport with a centered crop and fades in over 650 ms after decoding. The chest screen and revealed rewards use a 300 ms fade. These animations respect the app and system reduced-motion settings.
+On Reveal Game, the question mark and label fade out over 200 ms and the box stays visible as the game card fades in. Its border transitions from yellow to the game’s accent over 650 ms. The title, rules button, objectives, and modifiers fade in over 300 ms as the objective covers fade away. The background fills the viewport with a centered crop and fades in over 650 ms after decoding. The chest screen and revealed rewards use a 300 ms fade. These animations respect the app and system reduced-motion settings.
 
 The centered run overview groups Ascension, score, retry tokens, and gold in equal-width cells with subtle dividers. Hover over or focus Ascension to see a left-aligned bulleted list with a yellow score multiplier and cumulative modifier descriptions from Choose Games. Items and Relics sit beneath the overview. Stage progress sits beside the game title during a stage and is centered below the inventory divider on starting relic, chest, rewards, and shop screens. Completed stage markers and their outgoing connectors are green.
 

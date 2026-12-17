@@ -8,6 +8,8 @@ import { nineKings } from './nineKings.ts'
 import { riskOfRain2 } from './riskOfRain2.ts'
 import { slayTheSpire } from './slayTheSpire.ts'
 import { slayTheSpire2 } from './slayTheSpire2.ts'
+import { stardewValley } from './stardewValley.ts'
+import { terraria } from './terraria.ts'
 import { tinyRogues } from './tinyRogues.ts'
 import type { Game, Objective } from '../types/run'
 
@@ -72,7 +74,9 @@ export const games = [
   placeholder('bingle-bingle', 'Bingle Bingle', 'gem', '#e893cb'),
   placeholder('super-auto-pets', 'Super Auto Pets', 'banner', '#83dbdc'),
   minecraft,
-  placeholder('stardew-valley', 'Stardew Valley', 'banner', '#f1b36d'),
-  placeholder('terraria', 'Terraria', 'gem', '#8ebaf5'),
+  stardewValley,
+  terraria,
   muck,
+  placeholder('league-of-legends', 'League of Legends', 'banner', '#087EAB'),
+  placeholder('valorant', 'Valorant', 'gem', '#FF4655'),
 ]

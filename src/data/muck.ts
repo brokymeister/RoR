@@ -31,7 +31,7 @@ export const muck: Game = {
   id: gameId,
   name: 'Muck',
   emblem: 'gem',
-  color: '#aed477',
+  color: '#B58A60',
   primaryArtwork: Object.fromEntries(tierOptions.map(tier =>
     [`${primaryPrefix}${tier} difficulty`, `/assets/games/muck/difficulties/${tier.toLowerCase()}.webp`])),
   normalObjectiveChances: { timed: 5, stretch: 10 },

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { centerTooltip } from './components/centerTooltip'
-  import { gameRules } from './data/gameRules'
+  import { rulesForGame } from './data/gameRules'
   import { discardInventoryItem } from './engine/objectives'
   import { choosePrimaryVariant, primaryVariants, reduceSecondary, reductionTargets } from './engine/blessings'
   import { temporaryObjectiveBonuses } from './engine/objectives'
@@ -392,12 +392,12 @@
     {@const active = run}
     <small>Stage {active.results.length + 1} / {active.stages.length} · Attempt {active.attempt.number}</small>
     {@const stage = current.stage}
-    {@const rulesDescription = visibleGame && gameRules[visibleGame.id]}
+    {@const rulesDescription = visibleGame && rulesForGame(visibleGame)}
     <div class="game-heading">
       <div class="game-title">
         <h1 aria-live="polite" class:stage-revealed={!!visibleGame}>{visibleGame?.name ?? 'Unknown game'}</h1>
         {#if rulesDescription}
-          <div class="game-rules">
+          <div class="game-rules stage-revealed">
             <button type="button" aria-describedby="game-rules-tooltip">Game Rules</button>
             <div class="game-rules-tooltip centered-tooltip" use:centerTooltip id="game-rules-tooltip" role="tooltip">
               {rulesDescription}
@@ -410,8 +410,11 @@
     <div class="stage">
       <div class="slot game-slot" class:hidden={!visibleGame}>
         <GameCard game={stage.game} selected />
-        <button class="reveal mystery" disabled={!!visibleGame} onclick={() => revealStage(stage, backgroundCycles, active.wallet)}>
-          <span aria-hidden="true">?</span>Reveal game
+        <button class="reveal mystery" disabled={!!visibleGame} aria-hidden={!!visibleGame}
+          onclick={() => revealStage(stage, backgroundCycles, active.wallet)}>
+          <span class="reveal-label">
+            <span aria-hidden="true">?</span>Reveal game
+          </span>
         </button>
       </div>
       <section>
@@ -441,7 +444,7 @@
       {@const icon = blessingIcon ?? flippedCurseIcon}
       {@const variantLabel = (visibleGameData ?? stage.game).primaryVariantLabel ?? 'starting deck'}
       {@const variantSuffix = variantLabel === 'starting deck' ? ' Deck' : ''}
-      <article class="blessing" class:with-modifier-art={!!icon}>
+      <article class="blessing stage-revealed" class:with-modifier-art={!!icon}>
         <PixelSprite path="icons/blessing.png" size="36px" />
         <div class="blessing-content">
           <small>Blessing</small>{modifier.name}
@@ -481,7 +484,7 @@
     {#each stage.modifiers.filter(m => m.kind === 'curse') as modifier}
       {@const definition = visibleGameData?.modifiers?.curse.find(entry => entry.id === modifier.id) ?? modifier}
       {@const icon = gameIcon(stage.game.id, definition.artworkId ?? definition.iconId)}
-      <article class="curse" class:with-modifier-art={!!icon}>
+      <article class="curse stage-revealed" class:with-modifier-art={!!icon}>
         <PixelSprite path="icons/curse.png" size="36px" />
         <div><small>Curse · +{curseValue(active.wallet, modifier)} pts to the primary objective</small>{modifier.name}</div>
         {#if icon}
@@ -761,9 +764,11 @@
   }
   .game-rules:hover .game-rules-tooltip,
   .game-rules:focus-within .game-rules-tooltip { visibility:visible }
-  @keyframes stage-reveal { from { opacity:.2 } to { opacity:1 } }
+  @keyframes stage-reveal { from { opacity:0 } to { opacity:1 } }
   .slot { position:relative; display:grid }
-  .slot.hidden > :global(article), .slot.hidden > :global(.stage-card) { visibility:hidden }
+  .slot > :global(article) { transition:opacity .3s ease-out }
+  .slot.hidden > :global(article), .slot.hidden > :global(.stage-card) { visibility:hidden; opacity:0 }
+  .game-slot:not(.hidden) > :global(.stage-card) { animation:stage-reveal var(--game-reveal-duration) ease-out }
   .game-slot.hidden > :global(.stage-card) { border-color:#ffcd73 }
   .reveal { position:absolute; inset:0; width:100%; height:100%; display:grid; place-content:center; gap:6px;
     text-align:center; font-size:18px; font-weight:700; border:1px solid #493c60; border-left:3px solid #b894ec;
@@ -775,12 +780,14 @@
     .slot.hidden > .reveal { opacity:0 }
   }
   .slot:first-child .reveal,.mystery { border-color:#ffcd73 }
-  .slot:first-child small,.mystery span { color:#ffcd73 }
+  .slot:first-child small,.mystery .reveal-label > span { color:#ffcd73 }
   .game-slot { min-height:206px }
   .mystery { border:1px solid #ffcd73; font-size:19px; transition-duration:var(--game-reveal-duration);
     background:radial-gradient(ellipse at 50% 35%,#3b332f,transparent 73%),#191829; box-shadow:inset 0 -5px #100f20 }
   .mystery:enabled:hover,.mystery:enabled:active { transform:none; filter:none }
-  .mystery span { font:700 88px/1 Georgia,serif; text-shadow:0 4px #714266 }
+  .reveal-label { display:grid; gap:6px; transition:opacity .2s ease-out }
+  .mystery:disabled .reveal-label { opacity:0 }
+  .reveal-label > span { font:700 88px/1 Georgia,serif; text-shadow:0 4px #714266 }
   .home { width:min(1140px,90%) }
   .brand { font:900 clamp(19px,3vw,29px) Georgia,serif; color:#ffdb91; text-shadow:0 3px #985833; letter-spacing:-.025em; text-align:left }
   nav { display:flex; gap:8px; flex-wrap:wrap }

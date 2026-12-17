@@ -19,7 +19,8 @@
       </span>
     {:else}
       <img class="game-icon" class:spire-icon={game.id === 'slay-the-spire'}
-        class:cloverpit-icon={game.id === 'cloverpit'} src={assets.icon} alt="" draggable="false" />
+        class:cloverpit-icon={game.id === 'cloverpit'} class:valorant-icon={game.id === 'valorant'}
+        src={assets.icon} alt="" draggable="false" />
     {/if}
   {:else}
   <svg viewBox="0 0 96 80" aria-hidden="true" fill="currentColor">
@@ -67,6 +68,7 @@
       </span>
     {:else}
       <img class="game-logo" class:spire-logo={game.id === 'slay-the-spire'} class:larger-logo={largerLogo}
+        class:league-logo={game.id === 'league-of-legends'} class:valorant-logo={game.id === 'valorant'}
         class:minecraft-logo={game.id === 'minecraft'} class:muck-logo={game.id === 'muck'}
         src={assets.logo} alt={game.name} draggable="false" />
     {/if}
@@ -91,10 +93,13 @@
   .game-icon { width:104px; height:80px; object-fit:contain; filter:drop-shadow(0 6px 0 #100f2080) }
   .spire-icon { transform:translateY(4px) }
   .cloverpit-icon { transform:translateX(5px) }
+  .valorant-icon { transform:scale(1.06) }
   .game-logo { display:block; width:min(var(--logo-width, 156px),100%); height:var(--logo-height, 36px); object-fit:contain }
   .spire-logo { --logo-width:192px; --logo-height:44px }
   /* Scale the wordmark without changing the card's icon or logo row. */
   .larger-logo { transform:scale(1.33) }
+  .league-logo { transform:translateY(4px) scale(1.4) }
+  .valorant-logo { transform:translateY(4px) scale(1.85) }
   .minecraft-logo { transform:scale(2) }
   .muck-logo { transform:scale(.65) }
   .combined-brand { display:block; width:min(156px,100%); height:122px; object-fit:contain; filter:drop-shadow(0 6px 0 #100f2080) }
