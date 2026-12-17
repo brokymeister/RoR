@@ -38,7 +38,7 @@ export function modifierMenu(run: Run, item: string): Menu | undefined {
         actions: modifierTargets(stage).filter(({ modifier }) =>
           modifier.selectedVariant === undefined && remaining(stage, modifier.kind, modifier).length)
           .map(({ modifier, target, label }) => ({
-            target, label: 'Reroll ' + modifier.kind + ' · ' + label,
+            target, label: (modifier.kind === 'curse' ? 'Curse' : 'Blessing') + ' · ' + label,
             note: modifier.kind === 'curse' && modifier.points === 100 ? contractBonusWarning('Replacing', label) : undefined,
           })),
         reason: 'No modifiers available to reroll'

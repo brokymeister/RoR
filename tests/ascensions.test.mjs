@@ -31,6 +31,7 @@ test('each game uses exact tier boundaries for both categories', () => {
   for (const game of games) {
     for (const level of levels) {
       const counts = { easy: 0, normal: 0, hard: 0 }
+      const secondaryCounts = { easy: 0, normal: 0, hard: 0 }
       for (let i = 0; i < 100; i++) {
         const { primary, secondary } = generateStage(game, () => i / 100, level)
         counts[primary.difficulty]++
@@ -38,12 +39,15 @@ test('each game uses exact tier boundaries for both categories', () => {
           const final = generateStage(game, () => i / 100, level, true)
           assert.ok([final.primary, ...final.secondary].some(o => o.difficulty === 'hard'))
         }
-        assert.ok(secondary.every(o => o.difficulty === primary.difficulty))
+        for (const objective of secondary) secondaryCounts[objective.difficulty]++
         assert.equal(new Set(secondary.map(o => o.family ?? o.id)).size, 2)
       }
-      assert.deepEqual(counts, level < 2 ? { easy: 30, normal: 50, hard: 20 } :
+      const expected = level < 2 ? { easy: 30, normal: 50, hard: 20 } :
         level < 4 ? { easy: 15, normal: 65, hard: 20 } :
-        { easy: 15, normal: 45, hard: 40 })
+        { easy: 15, normal: 45, hard: 40 }
+      const fixedPrimary = game.objectives.filter(objective => objective.category === 'primary').length === 1
+      assert.deepEqual(counts, fixedPrimary ? { easy: 0, normal: 100, hard: 0 } : expected)
+      assert.deepEqual(secondaryCounts, { easy: expected.easy * 2, normal: expected.normal * 2, hard: expected.hard * 2 })
     }
   }
 })

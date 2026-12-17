@@ -99,7 +99,7 @@
   /* Scale the wordmark without changing the card's icon or logo row. */
   .larger-logo { transform:scale(1.33) }
   .league-logo { transform:translateY(4px) scale(1.4) }
-  .valorant-logo { transform:translateY(4px) scale(1.85) }
+  .valorant-logo { transform:translateY(4px) scale(1.1) }
   .minecraft-logo { transform:scale(2) }
   .muck-logo { transform:scale(.65) }
   .combined-brand { display:block; width:min(156px,100%); height:122px; object-fit:contain; filter:drop-shadow(0 6px 0 #100f2080) }

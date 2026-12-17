@@ -1,6 +1,7 @@
 import { balatro } from './balatro.ts'
 import { cloverPit } from './cloverPit.ts'
 import { guildrun } from './guildrun.ts'
+import { leagueOfLegends } from './leagueOfLegends.ts'
 import { luckBeALandlord } from './luckBeALandlord.ts'
 import { minecraft } from './minecraft.ts'
 import { muck } from './muck.ts'
@@ -10,6 +11,7 @@ import { slayTheSpire } from './slayTheSpire.ts'
 import { slayTheSpire2 } from './slayTheSpire2.ts'
 import { stardewValley } from './stardewValley.ts'
 import { terraria } from './terraria.ts'
+import { valorant } from './valorant.ts'
 import { tinyRogues } from './tinyRogues.ts'
 import type { Game, Objective } from '../types/run'
 
@@ -77,6 +79,6 @@ export const games = [
   stardewValley,
   terraria,
   muck,
-  placeholder('league-of-legends', 'League of Legends', 'banner', '#087EAB'),
-  placeholder('valorant', 'Valorant', 'gem', '#FF4655'),
+  leagueOfLegends,
+  valorant,
 ]

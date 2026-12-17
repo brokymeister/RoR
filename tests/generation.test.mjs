@@ -17,7 +17,9 @@ test('each sample stage has distinct tasks and spare choices in both categories'
       assert.ok(current.every(o => o.gameId === game.id))
       for (const target of current) {
         const choices = replacements(stage, target.id)
-        assert.ok(choices.length)
+        if (target.category === 'secondary' || game.objectives.filter(o => o.category === 'primary').length > 1) {
+          assert.ok(choices.length)
+        }
         assert.ok(choices.every(o => o.category === target.category &&
           o.gameId === game.id && !current.some(active => active.id === o.id)))
       }

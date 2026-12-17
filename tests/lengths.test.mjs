@@ -31,7 +31,7 @@ for (const [length, retries, shops] of [[3, 1, [1, 2]], [4, 2, [1, 2, 3]], [5, 2
     for (let i = 1; i <= length; i++) {
       const current = review(run)
       assert.equal(current.objectives.length, 3)
-      for (const o of current.objectives) run.attempt.marks[o.id] = true
+      for (const o of current.objectives) run.attempt.marks[o.id] = o.placements || o.matchResults ? 1 : true
       run = finalize(run)
       if (i === length) break
       assert.equal(run.phase.kind, 'chest')
@@ -50,7 +50,9 @@ for (const [length, retries, shops] of [[3, 1, [1, 2]], [4, 2, [1, 2, 3]], [5, 2
     assert.deepEqual(actualShops, shops)
     assert.equal(run.phase.kind, 'finished')
     assert.equal(run.wallet.relics.length, length)
-    assert.equal(totals(run).total, 200 * length + retries * 10)
+    const stagePoints = selected.reduce((sum, game) => sum + (game.id === 'valorant' ? 250 :
+      game.id === 'league-of-legends' ? 225 : 200), 0)
+    assert.equal(totals(run).total, stagePoints + retries * 10)
   })
 
   test(length + ' games allow a short pool and keep Compass inside a larger pool', () => {

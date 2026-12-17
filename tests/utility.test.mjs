@@ -85,9 +85,7 @@ test('reroll clears both legacy and stacked boosts from the replacement', () => 
 test('tickets spend first and never increase the end bonus', () => {
   let run = setup('Retry Ticket', 'Retry Ticket')
   assert.ok(useItem(run, 0, '', '', () => 0.5))
-  assert.equal(retry(run), run)
   assert.ok(useItem(run, 0, '', '', () => 0.5))
-  run.attempt.marks[run.stages[0].primary.id] = false
   run = retry(run)
   assert.equal(run.ticketRetries, 1)
   assert.equal(run.retries, 1)

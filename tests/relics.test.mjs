@@ -25,7 +25,7 @@ function start(name, length = 3) {
 }
 
 function mark(run, ...marks) {
-  review(run).objectives.forEach((o, i) => run.attempt.marks[o.id] = marks[i] ?? true)
+  review(run).objectives.forEach((o, i) => run.attempt.marks[o.id] = o.placements || o.matchResults ? 1 : marks[i] ?? true)
   return run
 }
 
@@ -56,7 +56,8 @@ test('Pillow counts primary failures on retried attempts and secondary failures 
     let run = createRun([game], 3, normal, 3)
     run.phase.choices[0] = item('Pillow')
     chooseStarter(run, 'Pillow', normal)
-    run = retry(mark(run, false))
+    const { primary } = review(run).stage
+    run = retry(primary.placements || primary.matchResults ? mark(run, true, false) : mark(run, false))
     run = finalize(mark(run))
     assert.equal(run.guaranteedEasyObjective, true)
     advance(run)

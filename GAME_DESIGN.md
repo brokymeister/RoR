@@ -27,7 +27,7 @@ The goal is to create a roguelike of roguelikes: performance in earlier games pr
 9. After each non-final stage, open the mandatory reward chest, then visit a shop.
 10. Proceed to the next stage, or calculate final score and save the run to the personal leaderboard.
 
-The game selection order is Balatro, Slay the Spire 2, Slay the Spire, Tiny Rogues, Guildrun, Risk of Rain 2, 9Kings, Luck be a Landlord, CloverPit, Dungeons & Degenerate Gamblers (D&DG), Bingle Bingle, Super Auto Pets, Minecraft, Stardew Valley, Terraria, Muck, League of Legends, and Valorant. Dungeons & Degenerate Gamblers, Bingle Bingle, Super Auto Pets, League of Legends, and Valorant use shared placeholder objectives and modifiers.
+The game selection order is Balatro, Slay the Spire 2, Slay the Spire, Tiny Rogues, Guildrun, Risk of Rain 2, 9Kings, Luck be a Landlord, CloverPit, Dungeons & Degenerate Gamblers (D&DG), Bingle Bingle, Super Auto Pets, Minecraft, Stardew Valley, Terraria, Muck, League of Legends, and Valorant. Dungeons & Degenerate Gamblers, Bingle Bingle, and Super Auto Pets use shared placeholder objectives and modifiers.
 
 Select at least one game. When the selection is smaller than the run length, games can repeat after each selected game has appeared or been rerolled out of. Each stage rolls its own objectives. Use Reveal game upon entering each stage to show the game, objectives, blessings, and curses together. Each stage starts with one primary and two secondary objectives before item effects. An objective added by Bounty Contract appears immediately.
 
@@ -81,6 +81,10 @@ Optional objectives that award additional score only when the primary objective 
 | Stretch | Multiple milestones with progressively higher score rewards. |
 | Timed | Complete a goal within a specified time limit. |
 
+The [Valorant catalog](game-design/VALORANT.md) defines one Normal primary scored by Deathmatch placement. The four placement bands, from 1st–3rd through 10th–12th, award 150, 100, 50, and 0 base points. Finishing the stage without selecting a placement records 10th–12th. Every listed placement completes the primary. The extra attempt blessing applies to the external Deathmatch challenge.
+
+The [League of Legends catalog](game-design/LEAGUEOFLEGENDS.md) defines one Normal ARAM Mayhem primary. Win awards 125 base points and Loss awards 25. Both results complete the primary for secondary scoring and relic effects. Finishing without selecting a match result records Loss.
+
 The [Balatro catalog](game-design/BALATRO.md), [Slay the Spire catalog](game-design/SLAYTHESPIRE.md), [Slay the Spire 2 catalog](game-design/SLAYTHESPIRE2.md), [Tiny Rogues catalog](game-design/TINYROGUES.md), [Guildrun catalog](game-design/GUILDRUN.md), [Risk of Rain 2 catalog](game-design/RISKOFRAIN2.md), [9Kings catalog](game-design/9KINGS.md), [Luck be a Landlord catalog](game-design/LUCKBEALANDLORD.md), [CloverPit catalog](game-design/CLOVERPIT.md), and [Muck catalog](game-design/MUCK.md) list those games' implemented objectives and modifiers. Guildrun, 9Kings, Luck be a Landlord, and CloverPit have a 10% stretch chance and a 0% timed chance within Normal difficulty. Stopwatch has no effect on those stages.
 
 Objective definitions should support IDs, descriptions, game ID, category, difficulty, milestone thresholds or time limits where applicable, and compatibility/prerequisite information. Avoid generating impossible combinations, objectives requiring unavailable DLC, or goals that cannot be completed within the selected stage.
@@ -102,10 +106,10 @@ Check adjustments against the primary requirement after applying the modifiers t
 - A set number of retry tokens is shared across the entire run.
 - Each game has an initial attempt that does not cost a token.
 - Start with one retry token for a three-game run and two for a four- or five-game run.
-- A retry costs one token and requires at least one failed objective in the latest attempt. A failed secondary qualifies even when the primary succeeded. A perfect attempt cannot be retried.
+- A retry costs one token. The Retry button is visible on revealed stages and is disabled when no tokens remain. Any attempt can be retried, including a perfect attempt or one with unmarked objectives.
 - Spending the token discards the previous result. Only the latest attempt counts, even if it scores lower. Never combine objectives across attempts. Keep the same objectives and start with all results unmarked.
 - Finalized stages cannot be revisited.
-- Ending a stage counts every unmarked objective as failed and keeps any results already marked.
+- Ending a stage keeps marked results. Unmarked objectives count as failures except for the Valorant and League of Legends primaries, which record their lowest result and count as completed.
 - Running out of retry tokens does not end the run.
 - Unused score-eligible tokens award 10 points each at the end of the run, before any applicable bonuses.
 - Retry Tickets grant extra tokens that do not contribute to the unused-token score bonus.
@@ -209,9 +213,11 @@ Angel’s Feather, Blessed Pendant, Monkey’s Paw, and Blood Money can appear a
 
 Blood Money pays 100 gold when a new curse is first revealed. Chest curses pay when you select Reveal game. Devil’s Contract pays immediately on a revealed stage, or when you reveal the stage if it was hidden. Curse rerolls and retries grant no extra payout. Eraser adds its 10 points once per rerolled objective or curse, even after multiple rerolls.
 
-Band-Aid gives 5 points per failure before stage score bonuses. Objectives left unmarked when ending the stage count as failures. Pillow remembers a failure across retries and preserves Ascension's final-stage Hard objective. Multiple failures still guarantee one Easy objective.
+Band-Aid gives 5 points per failure before stage score bonuses. Pillow remembers a failure across retries and preserves Ascension's final-stage Hard objective. Multiple failures still guarantee one Easy objective.
 
 The Remote Control sprite appears beside the free reroll control. The reroll is available once per stage, shared across attempts. After use, the control becomes a non-expanding status row for the rest of the stage.
+
+Reroll choice buttons share the width of the longest choice in their group, capped by the available space. Objective targets keep their original capitalization and display the objective text without a “Reroll” prefix.
 
 ## 9. Shops and economy
 

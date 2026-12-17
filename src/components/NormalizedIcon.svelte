@@ -1,11 +1,12 @@
 <script lang="ts">
   import { characterAreaScale, objectiveAnimationTransform } from '../data/spriteBounds'
 
-  let { src, title, compact = false, animationTransform }: {
-    src: string; title?: string; compact?: boolean; animationTransform?: string
+  let { src, title, compact = false, animationTransform, matchHeight = false }: {
+    src: string; title?: string; compact?: boolean; animationTransform?: string; matchHeight?: boolean
   } = $props()
   let canvas = $state<HTMLCanvasElement>()
   let normalized = $state(false)
+  let artworkRatio = $state(1)
   const transform = $derived(animationTransform ?? objectiveAnimationTransform(src))
 
   function trim(image: HTMLImageElement) {
@@ -45,11 +46,13 @@
     canvas.width = right - left + 1
     canvas.height = bottom - top + 1
     output.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, canvas.width, canvas.height)
+    if (matchHeight) artworkRatio = canvas.width / canvas.height
     normalized = true
   }
 </script>
 
-<span class="icon" class:compact class:animated={!!transform} style:--character-area-scale={characterAreaScale(src)} {title}>
+<span class="icon" class:compact class:animated={!!transform} class:match-height={matchHeight}
+  style:--character-area-scale={characterAreaScale(src)} style:--artwork-ratio={matchHeight ? artworkRatio : undefined} {title}>
   {#if transform}
     <img {src} alt="" draggable="false" style:transform />
   {:else}
@@ -70,6 +73,10 @@
     height:var(--icon-size);
   }
   img, canvas { width:100%; height:100%; object-fit:contain; min-width:0; min-height:0 }
+  .match-height {
+    height:var(--normalized-icon-height, var(--icon-size));
+    width:calc(var(--normalized-icon-height, var(--icon-size)) * var(--artwork-ratio));
+  }
   .compact img,.compact canvas { width:90%; height:90% }
   .animated { overflow:hidden }
   .animated img { image-rendering:pixelated }

@@ -22,4 +22,5 @@ RoR uses Svelte, TypeScript, and Vite. Saves and display preferences are stored 
 - [Balatro](game-design/BALATRO.md) contains its objective and modifier catalog, compatibility rules, and artwork IDs.
 - [Slay the Spire](game-design/SLAYTHESPIRE.md) and [Slay the Spire 2](game-design/SLAYTHESPIRE2.md) list their objectives, modifiers, and compatibility rules.
 - [Luck be a Landlord](game-design/LUCKBEALANDLORD.md) and [CloverPit](game-design/CLOVERPIT.md) document their objective and modifier catalogs.
+- [League of Legends](game-design/LEAGUEOFLEGENDS.md) and [Valorant](game-design/VALORANT.md) document match results and placement scoring.
 - [PROGRESS.md](PROGRESS.md) describes what is implemented, how to verify it, and where to resume.

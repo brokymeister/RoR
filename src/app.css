@@ -40,6 +40,9 @@ summary::marker { color:#ffd276 }
 summary:hover { color:#ffde93 }
 button:enabled:active { transform:translateY(1px) }
 button:enabled:hover { filter:brightness(1.12) }
+.objective-reroll-choices { display:grid; grid-template-columns:minmax(0,1fr); width:fit-content; max-width:100% }
+.objective-reroll-choices > button { text-transform:none }
+.objective-reroll-choices:has(> button) > p { contain:inline-size }
 main.reduced *,main.reduced *::before,main.reduced *::after { animation:none!important; transition:none!important }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after { animation:none!important; transition:none!important }

@@ -61,12 +61,16 @@ test('secondary marks survive primary corrections but earn points only on succes
   assert.equal(totals(done).stages, 0)
 })
 
-test('partial and perfect reports cannot retry, leftover tokens score once', () => {
-  let run = mark(start(), false)
-  assert.equal(retry(run), run)
+test('partial and perfect reports can retry, leftover tokens score once', () => {
+  for (const attempt of [start(), mark(start(), false), mark(start(), true, true, true)]) {
+    const next = retry(attempt)
+    assert.equal(next.retries, 0)
+    assert.equal(next.attempt.number, 2)
+    assert.deepEqual(next.attempt.marks, {})
+  }
+  let run = start()
   for (let i=0; i<3; i++) {
     mark(run, true, true, true)
-    assert.equal(retry(run), run)
     run = finalize(run)
     advance(run)
   }

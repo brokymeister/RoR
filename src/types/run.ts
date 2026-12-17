@@ -2,6 +2,7 @@ export type RunLength = 3 | 4 | 5
 export type ObjectiveDifficulty = 'easy' | 'normal' | 'hard'
 export type ObjectiveMark = boolean | number | undefined
 export type ObjectiveBoost = 'Dice' | 'Golden Dice' | 'Bounty Contract'
+type ResultOption = { label: string; points: number; tone?: 'win' | 'lose' }
 type Compatibility = {
   excludesObjectives?: string[]
   excludesPrimaryVariant?: string[]
@@ -29,7 +30,7 @@ export type Objective = {
   transmutations?: number
   difficulty: ObjectiveDifficulty
 } & (
-  | { category: 'primary' }
+  | { category: 'primary'; placements?: ResultOption[]; matchResults?: ResultOption[] }
   | { category: 'secondary'; kind: 'normal' }
   | { category: 'secondary'; kind: 'stretch'; thresholds: number[]; milestoneUnit?: { prefix?: string; suffix?: string } }
   | { category: 'secondary'; kind: 'timed' }
@@ -45,7 +46,7 @@ export interface Modifier {
   id?: string
   artwork?: string
   compatibility?: Compatibility
-  effect?: { kind: 'choose-primary-variant' } | { kind: 'reduce-secondary' } |
+  effect?: { kind: 'choose-primary-variant' } | { kind: 'reduce-secondary' } | { kind: 'reroll-secondary' } |
     { kind: 'adjust-primary-number'; prefix: string; delta: number; min?: number; max?: number } |
     { kind: 'adjust-primary-option'; prefix: string; options: string[]; delta: number } |
     { kind: 'replace-primary-text'; replacements: Record<string, string> }

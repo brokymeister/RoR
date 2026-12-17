@@ -51,6 +51,7 @@ export function rankings(history: Entry[], length?: RunLength, level?: Ascension
 const key = 'ror.save.v1'
 const updatedBlessingIds = new Set([
   'balatro-first-blind-restart', 'guildrun-b2', 'sts2-b3', '9kings-b3', 'muck-b2', 'minecraft-b1',
+  'league-of-legends-b1',
 ])
 const relicSuccessors: Record<string, string> = {
   'Traveling Merchant’s Tote': 'Loyalty Card',
@@ -85,7 +86,14 @@ function refreshPrimaryId(objective: Objective) {
 function refreshDescription(objective: Objective, catalog: Objective[]) {
   const current = catalog.find(entry => entry.id === objective.id && entry.difficulty === objective.difficulty)
   if (current && objective.originalDifficulty === undefined) objective.description = current.description
+  if (current?.category === 'primary' && current.placements && objective.category === 'primary') {
+    objective.placements = current.placements
+  }
+  if (current?.category === 'primary' && current.matchResults && objective.category === 'primary') {
+    objective.matchResults = current.matchResults
+  }
   if (current?.id === 'sts2-e1' || current?.id === 'sts2-h5') delete objective.compatibility
+  if (current?.id === 'league-of-legends-h2') objective.compatibility = current.compatibility
 }
 const validResults = (run: Run | Entry) => [3, 4, 5].includes(run.length) &&
   levels.includes(run.ascension) && Array.isArray(run.usedItems) && Array.isArray(run.results) &&

@@ -41,13 +41,15 @@
   {:else if remoteControl}
     <details>
       <summary><ItemIcon item={remoteControl} size={28} /> Remote Control · Free objective reroll</summary>
-      {#each remoteRerollTargets(run, stage) as objective (objective.id)}
-        {@const target = displayed(objective)}
-        {@render replacementWarning(target)}
-        <button onclick={() => useRemoteReroll(run, objective.id)}>Reroll · {target.description}</button>
-      {:else}
-        <p>No eligible objectives.</p>
-      {/each}
+      <div class="objective-reroll-choices">
+        {#each remoteRerollTargets(run, stage) as objective (objective.id)}
+          {@const target = displayed(objective)}
+          {@render replacementWarning(target)}
+          <button onclick={() => useRemoteReroll(run, objective.id)}>{target.description}</button>
+        {:else}
+          <p>No eligible objectives.</p>
+        {/each}
+      </div>
     </details>
   {/if}
   {#if run.wallet.inventory.length}
@@ -64,12 +66,14 @@
             <summary><ItemIcon {item} size={28} /> {item.name}</summary>
             <p><ItemDescription description={item.description} /></p>
             {#if menu}
-              {#each menu.actions as action}
-                {#if action.note}<p>{action.note}</p>{/if}
-                <button onclick={() => spend(slot, action.target)}>{action.label}</button>
-              {:else}
-                <button disabled>{menu.reason}</button>
-              {/each}
+              <div class:objective-reroll-choices={item.name === 'Unstable Scroll'}>
+                {#each menu.actions as action}
+                  {#if action.note}<p>{action.note}</p>{/if}
+                  <button onclick={() => spend(slot, action.target)}>{action.label}</button>
+                {:else}
+                  <button disabled>{menu.reason}</button>
+                {/each}
+              </div>
             {:else if item.name === 'Retry Ticket'}
               <button onclick={() => spend(slot)}>Add one retry · Spent first, no score bonus</button>
             {:else if item.name === 'Mystery Box'}
@@ -94,25 +98,29 @@
               {@const target = [presentedPrimary(stage), ...stage.secondary].find(o => o.id === wildcard.targetId)}
               <p>Replace “{target?.description}” with one of these {target?.difficulty} objectives.</p>
               {#if target}{@render replacementWarning(displayed(target))}{/if}
-              {#each wildcard.options as option (option.id)}
-                <button onclick={() => spend(slot, wildcard.targetId, option.id)}>{displayed(option).description} · {points(option, run.wallet)} pts</button>
-              {/each}
+              <div class="objective-reroll-choices">
+                {#each wildcard.options as option (option.id)}
+                  <button onclick={() => spend(slot, wildcard.targetId, option.id)}>{displayed(option).description} · {points(option, run.wallet)} pts</button>
+                {/each}
+              </div>
             {:else if !targets.length}
               <button disabled>{item.name === 'Transmutation Stone' && allEasy
                   ? 'All objectives are already Easy' : 'No eligible objectives'}</button>
             {:else}
-              {#each targets as { target, options }}
-                {@render replacementWarning(target, item.name)}
-                {#if item.name === 'Wildcard'}
-                  <button onclick={() => rollWildcard(run, slot, target.id)}>Roll replacements · {target.description}</button>
-                {:else if item.name === 'Dice' || item.name === 'Golden Dice'}
-                  <button onclick={() => spend(slot, target.id)}>{target.description} · {points(target, run.wallet)} → {points(options[0]!, run.wallet)} pts</button>
-                {:else if item.name === 'Transmutation Stone'}
-                  <button onclick={() => spend(slot, target.id)}>{target.description} → Random {options[0]?.difficulty} objective · Keep {points(target, run.wallet)} pts</button>
-                {:else}
-                  <button onclick={() => spend(slot, target.id)}>Reroll · {target.description}</button>
-                {/if}
-              {/each}
+              <div class:objective-reroll-choices={item.name !== 'Dice' && item.name !== 'Golden Dice'}>
+                {#each targets as { target, options }}
+                  {@render replacementWarning(target, item.name)}
+                  {#if item.name === 'Wildcard'}
+                    <button onclick={() => rollWildcard(run, slot, target.id)}>Roll replacements · {target.description}</button>
+                  {:else if item.name === 'Dice' || item.name === 'Golden Dice'}
+                    <button onclick={() => spend(slot, target.id)}>{target.description} · {points(target, run.wallet)} → {points(options[0]!, run.wallet)} pts</button>
+                  {:else if item.name === 'Transmutation Stone'}
+                    <button onclick={() => spend(slot, target.id)}>{target.description} → Random {options[0]?.difficulty} objective · Keep {points(target, run.wallet)} pts</button>
+                  {:else}
+                    <button onclick={() => spend(slot, target.id)}>{target.description}</button>
+                  {/if}
+                {/each}
+              </div>
             {/if}
           </details>
         {/key}

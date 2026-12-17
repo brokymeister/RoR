@@ -29,6 +29,10 @@ export function basePoints(objective: Objective, milestone?: number) {
 }
 
 function naturalBasePoints(objective: Objective, milestone?: number) {
+  const options = primaryResultOptions(objective)
+  if (options) {
+    return options[(milestone ?? 1) - 1]?.points ?? 0
+  }
   if (objective.category === 'secondary' && objective.kind === 'stretch') {
     return stretchPoints(milestone ?? objective.thresholds.length)
   }
@@ -94,6 +98,17 @@ function objectiveScore(objective: Objective, wallet?: Wallet, streak = 0, miles
 
 export function points(objective: Objective, wallet?: Wallet, streak = 0, milestone?: number) {
   return objectiveScore(objective, wallet, streak, milestone).total
+}
+
+export function primaryResultOptions(objective: Objective) {
+  return objective.category === 'primary' ? objective.placements ?? objective.matchResults : undefined
+}
+
+function objectiveMilestone(objective: Objective, mark: ObjectiveMark) {
+  const count = objective.category === 'primary' ? primaryResultOptions(objective)?.length :
+    objective.kind === 'stretch' ? objective.thresholds.length : undefined
+  return count !== undefined && typeof mark === 'number' && Number.isInteger(mark) &&
+    mark > 0 && mark <= count ? mark : undefined
 }
 
 type Attempt = {
@@ -194,7 +209,12 @@ export function review(run: Run, { includeUnmarked = false } = {}) {
   if (!stage) return null
   const objectives = [presentedPrimary(stage), ...stage.secondary]
   const marks = run.attempt.marks
-  const primaryPassed = marks[stage.primary.id] === true
+  const options = primaryResultOptions(stage.primary)
+  const storedPrimary = marks[stage.primary.id]
+  const primaryMark = options
+    ? objectiveMilestone(stage.primary, storedPrimary) ?? (includeUnmarked ? options.length : undefined)
+    : storedPrimary
+  const primaryPassed = options ? primaryMark !== undefined : primaryMark === true
   const { wallet } = run
   const spareParts = owns(wallet, 'Spare Parts')
   const bandAid = owns(wallet, 'Band-Aid')
@@ -208,11 +228,11 @@ export function review(run: Run, { includeUnmarked = false } = {}) {
   const snowball = owns(wallet, 'Snowball')
   let streak = snowball ? run.results.at(-1)?.streak ?? 0 : 0
   const objectiveScores = objectives.map(objective => {
-    const stored = marks[objective.id]
+    const stored = objective.category === 'primary' ? primaryMark : marks[objective.id]
     const stretch = objective.category === 'secondary' && objective.kind === 'stretch'
-    const milestone = stretch && typeof stored === 'number' && Number.isInteger(stored) &&
-      stored > 0 && stored <= objective.thresholds.length ? stored : undefined
-    const mark = milestone ?? (stored === false || (!stretch && stored === true) ? stored : undefined)
+    const resultOptions = primaryResultOptions(objective)
+    const milestone = objectiveMilestone(objective, stored)
+    const mark = milestone ?? (!resultOptions && (stored === false || (!stretch && stored === true)) ? stored : undefined)
     const passed = mark === true || milestone !== undefined
     if (snowball) streak = passed ? streak + 1 : 0
     const { base, bonuses, total } = objectiveScore(objective, wallet, streak, milestone,
@@ -244,17 +264,19 @@ export function review(run: Run, { includeUnmarked = false } = {}) {
     ? { game: stage.game.name, attempts: run.attempt.number, outcomes, score,
         modifiers, streak, stageBonus, stageBonuses }
     : null
-  return { stage, objectives, result, score, streak, stageBonus, objectiveScores, curseBonus, spareParts, subtotal, stageBonuses,
-    canRetry: ready && run.retries + run.ticketRetries > 0 && outcomes.some(o => !o.passed) }
+  return { stage, objectives, result, score, streak, stageBonus, objectiveScores, curseBonus, spareParts, primaryPassed, defaultPrimaryResult: options?.at(-1)?.label, subtotal, stageBonuses,
+    canRetry: run.retries + run.ticketRetries > 0 }
 }
 
 export function retry(run: Run): Run {
-  if (!review(run)?.canRetry) return run
+  const attempt = review(run)
+  if (!attempt?.canRetry) return run
   const tokens = run.ticketRetries > 0
     ? { ticketRetries: run.ticketRetries - 1 }
     : { retries: run.retries - 1 }
   return { ...run, ...tokens,
-    guaranteedEasyObjective: run.guaranteedEasyObjective || owns(run.wallet, 'Pillow') || undefined,
+    guaranteedEasyObjective: run.guaranteedEasyObjective ||
+      (owns(run.wallet, 'Pillow') && attempt.objectiveScores.some(objective => objective.mark === false)) || undefined,
     attempt: { number: run.attempt.number + 1, marks: {} } }
 }
 

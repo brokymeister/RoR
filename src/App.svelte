@@ -3,7 +3,7 @@
   import { rulesForGame } from './data/gameRules'
   import { discardInventoryItem } from './engine/objectives'
   import { choosePrimaryVariant, primaryVariants, reduceSecondary, reductionTargets } from './engine/blessings'
-  import { temporaryObjectiveBonuses } from './engine/objectives'
+  import { blessingRerollTargets, rerollBlessedSecondary, temporaryObjectiveBonuses } from './engine/objectives'
   import PrimaryVariantPicker from './components/PrimaryVariantPicker.svelte'
   import GameSettings from './components/GameSettings.svelte'
   import { applyGameSettings, gameSettingsKey, readGameSettings, type GameSettings as GameSettingsData } from './stores/gameSettings'
@@ -456,11 +456,27 @@
                 gameId={stage.game.id} artwork={stagePrimaryArtwork}
                 choose={variant => choosePrimaryVariant(active, modifier, variant)} />
             {/if}
+          {:else if modifier.effect?.kind === 'reroll-secondary'}
+            {#if modifier.applied}
+              <p class="blessing-choices">Applied</p>
+            {:else}
+              <div class="blessing-choices objective-reroll-choices" role="group" aria-label="Choose a secondary objective to reroll">
+                {#each blessingRerollTargets(stage, modifier) as target (target.id)}
+                  {@const bonuses = temporaryObjectiveBonuses(target)}
+                  {#if bonuses.length}
+                    <p>Replacing “{target.description}” removes its temporary bonuses from {bonuses.join(' and ')}.</p>
+                  {/if}
+                  <button onclick={() => rerollBlessedSecondary(active, modifier, target.id)}>{target.description}</button>
+                {:else}
+                  <p>No eligible replacements</p>
+                {/each}
+              </div>
+            {/if}
           {:else if modifier.effect?.kind === 'reduce-secondary'}
             {#if modifier.applied}
               <p class="blessing-choices">Applied</p>
             {:else}
-              <div class="blessing-choices" role="group" aria-label="Choose a secondary objective to reduce">
+              <div class="blessing-choices objective-reroll-choices" role="group" aria-label="Choose a secondary objective to reduce">
                 {#each reductionTargets(stage, modifier) as target (target.id)}
                   {@const bonuses = temporaryObjectiveBonuses(target)}
                   {#if bonuses.length}
@@ -526,20 +542,23 @@
         {#if owns(active.wallet, 'Snowball')}
           <p>Snowball · {current.streak * snowballPercent}% at end of attempt. Each success adds {snowballPercent}% in display order. A miss resets it.</p>
         {/if}
-        {#if !current.spareParts && active.attempt.marks[current.stage.primary.id] !== true}
+        {#if !current.spareParts && !current.primaryPassed}
           <p>Secondary points count only if you complete the primary.</p>
         {/if}
-        {#if !current.result}
+        {#if current.defaultPrimaryResult && !current.primaryPassed}
+          <p>Finishing without a primary result records {current.defaultPrimaryResult}. Unmarked secondaries count as failed.</p>
+        {:else if !current.result}
           <p>Unmarked objectives count as failed when you finish.</p>
-        {:else if current.canRetry}
+        {:else if current.result.outcomes.every(o => o.passed)}
+          <p>All objectives completed!</p>
+        {/if}
+        {#if current.canRetry && current.score > 0}
           <p>Retrying discards these {current.score} points, even if you score less.</p>
-        {:else}
-          <p>{current.result.outcomes.every(o => o.passed) ? 'All objectives completed!' : 'No retries left.'}</p>
+        {:else if !current.canRetry}
+          <p>No retries left.</p>
         {/if}
       </div>
-      {#if current.canRetry}
-        <button class="retry" onclick={() => run = retry(active)}>Retry <RetryToken /></button>
-      {/if}
+      <button class="retry" disabled={!current.canRetry} onclick={() => run = retry(active)}>Retry <RetryToken /></button>
       <button class="action" onclick={() => finishStage(active)}>
         {active.results.length + 1 === active.stages.length ? 'Finish run' : 'End stage'} →
       </button>

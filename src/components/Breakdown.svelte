@@ -21,7 +21,11 @@
       {#each result.outcomes as outcome}
         <p><span class="outcome-mark" class:passed={outcome.passed} role="img" aria-label={outcome.passed ? 'Completed' : 'Failed'}>{outcome.passed ? '✓' : '✕'}</span>
           <span class="recap-label">{outcome.objective.difficulty}</span> · {outcome.objective.description}
-          {#if outcome.milestone !== undefined && outcome.objective.category === 'secondary' && outcome.objective.kind === 'stretch'}
+          {#if outcome.milestone !== undefined && outcome.objective.category === 'primary' && outcome.objective.placements}
+            · Placement {outcome.objective.placements[outcome.milestone - 1]?.label}
+          {:else if outcome.milestone !== undefined && outcome.objective.category === 'primary' && outcome.objective.matchResults}
+            · {outcome.objective.matchResults[outcome.milestone - 1]?.label}
+          {:else if outcome.milestone !== undefined && outcome.objective.category === 'secondary' && outcome.objective.kind === 'stretch'}
             · Milestone {outcome.objective.thresholds[outcome.milestone - 1]}
           {/if}
           (+{outcome.earned})</p>

@@ -1,5 +1,5 @@
 import { owns, objectiveBias } from './relics.ts'
-import type { Objective, Stage } from '../types/run'
+import type { Modifier, Objective, Stage } from '../types/run'
 import { draw, drawObjective, generateStage, preferUnseenObjectives, replaceObjective, replacements, strippedWeights, unusedObjectives } from './generation.ts'
 import { basePoints, objectiveBoosts, recordDiscard, review, type Run } from './run.ts'
 import { items } from '../data/items.ts'
@@ -203,6 +203,21 @@ function rerollObjective(run: Run, stage: Stage, target: Objective, random: () =
   const replacement = { ...drawRunObjective(run, stage, pool, random), rerolled: true }
   replaceObjective(stage, target, replacement)
   delete run.attempt.marks[target.id]
+  return true
+}
+
+export function blessingRerollTargets(stage: Stage, blessing: Modifier) {
+  if (blessing.effect?.kind !== 'reroll-secondary' || blessing.applied) return []
+  return stage.secondary.filter(objective => replacements(stage, objective.id).length)
+}
+
+export function rerollBlessedSecondary(run: Run, blessing: Modifier, targetId: string, random = Math.random) {
+  const stage = run.stages[run.results.length]
+  if (!stage || run.phase.kind !== 'stage' || !stage.modifiers.includes(blessing)) return false
+  const target = blessingRerollTargets(stage, blessing).find(objective => objective.id === targetId)
+  if (!target || !rerollObjective(run, stage, target, random)) return false
+  blessing.applied = true
+  run.wildcardOffers = undefined
   return true
 }
 
