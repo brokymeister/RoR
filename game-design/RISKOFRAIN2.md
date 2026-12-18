@@ -1,3 +1,8 @@
+Timed objectives: Yes
+Stretch objectives: Yes
+Primary objective can fail: Yes
+Primary objective difficulties: Drizzle, Rainstorm, Monsoon
+
 Survivors: Commando, Huntress, Bandit, MUL-T, Engineer, Artificer, Mercenary, REX, Loader, Acrid, Captain, Railgunner, Void Fiend, Seeker, CHEF, False Son, Operator, Drifter
 
 Primary Objectives: 
@@ -25,8 +30,8 @@ Hard:
 	h4: Complete the first 5 stages without activating equipment.
 	h5: Complete the Trial of Vengeance.
 Stretch:
-	s1: Repair at least (5, 7, 9, 11) drones or turrets combined.
-	s2: Scrap at least (12, 15, 18, 21) items.
+	s1: Repair at least X drones or turrets combined. (5, 7, 9, 11)
+	s2: Scrap at least X items. (12, 15, 18, 21)
 Timed:
     t1: Reach Stage 6 within 40 minutes.
 Curses:

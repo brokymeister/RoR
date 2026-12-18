@@ -41,6 +41,9 @@ const modifiers: NonNullable<Game['modifiers']> = {
 }
 
 export const riskOfRain2: Game = {
+  hasStretchObjectives: true,
+  hasTimedObjectives: true,
+  primaryDifficultyLabels: difficulties,
   id: gameId,
   name: 'Risk of Rain 2',
   emblem: 'rain',
@@ -81,12 +84,12 @@ export const riskOfRain2: Game = {
     secondary('h5', 'hard', 'Complete the Trial of Vengeance.'),
     {
       id: `${gameId}-s1`, iconId: 's1', gameId, category: 'secondary', kind: 'stretch', difficulty: 'normal',
-      description: 'Repair at least (5, 7, 9, 11) drones or turrets combined.',
+      description: 'Repair at least X drones or turrets combined.',
       thresholds: [5, 7, 9, 11], milestoneUnit: { suffix: ' drones or turrets' },
     },
     {
       id: `${gameId}-s2`, iconId: 's2', gameId, category: 'secondary', kind: 'stretch', difficulty: 'normal',
-      description: 'Scrap at least (12, 15, 18, 21) items.',
+      description: 'Scrap at least X items.',
       thresholds: [12, 15, 18, 21], milestoneUnit: { suffix: ' items' },
     },
     {

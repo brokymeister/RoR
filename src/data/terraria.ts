@@ -23,7 +23,7 @@ function stretch(iconId: string, description: string, thresholds: number[], suff
 
 const modifiers: NonNullable<Game['modifiers']> = {
   blessing: [
-    { id: 'terraria-b1', iconId: 'b1', name: 'Gain 1 extra life before the run ends.' },
+    { id: 'terraria-b1', iconId: 'b1', name: 'You may continue the run 1 time after dying.' },
   ],
   curse: [
     { id: 'terraria-c1', iconId: 'c1', name: 'Increase the enemy spawnrate by 1x.' },
@@ -39,6 +39,9 @@ const modifiers: NonNullable<Game['modifiers']> = {
 }
 
 export const terraria: Game = {
+  hasStretchObjectives: true,
+  hasTimedObjectives: true,
+  primaryDifficultyLabels: enemyDifficulty,
   id: gameId,
   name: 'Terraria',
   emblem: 'gem',
@@ -74,9 +77,9 @@ export const terraria: Game = {
     secondary('h3', 'hard', 'Craft a Blade of Grass.'),
     secondary('h4', 'hard', 'Craft a Sandgun.'),
     secondary('h5', 'hard', 'Have the Dryad purify a Joja Cola.'),
-    stretch('s1', 'Research (30, 40, 50, 60) unique items.', [30, 40, 50, 60], ' items'),
-    stretch('s2', 'House (3, 5, 7, 9) unique NPCs.', [3, 5, 7, 9], ' NPCs'),
-    stretch('s3', 'Unlock (20, 30, 40, 50) Bestiary entries.', [20, 30, 40, 50], ' entries'),
+    stretch('s1', 'Research X unique items.', [30, 40, 50, 60], ' items'),
+    stretch('s2', 'House X unique NPCs.', [3, 5, 7, 9], ' NPCs'),
+    stretch('s3', 'Unlock X Bestiary entries.', [20, 30, 40, 50], ' entries'),
     {
       id: 'terraria-t1', iconId: 't1', gameId, category: 'secondary', kind: 'timed', difficulty: 'normal',
       description: 'Complete the primary objective within 30 minutes.',

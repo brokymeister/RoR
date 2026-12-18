@@ -15,13 +15,15 @@ const modifiers: NonNullable<Game['modifiers']> = {
     { id: 'stardew-valley-b1', iconId: 'b1', name: 'Gain 1 additional day to complete objectives.' },
   ],
   curse: [
-    { id: 'stardew-valley-c1', iconId: 'c1', name: 'You must go to bed at least 1 hour earlier every day.' },
+    { id: 'stardew-valley-c1', iconId: 'c1', name: 'You must go to bed before 12:00 AM.' },
     { id: 'stardew-valley-c2', iconId: 'c2', name: 'You must check all 8 trash cans every day.' },
     { id: 'stardew-valley-c3', iconId: 'c3', name: 'You must play on the Standard Farm.' },
   ],
 }
 
 export const stardewValley: Game = {
+  hasStretchObjectives: true,
+  hasTimedObjectives: false,
   id: gameId,
   name: 'Stardew Valley',
   emblem: 'banner',
@@ -53,7 +55,7 @@ export const stardewValley: Game = {
     secondary('h3', 'hard', 'Sell at least 20 unique items in one day.'),
     {
       id: 'stardew-valley-s1', iconId: 's1', gameId, category: 'secondary', kind: 'stretch',
-      difficulty: 'normal', description: 'Earn at least (1000g, 1500g, 2000g).',
+      difficulty: 'normal', description: 'Earn at least X gold.',
       thresholds: [1000, 1500, 2000], milestoneUnit: { suffix: 'g' },
     },
   ],

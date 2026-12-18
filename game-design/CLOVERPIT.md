@@ -1,3 +1,8 @@
+Timed objectives: No
+Stretch objectives: Yes
+Primary objective can fail: Yes
+Primary objective difficulties: Deadline 1, 2, 3, and so on
+
 Primary Objectives:
     Easy: Complete Deadline 8.
 	Normal: Complete Deadline 10.
@@ -24,12 +29,13 @@ Hard:
     h4: Score 3 Jackpots in a single round.
     h5: Have at least 4 different symbol modifiers on the board simultaneously.
 Stretched:
-    s1: Increase a symbol’s value to (30, 60, 120, 240). 
-    s2: Earn at least (100,000, 10,000,000, 1,000,000,000) coins in a single round.
+    s1: Increase a symbol’s value to X. (30, 60, 120, 240)
+    s2: Earn at least X coins in a single round. (100,000, 10,000,000, 1,000,000,000)
 Curses:
     c1: Increase the primary objective’s Deadline requirement by 1 level.
     c2: You must select Fewer Spins at least once per Deadline.
     c3: You cannot spend coins to restock the Store.
+    c4: You must skip the first Phone Call.
 Blessings:
 	b1: Decrease the primary objective’s Deadline requirement by 1 level.
 	b2: You may restart the run once for free before reaching Deadline 3.

@@ -2,9 +2,15 @@
   import type { Game } from '../types/run'
   import { gameAssets } from '../data/gameAssets'
   import NormalizedIcon from './NormalizedIcon.svelte'
-  let { game, selected, toggle, compact = false }: { game: Game; selected: boolean; toggle?: () => void; compact?: boolean } = $props()
+  let { game, selected = false, toggle, open, compact = false }: {
+    game: Game
+    selected?: boolean
+    toggle?: () => void
+    open?: () => void
+    compact?: boolean
+  } = $props()
   const assets = $derived(gameAssets(game.id))
-  const normalizeStageBranding = $derived(!toggle && game.id === 'sts2')
+  const normalizeStageBranding = $derived(!toggle && !open && game.id === 'sts2')
   const largerLogo = $derived(game.id === '9kings' || game.id === 'guildrun' || game.id === 'cloverpit')
 </script>
 
@@ -79,8 +85,12 @@
 {/snippet}
 
 {#if toggle}
-  <button class="card" style:--accent={game.color} aria-pressed={selected} onclick={toggle}>
+  <button class="card" style:--accent={game.color} aria-pressed={selected} aria-label={game.name} onclick={toggle}>
     <span aria-hidden="true">{selected ? '✓' : ''}</span>
+    {@render face()}
+  </button>
+{:else if open}
+  <button class="card" class:compact style:--accent={game.color} aria-label={game.name} onclick={open}>
     {@render face()}
   </button>
 {:else}
@@ -121,8 +131,8 @@
   button.card:enabled:hover { box-shadow:0 5px 26px color-mix(in srgb,var(--accent) 18%,transparent), inset 0 -5px #100f20 }
   [aria-pressed=false] { filter:grayscale(1); opacity:.6 }
   [aria-pressed=false] span { background:none }
-  @media(min-width:651px){ button.card { padding:15px 6px; gap:6px } button svg { width:102px } }
-  @media(max-width:650px){ button.card { grid-template-columns:68px auto; justify-content:start; padding:8px 42px 8px 8px; gap:6px } button svg { width:74px } strong { font-size:16px } }
-  @media(max-width:650px){ button .game-icon { width:64px; height:54px } button .game-logo { max-width:124px } button .combined-brand { grid-column:1/-1; height:94px } }
-  @media(max-width:650px){ button .spire-logo { max-width:152px } }
+  @media(min-width:651px){ button.card:not(.compact) { padding:15px 6px; gap:6px } button:not(.compact) svg { width:102px } }
+  @media(max-width:650px){ button.card:not(.compact) { grid-template-columns:68px auto; justify-content:start; padding:8px 42px 8px 8px; gap:6px } button:not(.compact) svg { width:74px } strong { font-size:16px } }
+  @media(max-width:650px){ button:not(.compact) .game-icon { width:64px; height:54px } button:not(.compact) .game-logo { max-width:124px } button:not(.compact) .combined-brand { grid-column:1/-1; height:94px } }
+  @media(max-width:650px){ button:not(.compact) .spire-logo { max-width:152px } }
 </style>

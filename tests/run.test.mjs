@@ -167,6 +167,14 @@ test('independent chest rolls allow all four combinations at the 20% boundary', 
   }
 })
 
+test('Stripped Ascension 5 reduces blessings and raises curse odds on failure', () => {
+  const game = games.find(game => game.id === 'cloverpit')
+  const run = createRun([game], 3, () => 0.5, 5, true)
+  const rolls = [0.15, 0.4]
+  const next = finalize(run, () => rolls.shift() ?? 0)
+  assert.deepEqual(review(next).stage.modifiers.map(modifier => modifier.kind), ['curse'])
+})
+
 test('Stripped mode rolls both chest modifier chances directly for the next stage', () => {
   for (const blessing of [0.199, 0.2]) {
     for (const curse of [0.199, 0.2]) {

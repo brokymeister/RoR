@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { characterAreaScale, objectiveAnimationTransform } from '../data/spriteBounds'
+  import { characterArtworkStyle, objectiveAnimationTransform } from '../data/spriteBounds'
 
   let { src, title, compact = false, animationTransform, matchHeight = false }: {
     src: string; title?: string; compact?: boolean; animationTransform?: string; matchHeight?: boolean
@@ -8,6 +8,7 @@
   let normalized = $state(false)
   let artworkRatio = $state(1)
   const transform = $derived(animationTransform ?? objectiveAnimationTransform(src))
+  const artworkStyle = $derived(characterArtworkStyle(src))
 
   function trim(image: HTMLImageElement) {
     if (!canvas) return
@@ -52,7 +53,8 @@
 </script>
 
 <span class="icon" class:compact class:animated={!!transform} class:match-height={matchHeight}
-  style:--character-area-scale={characterAreaScale(src)} style:--artwork-ratio={matchHeight ? artworkRatio : undefined} {title}>
+  style:--character-scale={artworkStyle?.scale} style:--character-offset-x={artworkStyle?.offsetX}
+  style:--artwork-ratio={matchHeight ? artworkRatio : undefined} {title}>
   {#if transform}
     <img {src} alt="" draggable="false" style:transform />
   {:else}
@@ -65,7 +67,7 @@
 
 <style>
   .icon {
-    --icon-size: calc(var(--normalized-icon-size, clamp(52px, 10vw, 84px)) * var(--character-area-scale, 1));
+    --icon-size: var(--normalized-icon-size, clamp(52px, 10vw, 84px));
     display:grid;
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     place-items:center;
@@ -73,6 +75,7 @@
     height:var(--icon-size);
   }
   img, canvas { width:100%; height:100%; object-fit:contain; min-width:0; min-height:0 }
+  canvas { scale:var(--character-scale, 1); translate:var(--character-offset-x, 0) }
   .match-height {
     height:var(--normalized-icon-height, var(--icon-size));
     width:calc(var(--normalized-icon-height, var(--icon-size)) * var(--artwork-ratio));

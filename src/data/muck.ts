@@ -28,6 +28,9 @@ const modifiers: NonNullable<Game['modifiers']> = {
 }
 
 export const muck: Game = {
+  hasStretchObjectives: true,
+  hasTimedObjectives: true,
+  primaryDifficultyLabels: tiers,
   id: gameId,
   name: 'Muck',
   emblem: 'gem',
@@ -59,12 +62,12 @@ export const muck: Game = {
     secondary('h4', 'hard', 'Consume at least 1 of every food item.'),
     {
       id: 'muck-s1', iconId: 's1', gameId, category: 'secondary', kind: 'stretch', difficulty: 'normal',
-      description: 'Obtain (30, 40, 50, 60) powerups.', thresholds: [30, 40, 50, 60],
+      description: 'Obtain X powerups.', thresholds: [30, 40, 50, 60],
       milestoneUnit: { suffix: ' powerups' },
     },
     {
       id: 'muck-s2', iconId: 's2', gameId, category: 'secondary', kind: 'stretch', difficulty: 'normal',
-      description: 'Complete at least (30, 35, 40, 45) Battle Totem challenges.', thresholds: [30, 35, 40, 45],
+      description: 'Complete at least X Battle Totem challenges.', thresholds: [30, 35, 40, 45],
       milestoneUnit: { suffix: ' challenges' },
     },
     {

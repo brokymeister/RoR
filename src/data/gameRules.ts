@@ -16,6 +16,5 @@ const gameRules: Partial<Record<string, string>> = {
 }
 
 export function rulesForGame(game: Game) {
-  // Saved placeholder stages have their original objectives and sample modifiers.
-  return game.modifiers ? gameRules[game.id] : undefined
+  return gameRules[game.id]
 }

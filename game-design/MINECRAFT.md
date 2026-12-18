@@ -1,3 +1,8 @@
+Timed objectives: Yes
+Stretch objectives: Yes
+Primary objective can fail: Yes
+Primary objective difficulties: Easy, Normal, Hard
+
 Game Rules: Create a new Hardcore world with Natural Regeneration disabled. The run ends upon death or completion of all objectives. Cheats may only be used to apply blessings and curses.  
 
 Primary Objectives:
@@ -30,10 +35,10 @@ Hard:
     h3: Save yourself from a fall of at least 50 blocks using a Water Bucket.
     h4: Obtain an Ender Pearl.
     h5: Obtain at least 6 different minerals from ores.
-    Stretched:
-    s1: Reach XP level (5, 10, 15, 20).
-    s2: Obtain at least (8, 10, 12, 14) unique dye colors.
-    s3: Obtain at least (5, 6, 7, 8) unique wood types.
+Stretched:
+    s1: Reach XP level X. (5, 10, 15, 20)
+    s2: Obtain at least X unique dye colors. (8, 10, 12, 14)
+    s3: Obtain at least X unique wood types. (5, 6, 7, 8)
 Timed:
     t1: Finish the primary objective within 20 minutes.
 Curses:
@@ -44,4 +49,4 @@ Curses:
     c5: You cannot equip more than 2 pieces of armor at once.
     c6: You cannot eat meat.
 Blessings:
-    b1: Start the run with a Totem of Undying.
+    b1: Start the run with 1 Totem of Undying.

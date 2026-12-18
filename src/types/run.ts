@@ -1,5 +1,10 @@
 export type RunLength = 3 | 4 | 5
 export type ObjectiveDifficulty = 'easy' | 'normal' | 'hard'
+export type PrimaryLevels = Partial<Record<ObjectiveDifficulty, number>>
+export type PrimaryDifficultyScale = {
+  prefix: string
+  defaults: Record<ObjectiveDifficulty, string | number>
+} & ({ options: readonly string[] } | { label: string; min: number; max?: number })
 export type ObjectiveMark = boolean | number | undefined
 export type ObjectiveBoost = 'Dice' | 'Golden Dice' | 'Bounty Contract'
 type ResultOption = { label: string; points: number; tone?: 'win' | 'lose' }
@@ -25,7 +30,6 @@ export type Objective = {
   easiest?: string
   originalDifficulty?: ObjectiveDifficulty
   preservedPoints?: number
-  boost?: ObjectiveBoost
   boosts?: ObjectiveBoost[]
   transmutations?: number
   difficulty: ObjectiveDifficulty
@@ -58,13 +62,17 @@ export interface Modifier {
 }
 
 export interface Game {
-  retiredModifierIds?: string[]
   sampleModifiers: Record<Modifier['kind'], string[]>
   modifiers?: Record<Modifier['kind'], Omit<Modifier, 'kind' | 'points' | 'rerolled'>[]>
   id: string
   name: string
   emblem: 'cards' | 'spire' | 'gem' | 'banner' | 'rain' | 'crown'
   color: string
+  hasStretchObjectives: boolean
+  hasTimedObjectives: boolean
+  nonFailablePrimary?: boolean
+  primaryDifficultyScale?: PrimaryDifficultyScale
+  primaryDifficultyLabels?: Record<ObjectiveDifficulty, string>
   normalObjectiveChances?: NormalObjectiveChances
   primaryArtwork?: Record<string, string>
   primaryVariantLabel?: 'character' | 'starting deck' | 'class' | 'survivor' | 'King'
@@ -75,7 +83,7 @@ export interface Stage {
   replacedObjectiveIds?: string[]
   replacedModifierIds?: string[]
   // An empty list means the game is open. Slots stay open across objective replacements.
-  // Presence marks the game and its objectives as revealed. Older saves may list individual slots.
+  // Presence marks the game and its objectives as revealed.
   revealedSlots?: number[]
   backgroundSequence?: number
   modifiers: Modifier[]

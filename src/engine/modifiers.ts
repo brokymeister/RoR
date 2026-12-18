@@ -2,9 +2,42 @@ import { curseRevealed, curseValue } from './relics.ts'
 import type { Run } from './run'
 import { presentedPrimary } from './blessings.ts'
 import type { Modifier, Stage } from '../types/run'
+import { isDefaultModifier } from './primaryAdjustments.ts'
 
 import { remaining, addModifier, modifierKey } from './modifierDraw.ts'
 export { addModifier } from './modifierDraw.ts'
+
+export function modifierStacks(modifiers: Modifier[]) {
+  const stacks: Modifier[][] = []
+  for (const modifier of modifiers) {
+    const stack = isDefaultModifier(modifier.kind, modifier.iconId)
+      ? stacks.find(([first]) => first?.kind === modifier.kind && first.iconId === modifier.iconId &&
+          (first.id ?? first.name) === (modifier.id ?? modifier.name))
+      : undefined
+    if (stack) stack.push(modifier)
+    else stacks.push([modifier])
+  }
+  return stacks.map(copies => {
+    const first = copies[0]!
+    return { first, copies, count: copies.length, name: stackedModifierName(first, copies.length) }
+  })
+}
+
+function stackedModifierName(modifier: Modifier, count: number) {
+  if (count === 1) return modifier.name
+  if (modifier.id === 'stardew-valley-c1') {
+    const hoursEarlier = 2 * (count - 1)
+    const hour = (24 - hoursEarlier % 24) % 24
+    const period = hour < 12 ? 'AM' : 'PM'
+    return `You must go to bed before ${hour % 12 || 12}:00 ${period}.`
+  }
+  return modifier.name.replace(
+    /\b(1|2|3)(x\b| (?:additional |extra )?(?:tiers?|levels?|Floors?|Antes?|Hearts?|days?|hours?|times?|attempts?|secondary objectives?|kills?|Totems?)\b)/,
+    (_, amount: string, unit: string) => {
+      const plural = unit === 'x' || unit.endsWith('s') ? unit : unit + 's'
+      return Number(amount) * count + plural
+    })
+}
 
 type Action = { target: string; label: string; note?: string }
 type Menu = { actions: Action[]; reason: string }

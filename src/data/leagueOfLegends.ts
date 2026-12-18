@@ -20,6 +20,9 @@ const modifiers: NonNullable<Game['modifiers']> = {
 }
 
 export const leagueOfLegends: Game = {
+  hasStretchObjectives: false,
+  hasTimedObjectives: false,
+  nonFailablePrimary: true,
   id: gameId,
   name: 'League of Legends',
   emblem: 'banner',

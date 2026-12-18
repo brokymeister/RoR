@@ -1,6 +1,7 @@
 ﻿import test from 'node:test'
 import assert from 'node:assert/strict'
 import { items } from '../src/data/items.ts'
+import { balatro } from '../src/data/balatro.ts'
 import { hasShop, shopCount, stockShop, purchase, rerollShop, shopRerollPrice } from '../src/engine/shop.ts'
 import { collect } from '../src/engine/rewards.ts'
 
@@ -16,7 +17,7 @@ test('shop rerolls replace stock, persist their price and reset at the next shop
   const wallet = { baseSlots: 3, gold: 35, inventory: [], relics: [loyalty] }
   const stock = stockShop(items, wallet.relics, () => 0)
   stock[0].sold = true
-  const run = { length: 3, results: [{}], stages: [], wallet, phase: { kind: 'shop', stock } }
+  const run = { length: 3, results: [{}], stages: [], selectedGames: [balatro], wallet, phase: { kind: 'shop', stock } }
 
   assert.equal(shopRerollPrice({ ...wallet, relics: [] }), 10)
   assert.equal(shopRerollPrice(wallet, run.phase.rerolls), 8)
@@ -46,7 +47,7 @@ test('shop rerolls replace stock, persist their price and reset at the next shop
 test('shop stock, gold, capacity and sold slots', () => {
   const wallet = { baseSlots: 3, gold: 150, inventory: [], relics: [items.find(i => i.name === 'Money Tree')] }
   const stock = stockShop(items, wallet.relics, () => 0)
-  const run = { wallet, results: [], phase: { kind: 'shop', stock } }
+  const run = { length: 3, wallet, results: [], selectedGames: [balatro], phase: { kind: 'shop', stock } }
   assert.equal(new Set(stock.map(o => o.item.name)).size, 5)
   assert.equal(stock.filter(o => o.item.kind === 'relic').length, 2)
   assert(!stock.some(o => wallet.relics.includes(o.item)))

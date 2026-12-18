@@ -101,7 +101,7 @@ function swapGame(run: Run, stage: Stage, random: () => number) {
     candidates.splice(candidates.indexOf(game), 1)
     const next = generateStage(game, random, run.ascension, index === run.length - 1, bias, {
       history: stage.replacedObjectiveIds, active: [stage.primary, ...stage.secondary],
-    }, run.strippedMode ? strippedWeights : undefined)
+    }, run.strippedMode ? strippedWeights(run.ascension) : undefined)
     next.replacedModifierIds = [...new Set([
       ...stage.replacedModifierIds ?? [],
       ...stage.modifiers.map(modifier => modifierKey(stage.game.id, modifier.kind, modifier)),
@@ -124,7 +124,7 @@ function swapGame(run: Run, stage: Stage, random: () => number) {
       if (!unseen.some(game => game.id === planned.game.id)) {
         const replacement = draw(unseen, 1, random)[0]!
         run.stages[future] = generateStage(replacement, random, run.ascension, future === run.length - 1, bias,
-          undefined, run.strippedMode ? strippedWeights : undefined)
+          undefined, run.strippedMode ? strippedWeights(run.ascension) : undefined)
       }
       used.add(run.stages[future]!.game.id)
     }
@@ -232,5 +232,5 @@ export function rerollAllObjectives(run: Run, random = Math.random) {
 
 function drawRunObjective(run: Run, stage: Stage, pool: Objective[], random: () => number) {
   return drawObjective(pool, run.ascension, random, stage.game.normalObjectiveChances, objectiveBias(run.wallet),
-    run.strippedMode ? strippedWeights : undefined)
+    run.strippedMode ? strippedWeights(run.ascension) : undefined)
 }

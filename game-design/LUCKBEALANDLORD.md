@@ -1,3 +1,8 @@
+Timed objectives: No
+Stretch objectives: Yes
+Primary objective can fail: Yes
+Primary objective difficulties: Floor 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+
 Primary Objectives:
     Easy: Defeat the Landlord on Floor 3
     Normal: Defeat the Landlord on Floor 10
@@ -24,8 +29,8 @@ Hard:
     h4: Finish the run with no more than 3 Rare symbols.
     h5: Finish the run with at least 3 different Hexes.
 Stretched:
-    s1: Destroy at least (20, 30, 40, 50) symbols.
-    s2: Earn at least (100, 200, 300, 400) Coins from a single spin.
+    s1: Destroy at least X symbols. (20, 30, 40, 50)
+    s2: Earn at least X Coins from a single spin. (100, 200, 300, 400)
 Curses:
     c1: Increase the primary objective’s difficulty requirement by 1 Floor.
     c2: You may not use Reroll Tokens.

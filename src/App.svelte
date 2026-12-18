@@ -1,8 +1,10 @@
 <script lang="ts">
   import { centerTooltip } from './components/centerTooltip'
   import { rulesForGame } from './data/gameRules'
+  import { gameSorts, sortGames, summarizeGameStats, type GameSort } from './engine/gameStats'
   import { discardInventoryItem } from './engine/objectives'
   import { choosePrimaryVariant, primaryVariants, reduceSecondary, reductionTargets } from './engine/blessings'
+  import { modifierStacks } from './engine/modifiers'
   import { blessingRerollTargets, rerollBlessedSecondary, temporaryObjectiveBonuses } from './engine/objectives'
   import PrimaryVariantPicker from './components/PrimaryVariantPicker.svelte'
   import GameSettings from './components/GameSettings.svelte'
@@ -35,13 +37,13 @@
   import { createRun, retryValue, finalize, retry, review, roundPointsUp, startingGold, totals, type Run, snowballPercent } from './engine/run'
 
   let pool = $state.raw<typeof games>([])
-  const alphabeticalGames = [...games].sort((a, b) => a.name.localeCompare(b.name))
-  let gameSort = $state<'alphabetical' | 'catalog'>('alphabetical')
-  const displayedGames = $derived(gameSort === 'alphabetical' ? alphabeticalGames : games)
+  let gameSort = $state<GameSort>('alphabetical')
+  let reverseGameSort = $state(false)
   const lengths: RunLength[] = [3, 4, 5]
   let length = $state<RunLength>(3)
   let ascension = $state<Ascension>(0)
   let strippedMode = $state(false)
+  let runConfiguration = $state<HTMLDialogElement>()
   let settings = $derived(rules(ascension))
   let tokens = $derived(startingRetries(length))
   const ascensionDescriptions = [
@@ -61,6 +63,8 @@
   }
   let run = $state<Run | null>(save?.data.active ?? null)
   let history = $state.raw<Entry[]>(save?.data.history ?? [])
+  const gameStats = $derived(summarizeGameStats(games, history))
+  const displayedGames = $derived(sortGames(games, gameStats, gameSort, reverseGameSort))
   let backgroundCycles = $state(save?.data.backgroundCycles ?? {})
   type Screen = 'menu' | 'settings' | 'records' | 'play'
   let screen = $state<Screen>('menu')
@@ -82,25 +86,20 @@
     const setup = JSON.parse(localStorage.getItem(lastRunSetupKey) ?? 'null')
     if (setup) {
       if (lengths.includes(setup.length)) length = setup.length
-      const savedStrippedMode = setup.strippedMode === true
-      strippedMode = savedStrippedMode
-      if (!savedStrippedMode && levels.includes(setup.ascension)) ascension = setup.ascension
-      if (setup.sort === 'alphabetical' || setup.sort === 'catalog') gameSort = setup.sort
+      strippedMode = setup.strippedMode === true
+      if (levels.includes(setup.ascension)) ascension = setup.ascension
+      if (gameSorts.includes(setup.sort)) gameSort = setup.sort
+      reverseGameSort = setup.reverseSort === true
       if (Array.isArray(setup.gameIds)) {
         pool = [...new Set<unknown>(setup.gameIds)].flatMap(id => games.find(game => game.id === id) ?? [])
       }
     }
   } catch { preferenceError = true }
 
-  function toggleGameVariant(game: Game, variant: string) {
-    const variants = primaryVariants(game)
-    const disabled = gameSettings[game.id] ?? []
-    if (!variants.includes(variant)) return
-    if (!disabled.includes(variant) && disabled.length >= variants.length - 1) return
-    gameSettings = { ...gameSettings, [game.id]: disabled.includes(variant)
-      ? disabled.filter(value => value !== variant) : [...disabled, variant] }
+  function saveGameSettings(settings: GameSettingsData) {
     try {
-      localStorage.setItem(gameSettingsKey, JSON.stringify(gameSettings))
+      localStorage.setItem(gameSettingsKey, JSON.stringify(settings))
+      gameSettings = settings
       gameSettingsError = false
     } catch { gameSettingsError = true }
   }
@@ -110,7 +109,7 @@
     run = createRun(enabledPool, length, Math.random, ascension, strippedMode)
     try {
       localStorage.setItem(lastRunSetupKey, JSON.stringify({
-        length, ascension, strippedMode, sort: gameSort, gameIds: pool.map(game => game.id),
+        length, ascension, strippedMode, sort: gameSort, reverseSort: reverseGameSort, gameIds: pool.map(game => game.id),
       }))
     } catch { preferenceError = true }
   }
@@ -353,14 +352,14 @@
         <GoldIcon size={32} />
         <div><small>Gold</small> <strong class="gold-amount">+{loot.gold}</strong></div>
       </div>
-      {#each [loot.relic, loot.gift, loot.consumable] as item, i}
+      {#each [loot.relic, loot.consumable] as item, i}
         {#if item}
-          <div class="reward" class:pending-chest-item={i === 2 && loot.overflow}>
+          <div class="reward" class:pending-chest-item={i === 1 && loot.overflow}>
             <ItemIcon {item} size={32} />
-            <div><small>{i === 1 ? 'Tote gift' : item.kind === 'relic' ? 'Relic' : 'Item'}</small> <strong>{item.name}</strong>
+            <div><small>{item.kind === 'relic' ? 'Relic' : 'Item'}</small> <strong>{item.name}</strong>
               <p><ItemDescription description={item.description} /></p>
             </div>
-            {#if i === 2 && loot.overflow}
+            {#if i === 1 && loot.overflow}
               <div class="chest-item-actions">
                 {#if inventoryFull}
                   <p>Inventory full! Discard an item to make space.</p>
@@ -436,7 +435,8 @@
       </section>
     </div>
     {#if visibleGame}
-    {#each stage.modifiers.filter(m => m.kind === 'blessing') as modifier}
+    {#each modifierStacks(stage.modifiers.filter(m => m.kind === 'blessing')) as stack}
+      {@const modifier = stack.copies.find(copy => !copy.applied) ?? stack.first}
       {@const definition = visibleGameData?.modifiers?.blessing.find(entry => entry.id === modifier.id) ?? modifier}
       {@const blessingIcon = gameIcon(stage.game.id, definition.artworkId ?? definition.iconId)}
       {@const flippedCurseIcon = !blessingIcon && stage.game.id === '9kings' && definition.iconId === 'b1'
@@ -447,7 +447,7 @@
       <article class="blessing stage-revealed" class:with-modifier-art={!!icon}>
         <PixelSprite path="icons/blessing.png" size="36px" />
         <div class="blessing-content">
-          <small>Blessing</small>{modifier.name}
+          <small>Blessing{stack.count > 1 ? ' x' + stack.count : ''}</small>{stack.name}
           {#if modifier.effect?.kind === 'choose-primary-variant'}
             {#if modifier.selectedVariant}
               <p class="blessing-choices">{modifier.selectedVariant}{variantSuffix} chosen</p>
@@ -497,12 +497,14 @@
         {/if}
       </article>
     {/each}
-    {#each stage.modifiers.filter(m => m.kind === 'curse') as modifier}
+    {#each modifierStacks(stage.modifiers.filter(m => m.kind === 'curse')) as stack}
+      {@const modifier = stack.first}
+      {@const points = stack.copies.reduce((total, copy) => total + curseValue(active.wallet, copy), 0)}
       {@const definition = visibleGameData?.modifiers?.curse.find(entry => entry.id === modifier.id) ?? modifier}
       {@const icon = gameIcon(stage.game.id, definition.artworkId ?? definition.iconId)}
       <article class="curse stage-revealed" class:with-modifier-art={!!icon}>
         <PixelSprite path="icons/curse.png" size="36px" />
-        <div><small>Curse · +{curseValue(active.wallet, modifier)} pts to the primary objective</small>{modifier.name}</div>
+        <div><small>Curse{stack.count > 1 ? ' x' + stack.count : ''} · +{points} pts to the primary objective</small>{stack.name}</div>
         {#if icon}
           <span class="modifier-art" aria-hidden="true">{#key icon}<NormalizedIcon src={icon} />{/key}</span>
         {/if}
@@ -607,86 +609,124 @@
       <button class="action" onclick={() => navigate('menu')}>Main menu</button>
     </footer>
   {:else}
-    <div class="game-controls">
-      <div>
+    <div class="game-selection-panel">
+      <div class="game-selection-heading">
         <h1>Choose your games</h1>
-        <div class="setup">
-          <div class="run-length">
-            <small id="run-length-label">Run length</small>
-            <div class="length" role="group" aria-labelledby="run-length-label">
-              {#each lengths as count}
-                <button aria-pressed={length === count} onclick={() => length = count}>{count} stages</button>
-              {/each}
-            </div>
-          </div>
-          <span><strong class="token-count">{tokens} retry {tokens === 1 ? 'token' : 'tokens'} <RetryToken /></strong>{#if !strippedMode}{' · '}<strong class="gold-amount">{startingGold} <GoldIcon /></strong> · <strong class="shop-count">{shopCount(length)} shops</strong>{/if}</span>
-        </div>
+        <button class="run-config-button" aria-haspopup="dialog" onclick={() => runConfiguration?.showModal()}>
+          <span class="config-icon" aria-hidden="true"><i></i><i></i></span>
+          Run Configuration
+        </button>
       </div>
-      <section class="ascension">
-        <div class="setup">
-          <small>Ascension</small>
-          <div class="length" role="group" aria-label="Ascension">
-            {#each levels as level}
-              <button aria-pressed={ascension === level} disabled={strippedMode && level !== 0} onclick={() => ascension = level}>{level}</button>
-            {/each}
-          </div>
-          <strong>×{settings.scorePercent / 100} final score</strong>
+
+      <dl class="run-summary" aria-label="Run summary">
+        {#snippet summaryLabel(label: string, icon: string)}
+          <dt>
+            <span aria-hidden="true">
+              {#key icon}<NormalizedIcon src={'/assets/icons/' + icon} matchHeight />{/key}
+            </span>
+            {label}
+          </dt>
+        {/snippet}
+        <div>{@render summaryLabel('Run length', 'run%20length.webp')}<dd>{length} Stages</dd></div>
+        <div>{@render summaryLabel('Ascension', 'ascension.webp')}<dd>Level {ascension}</dd></div>
+        <div>
+          {@render summaryLabel('Multiplier', 'multiplier.webp')}
+          <dd class="score-value">
+            <span role="img" aria-label={`×${settings.scorePercent / 100} Score`}>
+              {#key settings.scorePercent}
+                <NormalizedIcon src={`/assets/icons/x${settings.scorePercent / 100}.png`} matchHeight />
+              {/key}
+            </span>
+          </dd>
         </div>
-        <p class:modifier-description={ascension > 0} aria-live="polite">
-          {strippedMode ? 'Ascensions are disabled in Stripped mode.' : ascensionDescriptions[ascension]}
-        </p>
-      </section>
+        <div>
+          {@render summaryLabel('Mode', strippedMode ? 'stripped.png' : 'standard.webp')}
+          <dd>{strippedMode ? 'Stripped' : 'Standard'}</dd>
+        </div>
+      </dl>
+
       <div class="game-list-controls">
-        <label class="game-sort">
-          Sort games
-          <select class="setting" bind:value={gameSort}>
-            <option value="alphabetical">Alphabetical (A–Z)</option>
-            <option value="catalog">Catalog order</option>
+        <div class="game-sort-controls">
+          <select class="game-sort" aria-label="Sort games" bind:value={gameSort}>
+            <option value="catalog">Default</option>
+            <option value="alphabetical">Alphabetical</option>
+            <option value="most-played">Most played</option>
+            <option value="highest-winrate">Highest winrate</option>
           </select>
-        </label>
+          <button class="reverse-game-sort" aria-label="Reverse sort order" aria-pressed={reverseGameSort}
+            title="Reverse sort order" onclick={() => reverseGameSort = !reverseGameSort}>
+            {reverseGameSort ? '↑' : '↓'}
+          </button>
+        </div>
         <label class="select-all">
           <input type="checkbox" checked={pool.length === games.length}
             indeterminate={pool.length > 0 && pool.length < games.length}
             onchange={event => pool = event.currentTarget.checked ? [...games] : []} />
           Select all
         </label>
+        <div class="game-selection-status" role="status">
+          <strong>{pool.length} {pool.length === 1 ? 'game' : 'games'} selected</strong>
+          {#if pool.length === 1}
+            <p>Every stage will be {pool[0]?.name}, with objectives rolled separately.</p>
+          {:else if pool.length === 0}
+            <p>Select a game to begin.</p>
+          {:else if pool.length < length}
+            <p>Games can repeat after every selected game has appeared.</p>
+          {:else if pool.length === length}
+            <p>Every game appears once.</p>
+          {:else}
+            <p>Each stage randomly selects a different game from your selection.</p>
+          {/if}
+        </div>
       </div>
-      <div class="stripped-option">
-        <label><input type="checkbox" bind:checked={strippedMode} aria-describedby="stripped-tooltip"
-          onchange={event => { if (event.currentTarget.checked) ascension = 0 }} /> Stripped mode</label>
-        <span class="stripped-help">?
-          <span class="stripped-tooltip centered-tooltip" use:centerTooltip id="stripped-tooltip" role="tooltip">
-            Relics and items are disabled for a more focused gameplay experience.
-          </span>
-        </span>
+
+      <div class="grid game-grid" role="region" aria-label="Available games">
+        {#each displayedGames as game (game.id)}
+          <GameCard {game} selected={pool.includes(game)}
+            toggle={() => pool = pool.includes(game) ? pool.filter(g => g !== game) : [...pool, game]} />
+        {/each}
       </div>
+      <footer class="game-selection">
+        <GameSettings {games} settings={gameSettings} save={saveGameSettings} storageError={gameSettingsError} />
+        <button class="action" disabled={!pool.length} onclick={startSelectedRun}>Start Run →</button>
+      </footer>
     </div>
-    <div class="grid game-grid" role="region" aria-label="Available games">
-      {#each displayedGames as game (game.id)}
-        <GameCard {game} selected={pool.includes(game)}
-          toggle={() => pool = pool.includes(game) ? pool.filter(g => g !== game) : [...pool, game]} />
-      {/each}
-    </div>
-    <footer class="game-selection">
-      <div aria-live="polite">
-        <strong>{pool.length} {pool.length === 1 ? 'game' : 'games'} selected</strong>
-        {#if pool.length === 1}
-          <p>Every stage will be {pool[0]?.name}, with objectives rolled separately.</p>
-        {:else if pool.length === 0}
-          <p>Select a game to begin.</p>
-        {:else if pool.length < length}
-          <p>Games can repeat after every selected game has appeared.</p>
-        {:else if pool.length === length}
-          <p>Every game appears once.</p>
-        {:else}
-          <p>Each stage randomly selects a different game from your selection.</p>
-        {/if}
+
+    <dialog class="run-configuration" bind:this={runConfiguration} aria-labelledby="run-configuration-title">
+      <h2 id="run-configuration-title">Run Configuration</h2>
+      <div class="run-setup">
+        <div class="run-length">
+          <div class="setup-heading">
+            <small id="run-length-label">Run length</small>
+          </div>
+          <div class="length" role="group" aria-labelledby="run-length-label">
+            {#each lengths as count}
+              <button aria-pressed={length === count} onclick={() => length = count}>{count} stages</button>
+            {/each}
+          </div>
+          <p><strong class="token-count">{tokens} retry {tokens === 1 ? 'token' : 'tokens'} <RetryToken /></strong>{#if !strippedMode}{' · '}<strong class="gold-amount">{startingGold} <GoldIcon /></strong> · <strong class="shop-count">{shopCount(length)} shops</strong>{/if}</p>
+        </div>
+        <div class="ascension">
+          <div class="setup-heading">
+            <small id="ascension-label">Ascension</small>
+            <strong>×{settings.scorePercent / 100} final score</strong>
+          </div>
+          <div class="length" role="group" aria-labelledby="ascension-label">
+            {#each levels as level}
+              <button aria-pressed={ascension === level} onclick={() => ascension = level}>{level}</button>
+            {/each}
+          </div>
+          <p class:modifier-description={ascension > 0} aria-live="polite">
+            {ascensionDescriptions[ascension]}
+          </p>
+        </div>
       </div>
-      <div class="game-selection-actions">
-        <GameSettings games={pool} settings={gameSettings} toggle={toggleGameVariant} storageError={gameSettingsError} />
-        <button class="action" disabled={!pool.length} onclick={startSelectedRun}>Start {length}-game run →</button>
+      <div class="run-mode">
+        <label><input type="checkbox" bind:checked={strippedMode} aria-describedby="stripped-description" /> Stripped mode</label>
+        <p id="stripped-description">Play without relics, items, gold, or shops.</p>
       </div>
-    </footer>
+      <form method="dialog"><button class="action">Done</button></form>
+    </dialog>
   {/if}
   {#if screen === 'play' && run && run.phase.kind === 'stage' && !confirmAbandon}
     <InventoryTestButtons {run} />
@@ -814,21 +854,73 @@
   nav button,.setting { padding:9px 14px; background:#1b1b32; border:1px solid #544669; border-radius:7px }
   nav button { font-family:Consolas,monospace }
   .setting { font-weight:650 }
-  .game-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,390px); align-items:start; gap:10px 20px }
-  .game-list-controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px }
-  .select-all { display:inline-flex; align-items:center; gap:5px; font-size:14px; cursor:pointer }
-  .select-all input { accent-color:#ffd276 }
-  .game-sort { display:flex; width:fit-content; align-items:center; gap:8px; font-size:13px }
-  .game-sort select { width:auto; padding:3px 6px; color:inherit; font:inherit }
-  .game-sort select:focus { outline:1px solid #c7a8eb; outline-offset:2px }
-  .stripped-option { position:relative; display:flex; width:fit-content; align-items:center; align-self:center; justify-self:end; gap:8px; font-size:14px }
-  .stripped-option label { display:inline-flex; align-items:center; gap:5px; cursor:pointer }
-  .stripped-option input { accent-color:#ffd276 }
-  .stripped-help { position:relative; color:#cfb6ff; font-weight:700; cursor:help }
-  .stripped-tooltip { visibility:hidden; pointer-events:none; position:absolute; z-index:4; top:100%; width:220px; margin:4px 0; padding:8px;
-    border:1px solid #68547f; border-radius:6px; background:#17152b; color:#fff6df; font-weight:400 }
-  .stripped-help:hover .stripped-tooltip { visibility:visible }
-  @media(max-width:700px) { .game-controls { grid-template-columns:1fr } }
+  .game-selection-panel {
+    --selection-gap:6px;
+    display:flex; flex:1; flex-direction:column; min-height:0;
+  }
+  .game-selection-heading { display:flex; align-items:center; justify-content:space-between; gap:8px 12px; flex-wrap:wrap }
+  .game-selection-heading h1 { margin:0; font-size:clamp(22px, 3.2vw, 30px) }
+  .run-config-button,.run-summary { font-family:Consolas,monospace }
+  .run-config-button {
+    display:inline-flex; align-items:center; gap:10px;
+    padding:8px 16px; background:#2a2530; color:#ffd276;
+    border:1px solid #79603f; border-radius:14px; font-weight:700;
+  }
+  .config-icon { display:grid; gap:5px; width:16px }
+  .config-icon i { position:relative; height:2px; background:currentColor }
+  .config-icon i::after {
+    content:""; position:absolute; top:50%; left:55%; transform:translateY(-50%);
+    width:4px; height:4px; border:1px solid currentColor; border-radius:50%; background:#2a2530;
+  }
+  .config-icon i:last-child::after { left:20% }
+  .run-summary {
+    display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px;
+    margin:var(--selection-gap) 0; padding:5px 16px; background:#211e2e; border:1px solid #3d384c; border-radius:14px;
+    text-align:center; line-height:1.3;
+  }
+  .run-summary > div {
+    position:relative; width:fit-content; max-width:100%; margin-inline:auto; padding-left:38px;
+  }
+  .run-summary dt { color:#c8c3d1; font-size:16px; font-weight:700 }
+  .run-summary dt > span {
+    --normalized-icon-height:24px;
+    position:absolute; top:50%; right:calc(100% - 28px); transform:translateY(-50%);
+  }
+  .run-summary dd { margin:0; font-weight:700; font-size:17px; color:#f4edf5 }
+  .run-summary .score-value {
+    --normalized-icon-height:18px;
+    display:grid; place-items:center; min-height:1.3em;
+  }
+  .select-all { color:#ffd276 }
+  .game-list-controls {
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px;
+    padding-bottom:4px; border-bottom:1px solid #403b4e;
+  }
+  .select-all,.run-mode label { display:inline-flex; align-items:center; gap:6px; cursor:pointer }
+  .select-all input,.run-mode input { accent-color:#ffd276 }
+  .game-sort-controls { display:flex; align-items:stretch; gap:4px }
+  .game-sort,.reverse-game-sort {
+    max-width:100%; padding:4px 7px; color:inherit; font:inherit; font-size:14px;
+    background:#191725; border:1px solid #373244; border-radius:0;
+  }
+  .game-sort:focus-visible,.reverse-game-sort:focus-visible { outline:1px solid #ffd276; outline-offset:-1px }
+  .reverse-game-sort { min-width:28px; color:#ffd276 }
+  .reverse-game-sort[aria-pressed=true] { background:#332a3a; border-color:#79603f }
+  .game-selection-status { flex:1 1 250px; text-align:right; color:#e8e1ef; font-size:14px }
+  .game-selection-status p { margin:2px 0 0; color:#c8c3d1; font-size:13px }
+  .run-configuration {
+    width:min(440px, calc(100% - 24px)); max-height:calc(100dvh - 24px); overflow:auto;
+    padding:20px; background:#191725; color:#fff6df; border:1px solid #504267; border-radius:16px;
+  }
+  .run-configuration::backdrop { background:#090713bb }
+  .run-configuration h2 { margin:0 0 14px }
+  .run-configuration form { display:flex; justify-content:flex-end; margin-top:16px }
+  .run-mode { margin-top:12px }
+  .run-mode p { margin:4px 0 0; font-size:13px }
+  @media(max-width:600px) {
+    .run-summary { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .game-selection-status { flex-basis:100%; text-align:left }
+  }
   nav button[aria-current="page"] { border-color:#ffd276 }
   .hud { width:min(100%, 680px); display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding:8px 0 }
   .stripped-hud { width:min(100%, 510px); grid-template-columns:repeat(3,minmax(0,1fr)) }
@@ -859,39 +951,45 @@
     .stripped-hud > div:last-child { grid-column:1/-1 }
   }
   [role=alert] { color:#ff998b; margin-bottom:18px }
-  .ascension { min-width:0; background:#201d32; border:1px solid #504267; border-radius:12px; padding:14px 18px }
-  .ascension .setup { margin:0 }
-  .ascension .length button { padding:9px clamp(8px, 3vw, 14px) }
+  .run-setup { display:grid; gap:10px; color:#cfbfdc; font-size:14px }
+  .run-length,.ascension { display:grid; grid-template-rows:1fr 32px 1fr; align-items:center;
+    min-height:96px; min-width:0; container-type:inline-size;
+    padding-inline:7px; background:#201d32; border:1px solid #504267; border-radius:10px }
+  .setup-heading { display:flex; align-items:center; justify-content:space-between; gap:4px 8px;
+    flex-wrap:wrap; padding-inline:5px; line-height:20px }
+  .setup-heading > *, .run-setup p { text-box:trim-both cap alphabetic }
+  .setup-heading small { font-size:inherit; line-height:inherit }
+  .run-setup .length { display:grid; align-self:stretch; padding:1px }
+  .run-length .length { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .ascension .length { grid-template-columns:repeat(6,minmax(0,1fr)) }
+  .run-setup .length button { min-height:0; padding:0; line-height:1 }
+  .run-setup button:is(:hover,:active) { transform:none }
   .ascension strong { color:#ffd276 }
-  .ascension p { margin:0; font-size:14px }
+  .run-setup p { margin:0; padding-inline:5px; line-height:20px }
+  .run-length p { text-align:center; font-size:13px }
+  .ascension p { font-size:clamp(10px, 4.4cqi, 13px) }
   .token-count,.ascension .modifier-description { color:#ff998b }
   .shop-count { color:#a5d4ff }
-  .setup { display:flex; align-items:center; flex-wrap:wrap; gap:12px 22px; margin-top:20px; color:#cfbfdc; font-size:14px }
-  .game-controls h1 + .setup { margin-top:28px }
-  .run-length { position:relative }
-  .run-length small { position:absolute; bottom:calc(100% + 4px); left:0; font-size:11px; letter-spacing:1px }
   .length { display:flex; background:#191829; padding:4px; border:1px solid #514466; border-radius:10px }
   .length button { padding:9px 14px; font-weight:700; border-radius:6px }
-  .run-length .length button { padding-block:4px; line-height:1.25 }
-  .run-length button:is(:hover,:active) { transform:none }
   .length [aria-pressed=true] { background:#ffd276; color:#291d23 }
   .grid { margin:18px 0 }
-  .game-setup { display:flex; flex-direction:column; height:100svh; padding-block:clamp(8px, 2svh, 24px) }
-  .game-setup > header { flex:none; margin-bottom:clamp(8px, 2svh, 20px) }
-  .game-controls, .game-selection { flex:none }
+  .game-setup { display:flex; flex-direction:column; height:100svh; overflow:clip;
+    padding-block:clamp(6px, 1svh, 12px) }
+  .game-setup > header { flex:none; margin-bottom:8px }
+  .game-selection-heading,.run-summary,.game-list-controls,.game-selection { flex:none }
   .game-grid {
     --game-gap:clamp(6px, 1.4vw, 14px);
     --game-row:134px;
-    flex:0 1 calc(3 * var(--game-row) + 2 * var(--game-gap) + 10px);
-    min-height:234px; margin:10px 0 4px; padding:5px;
-    grid-template-columns:repeat(3,minmax(0,1fr));
+    flex:1; min-height:0; margin:2px 0; padding:4px;
+    grid-template-columns:repeat(4,minmax(0,1fr));
     grid-auto-rows:var(--game-row);
     gap:var(--game-gap); align-content:start;
-    overflow-y:auto; scrollbar-width:none;
+    overflow-y:auto; overscroll-behavior-y:contain; scrollbar-width:none;
   }
   .game-grid::-webkit-scrollbar { display:none }
   .game-grid :global(button.card) {
-    border-radius:12px;
+    border-radius:14px; background:#252232; box-shadow:none;
     grid-template-columns:minmax(0,1fr); justify-content:stretch;
     min-width:0; padding:5px; gap:4px; scroll-margin:5px;
   }
@@ -900,9 +998,12 @@
   .game-grid :global(button strong) { font-size:clamp(11px, 2.2vw, 16px); line-height:1.1 }
   .game-grid :global(button:is(:hover,:active)) { transform:none }
   .game-grid :global(button[aria-pressed="false"]:hover) { filter:grayscale(.55) brightness(1.1) }
-  @media(max-width:650px) { .game-grid { --game-row:104px } }
-  .game-selection { position:sticky; bottom:0; z-index:1; padding:10px 0 4px; background:#10101f }
-  .game-selection-actions { display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:8px }
+  @media(max-width:650px) { .game-grid { --game-row:104px; grid-template-columns:repeat(2,minmax(0,1fr)) } }
+  .game-selection { position:sticky; bottom:0; z-index:1; flex-direction:row; flex-wrap:wrap;
+    justify-content:space-between; align-items:center; gap:8px;
+    margin:0; padding:4px 0 5px; border-top:1px solid #403b4e; background:#10101f }
+  .game-selection > :global(button.action) { padding-block:12px }
+  .game-selection > .action { margin-left:auto }
   .action { flex-shrink:0 }
   .run-screen :global(button.action), .game-setup :global(button.action), .game-setup .length button[aria-pressed=true] {
     font-family:Consolas,monospace; font-weight:bold

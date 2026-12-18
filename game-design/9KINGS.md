@@ -1,3 +1,8 @@
+Timed objectives: No
+Stretch objectives: Yes
+Primary objective can fail: Yes
+Primary objective difficulties: Peasant, Squire, Knight, Lord, Baron, Count, Duke, Prince, King, King II, King III, King IV, King V, King VI, King VII, King VIII, King IX, King IX II, King IX III, King IX IV, King IX V, King IX VI, King IX VII, King IX VIII, King IX IX
+
 Kings: Nothing, Spells, Greed, Blood, Nature, Nomads, Stone, Progress, Time
 
 Primary Objectives:
@@ -25,9 +30,9 @@ Hard:
     h4: Equip Lunatic as your only perk. 
     h5: Finish the run with all 9 original plots at level 3 or higher.
 Stretched:
-    s1: Reach year (40, 50, 60, 70) in Endless mode.
-    s2: Have at least (60, 80, 100, 120) units in a single plot.
-    s3: Have at least (3, 5, 7, 9) different Enchantments on a single plot.
+    s1: Reach year X in Endless mode. (40, 50, 60, 70)
+    s2: Have at least X units in a single plot. (60, 80, 100, 120)
+    s3: Have at least X different Enchantments on a single plot. (3, 5, 7, 9)
 Curses:
     c1: Increase the primary objective’s difficulty requirement by 1 tier.
     c2: You must leave at least 1 perk slot empty.

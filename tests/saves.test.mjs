@@ -8,6 +8,7 @@ import { chooseStarter, discardRelic } from '../src/engine/relics.ts'
 import { discardInventoryItem, useItem } from '../src/engine/objectives.ts'
 import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
 import { price, purchase, rerollShop } from '../src/engine/shop.ts'
+import { applyGameSettings } from '../src/stores/gameSettings.ts'
 import { openSave, record, rankings, revealStage } from '../src/stores/saves.ts'
 
 function memory(value = null) {
@@ -15,32 +16,13 @@ function memory(value = null) {
 }
 const normal = () => 0.5
 
-test('legacy arena stages still to be played are replaced with a selected game', () => {
-  const game = games.find(game => game.id === 'luck-be-a-landlord')
-  const run = createRun([game], 3, normal)
-  run.phase = { kind: 'stage' }
-  run.reserve = { ...game, id: 'reserve' }
-  run.stages[0].game = run.reserve
-  run.attempt.marks[run.stages[0].primary.id] = true
-  run.stages[0].modifiers.push({ kind: 'curse', name: 'Legacy curse', points: 100 })
-
-  const storage = memory(JSON.stringify({ active: run, history: [] }))
-  const { active } = openSave(storage).data
-  assert.equal(active.reserve, undefined)
-  assert.deepEqual(active.selectedGames.map(game => game.id), [game.id])
-  assert.ok(active.stages.every(stage => stage.game.id === game.id))
-  assert.deepEqual(active.attempt.marks, {})
-  assert.equal(active.stages[0].modifiers[0].points, 100)
-  assert.ok(game.modifiers.curse.some(curse => curse.id === active.stages[0].modifiers[0].id))
-})
-
 test('Stripped mode skips the economy, keeps retries and persists into completed records', () => {
   for (const length of [3, 4, 5]) {
     const storage = memory()
     let run = createRun(games, length, normal, 3, true)
     const startingTokens = run.retries
     assert.equal(run.phase.kind, 'stage')
-    assert.equal(run.ascension, 0)
+    assert.equal(run.ascension, 3)
     assert.deepEqual(run.wallet, { baseSlots: 0, gold: 0, inventory: [], relics: [] })
 
     run.attempt.marks = Object.fromEntries(review(run).objectives.map(objective => [objective.id, false]))
@@ -72,8 +54,8 @@ test('Stripped mode skips the economy, keeps retries and persists into completed
     assert.deepEqual(saved.usedItems, [])
     assert.equal(saved.interludes, undefined)
     assert.equal(saved.score.bonus, (startingTokens - 1) * 10)
-    assert.equal(saved.ascension, 0)
-    assert.equal(saved.score.total, Math.round(saved.score.stages + saved.score.bonus))
+    assert.equal(saved.ascension, 3)
+    assert.equal(saved.score.total, Math.round((saved.score.stages + saved.score.bonus) * 130 / 100))
   }
 })
 
@@ -128,18 +110,18 @@ test('background cycles persist across runs and a revealed stage keeps its place
   assert.equal(anotherGame.stages[0].backgroundSequence, 0)
 })
 
-test('active objective wording refreshes on reload without changing marks or transmuted descriptions', () => {
+test('reloading preserves configured primary difficulty and its mark', () => {
   const game = games.find(entry => entry.id === 'balatro')
-  const active = createRun([game], 3, normal)
+  const configured = applyGameSettings(game, { primaryLevels: { easy: 1, normal: 4, hard: 7 } })
+  const active = createRun([configured], 3, normal)
   const stage = active.stages[0]
-  const secretHand = game.objectives.find(o => o.iconId === 'h1')
-  stage.secondary[0] = { ...secretHand, description: 'Old wording' }
-  stage.primary = { ...stage.primary, description: 'Transmuted wording', originalDifficulty: 'hard' }
-  active.attempt.marks[secretHand.id] = true
-  const loaded = openSave(memory(JSON.stringify({ active, history: [] }))).data.active
-  assert.equal(loaded.stages[0].secondary[0].description, secretHand.description)
-  assert.equal(loaded.stages[0].primary.description, 'Transmuted wording')
-  assert.equal(loaded.attempt.marks[secretHand.id], true)
+  assert.match(stage.primary.description, /Blue Stake/)
+  active.attempt.marks[stage.primary.id] = true
+  const storage = memory()
+  openSave(storage).write({ active, history: [] })
+  const loaded = openSave(storage).data.active
+  assert.deepEqual(loaded.stages[0].primary, JSON.parse(JSON.stringify(stage.primary)))
+  assert.equal(loaded.attempt.marks[stage.primary.id], true)
 })
 
 test('reload every phase without regenerating choices, payouts, items, marks or stock', () => {
@@ -243,49 +225,4 @@ test('invalid saves, stale tabs and failed writes leave previous storage intact'
   storage.setItem = () => { throw new Error('quota') }
   assert.throws(() => openSave(storage).write({ active: null, history: [] }), /quota/)
   assert.equal(openSave(storage).data.active.length, 4)
-})
-
-test('reload refreshes old shop prices and migrates retired relics without replaying acquisition', () => {
-  const active = createRun(games, 3, normal)
-  const oldItem = (name, kind, price) => ({ name, kind, price, description: 'Old description' })
-  active.wallet.gold = 140
-  active.wallet.relics = [oldItem('Golden Tooth', 'relic', 200)]
-  active.wallet.inventory = [oldItem('Wildcard', 'consumable', 100)]
-  active.phase = { kind: 'shop', stock: [
-    { item: oldItem('Golden Dice', 'consumable', 150), sold: true },
-    { item: oldItem('Hunting Bow', 'relic', 200), sold: false },
-  ] }
-  const loaded = openSave(memory(JSON.stringify({ active, history: [] }))).data.active
-  assert.equal(loaded.wallet.gold, 140)
-  assert.equal(loaded.wallet.relics[0].name, 'Money Tree')
-  assert.equal(loaded.wallet.inventory[0].price, 50)
-  assert.equal(loaded.phase.stock[0].item.price, 100)
-  assert.equal(loaded.phase.stock[0].sold, true)
-  assert.notEqual(loaded.phase.stock[1].item.name, 'Hunting Bow')
-  assert.equal(loaded.phase.stock[1].item.price, 150)
-})
-
-test('older score breakdowns move curse points into the primary without changing totals', () => {
-  let active = createRun(games, 3, normal)
-  chooseStarter(active, active.phase.choices[0].name)
-  active.stages[0].modifiers.push({ kind: 'curse', name: 'Example curse', points: 50 })
-  for (const objective of review(active).objectives) active.attempt.marks[objective.id] = true
-  active = finalize(active)
-  const first = active.results[0]
-  const primaryScore = first.outcomes[0].earned
-  const legacy = { ...first, cursePoints: 50, outcomes: [
-    { ...first.outcomes[0], earned: primaryScore - 50 }, ...first.outcomes.slice(1),
-  ] }
-  const history = [{ ...record({ ...active, phase: { kind: 'finished' }, results: [first, first, first] }),
-    results: [legacy, first, first] }]
-  active.results[0] = legacy
-  const loaded = openSave(memory(JSON.stringify({ active, history }))).data
-  for (const run of [loaded.active, loaded.history[0]]) {
-    assert.equal(run.results[0].outcomes[0].earned, primaryScore)
-    assert.equal(run.results[0].score, first.score)
-    assert.equal('cursePoints' in run.results[0], false)
-  }
-  assert.deepEqual(loaded.history[0].score, history[0].score)
-  const reloaded = openSave(memory(JSON.stringify(loaded))).data
-  assert.deepEqual(reloaded, loaded)
 })

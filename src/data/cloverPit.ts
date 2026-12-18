@@ -31,10 +31,14 @@ const modifiers: NonNullable<Game['modifiers']> = {
     },
     { id: `${gameId}-c2`, iconId: 'c2', name: 'You must select Fewer Spins at least once per Deadline.' },
     { id: `${gameId}-c3`, iconId: 'c3', name: 'You cannot spend coins to restock the Store.' },
+    { id: `${gameId}-c4`, iconId: 'c4', name: 'You must skip the first Phone Call.' },
   ],
 }
 
 export const cloverPit: Game = {
+  hasStretchObjectives: true,
+  hasTimedObjectives: false,
+  primaryDifficultyScale: { ...deadlineAdjustment, label: 'Deadline', defaults: deadlines },
   id: gameId,
   name: 'CloverPit',
   emblem: 'cards',
@@ -66,8 +70,8 @@ export const cloverPit: Game = {
     secondary('h3', 'hard', 'Obtain all 5 Cadaver Pieces without starting the run with any in your drawers.'),
     secondary('h4', 'hard', 'Score 3 Jackpots in a single round.'),
     secondary('h5', 'hard', 'Have at least 4 different symbol modifiers on the board simultaneously.'),
-    stretch('s1', 'Increase a symbol’s value to (30, 60, 120, 240).', [30, 60, 120, 240]),
-    stretch('s2', 'Earn at least (100,000, 10,000,000, 1,000,000,000) coins in a single round.',
+    stretch('s1', 'Increase a symbol’s value to X.', [30, 60, 120, 240]),
+    stretch('s2', 'Earn at least X coins in a single round.',
       [100_000, 10_000_000, 1_000_000_000], ' coins'),
   ],
 }

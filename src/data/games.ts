@@ -31,6 +31,8 @@ function tiers(gameId: string, key: string, easy: string, normal: string, hard: 
 function placeholder(id: string, name: string, emblem: Game['emblem'], color: string): Game {
   return {
     id, name, emblem, color,
+    hasStretchObjectives: false,
+    hasTimedObjectives: false,
     sampleModifiers: {
       blessing: [
         'You may take one practice attempt before starting the challenge.',

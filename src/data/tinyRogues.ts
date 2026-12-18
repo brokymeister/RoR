@@ -45,6 +45,9 @@ const modifiers: NonNullable<Game['modifiers']> = {
 }
 
 export const tinyRogues: Game = {
+  hasStretchObjectives: true,
+  hasTimedObjectives: true,
+  primaryDifficultyScale: { prefix: ' on Cinder ', label: 'Cinder', min: 0, max: 16, defaults: cinders },
   id: gameId,
   name: 'Tiny Rogues',
   emblem: 'gem',
@@ -85,12 +88,12 @@ export const tinyRogues: Game = {
     secondary('h5', 'hard', 'Finish the run having 100% chance for any 1 hit type (Ruthless, Lethal, Sneaky, Critical, Lucky, Cursed, Crushing).'),
     {
       id: 'tiny-rogues-s1', iconId: 's1', gameId, category: 'secondary', kind: 'stretch', difficulty: 'normal',
-      description: 'Hold at least (100, 125, 150, 175) gold at any point during the run.',
+      description: 'Hold at least X gold at any point during the run.',
       thresholds: [100, 125, 150, 175], milestoneUnit: { suffix: ' gold' },
     },
     {
       id: 'tiny-rogues-s2', iconId: 's2', gameId, category: 'secondary', kind: 'stretch', difficulty: 'normal',
-      description: 'Have at least (30, 35, 40, 45) points in a single core attribute.',
+      description: 'Have at least X points in a single core attribute.',
       thresholds: [30, 35, 40, 45], milestoneUnit: { suffix: ' points' },
     },
     {

@@ -1,3 +1,8 @@
+Timed objectives: Yes
+Stretch objectives: Yes
+Primary objective can fail: Yes
+Primary objective difficulties: White Stake, Red Stake, Green Stake, Black Stake, Blue Stake, Purple Stake, Orange Stake, Gold Stake
+
 Deck Types: Red, Blue, Yellow, Green, Black, Magic, Nebula, Ghost, Abandoned, Checkered, Zodiac, Painted, Anaglyph, Plasma, Erratic
 
 Primary Objectives:
@@ -24,13 +29,13 @@ Hard:
     h4 — Destroy at least 3 glass cards through scoring.
     h5 — Play no more than 2 different poker hand types throughout the run.
 Stretch:
-    s1 — Hold at least ($50, $75, $100, $125) at any point during the run.
-    s2 — Finish the run with at least (8, 12, 16, 20) enhanced cards in your deck.
-    s3 — Finish the run with at least (6, 10, 14, 18) additional cards compared to your starting deck size.
+    s1 — Hold at least $X at any point during the run. ($50, $75, $100, $125)
+    s2 — Finish the run with at least X enhanced cards in your deck. (8, 12, 16, 20)
+    s3 — Finish the run with at least X additional cards compared to your starting deck size. (6, 10, 14, 18)
 Timed:
     t1 — Finish the run within 30 minutes.
 Curses:
-    c1 — Increase the primary objective’s Ante requirement by 2 Antes.
+    c1 — Increase the primary objective’s Ante requirement by 1 Ante.
     c2 — Purchase the first affordable Joker you encounter. You may not sell it before reaching Ante 6.
     c3 — Keep at least 1 Joker slot empty until reaching Ante 7.
     c4 — Increase the primary objective’s Stake requirement by 1 level.

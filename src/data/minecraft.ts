@@ -20,7 +20,7 @@ function stretch(iconId: string, description: string, thresholds: number[],
 
 const modifiers: NonNullable<Game['modifiers']> = {
   blessing: [
-    { id: 'minecraft-b1', iconId: 'b1', name: 'Start the run with a Totem of Undying.' },
+    { id: 'minecraft-b1', iconId: 'b1', name: 'Start the run with 1 Totem of Undying.' },
   ],
   curse: [
     { id: 'minecraft-c1', iconId: 'c1', name: 'Reduce your maximum health by 1 Heart.' },
@@ -33,11 +33,12 @@ const modifiers: NonNullable<Game['modifiers']> = {
 }
 
 export const minecraft: Game = {
+  hasStretchObjectives: true,
+  hasTimedObjectives: true,
   id: gameId,
   name: 'Minecraft',
   emblem: 'gem',
   color: '#1B6535',
-  retiredModifierIds: ['minecraft-b2'],
   normalObjectiveChances: { timed: 5, stretch: 10 },
   modifiers,
   sampleModifiers: {
@@ -66,9 +67,9 @@ export const minecraft: Game = {
     secondary('h3', 'hard', 'Save yourself from a fall of at least 50 blocks using a Water Bucket.'),
     secondary('h4', 'hard', 'Obtain an Ender Pearl.'),
     secondary('h5', 'hard', 'Obtain at least 6 different minerals from ores.'),
-    stretch('s1', 'Reach XP level (5, 10, 15, 20).', [5, 10, 15, 20], { prefix: 'Level ' }),
-    stretch('s2', 'Obtain at least (8, 10, 12, 14) unique dye colors.', [8, 10, 12, 14], { suffix: ' colors' }),
-    stretch('s3', 'Obtain at least (5, 6, 7, 8) unique wood types.', [5, 6, 7, 8], { suffix: ' types' }),
+    stretch('s1', 'Reach XP level X.', [5, 10, 15, 20], { prefix: 'Level ' }),
+    stretch('s2', 'Obtain at least X unique dye colors.', [8, 10, 12, 14], { suffix: ' colors' }),
+    stretch('s3', 'Obtain at least X unique wood types.', [5, 6, 7, 8], { suffix: ' types' }),
     {
       id: 'minecraft-t1', iconId: 't1', gameId, category: 'secondary', kind: 'timed', difficulty: 'normal',
       description: 'Finish the primary objective within 20 minutes.',

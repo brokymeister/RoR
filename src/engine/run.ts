@@ -17,7 +17,7 @@ export function roundPointsUp(value: number) {
 export type Phase =
   | { kind: 'starter'; choices: Item[] }
   | { kind: 'stage' | 'chest' | 'finished' }
-  | { kind: 'loot'; gold: number; relic?: Item; gift?: Item; consumable?: Item; overflow: boolean }
+  | { kind: 'loot'; gold: number; relic?: Item; consumable?: Item; overflow: boolean }
   | { kind: 'shop'; stock: Offer[]; rerolls?: number; freeRerollUsed?: boolean }
 
 export function stretchPoints(milestone: number) {
@@ -41,7 +41,7 @@ function naturalBasePoints(objective: Objective, milestone?: number) {
 }
 
 export function objectiveBoosts(objective: Objective): ObjectiveBoost[] {
-  return objective.boosts ?? (objective.boost ? [objective.boost] : [])
+  return objective.boosts ?? []
 }
 
 export function objectiveBoostBonuses(objective: Objective) {
@@ -119,23 +119,11 @@ type Attempt = {
 interface Result {
   modifiers: Modifier[]
   streak: number
-  stageBonus: number
-  stageBonuses?: StageBonus[]
+  stageBonuses: StageBonus[]
   game: string
   attempts: number
-  outcomes: { objective: Objective; passed: boolean; earned: number; milestone?: number; bonuses?: ScoreBonus[] }[]
+  outcomes: { objective: Objective; passed: boolean; earned: number; milestone?: number; bonuses: ScoreBonus[] }[]
   score: number
-}
-
-export function recordedStageBonuses(result: Result, knownRelics: string[]): StageBonus[] {
-  if (result.stageBonuses) return result.stageBonuses
-  if (result.stageBonus === flawlessDiamond.percent) return [flawlessDiamond]
-  if (result.stageBonus === checkeredFlag.percent) return [checkeredFlag]
-  if (result.stageBonus === flawlessDiamond.percent + checkeredFlag.percent &&
-      knownRelics.includes(flawlessDiamond.name) && knownRelics.includes(checkeredFlag.name)) {
-    return [flawlessDiamond, checkeredFlag]
-  }
-  return result.stageBonus ? [{ name: 'Stage relic bonus', percent: result.stageBonus }] : []
 }
 
 interface StageInterlude {
@@ -182,9 +170,8 @@ export function recordDiscard(run: Run, item: Item) {
 
 export function createRun(pool: Game[], length: RunLength, random = Math.random, ascension: Ascension = 0,
   strippedMode = false) {
-  const level = strippedMode ? 0 : ascension
-  const stages = generateStages(pool, length, random, level, strippedMode)
-  const run = startRun(stages, level, strippedMode)
+  const stages = generateStages(pool, length, random, ascension, strippedMode)
+  const run = startRun(stages, ascension, strippedMode)
   run.selectedGames = [...new Map(pool.map(game => [game.id, game])).values()]
   if (!strippedMode) offerStarters(run, random)
   return run
@@ -257,14 +244,13 @@ export function review(run: Run, { includeUnmarked = false } = {}) {
     ...(perfect ? [flawlessDiamond] : []),
     ...(last ? [checkeredFlag] : []),
   ]
-  const stageBonus = stageBonuses.reduce((sum, bonus) => sum + bonus.percent, 0)
   const score = roundPointsUp(subtotal + stageBonuses.reduce((sum, bonus) =>
     sum + roundPointsUp(subtotal * bonus.percent / 100), 0))
   const result: Result | null = ready || includeUnmarked
     ? { game: stage.game.name, attempts: run.attempt.number, outcomes, score,
-        modifiers, streak, stageBonus, stageBonuses }
+        modifiers, streak, stageBonuses }
     : null
-  return { stage, objectives, result, score, streak, stageBonus, objectiveScores, curseBonus, spareParts, primaryPassed, defaultPrimaryResult: options?.at(-1)?.label, subtotal, stageBonuses,
+  return { stage, objectives, result, score, streak, objectiveScores, curseBonus, spareParts, primaryPassed, defaultPrimaryResult: options?.at(-1)?.label, subtotal, stageBonuses,
     canRetry: run.retries + run.ticketRetries > 0 }
 }
 
@@ -291,9 +277,10 @@ export function finalize(run: Run, random = Math.random): Run {
   if (kind === 'stage') {
     const next = run.stages[results.length]!
     const stage = { ...next, modifiers: [...next.modifiers] }
-    const { blessingPercent, cursePercent } = rules(0)
+    const { blessingPercent, cursePercent, cursePercentPerFailure } = rules(run.ascension)
+    const failures = result.outcomes.filter(outcome => !outcome.passed).length
     const blessing = random() < blessingPercent / 100
-    const curse = random() < cursePercent / 100
+    const curse = random() < (cursePercent + failures * cursePercentPerFailure) / 100
     queueStageModifiers(stage, blessing, curse, random)
     stages = run.stages.with(results.length, stage)
   }

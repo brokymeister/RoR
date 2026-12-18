@@ -4,11 +4,12 @@ const gameId = '9kings'
 const kings = ['Nothing', 'Spells', 'Greed', 'Blood', 'Nature', 'Nomads', 'Stone', 'Progress', 'Time']
 const tiers = { easy: 'Squire', normal: 'Count', hard: 'King' } as const
 const kingRanks = ['II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']
+const primaryTier = (tier: string) => tier + ' difficulty'
 const difficultyOrder = [
   'Peasant', 'Squire', 'Knight', 'Lord', 'Baron', 'Count', 'Duke', 'Prince', 'King',
   ...kingRanks.map(rank => `King ${rank}`),
   ...kingRanks.map(rank => `King IX ${rank}`),
-].map(tier => `${tier} difficulty`)
+].map(primaryTier)
 const primaryPrefix = ' on '
 const primaryDescription = (variant: string, tier: string) =>
   `Beat year 33 as ${variant}${primaryPrefix}${tier} difficulty.`
@@ -52,6 +53,9 @@ const modifiers: NonNullable<Game['modifiers']> = {
 }
 
 export const nineKings: Game = {
+  hasStretchObjectives: true,
+  hasTimedObjectives: false,
+  primaryDifficultyScale: { prefix: primaryPrefix, options: difficultyOrder, defaults: { easy: primaryTier(tiers.easy), normal: primaryTier(tiers.normal), hard: primaryTier(tiers.hard) } },
   id: gameId,
   name: '9Kings',
   emblem: 'crown',
@@ -88,8 +92,8 @@ export const nineKings: Game = {
     secondary('h3', 'hard', 'Beat year 33 without losing a single life.'),
     secondary('h4', 'hard', 'Equip Lunatic as your only perk.'),
     secondary('h5', 'hard', 'Finish the run with all 9 original plots at level 3 or higher.'),
-    stretch('s1', 'Reach year (40, 50, 60, 70) in Endless mode.', [40, 50, 60, 70], { prefix: 'Year ' }),
-    stretch('s2', 'Have at least (60, 80, 100, 120) units in a single plot.', [60, 80, 100, 120], { suffix: ' units' }),
-    stretch('s3', 'Have at least (3, 5, 7, 9) different Enchantments on a single plot.', [3, 5, 7, 9], { suffix: ' Enchantments' }),
+    stretch('s1', 'Reach year X in Endless mode.', [40, 50, 60, 70], { prefix: 'Year ' }),
+    stretch('s2', 'Have at least X units in a single plot.', [60, 80, 100, 120], { suffix: ' units' }),
+    stretch('s3', 'Have at least X different Enchantments on a single plot.', [3, 5, 7, 9], { suffix: ' Enchantments' }),
   ],
 }

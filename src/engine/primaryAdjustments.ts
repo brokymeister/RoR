@@ -1,7 +1,7 @@
 import type { Modifier, Stage } from '../types/run'
 
 export function primaryAdjustmentFits(description: string, effect: Modifier['effect']) {
-  return (effect?.kind !== 'adjust-primary-number' && effect?.kind !== 'adjust-primary-option') ||
+  return (effect?.kind !== 'adjust-primary-number' && effect?.kind !== 'adjust-primary-option' && effect?.kind !== 'replace-primary-text') ||
     adjustPrimaryDescription(description, effect) !== description
 }
 

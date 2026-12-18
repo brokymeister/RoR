@@ -1,3 +1,8 @@
+Timed objectives: No
+Stretch objectives: No
+Primary objective can fail: No
+Primary objective difficulties: Normal
+
 Primary Objectives:
     p1: Play a game of ARAM Mayhem. Earn bonus points if you win.
 

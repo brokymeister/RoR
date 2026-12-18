@@ -1,11 +1,10 @@
 <script lang="ts">
   import type { Entry } from '../stores/saves'
-  import { objectiveBoostBonuses, recordedStageBonuses } from '../engine/run'
+  import { modifierStacks } from '../engine/modifiers'
   import GoldIcon from './GoldIcon.svelte'
   import PixelSprite from './PixelSprite.svelte'
   import RecordItem from './RecordItem.svelte'
-  let { run }: { run: Pick<Entry, 'results' | 'usedItems' | 'interludes' | 'discardedItems' | 'relics'> } = $props()
-  const knownRelics = $derived([...run.relics, ...run.discardedItems?.map(discard => discard.name) ?? []])
+  let { run }: { run: Pick<Entry, 'results' | 'usedItems' | 'interludes' | 'discardedItems'> } = $props()
 </script>
 
 <section class="results">
@@ -14,8 +13,8 @@
     <details>
       <summary>Stage {i + 1} · {result.game} — {result.score} pts</summary>
       <small>Attempt {result.attempts}</small>
-      {#each result.modifiers as modifier}
-        <p><span class="recap-label">{modifier.kind}</span> · {modifier.name}
+      {#each modifierStacks(result.modifiers) as stack}
+        <p><span class="recap-label">{stack.first.kind}{stack.count > 1 ? ' x' + stack.count : ''}</span> · {stack.name}
         </p>
       {/each}
       {#each result.outcomes as outcome}
@@ -28,8 +27,12 @@
           {:else if outcome.milestone !== undefined && outcome.objective.category === 'secondary' && outcome.objective.kind === 'stretch'}
             · Milestone {outcome.objective.thresholds[outcome.milestone - 1]}
           {/if}
+          {#if outcome.objective.category === 'primary'}
+            {outcome.objective.blessing ? ' · ' + outcome.objective.blessing : ''}
+            {outcome.objective.curse ? ' · ' + outcome.objective.curse : ''}
+          {/if}
           (+{outcome.earned})</p>
-        {#each outcome.bonuses ?? objectiveBoostBonuses(outcome.objective) as bonus}
+        {#each outcome.bonuses as bonus}
           <p class="objective-bonus"><RecordItem name={bonus.name} /> {bonus.label}</p>
         {/each}
       {/each}
@@ -39,7 +42,7 @@
       {#each run.discardedItems?.filter(discard => discard.stage + (discard.phase === 'stage' ? 0 : 1) === i + 1) ?? [] as discard}
         <p>Discarded <RecordItem name={discard.name} /></p>
       {/each}
-      {#each recordedStageBonuses(result, knownRelics) as bonus}
+      {#each result.stageBonuses as bonus}
         <p><RecordItem name={bonus.name} /> +{bonus.percent}% stage score</p>
       {/each}
     </details>

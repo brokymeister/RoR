@@ -34,6 +34,9 @@ const modifiers: NonNullable<Game['modifiers']> = {
 }
 
 export const luckBeALandlord: Game = {
+  hasStretchObjectives: true,
+  hasTimedObjectives: false,
+  primaryDifficultyScale: { ...floorAdjustment, label: 'Floor', defaults: floors },
   id: gameId,
   name: 'Luck be a Landlord',
   emblem: 'crown',
@@ -64,7 +67,7 @@ export const luckBeALandlord: Game = {
     secondary('h3', 'hard', 'Finish the run with at least 25 different symbols.'),
     secondary('h4', 'hard', 'Finish the run with no more than 3 Rare symbols.'),
     secondary('h5', 'hard', 'Finish the run with at least 3 different Hexes.'),
-    stretch('s1', 'Destroy at least (20, 30, 40, 50) symbols.', [20, 30, 40, 50], ' symbols'),
-    stretch('s2', 'Earn at least (100, 200, 300, 400) Coins from a single spin.', [100, 200, 300, 400], ' Coins'),
+    stretch('s1', 'Destroy at least X symbols.', [20, 30, 40, 50], ' symbols'),
+    stretch('s2', 'Earn at least X Coins from a single spin.', [100, 200, 300, 400], ' Coins'),
   ],
 }

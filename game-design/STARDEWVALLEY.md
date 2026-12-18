@@ -1,3 +1,8 @@
+Timed objectives: No
+Stretch objectives: Yes
+Primary objective can fail: Yes
+Primary objective difficulties: Easy, Normal, Hard
+
 Game Rules: Start a new farm and sleep until Day 5 without making any progress. You then have 3 in-game days to complete your objectives.
 
 Primary Objectives:
@@ -29,9 +34,9 @@ Hard:
     h2: Donate 7 items to the Museum.
     h3: Sell at least 20 unique items in one day.
 Stretched:
-    s1: Earn at least (1000g, 1500g, 2000g).
+    s1: Earn at least X gold. (1000g, 1500g, 2000g)
 Curses:
-    c1: You must go to bed at least 1 hour earlier every day.
+    c1: You must go to bed before 12:00 AM.
     c2: You must check all 8 trash cans every day.
     c3: You must play on the Standard Farm.
 Blessings:

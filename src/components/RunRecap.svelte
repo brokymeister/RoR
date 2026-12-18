@@ -7,7 +7,7 @@
   import type { Entry } from '../stores/saves'
 
   let { entry }: { entry: Entry } = $props()
-  const tokensLeft = $derived(entry.retries + (entry.ticketRetries ?? 0))
+  const tokensLeft = $derived(entry.retries + entry.ticketRetries)
   const completedObjectives = $derived(entry.results.reduce(
     (count, result) => count + result.outcomes.filter(outcome => outcome.passed).length, 0
   ))
@@ -20,7 +20,7 @@
   {#if !entry.strippedMode}
     <p>Relics · {#each entry.relics as name, i}{#if i > 0}{', '}{/if}<RecordItem {name} />{:else}None{/each}</p>
   {/if}
-  <p>({entry.score.stages} stage pts + {entry.score.bonus} retry pts{#if entry.greed}{' + '}{entry.greed} gold pts{/if}) x {rules(entry.ascension).scorePercent / 100} final multiplier = {entry.score.total} pts</p>
+  <p>({entry.score.stages} stage pts + {entry.score.bonus} retry pts) x {rules(entry.ascension).scorePercent / 100} final multiplier = {entry.score.total} pts</p>
   <Breakdown run={entry} />
 </div>
 

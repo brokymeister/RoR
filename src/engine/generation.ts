@@ -59,7 +59,9 @@ export function draw<T>(pool: T[], count: number, random: () => number): T[] {
 
 export type ObjectiveBias = Partial<Record<'easy' | 'stretch' | 'timed', boolean>>
 type ObjectiveWeights = ReturnType<typeof rules>['weights']
-export const strippedWeights: ObjectiveWeights = { easy: 33, normal: 34, hard: 33 }
+export function strippedWeights(level: Ascension): ObjectiveWeights {
+  return level < 2 ? { easy: 33, normal: 34, hard: 33 } : rules(level).weights
+}
 
 export function drawObjective(pool: Objective[], level: Ascension, random = Math.random, chances?: NormalObjectiveChances,
   bias?: ObjectiveBias, tierWeights = rules(level).weights) {
@@ -105,7 +107,7 @@ export function generateStages(pool: Game[], length: RunLength, random = Math.ra
     const count = Math.min(distinct.length, length - selected.length)
     selected.push(...(distinct.length === 1 ? distinct : draw(distinct, count, random)))
   }
-  const weights = strippedMode ? strippedWeights : undefined
+  const weights = strippedMode ? strippedWeights(level) : undefined
   return selected.map((game, index) => generateStage(game, random, level, index === length - 1, undefined, undefined, weights))
 }
 

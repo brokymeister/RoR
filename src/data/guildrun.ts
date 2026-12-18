@@ -44,6 +44,9 @@ const modifiers: NonNullable<Game['modifiers']> = {
 }
 
 export const guildrun: Game = {
+  hasStretchObjectives: true,
+  hasTimedObjectives: false,
+  primaryDifficultyScale: { prefix: primaryPrefix, options: tierOptions, defaults: tiers },
   id: gameId,
   name: 'Guildrun',
   emblem: 'banner',
@@ -76,7 +79,7 @@ export const guildrun: Game = {
     secondary('h3', 'hard', 'Win a combat in Act 2 with only 1 hero in your party.'),
     secondary('h4', 'hard', 'Win a combat in Act 2 with at least 2 Mystics in your party.'),
     secondary('h5', 'hard', 'Defeat the Act 2 Boss with no more than 1 item equipped on each Hero in your party.'),
-    stretch('s1', 'Obtain at least (1, 2, 3, 4) S-Rank heroes simultaneously.', [1, 2, 3, 4], ' S-Rank heroes'),
-    stretch('s2', 'Complete at least (3, 4, 5, 6) item and relic quests combined.', [3, 4, 5, 6], ' quests'),
+    stretch('s1', 'Obtain at least X S-Rank heroes simultaneously.', [1, 2, 3, 4], ' S-Rank heroes'),
+    stretch('s2', 'Complete at least X item and relic quests combined.', [3, 4, 5, 6], ' quests'),
   ],
 }

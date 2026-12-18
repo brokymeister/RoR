@@ -62,6 +62,9 @@ const modifiers: NonNullable<Game['modifiers']> = {
 }
 
 export const slayTheSpire2: Game = {
+  hasStretchObjectives: true,
+  hasTimedObjectives: true,
+  primaryDifficultyScale: { prefix: ' on Ascension ', label: 'Ascension', min: 0, max: 10, defaults: ascensions },
   id: gameId,
   name: 'Slay the Spire 2',
   emblem: 'spire',
@@ -100,9 +103,9 @@ export const slayTheSpire2: Game = {
     secondary('h3', 'hard', 'Finish the run with no more than 2 powers in your deck.'),
     secondary('h4', 'hard', 'Smith at no more than 3 Rest Sites throughout the run.'),
     secondary('h5', 'hard', "Enable all other characters' card pools in Custom Mode. Finish the run with at most 3 cards from your own pool."),
-    stretch('s1', 'Defeat at least (6, 8, 10, 12) Elites throughout the run.', [6, 8, 10, 12], ' Elites'),
-    stretch('s2', 'Finish the run with at least (30, 35, 40, 45) cards in your deck.', [30, 35, 40, 45], ' cards'),
-    stretch('s3', 'Finish the run with at least (9, 12, 15, 18) upgraded cards in your deck.', [9, 12, 15, 18], ' upgraded cards'),
+    stretch('s1', 'Defeat at least X Elites throughout the run.', [6, 8, 10, 12], ' Elites'),
+    stretch('s2', 'Finish the run with at least X cards in your deck.', [30, 35, 40, 45], ' cards'),
+    stretch('s3', 'Finish the run with at least X upgraded cards in your deck.', [9, 12, 15, 18], ' upgraded cards'),
     {
       id: 'sts2-t1', iconId: 't1', gameId, category: 'secondary', kind: 'timed',
       difficulty: 'normal', description: 'Finish the run within 45 minutes.',

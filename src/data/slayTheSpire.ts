@@ -44,6 +44,9 @@ const modifiers: NonNullable<Game['modifiers']> = {
 }
 
 export const slayTheSpire: Game = {
+  hasStretchObjectives: true,
+  hasTimedObjectives: true,
+  primaryDifficultyScale: { ...ascensionAdjustment, label: 'Ascension', defaults: ascensions },
   id: gameId,
   name: 'Slay the Spire',
   emblem: 'spire',
@@ -84,12 +87,12 @@ export const slayTheSpire: Game = {
     secondary('h5', 'hard', "Enable all other characters' card pools in Custom Mode. Finish the run with at most 3 cards from your own pool."),
     {
       id: `${gameId}-s1`, iconId: 's1', gameId, category: 'secondary', kind: 'stretch', difficulty: 'normal',
-      description: 'Defeat at least (6, 8, 10, 12) Elites throughout the run.',
+      description: 'Defeat at least X Elites throughout the run.',
       thresholds: [6, 8, 10, 12], milestoneUnit: { suffix: ' Elites' },
     },
     {
       id: `${gameId}-s2`, iconId: 's2', gameId, category: 'secondary', kind: 'stretch', difficulty: 'normal',
-      description: 'Finish the run with at least (28, 30, 32, 34) cards in your deck.',
+      description: 'Finish the run with at least X cards in your deck.',
       thresholds: [28, 30, 32, 34], milestoneUnit: { suffix: ' cards' },
     },
     {

@@ -109,12 +109,12 @@ export function objectiveAnimationTransform(src: string) {
   return objectiveAnimations[src]
 }
 
-// Match the average visible pixel area of Silent and Defect after trimming transparent padding.
-const characterAreaScales: Partial<Record<string, number>> = {
-  '/assets/games/slaythespire/characters/Ironclad.webp': 1.37,
-  '/assets/games/slaythespire/characters/Watcher.webp': 1.51,
+// Adjust character artwork after trimming transparent padding.
+const characterArtworkStyles: Partial<Record<string, { scale: number; offsetX: string }>> = {
+  '/assets/games/slaythespire/characters/Ironclad.webp': { scale: 1.37, offsetX: '-8%' },
+  '/assets/games/slaythespire/characters/Watcher.webp': { scale: 1.25, offsetX: '-25%' },
 }
 
-export function characterAreaScale(src: string) {
-  return characterAreaScales[src]
+export function characterArtworkStyle(src: string) {
+  return characterArtworkStyles[src]
 }

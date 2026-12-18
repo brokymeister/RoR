@@ -1,3 +1,8 @@
+Timed objectives: Yes
+Stretch objectives: Yes
+Primary objective can fail: Yes
+Primary objective difficulties: Journey, Classic, Expert (Master is applied by curse c2)
+
 Game Rules: Create a new Journey Mode character and a small Journey Mode world. The run ends upon death or completion of all objectives. God Mode is prohibited.
 
 Primary Objectives:
@@ -34,15 +39,15 @@ Hard:
     h4: Craft a Sandgun.
     h5: Have the Dryad purify a Joja Cola.
 Stretched:
-    s1: Research (30, 40, 50, 60) unique items.
-    s2: House (3, 5, 7, 9) unique NPCs.
-    s3: Unlock (20, 30, 40, 50) Bestiary entries.
+    s1: Research X unique items. (30, 40, 50, 60)
+    s2: House X unique NPCs. (3, 5, 7, 9)
+    s3: Unlock X Bestiary entries. (20, 30, 40, 50)
 Timed:
     t1: Complete the primary objective within 30 minutes.
 Curses:
     c1: Increase the enemy spawnrate by 1x.
     c2: Increase the enemy difficulty to Master.
 Blessings:
-	b1: Gain 1 extra life before the run ends.
+	b1: You may continue the run 1 time after dying.
 
 Notes and Compatibility Rules

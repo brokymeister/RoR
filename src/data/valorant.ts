@@ -23,6 +23,9 @@ const modifiers: NonNullable<Game['modifiers']> = {
 }
 
 export const valorant: Game = {
+  hasStretchObjectives: false,
+  hasTimedObjectives: false,
+  nonFailablePrimary: true,
   id: gameId,
   name: 'Valorant',
   emblem: 'gem',

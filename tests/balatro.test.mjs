@@ -59,12 +59,12 @@ test('Balatro falls back to b1 and c1 only after exhausting distinct eligible mo
     assert.ok(addModifier(stage, kind, () => 0, kind === 'curse' ? 100 : 0))
     assert.equal(stage.modifiers.at(-1).iconId, iconId)
   }
-  assert.match(presentedPrimary(stage).description, /^Beat Ante 10 /)
+  assert.match(presentedPrimary(stage).description, /^Beat Ante 8 /)
   const [first, second] = modifierMenu(run, 'Holy Water').actions.filter(action => action.label.includes('Ante requirement'))
   assert.notEqual(first.target, second.target)
   assert.ok(applyModifierItem(run, 'Holy Water', second.target))
   assert.deepEqual(stage.modifiers.filter(m => m.iconId === 'c1').map(m => m.points), [50])
-  assert.match(presentedPrimary(stage).description, /^Beat Ante 8 /)
+  assert.match(presentedPrimary(stage).description, /^Beat Ante 7 /)
 })
 
 test('Balatro Normal rolls reserve 5% for timed and 10% for stretch objectives', () => {
@@ -154,11 +154,11 @@ test('Balatro Ante adjustments stack in either order and both appear on the prim
   const { stage } = setup()
   const curseIndex = remaining(stage, 'curse').findIndex(o => o.id === 'balatro-ante-ten-primary')
   assert.ok(addModifier(stage, 'curse', () => (curseIndex + 0.5) / remaining(stage, 'curse').length))
-  assert.match(presentedPrimary(stage).description, /^Beat Ante 10 /)
+  assert.match(presentedPrimary(stage).description, /^Beat Ante 9 /)
   grant(stage, 'ante-seven-primary')
   for (let i = 0; i < 2; i++) {
     const primary = presentedPrimary(stage)
-    assert.match(primary.description, /^Beat Ante 9 /)
+    assert.match(primary.description, /^Beat Ante 8 /)
     assert.ok(primary.blessing)
     assert.ok(primary.curse)
     stage.modifiers.reverse()

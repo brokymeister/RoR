@@ -69,11 +69,11 @@ test('bounties require new marks, stack with multiple Dice and stop at pool exha
   assert.equal(review(next).score, 490)
 })
 
-test('reroll clears both legacy and stacked boosts from the replacement', () => {
-  const run = setup('Dice', 'Secondary Scroll')
+test('reroll clears stacked boosts from the replacement', () => {
+  const run = setup('Golden Dice', 'Dice', 'Secondary Scroll')
   const stage = run.stages[0]
   const id = stage.secondary[0].id
-  stage.secondary[0] = { ...stage.secondary[0], boost: 'Golden Dice' }
+  assert.ok(useItem(run, 0, id))
   assert.ok(useItem(run, 0, id))
   assert.equal(points(stage.secondary[0]), 125)
   assert.ok(useItem(run, 0, id, '', () => 0.5))

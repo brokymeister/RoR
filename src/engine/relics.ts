@@ -11,8 +11,19 @@ export const owns = (wallet: Wallet, name: string) => wallet.relics.some(r => r.
 export const moneyTreeGold = 50
 const earlyRelics = new Set(['Angel’s Feather', 'Blessed Pendant', 'Monkey’s Paw', 'Blood Money'])
 
-export function canOfferRelic(run: Pick<Run, 'length' | 'results'>, item: Item) {
-  return item.kind !== 'relic' || !earlyRelics.has(item.name) || run.results.length < run.length - 1
+export function canOfferRelic(run: Pick<Run, 'length' | 'results' | 'selectedGames'>, item: Item) {
+  if (item.kind !== 'relic') return true
+  const games = run.selectedGames
+  if (item.name === 'Stopwatch') {
+    return games.filter(game => game.hasTimedObjectives).length * 2 > games.length
+  }
+  if (item.name === 'Yoga Mat') {
+    return games.filter(game => game.hasStretchObjectives).length * 2 > games.length
+  }
+  if (item.name === 'Band-Aid' || item.name === 'Pillow' || item.name === 'Spare Parts') {
+    return games.filter(game => game.nonFailablePrimary).length * 2 < games.length
+  }
+  return !earlyRelics.has(item.name) || run.results.length < run.length - 1
 }
 export const capacity = (wallet: Wallet) => wallet.baseSlots + (owns(wallet, 'Utility Belt') ? 2 : 0)
 
@@ -31,7 +42,8 @@ export function discardRelic(run: Run, index: number) {
 
 export function offerStarters(run: Run, random = Math.random) {
   if (run.phase.kind !== 'stage' || run.results.length || run.wallet.relics.length) return
-  run.phase = { kind: 'starter', choices: draw(items.filter(i => i.kind === 'relic'), 3, random) }
+  const pool = items.filter(item => item.kind === 'relic' && canOfferRelic(run, item))
+  run.phase = { kind: 'starter', choices: draw(pool, 3, random) }
 }
 
 export function chooseStarter(run: Run, name: string, random = Math.random) {
@@ -81,7 +93,7 @@ export function acquire(run: Run, relic: Item, random = Math.random) {
       const old = run.stages[index]!
       if (old.revealedSlots !== undefined) continue
       const stage = generateStage(old.game, random, run.ascension, index === run.length - 1, bias,
-        undefined, run.strippedMode ? strippedWeights : undefined)
+        undefined, run.strippedMode ? strippedWeights(run.ascension) : undefined)
       stage.modifiers = old.modifiers
       if (index === run.results.length && run.guaranteedEasyObjective && !ensureEasyObjective(stage, random)) continue
       if (compatible(stage) && primaryAdjustmentsFit(stage)) run.stages[index] = stage

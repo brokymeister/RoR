@@ -1,27 +1,125 @@
 import { primaryVariants } from '../engine/blessings.ts'
-import type { Game } from '../types/run'
+import type { Game, Objective, ObjectiveDifficulty, PrimaryDifficultyScale, PrimaryLevels } from '../types/run'
 
-export type GameSettings = Record<string, string[]>
+type GamePreference = {
+  disabledVariants?: string[]
+  disabledDifficulties?: ObjectiveDifficulty[]
+  primaryLevels?: PrimaryLevels
+}
+export type GameSettings = Record<string, GamePreference>
 export const gameSettingsKey = 'ror.gameSettings'
+const tiers: ObjectiveDifficulty[] = ['easy', 'normal', 'hard']
+
+export function primaryDifficulties(game: Game) {
+  return tiers.filter(tier => game.objectives.some(objective =>
+    objective.category === 'primary' && objective.difficulty === tier))
+}
+
+export function defaultPrimaryLevel(scale: PrimaryDifficultyScale, tier: ObjectiveDifficulty) {
+  return 'options' in scale ? scale.options.indexOf(String(scale.defaults[tier])) : Number(scale.defaults[tier])
+}
+
+export function primaryLevel(scale: PrimaryDifficultyScale, levels: PrimaryLevels | undefined, tier: ObjectiveDifficulty) {
+  return levels?.[tier] ?? defaultPrimaryLevel(scale, tier)
+}
+
+export function sameGameSettings(games: Game[], first: GameSettings, second: GameSettings) {
+  function sameSelection<T>(left: T[] = [], right: T[] = []) {
+    return left.length === right.length && left.every(value => right.includes(value))
+  }
+  return games.every(game => {
+    const left = first[game.id]
+    const right = second[game.id]
+    const scale = game.primaryDifficultyScale
+    return sameSelection(left?.disabledVariants, right?.disabledVariants) &&
+      sameSelection(left?.disabledDifficulties, right?.disabledDifficulties) &&
+      (!scale || tiers.every(tier =>
+        primaryLevel(scale, left?.primaryLevels, tier) === primaryLevel(scale, right?.primaryLevels, tier)))
+  })
+}
+
+export function clampPrimaryLevel(scale: PrimaryDifficultyScale, levels: PrimaryLevels | undefined,
+  tier: ObjectiveDifficulty, value: number) {
+  const min = tier === 'easy' ? ('options' in scale ? 0 : scale.min)
+    : primaryLevel(scale, levels, tier === 'hard' ? 'normal' : 'easy')
+  const max = tier === 'hard' ? ('options' in scale ? scale.options.length - 1 : scale.max ?? Infinity)
+    : primaryLevel(scale, levels, tier === 'easy' ? 'normal' : 'hard')
+  return Math.min(max, Math.max(min, value))
+}
+
+function orderedPrimaryLevels(scale: PrimaryDifficultyScale, levels?: PrimaryLevels) {
+  const selected: PrimaryLevels = {}
+  for (const tier of tiers) {
+    const value = levels?.[tier]
+    if (validPrimaryLevel(scale, value)) selected[tier] = value
+  }
+  const normal = primaryLevel(scale, selected, 'normal')
+  if (primaryLevel(scale, selected, 'easy') > normal) selected.easy = normal
+  if (primaryLevel(scale, selected, 'hard') < normal) selected.hard = normal
+  return selected
+}
+
+function validPrimaryLevel(scale: PrimaryDifficultyScale, value: unknown): value is number {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value)) return false
+  return 'options' in scale ? value >= 0 && value < scale.options.length :
+    value >= scale.min && (scale.max === undefined || value <= scale.max)
+}
+
+export function primaryLevelLabel(scale: PrimaryDifficultyScale, value: number) {
+  return 'options' in scale ? scale.options[value]!.replace(/ difficulty$/, '') : `${scale.label} ${value}`
+}
 
 export function readGameSettings(storage: Pick<Storage, 'getItem'>, games: Game[]): GameSettings {
   const saved: unknown = JSON.parse(storage.getItem(gameSettingsKey) ?? 'null')
   if (!saved || typeof saved !== 'object') return {}
   const settings: GameSettings = {}
   for (const game of games) {
-    const disabled = (saved as Record<string, unknown>)[game.id]
-    if (!Array.isArray(disabled)) continue
+    const entry = (saved as Record<string, unknown>)[game.id]
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue
+    const preference: GamePreference = entry
     const variants = primaryVariants(game)
-    settings[game.id] = variants.filter(variant => disabled.includes(variant)).slice(0, Math.max(0, variants.length - 1))
+    const difficulties = primaryDifficulties(game)
+    const scale = game.primaryDifficultyScale
+    const disabledVariants = Array.isArray(preference.disabledVariants) ? preference.disabledVariants : []
+    const disabledDifficulties = Array.isArray(preference.disabledDifficulties) ? preference.disabledDifficulties : []
+    settings[game.id] = {
+      disabledVariants: variants.filter(variant => disabledVariants.includes(variant)).slice(0, Math.max(0, variants.length - 1)),
+      disabledDifficulties: !scale && difficulties.length === 3
+        ? difficulties.filter(tier => disabledDifficulties.includes(tier)).slice(0, 2) : [],
+      primaryLevels: scale ? orderedPrimaryLevels(scale, preference.primaryLevels) : {},
+    }
   }
   return settings
 }
 
-export function applyGameSettings(game: Game, disabled: string[] = []): Game {
-  if (!disabled.length) return game
+export function applyGameSettings(game: Game, preference: GamePreference = {}): Game {
+  const { disabledVariants = [], disabledDifficulties = [], primaryLevels = {} } = preference
+  const scale = game.primaryDifficultyScale
+  const chosenLevels: PrimaryLevels = {}
+  if (scale) for (const tier of tiers) {
+    const value = primaryLevels[tier]
+    if (validPrimaryLevel(scale, value) && value !== defaultPrimaryLevel(scale, tier)) chosenLevels[tier] = value
+  }
+  if (!disabledVariants.length && !disabledDifficulties.length && !Object.keys(chosenLevels).length) return game
+  function updateRequirement(description: string, tier: ObjectiveDifficulty) {
+    const value = chosenLevels[tier]
+    if (!scale || value === undefined) return description
+    const requirement = 'options' in scale ? scale.options[value] : value
+    return description.replace(scale.prefix + scale.defaults[tier], scale.prefix + requirement)
+  }
   return {
     ...game,
-    objectives: game.objectives.filter(objective =>
-      objective.category !== 'primary' || !objective.variant || !disabled.includes(objective.variant)),
+    objectives: game.objectives.flatMap<Objective>(objective => {
+      if (objective.category !== 'primary') return [objective]
+      if ((!scale && disabledDifficulties.includes(objective.difficulty)) ||
+          (objective.variant && disabledVariants.includes(objective.variant))) return []
+      if (!scale) return [objective]
+      return [{
+        ...objective,
+        description: updateRequirement(objective.description, objective.difficulty),
+        ...(objective.easier && { easier: updateRequirement(objective.easier, objective.difficulty === 'hard' ? 'normal' : 'easy') }),
+        ...(objective.easiest && { easiest: updateRequirement(objective.easiest, 'easy') }),
+      }]
+    }),
   }
 }

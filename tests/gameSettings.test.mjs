@@ -10,7 +10,7 @@ test('saved game settings limit new primary objectives, replacements, and blessi
   const game = riskOfRain2
   const enabled = 'Void Fiend'
   const disabled = primaryVariants(game).filter(variant => variant !== enabled)
-  const storage = new Map([[gameSettingsKey, JSON.stringify({ [game.id]: disabled })]])
+  const storage = new Map([[gameSettingsKey, JSON.stringify({ [game.id]: { disabledVariants: disabled } })]])
   const settings = readGameSettings({ getItem: key => storage.get(key) ?? null }, [game])
   const configured = applyGameSettings(game, settings[game.id])
   const run = createRun([configured], 3, () => 0, 0, true)

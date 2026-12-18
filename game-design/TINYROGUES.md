@@ -1,3 +1,8 @@
+Timed objectives: Yes
+Stretch objectives: Yes
+Primary objective can fail: Yes
+Primary objective difficulties: Cinder 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16
+
 Classes: Alchemist, Bandit, Barbarian, Bard, Chaos, Cleric, Cyborg, Dancer, Demon Hunter, Deprived, Doppelganger, Dragoon, Druid, Esper, Gunslinger, Jester, Knight, Monk, Mystic, Necromancer, Ninja, Paladin, Pirate, Pyromancer, Ranger, Samurai, Soldier, Sorcerer, Super Hero, The Hero, Thief, Wanderer, Warrior, Wizard
 
 Primary Objectives:
@@ -27,10 +32,10 @@ Hard:
 Normal secondary rolls use the [shared type chances and relic adjustments](../GAME_DESIGN.md#10-ascensions).
 
 Stretch:
-	s1: Hold at least (100, 125, 150, 175) gold at any point during the run.
-	s2: Have at least (30, 35, 40, 45) points in a single core attribute.
+	s1: Hold at least X gold at any point during the run. (100, 125, 150, 175)
+	s2: Have at least X points in a single core attribute. (30, 35, 40, 45)
 Timed:
-t1: Finish the run within 50 minutes.
+	t1: Finish the run within 50 minutes.
 Curse:
 	c1: Increase the primary objective’s Cinder requirement by 1 level.
 	c2: Select a cursed reward room whenever one is available.

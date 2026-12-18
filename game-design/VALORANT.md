@@ -1,3 +1,8 @@
+Timed objectives: No
+Stretch objectives: No
+Primary objective can fail: No
+Primary objective difficulties: Normal
+
 Primary Objectives:
     p1: Play a game of Deathmatch. Earn points based on your final placement. (1st-3rd, 4th-6th, 7th-9th, 10th-12th)
 

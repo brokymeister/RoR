@@ -9,10 +9,11 @@ const decks = [
 ]
 
 const stakes = { easy: 'White', normal: 'Black', hard: 'Orange' } as const
+const stakeRequirement = (stake: string) => `${stake} Stake`
 const stakeLevels = ['White', 'Red', 'Green', 'Black', 'Blue', 'Purple', 'Orange', 'Gold']
-  .map(stake => `${stake} Stake`)
+  .map(stakeRequirement)
 const primaryDescription = (stake: string, deck: string) =>
-  `Beat Ante 8 on ${stake} Stake using the ${deck} Deck.`
+  `Beat Ante 8 on ${stakeRequirement(stake)} using the ${deck} Deck.`
 
 function secondary(iconId: string, id: string, difficulty: ObjectiveDifficulty, description: string,
   compatibility?: Objective['compatibility']): Objective {
@@ -41,7 +42,6 @@ const blessings: NonNullable<Game['modifiers']>['blessing'] = [
     iconId: 'b3',
     artworkId: 'b1',
     name: 'Decrease the primary objective’s Stake requirement by 1 level.',
-    compatibility: { excludesPrimaryDifficulty: ['easy'] },
     effect: { kind: 'adjust-primary-option', prefix: ' on ', options: stakeLevels, delta: -1 },
   },
   {
@@ -58,8 +58,8 @@ const modifiers = {
       id: 'balatro-ante-ten-primary',
       iconId: 'c1',
       artworkId: 'c4',
-      name: 'Increase the primary objective’s Ante requirement by 2 Antes.',
-      effect: { kind: 'adjust-primary-number', prefix: 'Beat Ante ', delta: 2 },
+      name: 'Increase the primary objective’s Ante requirement by 1 Ante.',
+      effect: { kind: 'adjust-primary-number', prefix: 'Beat Ante ', delta: 1 },
     },
     {
       id: 'balatro-buy-and-keep-first-joker',
@@ -80,8 +80,13 @@ const modifiers = {
 } satisfies NonNullable<Game['modifiers']>
 
 export const balatro: Game = {
+  hasStretchObjectives: true,
+  hasTimedObjectives: true,
+  primaryDifficultyScale: {
+    prefix: ' on ', options: stakeLevels,
+    defaults: { easy: stakeRequirement(stakes.easy), normal: stakeRequirement(stakes.normal), hard: stakeRequirement(stakes.hard) },
+  },
   id: gameId,
-  retiredModifierIds: ['balatro-reduce-secondary-difficulty'],
   name: 'Balatro',
   emblem: 'cards',
   color: '#ff907a',
@@ -127,9 +132,9 @@ export const balatro: Game = {
     }),
     secondary('h4', 'destroy-three-glass-cards-through-scoring', 'hard', 'Destroy at least 3 glass cards through scoring.'),
     secondary('h5', 'at-most-two-poker-hand-types', 'hard', 'Play no more than 2 different poker hand types throughout the run.'),
-    stretch('s1', 'hold-cash', 'Hold at least ($50, $75, $100, $125) at any point during the run.', [50, 75, 100, 125], { prefix: '$' }),
-    stretch('s2', 'finish-with-enhanced-cards', 'Finish the run with at least (8, 12, 16, 20) enhanced cards in your deck.', [8, 12, 16, 20], { suffix: ' cards' }),
-    stretch('s3', 'finish-with-additional-cards', 'Finish the run with at least (6, 10, 14, 18) additional cards compared to your starting deck size.', [6, 10, 14, 18], { suffix: ' cards' }),
+    stretch('s1', 'hold-cash', 'Hold at least $X at any point during the run.', [50, 75, 100, 125], { prefix: '$' }),
+    stretch('s2', 'finish-with-enhanced-cards', 'Finish the run with at least X enhanced cards in your deck.', [8, 12, 16, 20], { suffix: ' cards' }),
+    stretch('s3', 'finish-with-additional-cards', 'Finish the run with at least X additional cards compared to your starting deck size.', [6, 10, 14, 18], { suffix: ' cards' }),
     {
       id: 'balatro-finish-within-thirty-minutes', iconId: 't1', gameId, category: 'secondary', kind: 'timed',
       difficulty: 'normal', description: 'Finish the run within 30 minutes.', artwork: objectiveArtwork,

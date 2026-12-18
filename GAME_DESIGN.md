@@ -35,7 +35,7 @@ The Select all checkbox selects every game when checked and clears the selection
 
 Game settings lists the selected games and lets players enable or disable their starting choices. Keep at least one choice enabled per game. Settings persist in the browser and apply when starting a run. Disabled choices are excluded from primary objective rolls, replacements, and blessings that let players choose a starting variant.
 
-Stripped mode is optional at game selection and locks Ascension to 0. Primary and secondary objective tiers roll at 33% Easy, 34% Normal, and 33% Hard. It skips the starting relic, items, gold, and the chest and shop between stages. Finalizing a non-final stage independently rolls a 20% blessing chance and a 20% curse chance for the next stage, then goes straight to the next game reveal. Normal retry tokens and objective scoring still apply. Run overview and Records identify Stripped mode and omit the economy details.
+Stripped mode is optional at game selection and supports all Ascensions. At levels 0 and 1, primary and secondary objective tiers roll at 33% Easy, 34% Normal, and 33% Hard. From level 2 onward, use the standard Ascension weights. Stripped mode skips the starting relic, items, gold, and the chest and shop between stages. Finalizing a non-final stage independently rolls blessing and curse chances using the selected Ascension for the next stage, then goes straight to the next game reveal. Normal retry tokens and objective scoring still apply. Run overview and Records identify Stripped mode and omit the economy details.
 
 ## 3. Games and objectives
 
@@ -252,7 +252,7 @@ Apply the selected level's final multiplier once. At Ascension 1 and above, the 
 
 Each primary and secondary objective rolls difficulty separately using the objectives eligible for that draw. When all three difficulties are available, the chances are as follows.
 
-| Objective difficulty | Ascensions 0–1 | Ascensions 2–3 | Ascensions 4–5 | Stripped mode |
+| Objective difficulty | Ascensions 0–1 | Ascensions 2–3 | Ascensions 4–5 | Stripped mode (levels 0-1) |
 | --- | ---: | ---: | ---: | ---: |
 | Easy | 30% | 15% | 15% | 33% |
 | Normal | 50% | 65% | 45% | 34% |
@@ -305,13 +305,13 @@ Display a score breakdown that identifies flat bonuses, grouped percentage bonus
 
 Record completed runs locally, including score, run length, run type, ascension, games, objective results, relics, item use, and retries. Best scores filters by Run length, Run type, and Ascension, in that order, and highlights the top matching run in yellow. All runs can be filtered by Run type. Run type offers All, Stripped, and Standard. All filters default to All each time Records opens, and older records without a run type count as Standard. Settings offers a confirmed action to delete completed history while preserving the active run.
 
-The run recap uses colored objective result marks and item and relic icons with descriptions on hover or focus. Each stage lists items and relics discarded during that stage or in the chest and shop before it. It shows unused retry tokens and gold, plus a score equation that includes gold points when they were earned or a gold-scoring relic applies. Collapsed sections between stages show collected chest rewards, shop purchases at their paid prices, and the number of shop rerolls. Blessing and curse icons appear alongside chest loot, and the modifier name appears in the stage where it applies.
+The run recap uses colored objective result marks and item and relic icons with descriptions on hover or focus. Each stage lists items and relics discarded during that stage or in the chest and shop before it. It shows unused retry tokens, remaining gold, and the final score equation. Collapsed sections between stages show collected chest rewards, shop purchases at their paid prices, and the number of shop rerolls. Blessing and curse icons appear alongside chest loot, and the modifier name appears in the stage where it applies.
 
 Distinguishing finished runs, victories (all primary objectives completed), and perfect victories (all objectives completed) is a proposed classification, not a requirement yet.
 
 Save active runs automatically so players may close the application between games. Preserve randomized results on reload rather than generating new rewards. Local save export/import and seeded replay are desirable later features, not required for the first prototype.
 
-On reload, active saves use current item descriptions and shop prices. Retired relics with direct successors migrate to those successors. Older curse score breakdowns move curse points into the recorded primary objective while preserving stage and run totals.
+Reloading resumes the saved run with its assigned objectives, modifiers, items, and shop stock. Completed records use the score breakdown captured when the run ended.
 
 ## 13. Interface and visual direction
 

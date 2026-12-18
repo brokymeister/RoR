@@ -24,6 +24,8 @@
     ...objectiveBoostBonuses(objective).map(bonus => bonus.name + ' applied'),
     ...((objective.transmutations || temporaryObjectiveBonuses(objective).includes('Transmutation Stone'))
       ? ['Transmutation Stone applied'] : []),
+    ...(objective.blessing ? ['Blessing applied'] : []),
+    ...(objective.curse ? ['Curse applied'] : []),
   ])
   const variantArtwork = $derived(objective.category === 'primary' && objective.variant
     ? primaryArtwork?.[objective.variant] : undefined)
@@ -35,7 +37,7 @@
 <article class:passed={!redCard && (mark === true || typeof mark === 'number')} class:failed={redCard}>
   <div class="objective-body" class:with-artwork={artwork.length > 0 || !!animatedSprite || !!objectiveIcon}
     class:valorant-secondary={valorantSecondary && !!objectiveIcon}>
-    <small>{objective.category} · {objective.difficulty}{timed ? ' · Timed' : ''}{resultOptions ? ' · ' + resultLabel : stretch ? ' · stretch' : ' · ' + (points(objective, wallet) + curseBonus) + ' pts'}{boostLabels.length ? ' · ' + boostLabels.join(' · ') : ''}{objective.blessing ? ' · Blessing applied' : ''}{objective.curse ? ' · Curse applied' : ''}</small>
+    <small>{objective.category} · {objective.difficulty}{timed ? ' · Timed' : ''}{resultOptions ? ' · ' + resultLabel : stretch ? ' · stretch' : ' · ' + (points(objective, wallet) + curseBonus) + ' pts'}{boostLabels.length ? ' · ' + boostLabels.join(' · ') : ''}</small>
     <div class="objective-description">{objective.description}</div>
     <div class="objective-controls" role="group" aria-label={objective.description}>
       {#if resultOptions}

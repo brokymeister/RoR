@@ -1,3 +1,8 @@
+Timed objectives: No
+Stretch objectives: Yes
+Primary objective can fail: Yes
+Primary objective difficulties: None, C-tier, B-tier, A-tier, S-tier, SS-tier, SSS-tier
+
 Primary Objectives:
 	Easy: Beat Act 2 on A-tier difficulty
 	Normal: Beat Act 2 on S-tier difficulty
@@ -23,8 +28,8 @@ Hard:
     h4: Win a combat in Act 2 with at least 2 Mystics in your party.
     h5: Defeat the Act 2 Boss with no more than 1 item equipped on each Hero in your party.
 Stretch:
-    s1: Obtain at least (1, 2, 3, 4) S-Rank heroes simultaneously.
-    s2: Complete at least (3, 4, 5, 6) item and relic quests combined.
+    s1: Obtain at least X S-Rank heroes simultaneously. (1, 2, 3, 4)
+    s2: Complete at least X item and relic quests combined. (3, 4, 5, 6)
 Curses:
     c1: Increase the primary objective’s difficulty requirement by 1 tier.
     c2: Have at least 1 C-rank Hero in your party at all times.

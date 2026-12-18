@@ -7,8 +7,7 @@ export function presentedPrimary(stage: Stage): Objective {
   const { primary } = stage
   let { description } = primary
   const variant = stage.modifiers.find(m => m.effect?.kind === 'choose-primary-variant')?.selectedVariant
-  let blessing = variant !== undefined
-  let curse = false
+  const applied = { blessing: Number(variant !== undefined), curse: 0 }
   if (variant && primary.variant && variant !== primary.variant) {
     const start = description.lastIndexOf(primary.variant)
     if (start >= 0) {
@@ -18,15 +17,17 @@ export function presentedPrimary(stage: Stage): Objective {
   for (const { effect, kind } of stage.modifiers) {
     const before = description
     description = adjustPrimaryDescription(description, effect)
-    if (before !== description) {
-      if (kind === 'blessing') blessing = true
-      else curse = true
-    }
+    if (before !== description) applied[kind]++
   }
-  return !blessing && !curse ? primary : {
+  return !applied.blessing && !applied.curse ? primary : {
     ...primary, variant: variant ?? primary.variant, description,
-    ...(blessing && { blessing: 'Blessing applied' }), ...(curse && { curse: 'Curse applied' }),
+    ...(applied.blessing && { blessing: appliedModifierLabel('Blessing', applied.blessing) }),
+    ...(applied.curse && { curse: appliedModifierLabel('Curse', applied.curse) }),
   }
+}
+
+function appliedModifierLabel(label: string, count: number) {
+  return count > 1 ? `${label} (x${count}) applied` : `${label} applied`
 }
 
 export function primaryVariants(game: Game) {

@@ -1,3 +1,8 @@
+Timed objectives: Yes
+Stretch objectives: Yes
+Primary objective can fail: Yes
+Primary objective difficulties: Ascension 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+
 Characters: Ironclad, Silent, Defect, Watcher
 
 Primary Objectives:
@@ -25,8 +30,8 @@ Hard:
     h4: Smith at no more than 3 Rest Sites throughout the run.
     h5: Enable all other characters' card pools in Custom Mode. Finish the run with at most 3 cards from your own pool. 
 Stretched:
-    s1: Defeat at least (6, 8, 10, 12) Elites throughout the run.
-    s2: Finish the run with at least (28, 30, 32, 34) cards in your deck.
+    s1: Defeat at least X Elites throughout the run. (6, 8, 10, 12)
+    s2: Finish the run with at least X cards in your deck. (28, 30, 32, 34)
 Timed:
     t1: Beat Act 3 within 45 minutes.
 Curses:

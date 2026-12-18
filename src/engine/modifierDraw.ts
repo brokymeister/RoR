@@ -17,7 +17,7 @@ export function remaining(stage: Stage, kind: Kind, replacing?: Modifier) {
   const definitions = stage.game.modifiers?.[kind] ?? stage.game.sampleModifiers[kind].map(name => ({ name, id: undefined, iconId: undefined, effect: undefined }))
   const modifiers = stage.modifiers.filter(m => m !== replacing)
   const description = modifiers.reduce((current, { effect }) => adjustPrimaryDescription(current, effect), stage.primary.description)
-  const compatibleDefinitions = definitions.filter(definition => !stage.game.retiredModifierIds?.includes(definition.id ?? '') &&
+  const compatibleDefinitions = definitions.filter(definition =>
     compatible({ ...stage, modifiers: [...modifiers, { ...definition, kind, points: 0 }] }))
   const distinct = compatibleDefinitions.filter(definition => primaryAdjustmentFits(description, definition.effect) &&
     !stage.modifiers.some(m => m.name === definition.name))
