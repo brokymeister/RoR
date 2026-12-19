@@ -4,10 +4,19 @@ import { games } from '../src/data/games.ts'
 import { items } from '../src/data/items.ts'
 import { replacements } from '../src/engine/generation.ts'
 import { addModifier } from '../src/engine/modifierDraw.ts'
+import { modifierStacks } from '../src/engine/modifiers.ts'
 import { rerollBlessedSecondary } from '../src/engine/objectives.ts'
 import { createRun, finalize } from '../src/engine/run.ts'
 
 const game = games.find(game => game.id === 'league-of-legends')
+
+test('stacked League curses name the number of augments to select randomly', () => {
+  const curse = { ...game.modifiers.curse.find(curse => curse.iconId === 'c1'), kind: 'curse', points: 50 }
+  for (const [count, augments] of [[1, 'first augment'], [2, 'first 2 augments'], [3, 'first 3 augments']]) {
+    const [stack] = modifierStacks(Array(count).fill(curse))
+    assert.equal(stack.name, `You must randomly select your ${augments} without rerolling.`)
+  }
+})
 
 test('ARAM wins and losses both complete the primary and preserve secondary scoring', () => {
   for (const [mark, expected] of [[1, 125], [2, 25], [undefined, 25]]) {

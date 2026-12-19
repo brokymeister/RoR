@@ -4,6 +4,7 @@ import { queueStageModifiers } from './modifierDraw.ts'
 import { items } from '../data/items.ts'
 import { hasShop, stockForRun } from './shop.ts'
 import { stageInterlude, type Run } from './run.ts'
+import { recordModifiers } from './runStats.ts'
 
 export function openChest(run: Run, random = Math.random) {
   if (run.phase.kind !== 'chest') return
@@ -26,7 +27,9 @@ export function openChest(run: Run, random = Math.random) {
   const failures = run.results.at(-1)?.outcomes.filter(outcome => !outcome.passed).length ?? 0
   const curseChance = settings.cursePercent + pawBonus - (owns(wallet, 'Blessed Pendant') ? 15 : 0) + failures * settings.cursePercentPerFailure
   const curse = curseRoll < Math.max(0, Math.min(curseChance, 100)) / 100
+  const previousModifiers = next.modifiers.length
   queueStageModifiers(next, !!blessing, curse, random)
+  recordModifiers(run.stats, next.modifiers.slice(previousModifiers))
   run.guaranteedBlessing = false
   wallet.gold += gold
   if (consumable && !overflow) wallet.inventory.push(consumable)

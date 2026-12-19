@@ -8,7 +8,7 @@ import { startRun, retry, finalize, review, totals, points } from '../src/engine
 import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
 
 function setup(...names) {
-  const gameIds = ['bingle-bingle', 'luck-be-a-landlord', 'dungeons-and-degenerate-gamblers']
+  const gameIds = ['super-auto-pets', 'luck-be-a-landlord', 'dungeons-and-degenerate-gamblers']
   const run = startRun(gameIds.map(id => generateStage(games.find(game => game.id === id), () => 0.5)))
   run.wallet.inventory = names.map(name => items.find(i => i.name === name))
   markAll(run)

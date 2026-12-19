@@ -85,6 +85,7 @@ export function acquire(run: Run, relic: Item, random = Math.random) {
   const { wallet } = run
   if (relic.kind !== 'relic' || owns(wallet, relic.name)) return
   wallet.relics.push(relic)
+  run.stats?.relics.push(relic.name)
   if (relic.name === 'Money Tree') wallet.gold += moneyTreeGold
   if (relic.name === '1-Up Mushroom') run.retries++
   if (['Training Wheels', 'Yoga Mat', 'Stopwatch'].includes(relic.name)) {

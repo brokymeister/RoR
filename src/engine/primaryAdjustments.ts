@@ -17,7 +17,8 @@ export function primaryAdjustmentAtBound(description: string, effect: Modifier['
   }
   const index = effect.options.findIndex(option => requirement.startsWith(option))
   const next = index + effect.delta
-  return index >= 0 && (next < 0 || next >= effect.options.length)
+  return !!effect.fixedOptions?.some(option => requirement.startsWith(option)) ||
+    (index >= 0 && (next < 0 || next >= effect.options.length))
 }
 
 export function isDefaultModifier(kind: Modifier['kind'], iconId?: string) {

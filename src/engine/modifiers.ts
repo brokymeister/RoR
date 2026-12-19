@@ -3,6 +3,8 @@ import type { Run } from './run'
 import { presentedPrimary } from './blessings.ts'
 import type { Modifier, Stage } from '../types/run'
 import { isDefaultModifier } from './primaryAdjustments.ts'
+import { recordModifiers } from './runStats.ts'
+import { games } from '../data/games.ts'
 
 import { remaining, addModifier, modifierKey } from './modifierDraw.ts'
 export { addModifier } from './modifierDraw.ts'
@@ -25,6 +27,11 @@ export function modifierStacks(modifiers: Modifier[]) {
 
 function stackedModifierName(modifier: Modifier, count: number) {
   if (count === 1) return modifier.name
+  // Older saves may predate the wording configured in the catalog.
+  const template = modifier.stackedName ?? (modifier.id && games
+    .flatMap(game => game.modifiers?.[modifier.kind] ?? [])
+    .find(definition => definition.id === modifier.id)?.stackedName)
+  if (template) return template.replaceAll('{count}', String(count))
   if (modifier.id === 'stardew-valley-c1') {
     const hoursEarlier = 2 * (count - 1)
     const hour = (24 - hoursEarlier % 24) % 24
@@ -97,6 +104,7 @@ export function addStageModifier(run: Run, kind: Modifier['kind'], random = Math
   if (!stage || run.phase.kind !== 'stage') return false
   const before = presentedPrimary(stage).description
   if (!addModifier(stage, kind, random, points)) return false
+  recordModifiers(run.stats, stage.modifiers.slice(-1))
   if (before !== presentedPrimary(stage).description) delete run.attempt.marks[stage.primary.id]
   if (kind === 'curse') {
     if (stage.revealedSlots) curseRevealed(run.wallet)
@@ -119,6 +127,7 @@ export function applyModifierItem(run: Run, item: string, target: string, random
   const rerollPoints = old.kind === 'curse' && old.points === 100 ? 50 : old.points
   if (item === 'Unstable Scroll' && !addModifier(stage, old.kind, random, rerollPoints, true, old)) return false
   if (item === 'Holy Chalice' && !addModifier(stage, 'blessing', random, 0, false, old)) return false
+  if (item === 'Holy Chalice' || item === 'Unstable Scroll') recordModifiers(run.stats, stage.modifiers.slice(-1))
   stage.modifiers.splice(index, 1)
   stage.replacedModifierIds = [...new Set([...stage.replacedModifierIds ?? [], modifierKey(stage.game.id, old.kind, old)])]
   if (before !== presentedPrimary(stage).description) delete run.attempt.marks[stage.primary.id]

@@ -2,7 +2,9 @@
 
 RoR generates roguelike-inspired challenges across multiple video games. Runs span 3, 4, or 5 games. The app tracks objectives, relics, consumables, rewards, and personal records.
 
-Standard runs include relics, items, chests, and shops. Stripped runs skip the economy, use 33% Easy, 34% Normal, and 33% Hard objective odds, and automatically roll independent 20% blessing and curse chances for the next stage.
+Open **Run Configuration** on the game selection screen to choose the run length, Ascension, and mode. Standard runs include relics, items, chests, and shops. Stripped runs skip the economy and still support Ascensions 0–5.
+
+Sort the game catalog by **Default**, **Alphabetical**, **Most played**, or **Highest winrate**. Use the arrow beside the dropdown to reverse the order. Play counts and win rates come from stage results in completed local runs.
 
 ## Local development
 

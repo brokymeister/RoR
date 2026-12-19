@@ -25,7 +25,12 @@ export function replacements(stage: Stage, targetId: string, allowTargetFamily =
   const target = active.find(o => o.id === targetId)
   if (!target) return []
   const eligible = unusedObjectives(stage, target.category, targetId, allowTargetFamily)
-  if (target.category !== 'primary' || !stage.modifiers.some(m => m.selectedVariant !== undefined)) return eligible
+  if (target.category !== 'primary') return eligible
+  if (!stage.modifiers.some(m => m.selectedVariant !== undefined)) {
+    if (!stage.modifiers.some(m => m.effect?.kind === 'replace-primary-text')) return eligible
+    const current = presentedPrimary(stage).description
+    return eligible.filter(primary => presentedPrimary({ ...stage, primary }).description !== current)
+  }
   const descriptions = new Set([presentedPrimary(stage).description])
   return eligible.filter(primary => {
     const { description } = presentedPrimary({ ...stage, primary })

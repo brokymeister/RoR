@@ -13,6 +13,7 @@ export function record(run: Run, finished = Date.now()) {
     ...(interludes && { interludes }),
     ...(discardedItems && { discardedItems }),
     ...(strippedMode && { strippedMode }),
+    ...(run.stats && { stats: run.stats }),
     score: totals(run), gold: wallet.gold,
     relics: wallet.relics.map(item => item.name),
     objectives: results.reduce((n, stage) => n + stage.outcomes.length, 0)
@@ -71,7 +72,12 @@ function validActive(run: Run) {
 // Keep the active slot and the completed list in one atomic localStorage write.
 export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localStorage) {
   let previous = storage.getItem(key)
-  const data: Save = previous === null ? { active: null, history: [] } : JSON.parse(previous)
+  const data: Save = previous === null ? { active: null, history: [] } : JSON.parse(previous, (field, value) => {
+    if ((field === 'game' || field === 'name') && value === 'Dungeons & Degenerate Gamblers (D&DG)') {
+      return 'Dungeons & Degenerate Gamblers'
+    }
+    return value
+  })
   if ((data.active !== null && !validActive(data.active)) || !Array.isArray(data.history) ||
       !data.history.every(r => validResults(r) && r.results.length === r.length &&
         Number.isFinite(r.score.total) && Array.isArray(r.relics))) throw new Error('Invalid save')

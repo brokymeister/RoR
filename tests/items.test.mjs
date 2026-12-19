@@ -10,7 +10,7 @@ import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
 import test from 'node:test'
 
 function setup(...names) {
-  const gameIds = ['bingle-bingle', 'luck-be-a-landlord', 'dungeons-and-degenerate-gamblers']
+  const gameIds = ['super-auto-pets', 'luck-be-a-landlord', 'dungeons-and-degenerate-gamblers']
   const run = startRun(gameIds.map(id => generateStage(games.find(game => game.id === id), () => 0.5)))
   run.wallet.inventory = names.map(name => items.find(i => i.name === name))
   for (const o of review(run).objectives) run.attempt.marks[o.id] = true

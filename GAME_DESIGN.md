@@ -27,13 +27,15 @@ The goal is to create a roguelike of roguelikes: performance in earlier games pr
 9. After each non-final stage, open the mandatory reward chest, then visit a shop.
 10. Proceed to the next stage, or calculate final score and save the run to the personal leaderboard.
 
-The game selection order is Balatro, Slay the Spire 2, Slay the Spire, Tiny Rogues, Guildrun, Risk of Rain 2, 9Kings, Luck be a Landlord, CloverPit, Dungeons & Degenerate Gamblers (D&DG), Bingle Bingle, Super Auto Pets, Minecraft, Stardew Valley, Terraria, Muck, League of Legends, and Valorant. Dungeons & Degenerate Gamblers, Bingle Bingle, and Super Auto Pets use shared placeholder objectives and modifiers.
+The **Default** sort places games in this order from first to last. Balatro, Slay the Spire 2, Slay the Spire, Tiny Rogues, Guildrun, Risk of Rain 2, 9Kings, Luck be a Landlord, CloverPit, Dungeons & Degenerate Gamblers, Super Auto Pets, Minecraft, Stardew Valley, Terraria, Muck, League of Legends, and Valorant. Super Auto Pets uses shared placeholder objectives and modifiers.
 
 Select at least one game. When the selection is smaller than the run length, games can repeat after each selected game has appeared or been rerolled out of. Each stage rolls its own objectives. Use Reveal game upon entering each stage to show the game, objectives, blessings, and curses together. Each stage starts with one primary and two secondary objectives before item effects. An objective added by Bounty Contract appears immediately.
 
 The Select all checkbox selects every game when checked and clears the selection when unchecked. It shows a mixed state when only some games are selected.
 
-Game settings lists the selected games and lets players enable or disable their starting choices. Keep at least one choice enabled per game. Settings persist in the browser and apply when starting a run. Disabled choices are excluded from primary objective rolls, replacements, and blessings that let players choose a starting variant.
+The sort dropdown lists Default, Alphabetical, Most played, and Highest winrate. The adjacent arrow reverses the current order. A fresh setup starts in Alphabetical order. The sort and direction are saved with the setup when a run begins.
+
+Game Settings lists the game catalog and lets players enable or disable starting choices. Keep at least one choice enabled per game. Settings persist in the browser and apply when starting a run. Disabled choices are excluded from primary objective rolls, replacements, and blessings that let players choose a starting variant.
 
 Stripped mode is optional at game selection and supports all Ascensions. At levels 0 and 1, primary and secondary objective tiers roll at 33% Easy, 34% Normal, and 33% Hard. From level 2 onward, use the standard Ascension weights. Stripped mode skips the starting relic, items, gold, and the chest and shop between stages. Finalizing a non-final stage independently rolls blessing and curse chances using the selected Ascension for the next stage, then goes straight to the next game reveal. Normal retry tokens and objective scoring still apply. Run overview and Records identify Stripped mode and omit the economy details.
 
@@ -56,6 +58,7 @@ For multiple stage backgrounds, use numbered names such as `bg1.jpg` and `bg2.we
 | Minecraft | `#1B6535` |
 | Stardew Valley | `#E9B44C` |
 | Terraria | `#32A653` |
+| Dungeons & Degenerate Gamblers | `#B85D6B` |
 | Muck | `#B58A60` |
 | League of Legends | `#087EAB` |
 | Valorant | `#FF4655` |
@@ -66,6 +69,8 @@ Put objective, blessing, and curse icons in the game’s `objectives` folder. Th
 For primary cards that use the objective’s scoring tier as artwork, put `easy`, `normal`, and `hard` sprites in the game’s `difficulties` folder. Luck be a Landlord and CloverPit use these sprites even when a modifier changes the target Floor or Deadline.
 
 Reserve b1 and c1 for each game’s default blessing and curse. If no distinct eligible modifier remains, the roll can repeat the compatible default, including when rerolling that default. A default rolled at its difficulty bound still appears and uses its normal scoring rules while leaving the requirement at that bound. Rerolls prefer eligible modifiers that have never appeared in that stage.
+
+Display copies of the same default modifier together with wording that describes their combined effect. Each copy keeps its own effect, reward, and item target. The shared formatter multiplies standard numeric amounts and pluralizes supported units. For custom wording, define `stackedName` in the modifier data and use `{count}` for the number of copies. A single copy displays the original modifier name.
 
 Each supported game has its own pools of primary objectives, secondary objectives, blessings and curses. Content should be data-driven, allowing games to be added without creating new UI pages or rewriting the application logic.
 
@@ -88,6 +93,8 @@ The [League of Legends catalog](game-design/LEAGUEOFLEGENDS.md) defines one Norm
 The [Balatro catalog](game-design/BALATRO.md), [Slay the Spire catalog](game-design/SLAYTHESPIRE.md), [Slay the Spire 2 catalog](game-design/SLAYTHESPIRE2.md), [Tiny Rogues catalog](game-design/TINYROGUES.md), [Guildrun catalog](game-design/GUILDRUN.md), [Risk of Rain 2 catalog](game-design/RISKOFRAIN2.md), [9Kings catalog](game-design/9KINGS.md), [Luck be a Landlord catalog](game-design/LUCKBEALANDLORD.md), [CloverPit catalog](game-design/CLOVERPIT.md), and [Muck catalog](game-design/MUCK.md) list those games' implemented objectives and modifiers. Guildrun, 9Kings, Luck be a Landlord, and CloverPit have a 10% stretch chance and a 0% timed chance within Normal difficulty. Stopwatch has no effect on those stages.
 
 Objective definitions should support IDs, descriptions, game ID, category, difficulty, milestone thresholds or time limits where applicable, and compatibility/prerequisite information. Avoid generating impossible combinations, objectives requiring unavailable DLC, or goals that cannot be completed within the selected stage.
+
+The [Dungeons & Degenerate Gamblers catalog](game-design/DUNGEONSANDDEGENERATEGAMBLERS.md) uses the standard objective weights and rolls among enabled starting decks. Its Normal secondary pool includes two stretch objectives and one timed objective.
 
 The [Minecraft catalog](game-design/MINECRAFT.md), [Stardew Valley catalog](game-design/STARDEWVALLEY.md), and [Terraria catalog](game-design/TERRARIA.md) define their respective game rules, objectives, and modifiers. These games roll primary difficulty using the standard odds, then pick uniformly from the eligible objectives in that tier. Primary and secondary objective icons use the catalog IDs as filenames in the game's `objectives` folder. Stardew Valley has a 10% stretch chance and a 0% timed chance within Normal difficulty.
 
@@ -305,6 +312,8 @@ Display a score breakdown that identifies flat bonuses, grouped percentage bonus
 
 Record completed runs locally, including score, run length, run type, ascension, games, objective results, relics, item use, and retries. Best scores filters by Run length, Run type, and Ascension, in that order, and highlights the top matching run in yellow. All runs can be filtered by Run type. Run type offers All, Stripped, and Standard. All filters default to All each time Records opens, and older records without a run type count as Standard. Settings offers a confirmed action to delete completed history while preserving the active run.
 
+Per-game stats are derived from completed local run history. Each recorded stage counts as one play for its final game. Repeated stages count separately, and retries within a stage add no extra plays. The final primary objective determines the win or loss. For primaries with ranked outcomes, the worst result counts as a loss, including Loss in League of Legends and 10th–12th in Valorant. Win rate is wins divided by wins plus losses. Games without a decided result appear after games with a win rate in the normal Highest winrate order. These stats drive sorting, and a dedicated stats page is planned.
+
 The run recap uses colored objective result marks and item and relic icons with descriptions on hover or focus. Each stage lists items and relics discarded during that stage or in the chest and shop before it. It shows unused retry tokens, remaining gold, and the final score equation. Collapsed sections between stages show collected chest rewards, shop purchases at their paid prices, and the number of shop rerolls. Blessing and curse icons appear alongside chest loot, and the modifier name appears in the stage where it applies.
 
 Distinguishing finished runs, victories (all primary objectives completed), and perfect victories (all objectives completed) is a proposed classification, not a requirement yet.
@@ -320,8 +329,8 @@ The app should look like a roguelike interface while behaving as a standard appl
 | Screen | Purpose |
 |---|---|
 | Main menu | Start or continue a run, view leaderboard and settings. |
-| Game selection | Select games from a scrollable three-by-three card grid. The selection count and Start button stay outside the scrolling grid. |
-| Run setup | Select 3–5 games, ascension and other confirmed configuration options. |
+| Game selection | Choose games from a scrollable card grid. The heading, run summary, sort controls, and selection count with its explanation sit above the grid. The sticky footer places Game Settings on the left and Start Run on the right. Only the card grid scrolls. |
+| Run Configuration | Open from game selection to choose 3, 4, or 5 stages, Ascension 0–5, and Stripped mode. The summary updates immediately. |
 | Starting relic selection | Choose one of three relic cards with sprites and descriptions. |
 | Active stage | Game-specific background, primary and secondary objective cards, blessings/curses, score, gold, retries, consumable inventory and relics. |
 | Attempt results | Record objective completion, stretch milestones and timed results; retry or finalize. |
@@ -333,7 +342,7 @@ The app should look like a roguelike interface while behaving as a standard appl
 
 The main menu links to Records and Settings. Other screens share a header with Records, Settings, and Menu. When Records or Settings is opened from play, Back returns to the same run screen.
 
-Main menu and header navigation buttons use Consolas. Yellow buttons in the main menu, run setup, and run screens use bold Consolas. Run setup leaves extra space beneath “Choose your games.” The page scrollbar is hidden and page scrolling remains enabled.
+Main menu and header navigation buttons use Consolas. The game selection heading uses Georgia. Run Configuration and the summary use Consolas. The four summary sections are evenly spaced. Each label is centered above its value, and its icon is vertically centered to the left. The score multiplier value uses a dedicated icon for each Ascension, and the Mode icon follows Standard or Stripped. Transparent padding is trimmed so the summary icons share a visible height.
 
 On Reveal Game, the question mark and label fade out over 200 ms and the box stays visible as the game card fades in. Its border transitions from yellow to the game’s accent over 650 ms. The title, rules button, objectives, and modifiers fade in over 300 ms as the objective covers fade away. The background fills the viewport with a centered crop and fades in over 650 ms after decoding. The chest screen and revealed rewards use a 300 ms fade. These animations respect the app and system reduced-motion settings.
 

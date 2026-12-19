@@ -35,4 +35,5 @@ Notes and Compatibility Rules:
     Primary Point Scaling: 150, 100, 50, 0
     Ending the stage without selecting a placement records 10th-12th.
     Every placement counts as a completed primary for secondary scoring and relic effects.
+    For game stats, 10th–12th counts as a loss and all higher placement bands count as wins.
     Selecting 10th-12th turns the result button and primary card red.

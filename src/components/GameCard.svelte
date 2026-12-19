@@ -74,6 +74,7 @@
       </span>
     {:else}
       <img class="game-logo" class:spire-logo={game.id === 'slay-the-spire'} class:larger-logo={largerLogo}
+        class:gamblers-logo={game.id === 'dungeons-and-degenerate-gamblers'}
         class:league-logo={game.id === 'league-of-legends'} class:valorant-logo={game.id === 'valorant'}
         class:minecraft-logo={game.id === 'minecraft'} class:muck-logo={game.id === 'muck'}
         src={assets.logo} alt={game.name} draggable="false" />
@@ -107,6 +108,7 @@
   .game-logo { display:block; width:min(var(--logo-width, 156px),100%); height:var(--logo-height, 36px); object-fit:contain }
   .spire-logo { --logo-width:192px; --logo-height:44px }
   /* Scale the wordmark without changing the card's icon or logo row. */
+  .gamblers-logo { transform:translateY(8%) scale(2) }
   .larger-logo { transform:scale(1.33) }
   .league-logo { transform:translateY(4px) scale(1.4) }
   .valorant-logo { transform:translateY(4px) scale(1.1) }
@@ -128,7 +130,6 @@
   .compact .combined-brand { width:100%; height:clamp(36px,8vw,72px) }
   .compact strong { font-size:clamp(9px,2.2vw,13px); line-height:1.1; overflow-wrap:anywhere }
   button > span { position:absolute; right:12px; top:12px; width:21px; height:21px; border:1px solid var(--accent); border-radius:5px; background:var(--accent); color:#141422; font-weight:bold }
-  button.card:enabled:hover { box-shadow:0 5px 26px color-mix(in srgb,var(--accent) 18%,transparent), inset 0 -5px #100f20 }
   [aria-pressed=false] { filter:grayscale(1); opacity:.6 }
   [aria-pressed=false] span { background:none }
   @media(min-width:651px){ button.card:not(.compact) { padding:15px 6px; gap:6px } button:not(.compact) svg { width:102px } }

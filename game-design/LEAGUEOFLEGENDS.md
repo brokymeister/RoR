@@ -24,12 +24,15 @@ Hard:
     h4: Reach 100% Critical Strike Chance.
 Curses:
     c1: You must randomly select your first augment without rerolling.
+
+When c1 stacks, the curse applies to the first augments equal to the number of copies. Two copies display “You must randomly select your first 2 augments without rerolling.” Three copies display “You must randomly select your first 3 augments without rerolling.”
     c2: You may not use any augment rerolls.
 Blessings:
 	b1: You may reroll 1 secondary objective.
 
 Notes and Compatibility Rules
     Win awards 125 base points. Loss awards 25 base points.
+    For game stats, Win counts as a win and Loss counts as a loss.
     Ending the stage without selecting a result records Loss.
     Both results count as a completed primary for secondary scoring and relic effects.
     Result buttons are neutral until selected. Win turns green. Loss turns the selected button and primary card red.

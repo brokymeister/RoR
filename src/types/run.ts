@@ -52,12 +52,13 @@ export interface Modifier {
   compatibility?: Compatibility
   effect?: { kind: 'choose-primary-variant' } | { kind: 'reduce-secondary' } | { kind: 'reroll-secondary' } |
     { kind: 'adjust-primary-number'; prefix: string; delta: number; min?: number; max?: number } |
-    { kind: 'adjust-primary-option'; prefix: string; options: string[]; delta: number } |
+    { kind: 'adjust-primary-option'; prefix: string; options: string[]; delta: number; fixedOptions?: string[] } |
     { kind: 'replace-primary-text'; replacements: Record<string, string> }
   selectedVariant?: string
   applied?: boolean
   kind: "blessing" | "curse"
   name: string
+  stackedName?: string
   points: number
 }
 

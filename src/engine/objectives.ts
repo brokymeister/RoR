@@ -5,6 +5,7 @@ import { basePoints, objectiveBoosts, recordDiscard, review, type Run } from './
 import { items } from '../data/items.ts'
 import { applyModifierItem, modifierMenu } from './modifiers.ts'
 import { addModifier, modifierKey } from './modifierDraw.ts'
+import { recordModifiers, recordObjectiveReroll } from './runStats.ts'
 
 export function temporaryObjectiveBonuses(objective: Objective) {
   const bonuses: string[] = [...new Set(objectiveBoosts(objective))]
@@ -107,6 +108,8 @@ function swapGame(run: Run, stage: Stage, random: () => number) {
       ...stage.modifiers.map(modifier => modifierKey(stage.game.id, modifier.kind, modifier)),
     ])]
     if (!stage.modifiers.every(m => addModifier(next, m.kind, random, m.points, true))) continue
+    for (const objective of [stage.primary, ...stage.secondary]) recordObjectiveReroll(run, objective)
+    recordModifiers(run.stats, next.modifiers)
 
     next.primary = { ...next.primary, rerolled: true }
     next.secondary = next.secondary.map(o => ({ ...o, rerolled: true }))
@@ -175,6 +178,7 @@ export function useItem(run: Run, slot: number, targetId = '', choiceId = '', ra
     } else {
       const target = [stage.primary, ...stage.secondary].find(objective => objective.id === targetId)!
       replaceObjective(stage, target, replacement)
+      if (item.name !== 'Transmutation Stone') recordObjectiveReroll(run, target)
       delete run.attempt.marks[targetId]
     }
   }
@@ -202,6 +206,7 @@ function rerollObjective(run: Run, stage: Stage, target: Objective, random: () =
   if (!pool.length) return false
   const replacement = { ...drawRunObjective(run, stage, pool, random), rerolled: true }
   replaceObjective(stage, target, replacement)
+  recordObjectiveReroll(run, target)
   delete run.attempt.marks[target.id]
   return true
 }

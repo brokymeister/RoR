@@ -14,7 +14,10 @@ const modifiers: NonNullable<Game['modifiers']> = {
     { id: 'league-of-legends-b1', iconId: 'b1', name: 'You may reroll 1 secondary objective.', effect: { kind: 'reroll-secondary' } },
   ],
   curse: [
-    { id: 'league-of-legends-c1', iconId: 'c1', name: 'You must randomly select your first augment without rerolling.' },
+    {
+      id: 'league-of-legends-c1', iconId: 'c1', name: 'You must randomly select your first augment without rerolling.',
+      stackedName: 'You must randomly select your first {count} augments without rerolling.',
+    },
     { id: 'league-of-legends-c2', iconId: 'c2', name: 'You may not use any augment rerolls.' },
   ],
 }

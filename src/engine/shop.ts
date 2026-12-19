@@ -51,6 +51,7 @@ export function rerollShop(run: Run, random = Math.random) {
 
   const stock = stockForRun(run, random)
   wallet.gold -= cost
+  if (run.stats) run.stats.goldSpent += cost
   phase.stock = stock
   phase.rerolls = (phase.rerolls ?? 0) + 1
   if (cost === 0) phase.freeRerollUsed = true
@@ -78,6 +79,7 @@ export function purchase(run: Run, offer: Offer, random = Math.random) {
       unavailable(wallet, offer) || owns(wallet, offer.item.name) || !canOfferRelic(run, offer.item)) return
   const gold = price(wallet, offer.item)
   wallet.gold -= gold
+  if (run.stats) run.stats.goldSpent += gold
   offer.sold = true
   const interlude = stageInterlude(run)
   const shop = interlude.shop ??= { purchases: [], rerolls: 0 }

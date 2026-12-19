@@ -1,5 +1,6 @@
 import { balatro } from './balatro.ts'
 import { cloverPit } from './cloverPit.ts'
+import { dungeonsAndDegenerateGamblers } from './dungeonsAndDegenerateGamblers.ts'
 import { guildrun } from './guildrun.ts'
 import { leagueOfLegends } from './leagueOfLegends.ts'
 import { luckBeALandlord } from './luckBeALandlord.ts'
@@ -74,8 +75,7 @@ export const games = [
   nineKings,
   luckBeALandlord,
   cloverPit,
-  placeholder('dungeons-and-degenerate-gamblers', 'Dungeons & Degenerate Gamblers (D&DG)', 'cards', '#e17e89'),
-  placeholder('bingle-bingle', 'Bingle Bingle', 'gem', '#e893cb'),
+  dungeonsAndDegenerateGamblers,
   placeholder('super-auto-pets', 'Super Auto Pets', 'banner', '#83dbdc'),
   minecraft,
   stardewValley,

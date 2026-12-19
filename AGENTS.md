@@ -18,6 +18,7 @@ Do not introduce a backend or additional dependencies unless necessary.
 - Separate game logic, game data, application state, and UI components.
 - Use reusable components for games, objectives, consumables, and relics.
 - Keep game-specific content data-driven.
+- For each new game, reserve modifier IDs `b1` and `c1` as the default blessing and curse. Use the shared fallback rules in GAME_DESIGN.md and check their stacked wording. Set `stackedName` with `{count}` in the modifier data when the shared numeric wording needs a custom sentence.
 - Use placeholder artwork until core functionality is implemented.
 - Reference files stored in `public/assets/` with browser URLs beginning `/assets/`. Omit the public directory name from URLs.
 - Develop incrementally rather than implementing everything at once.

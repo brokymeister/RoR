@@ -1,6 +1,6 @@
 ﻿# RoR development handoff
 
-Last updated December 17, 2026
+Last updated December 18, 2026
 
 Start with [AGENTS.md](AGENTS.md), then read [GAME_DESIGN.md](GAME_DESIGN.md) for confirmed rules and [game-design/BALATRO.md](game-design/BALATRO.md) for the implemented Balatro catalog.
 
@@ -8,17 +8,20 @@ Start with [AGENTS.md](AGENTS.md), then read [GAME_DESIGN.md](GAME_DESIGN.md) fo
 
 Game Settings now persists enabled starting choices per game. Configurable objective counts, score comparability, and leaderboard grouping for future custom rules remain open.
 
+The game selection sorts already use per-game stats from saved runs. A dedicated game stats page is planned.
+
 Balatro objective definitions still reference /favicon.svg as placeholder artwork, but that file is absent in the current working tree. The objective cards use the separately resolved game artwork, so review the placeholder reference if a future view uses it.
 
 ## Playable today
 
 | Area | Current behavior |
 | --- | --- |
-| Setup | Runs last 3, 4, or 5 stages. Select at least one game or use Select all to toggle the whole catalog. A short pool repeats after all selected games have appeared or been rerolled out of. Standard runs offer Ascensions 0–5 and begin with a choice of three relics. Stripped mode locks Ascension to 0 and skips relics, items, gold, chests, and shops while keeping objectives and retry tokens. |
+| Setup | Run Configuration sets run length, Ascension 0–5, and Stripped mode. The info bar summarizes the choices with icons, and only the game card grid scrolls. Game Settings and Start Run stay in the sticky footer. Select at least one game or use Select all to toggle the catalog. A short pool repeats after all selected games have appeared or been rerolled out of. |
+| Game stats and sorting | Default follows catalog order. Alphabetical, Most played, and Highest winrate are also available, with a reverse button for all four sorts. Each stage in a completed run counts as one play. The primary objective determines the result, with the worst ranked result counting as a loss. |
 | Content | Balatro, Slay the Spire 2, Slay the Spire, Tiny Rogues, Guildrun, Risk of Rain 2, 9Kings, Luck be a Landlord, CloverPit, Minecraft, Stardew Valley, Terraria, Muck, League of Legends, and Valorant have custom objective and modifier catalogs. |
-| Generation | Each stage starts with one primary and two secondary objectives. Easy/Normal/Hard weights are 30/50/20 at A0–1, 15/65/20 at A2–3, 15/45/40 at A4–5, and 33/34/33 in Stripped mode. Objective draws prioritize eligible objectives unseen that stage before allowing repeats. |
+| Generation | Each stage starts with one primary and two secondary objectives. Standard Easy/Normal/Hard weights are 30/50/20 at A0–1, 15/65/20 at A2–3, and 15/45/40 at A4–5. Stripped mode uses 33/34/33 at A0–1 and the standard weights at A2–5. Objective draws prioritize eligible objectives unseen that stage before allowing repeats. |
 | Reporting | Reveal each stage, then report objective results. Stretch objectives use the highest milestone selected. Timed objectives are self-reported and use standard difficulty scoring. Primary success unlocks secondary points and adds curse points to the primary objective. The Stage Overview shows curse bonuses by amount and Stretch buttons show milestones only. |
-| Retries and economy | Any attempt can be retried with a token. Retries clear attempt marks while preserving the assigned stage, modifiers, and spent items. Each non-final standard stage has a chest that grants 75–100 gold and a relic. When an item reward exceeds capacity, discard an item from the Items bar to enable Take item in the reward row. Stripped stages roll independent 20% blessing and curse chances for the next stage automatically. Shop rerolls cost 10 gold plus 10 per previous reroll in that shop, with Loyalty Card applying its discount. |
+| Retries and economy | Any attempt can be retried with a token. Retries clear attempt marks while preserving the assigned stage, modifiers, and spent items. Each non-final standard stage has a chest that grants 75–100 gold and a relic. When an item reward exceeds capacity, discard an item from the Items bar to enable Take item in the reward row. Stripped mode skips starting relics, items, gold, chests, and shops. Its non-final stages automatically roll independent blessing and curse chances for the next stage using the selected Ascension. Shop rerolls cost 10 gold plus 10 per previous reroll in that shop, with Loyalty Card applying its discount. |
 | Items and relics | Hover or focus a slot to discard an item or relic. Utility Belt adds two item slots and can be removed once the remaining items fit. The [relic table](GAME_DESIGN.md#8-relics) lists the current values. Wildcard saves its shortlist across reloads. Transmutation Stone preserves existing boosts, and the Stage Overview shows its preserved points separately once the replacement is marked and eligible to score. Broken Compass prioritizes unseen selected games. In single-game runs it rerolls that game’s objectives and active modifiers. |
 | Stage UI | The centered overview shows Ascension, score, retry tokens, and gold. Stage progress sits next to the game title and moves below the inventory divider on starting relic and between-stage screens. The Items menu is collapsed by default and shows its slot count, including when empty. Standard stages offer debug controls to add a relic, item, curse, or blessing and reroll objectives. |
 | Scoring | Dice and Golden Dice stack with each other and Bounty Contract. Objective cards name applied consumables. Objective scores and stage bonuses round up to two decimals. After the Ascension multiplier, the final score rounds to the nearest point. Ending a stage counts unmarked objectives as failed, except Valorant and League of Legends primaries, which default to 10th–12th and Loss, respectively. |
@@ -43,6 +46,7 @@ Balatro objective definitions still reference /favicon.svg as placeholder artwor
 
 - src/stores/saves.ts handles the browser’s ror.save.v1 snapshot, active-run migrations, completed records, and ranking filters. Active objective text refreshes from the catalog on reload where applicable. Old saves replace unfinished reserve arena stages with selected games and preserve finalized results.
 - src/data/games.ts registers the custom catalogs and sample content. src/data/gameAssets.ts discovers game artwork. src/stores/gameSettings.ts handles saved starting choices.
+- [src/engine/gameStats.ts](src/engine/gameStats.ts) summarizes per-game plays, wins, losses, and win rates from completed runs and sorts the game catalog.
 - src/engine/generation.ts and src/engine/compatibility.ts handle objective draws and eligibility. src/engine/blessings.ts handles displayed primary requirements and deck changes. src/engine/modifierDraw.ts and src/engine/modifiers.ts handle modifier draws and item interactions.
 - src/engine/run.ts owns scoring, retries, stage finalization, and totals. src/engine/objectives.ts handles objective consumables and Wildcard offers. src/engine/rewards.ts and src/engine/shop.ts handle the between-stage economy.
 - src/App.svelte owns the screen and run state. ObjectiveCard.svelte, PrimaryVariantButtons.svelte, NormalizedIcon.svelte, GameCard.svelte, and Landscape.svelte render the game-specific UI.

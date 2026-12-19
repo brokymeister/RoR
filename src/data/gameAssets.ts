@@ -14,6 +14,7 @@ function gameDirectory(gameId: string) {
 }
 
 const gameFolders: Record<string, string> = {
+  'dungeons-and-degenerate-gamblers': 'dungeons&degenerategamblers',
   'slay-the-spire': 'slaythespire',
   sts2: 'slaythespire2',
   'tiny-rogues': 'tinyrogues',

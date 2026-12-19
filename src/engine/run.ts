@@ -6,6 +6,7 @@ import type { Item } from '../data/items'
 import { generateStages } from './generation.ts'
 import { presentedPrimary } from './blessings.ts'
 import { queueStageModifiers } from './modifierDraw.ts'
+import { createRunStats, recordModifiers, type RunStats } from './runStats.ts'
 
 export const snowballPercent = 3
 export function roundPointsUp(value: number) {
@@ -132,6 +133,7 @@ interface StageInterlude {
 }
 
 export interface Run {
+  stats?: RunStats
   strippedMode?: boolean
   interludes?: Record<number, StageInterlude>
   discardedItems?: { stage: number; phase: 'stage' | 'chest' | 'shop'; attempt?: number; name: string }[]
@@ -185,7 +187,7 @@ export function startRun(stages: Stage[], ascension: Ascension = 0, strippedMode
   const wallet = { baseSlots: strippedMode ? 0 : rules(ascension).slots, gold: strippedMode ? 0 : startingGold,
     inventory: [], relics: [] }
   const selectedGames = [...new Map(stages.map(({ game }) => [game.id, game])).values()]
-  return { usedItems: [], ascension, length, stages, selectedGames, phase: { kind: 'stage' }, wallet,
+  return { stats: createRunStats(), usedItems: [], ascension, length, stages, selectedGames, phase: { kind: 'stage' }, wallet,
     ...(strippedMode && { strippedMode }),
     retries: startingRetries(length), ticketRetries: 0, attempt: { number: 1, marks: {} }, results: [] }
 }
@@ -260,7 +262,12 @@ export function retry(run: Run): Run {
   const tokens = run.ticketRetries > 0
     ? { ticketRetries: run.ticketRetries - 1 }
     : { retries: run.retries - 1 }
+  const stats = run.stats && { ...run.stats, objectiveEvents: [...run.stats.objectiveEvents] }
+  for (const { objective, mark, passed } of attempt.objectiveScores) {
+    if (mark !== undefined) stats?.objectiveEvents.push({ objective, result: passed ? 'completed' : 'failed' })
+  }
   return { ...run, ...tokens,
+    ...(stats && { stats }),
     guaranteedEasyObjective: run.guaranteedEasyObjective ||
       (owns(run.wallet, 'Pillow') && attempt.objectiveScores.some(objective => objective.mark === false)) || undefined,
     attempt: { number: run.attempt.number + 1, marks: {} } }
@@ -274,6 +281,7 @@ export function finalize(run: Run, random = Math.random): Run {
     ? { ...run.wallet, gold: run.wallet.gold + moneyTreeGold } : run.wallet
   const kind = results.length === run.length ? 'finished' : run.strippedMode ? 'stage' : 'chest'
   let stages = run.stages
+  let stats = run.stats
   if (kind === 'stage') {
     const next = run.stages[results.length]!
     const stage = { ...next, modifiers: [...next.modifiers] }
@@ -282,11 +290,15 @@ export function finalize(run: Run, random = Math.random): Run {
     const blessing = random() < blessingPercent / 100
     const curse = random() < (cursePercent + failures * cursePercentPerFailure) / 100
     queueStageModifiers(stage, blessing, curse, random)
+    if (stats) {
+      stats = { ...stats, modifiers: { ...stats.modifiers } }
+      recordModifiers(stats, stage.modifiers.slice(next.modifiers.length))
+    }
     stages = run.stages.with(results.length, stage)
   }
   const guaranteedEasyObjective = kind === 'chest' &&
     (run.guaranteedEasyObjective || (owns(wallet, 'Pillow') && result.outcomes.some(o => !o.passed)))
-  return { ...run, wallet, results, stages, remoteRerollUsed: undefined, wildcardOffers: undefined, phase: { kind },
+  return { ...run, ...(stats && { stats }), wallet, results, stages, remoteRerollUsed: undefined, wildcardOffers: undefined, phase: { kind },
     guaranteedEasyObjective: guaranteedEasyObjective || undefined,
     attempt: { number: 1, marks: {} } }
 }

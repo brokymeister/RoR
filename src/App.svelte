@@ -20,6 +20,7 @@
   import Landscape from './components/Landscape.svelte'
   import MainMenu from './components/MainMenu.svelte'
   import Records from './components/Records.svelte'
+  import Stats from './components/Stats.svelte'
   import RunRecap from './components/RunRecap.svelte'
   import { openSave, record, revealStage, type Entry } from './stores/saves'
   import RelicCard from './components/RelicCard.svelte'
@@ -66,7 +67,7 @@
   const gameStats = $derived(summarizeGameStats(games, history))
   const displayedGames = $derived(sortGames(games, gameStats, gameSort, reverseGameSort))
   let backgroundCycles = $state(save?.data.backgroundCycles ?? {})
-  type Screen = 'menu' | 'settings' | 'records' | 'play'
+  type Screen = 'menu' | 'settings' | 'records' | 'stats' | 'play'
   let screen = $state<Screen>('menu')
   let back = $state<'menu' | 'play'>('menu')
   let reduced = $state(false)
@@ -116,7 +117,7 @@
 
   function navigate(next: Screen) {
     if (next === screen) return
-    if ((next === 'records' || next === 'settings') && (screen === 'menu' || screen === 'play')) {
+    if ((next === 'records' || next === 'stats' || next === 'settings') && (screen === 'menu' || screen === 'play')) {
       back = screen
     }
     screen = next
@@ -262,6 +263,7 @@
           <button onclick={() => navigate('play')}>Back</button>
         {/if}
         <button aria-current={screen === 'records' ? 'page' : undefined} onclick={() => navigate('records')}>Records</button>
+        <button aria-current={screen === 'stats' ? 'page' : undefined} onclick={() => navigate('stats')}>Stats</button>
         <button aria-current={screen === 'settings' ? 'page' : undefined} onclick={() => navigate('settings')}>Settings</button>
         <button onclick={() => navigate('menu')}>Menu</button>
       </nav>
@@ -287,7 +289,7 @@
   {#if warning}<p role="alert">{warning}</p>{/if}
   {#if screen === 'menu'}
     <MainMenu {run} play={() => navigate('play')} start={() => { run = null; navigate('play') }}
-      records={() => navigate('records')} settings={() => navigate('settings')} />
+      records={() => navigate('records')} stats={() => navigate('stats')} settings={() => navigate('settings')} />
   {:else if screen === 'settings'}
     <small>Display</small>
     <h1>Settings</h1>
@@ -310,6 +312,8 @@
     <p>{preferenceError ? 'Preferences are temporary in this browser.' : 'Preferences are saved in this browser.'} System reduced motion is always respected.</p>
   {:else if screen === 'records'}
     <Records {history} />
+  {:else if screen === 'stats'}
+    <Stats {history} />
   {:else if run && run.phase.kind === 'starter'}
     {@const active = run}
     <small>{active.length} games · Starting relic</small>
