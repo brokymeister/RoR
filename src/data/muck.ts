@@ -54,7 +54,7 @@ export const muck: Game = {
     secondary('e4', 'easy', 'Purchase at least 5 items from Woodmen.'),
     secondary('n1', 'normal', "Craft at least 2 of the following: Night Blade, Gronk's Sword, Chunky Hammer, and Chief's Spear."),
     secondary('n2', 'normal', 'Obtain a full set of Chunkium Armor.'),
-    secondary('n3', 'normal', 'Craft all 3 types of Elemental Arrows (Water, Fire, Lightning).'),
+    secondary('n3', 'normal', 'Craft all 3 types of Elemental Arrows. (Water, Fire, Lightning)'),
     secondary('n4', 'normal', 'Complete 10 Battle Totems within the first 2 days.'),
     secondary('h1', 'hard', 'Defeat Bob using only melee attacks.'),
     secondary('h2', 'hard', 'Defeat a boss within the first day.'),

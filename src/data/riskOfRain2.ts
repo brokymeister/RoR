@@ -20,7 +20,7 @@ const modifiers: NonNullable<Game['modifiers']> = {
       effect: { kind: 'adjust-primary-option', prefix: ' on ', options: difficultyOptions, delta: -1 },
     },
     {
-      id: `${gameId}-b2`, iconId: 'b2', name: 'Choose to play as any Survivor.',
+      id: `${gameId}-b2`, iconId: 'b2', name: 'You may choose to play as any Survivor.',
       effect: { kind: 'choose-primary-variant' },
     },
     {
@@ -33,10 +33,10 @@ const modifiers: NonNullable<Game['modifiers']> = {
       id: `${gameId}-c1`, iconId: 'c1', name: 'Increase the primary objective’s difficulty requirement by 1 level.',
       effect: { kind: 'adjust-primary-option', prefix: ' on ', options: difficultyOptions, delta: 1 },
     },
-    { id: `${gameId}-c2`, iconId: 'c2', name: 'Enable the Artifact of Frailty.' },
-    { id: `${gameId}-c3`, iconId: 'c3', name: 'Enable the Artifact of Honor.' },
-    { id: `${gameId}-c4`, iconId: 'c4', name: 'Enable the Artifact of Spite.' },
-    { id: `${gameId}-c5`, iconId: 'c5', name: 'Enable the Artifact of Evolution.' },
+    { id: `${gameId}-c2`, iconId: 'c2', name: 'You must enable the Artifact of Frailty.' },
+    { id: `${gameId}-c3`, iconId: 'c3', name: 'You must enable the Artifact of Honor.' },
+    { id: `${gameId}-c4`, iconId: 'c4', name: 'You must enable the Artifact of Spite.' },
+    { id: `${gameId}-c5`, iconId: 'c5', name: 'You must enable the Artifact of Evolution.' },
   ],
 }
 

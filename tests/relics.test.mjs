@@ -40,15 +40,26 @@ function advance(run) {
   leaveShop(run)
 }
 
-test('Band-Aid scores failures and Spare Parts scores completed secondaries after primary failure', () => {
+test('Failing the primary halves secondary completion points while Band-Aid pays in full', () => {
   let run = mark(start('Band-Aid'), false, true, false)
-  assert.deepEqual(review(run).objectiveScores.map(row => row.earned), [5, 0, 5])
+  give(run, 'Textbook')
+  const { stage } = review(run)
+  const secondary = { ...stage.secondary[0], boosts: ['Dice'] }
+  stage.secondary = [secondary, ...stage.secondary.slice(1)]
+  const fullScore = points(secondary, run.wallet)
+  assert.deepEqual(review(run).objectiveScores.map(row => row.earned), [5, fullScore / 2, 5])
+  const failedSecondary = review(run).objectives[2]
+  delete run.attempt.marks[failedSecondary.id]
+  const penalized = finalize(run).results[0].outcomes
+  assert.deepEqual(penalized.map(outcome => outcome.earned), [5, fullScore / 2, 5])
+  assert.equal(penalized[1].passed, true)
+  assert.deepEqual(penalized[2].bonuses, [
+    { name: 'Band-Aid', label: '+5 pts' },
+  ])
   give(run, 'Spare Parts')
-  const secondary = review(run).objectives[1]
-  delete run.attempt.marks[review(run).objectives[2].id]
-  assert.deepEqual(review(run).objectiveScores.map(row => row.earned), [5, points(secondary), 0])
+  assert.deepEqual(review(run).objectiveScores.map(row => row.earned), [5, fullScore, 0])
   run = finalize(run)
-  assert.deepEqual(run.results[0].outcomes.map(outcome => outcome.earned), [5, points(secondary), 5])
+  assert.deepEqual(run.results[0].outcomes.map(outcome => outcome.earned), [5, fullScore, 5])
 })
 
 test('Pillow counts primary failures on retried attempts and secondary failures when finalizing', () => {
@@ -69,7 +80,7 @@ test('Pillow counts primary failures on retried attempts and secondary failures 
     leaveShop(run)
     const difficulties = review(run).objectives.map(objective => objective.difficulty)
     assert.ok(difficulties.includes('easy'), game.id)
-    assert.ok(difficulties.includes('hard'), game.id)
+    assert.ok(!difficulties.includes('hard'), game.id)
   }
 })
 
@@ -103,7 +114,7 @@ for (const length of [3, 4, 5]) {
     assert.equal(run.retries, length === 3 ? 2 : 3)
     run.ticketRetries = 2
     for (let i = 0; i < length; i++) {
-      run = finalize(mark(run, false))
+      run = finalize(mark(run, false, false, false))
       assert.equal(finalize(run), run)
       assert.equal(run.wallet.gold, 150 + i * 125)
       if (i < length - 1) advance(run)
@@ -167,7 +178,7 @@ test('chest odds stack independently and Eraser works once without another Blood
     for (let i = 0; i < 2; i++) assert.ok(useItem(run, 0, review(run).stage.modifiers.at(-1).name))
     assert.equal(run.wallet.gold, gold)
     assert.equal(curseValue(run.wallet, review(run).stage.modifiers.at(-1)), 70)
-    assert.equal(review(mark(run, false)).score, 0)
+    assert.equal(review(mark(run, false, false, false)).score, 0)
   }
 })
 
@@ -194,14 +205,14 @@ test('Snowball ignores discarded marks and stage multipliers add on a perfect fi
   give(run, 'Snowball', 'Flawless Diamond', 'Checkered Flag')
   run = retry(mark(run, true, false))
   assert.equal(review(mark(run)).result.streak, 3)
-  assert.equal(review(run).score, 242.08)
+  assert.equal(review(run).score, 242)
   run = finalize(run)
   advance(run)
   assert.equal(review(mark(run, true, true, false)).result.streak, 0)
   run = finalize(run)
   advance(run)
   const finale = review(mark(run)).result
-  assert.equal(finale.score, 263.13)
+  assert.equal(finale.score, 263)
   assert.deepEqual(finale.stageBonuses, [
     { name: 'Flawless Diamond', percent: 15 },
     { name: 'Checkered Flag', percent: 10 },

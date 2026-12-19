@@ -10,11 +10,39 @@ import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
 import { price, purchase, rerollShop } from '../src/engine/shop.ts'
 import { applyGameSettings } from '../src/stores/gameSettings.ts'
 import { openSave, record, rankings, revealStage } from '../src/stores/saves.ts'
+import { legacyGame } from './fixtures/legacyGame.mjs'
 
 function memory(value = null) {
   return { getItem: () => value, setItem: (_, next) => { value = next } }
 }
 const normal = () => 0.5
+
+test('Super Auto Pets is absent from the catalog and can still resume from a legacy save', () => {
+  assert.ok(!games.some(game => game.id === legacyGame.id))
+  const active = createRun([legacyGame], 3, normal, 0, true)
+  const storage = memory()
+  openSave(storage).write({ active, history: [] })
+  const resumed = openSave(storage).data.active
+  assert.equal(review(resumed).stage.game.id, legacyGame.id)
+  assert.equal(finalize(resumed).results[0].game, legacyGame.name)
+})
+
+test('saved D&DG stretch objectives use the current button labels and keep their marks', () => {
+  const game = games.find(game => game.id === 'dungeons-and-degenerate-gamblers')
+  const active = createRun([game], 3, normal, 0, true)
+  const s1 = game.objectives.find(objective => objective.iconId === 's1')
+  const old = { ...s1, milestoneUnit: { suffix: ' more cards' } }
+  const stage = active.stages[0]
+  stage.secondary[0] = old
+  stage.game = { ...game, objectives: game.objectives.map(objective => objective.id === old.id ? old : objective) }
+  active.attempt.marks[old.id] = 3
+  const storage = memory()
+  openSave(storage).write({ active, history: [] })
+  const resumed = openSave(storage).data.active
+  assert.deepEqual(resumed.stages[0].secondary[0], s1)
+  assert.deepEqual(resumed.stages[0].game.objectives.find(objective => objective.id === old.id), s1)
+  assert.equal(resumed.attempt.marks[old.id], 3)
+})
 
 test('Stripped mode skips the economy, keeps retries and persists into completed records', () => {
   for (const length of [3, 4, 5]) {

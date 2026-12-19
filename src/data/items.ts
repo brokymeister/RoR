@@ -42,6 +42,6 @@ export const items: Item[] = [
   { name: 'Eraser', kind: 'relic', price: 150, description: 'Rerolled objectives and curses give +10 score.' },
   { name: 'Band-Aid', kind: 'relic', price: 150, description: 'Failed objectives give +5 score.' },
   { name: 'Pillow', kind: 'relic', price: 150, description: 'Failing an objective guarantees an easy objective next stage.' },
-  { name: 'Spare Parts', kind: 'relic', price: 150, description: 'Completed secondary objectives give score even if the primary objective is failed.' },
+  { name: 'Spare Parts', kind: 'relic', price: 150, description: 'Secondary objectives give full score even if the primary objective is failed.' },
   { name: 'Catalogue', kind: 'relic', price: 150, description: 'Your first shop reroll each stage is free.' },
 ]

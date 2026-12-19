@@ -45,8 +45,8 @@ Stretched:
 Timed:
     t1: Complete the primary objective within 30 minutes.
 Curses:
-    c1: Increase the enemy spawnrate by 1x.
-    c2: Increase the enemy difficulty to Master.
+    c1: You must increase the enemy spawnrate by 1x.
+    c2: You must increase the enemy difficulty to Master.
 Blessings:
 	b1: You may continue the run 1 time after dying.
 

@@ -13,7 +13,7 @@ export function rules(level: Ascension) {
     weights: level >= 4 ? { easy: 15, normal: 45, hard: 40 }
       : level >= 2 ? { easy: 15, normal: 65, hard: 20 }
       : { easy: 30, normal: 50, hard: 20 },
-    finalStageHard: level >= 3,
+    secondaryPenaltyPercent: level >= 3 ? 75 : 50,
     cursePercentPerFailure: level >= 5 ? 25 : 0
   }
 }

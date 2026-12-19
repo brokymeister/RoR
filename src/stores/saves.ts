@@ -1,4 +1,5 @@
 import { levels, type Ascension } from '../data/ascensions.ts'
+import { items } from '../data/items.ts'
 import { totals, type Run } from '../engine/run.ts'
 import { curseRevealed } from '../engine/relics.ts'
 import type { Wallet } from '../engine/shop'
@@ -76,11 +77,19 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
     if ((field === 'game' || field === 'name') && value === 'Dungeons & Degenerate Gamblers (D&DG)') {
       return 'Dungeons & Degenerate Gamblers'
     }
+    if (value?.id === 'dungeons-and-degenerate-gamblers-s1' && value.kind === 'stretch' &&
+        value.milestoneUnit?.suffix === ' more cards') {
+      value.milestoneUnit.suffix = ' cards'
+    }
+    if (value?.name === 'Spare Parts' && value.kind === 'relic') {
+      value.description = items.find(item => item.name === value.name)!.description
+    }
     return value
   })
   if ((data.active !== null && !validActive(data.active)) || !Array.isArray(data.history) ||
       !data.history.every(r => validResults(r) && r.results.length === r.length &&
         Number.isFinite(r.score.total) && Array.isArray(r.relics))) throw new Error('Invalid save')
+  for (const result of data.active?.results ?? []) result.score = Math.round(result.score)
   return {
     data,
     write(save: Save) {

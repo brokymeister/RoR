@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { games } from '../src/data/games.ts'
+import { legacyGame } from './fixtures/legacyGame.mjs'
 import { items } from '../src/data/items.ts'
 import { generateStage, generateStages } from '../src/engine/generation.ts'
 import { useItem, objectiveChoices, rollWildcard, useRemoteReroll, wildcardChoices } from '../src/engine/objectives.ts'
@@ -10,8 +11,9 @@ import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
 import test from 'node:test'
 
 function setup(...names) {
-  const gameIds = ['super-auto-pets', 'luck-be-a-landlord', 'dungeons-and-degenerate-gamblers']
-  const run = startRun(gameIds.map(id => generateStage(games.find(game => game.id === id), () => 0.5)))
+  const gameIds = ['luck-be-a-landlord', 'dungeons-and-degenerate-gamblers']
+  const pool = [legacyGame, ...gameIds.map(id => games.find(game => game.id === id))]
+  const run = startRun(pool.map(game => generateStage(game, () => 0.5)))
   run.wallet.inventory = names.map(name => items.find(i => i.name === name))
   for (const o of review(run).objectives) run.attempt.marks[o.id] = true
   return run
@@ -72,7 +74,7 @@ test('scrolls clear only changed marks, spend once and persist through retry', (
   assert.equal(review(run).result, null)
   assert.equal(useItem(run, 0, old), false)
   assert.ok(useItem(run, 0, stage.primary.id))
-  assert.equal(review(run).score, 0)
+  assert.equal(review(run).score, 25)
   run.attempt.marks[stage.primary.id] = false
   run.attempt.marks[stage.secondary[0].id] = true
   const next = retry(run)
@@ -98,7 +100,7 @@ test('Stone keeps points, Wildcard validates the selection and finalized stages 
   run.attempt.marks[choice.id] = true
   run.attempt.marks[stage.primary.id] = false
   const done = finalize(run)
-  assert.equal(done.results[0].score, 0)
+  assert.equal(done.results[0].score, 50)
   assert.equal(useItem(done, 0, stage.primary.id), false)
   assert.equal(done.wallet.inventory.length, 1)
 })
@@ -166,7 +168,7 @@ test('contract doubles only its own curse and an Unstable Scroll removes the bon
   assert.equal(review(run).result.outcomes[0].earned, 200)
   assert.deepEqual(review(run).result.outcomes.slice(1).map(outcome => outcome.earned), [50, 50])
   run.attempt.marks[stage.primary.id] = false
-  assert.equal(review(run).score, 0)
+  assert.equal(review(run).score, 50)
   assert.equal(review(run).result.outcomes[0].earned, 0)
   const next = retry(run)
   assert.equal(next.wallet.inventory.length, 1)

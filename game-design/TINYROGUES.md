@@ -14,39 +14,37 @@ Secondary Objectives:
 Easy:
     e1: Defeat at least 1 boss without taking damage.
     e2: Bomb at least 6 chests or Shrines in total.
-        e3: Have at least 4 Potion buffs active simultaneously.
-    e4: Finish the run with a complete equipment set equipped.
-    e5: Finish the run with every equipment slot occupied and at least 1 active companion.
+    e3: Have at least 4 Potion buffs active simultaneously.
+    e4: Win the run with a complete equipment set equipped.
+    e5: Have every equipment slot occupied and at least 1 active companion.
 Normal:
     n1: Complete at least 1 floor without dashing.
-    n2: Finish the run with at least 4 points in both Good and Evil alignment.
-    n3: Finish the run with 1 of your core stats below 5 points.
+    n2: Have at least 4 points in both Good and Evil alignment.
+    n3: Win the run with 1 of your core stats below 5 points.
     n4: Clear at least 1 floor with each weapon type. (Melee, Ranged, Magic)
     n5: Replace at least 1 Trait using Obsidian Dice.
 Hard:
 	h1: Fully upgrade the Broken Hero Sword.
 	h2: Complete at least 4 floors without taking damage.
-	h3: Finish the run with every Trait in the same category.
-	h4: Finish the run without entering any armories.
-	h5: Finish the run having 100% chance for any 1 hit type. (Ruthless, Lethal, Sneaky, Critical, Lucky, Cursed, Crushing)
-Normal secondary rolls use the [shared type chances and relic adjustments](../GAME_DESIGN.md#10-ascensions).
+	h3: Have all 6 Traits in the same category.
+	h4: Win the run without entering any armories.
+	h5: Win the run having 100% chance for any 1 hit type. (Ruthless, Lethal, Sneaky, Critical, Lucky, Cursed, Crushing)
 
 Stretch:
 	s1: Hold at least X gold at any point during the run. (100, 125, 150, 175)
 	s2: Have at least X points in a single core attribute. (30, 35, 40, 45)
 Timed:
-	t1: Finish the run within 50 minutes.
+	t1: Win the run within 50 minutes.
 Curse:
 	c1: Increase the primary objective’s Cinder requirement by 1 level.
-	c2: Select a cursed reward room whenever one is available.
-	c3: Enter every available room where Gold can be spent and spend as much Gold as possible.
-	c4: Disable the Revive Mastery perk before starting the run.
-	c5: Disable any 5 Mastery perks before starting the run.
+	c2: You must enter a Cursed room whenever one is available.
+	c3: You must enter every available room where Gold can be spent and spend as much Gold as possible.
+	c4: You must disable the Revive Mastery perk before starting the run.
+	c5: You must disable any 5 Mastery perks of your choice before starting the run.
 Blessings:
     b1: Decrease the primary objective’s Cinder requirement by 1 level.
     b2: Decrease the primary objective’s floor requirement by 1 level.
-    b3: Choose to play as any class.
+    b3: You may choose to play as any class.
 
 Notes and Compatbility Rules:
 	Prevent e1 + h2
-Apply all relevant compatibility checks when rerolling objectives, blessings, or curses.

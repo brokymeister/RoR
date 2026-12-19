@@ -26,9 +26,9 @@ const modifiers: NonNullable<Game['modifiers']> = {
     { id: 'terraria-b1', iconId: 'b1', name: 'You may continue the run 1 time after dying.' },
   ],
   curse: [
-    { id: 'terraria-c1', iconId: 'c1', name: 'Increase the enemy spawnrate by 1x.' },
+    { id: 'terraria-c1', iconId: 'c1', name: 'You must increase the enemy spawnrate by 1x.' },
     {
-      id: 'terraria-c2', iconId: 'c2', name: 'Increase the enemy difficulty to Master.',
+      id: 'terraria-c2', iconId: 'c2', name: 'You must increase the enemy difficulty to Master.',
       effect: {
         kind: 'replace-primary-text',
         replacements: Object.fromEntries(Object.values(enemyDifficulty).map(difficulty =>

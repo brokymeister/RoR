@@ -35,10 +35,6 @@ test('each game uses exact tier boundaries for both categories', () => {
       for (let i = 0; i < 100; i++) {
         const { primary, secondary } = generateStage(game, () => i / 100, level)
         counts[primary.difficulty]++
-        if (level >= 3) {
-          const final = generateStage(game, () => i / 100, level, true)
-          assert.ok([final.primary, ...final.secondary].some(o => o.difficulty === 'hard'))
-        }
         for (const objective of secondary) secondaryCounts[objective.difficulty]++
         assert.equal(new Set(secondary.map(o => o.family ?? o.id)).size, 2)
       }
@@ -62,7 +58,7 @@ test('all lengths and levels apply cumulative restrictions and one final multipl
       for (let i = 0; i < length; i++) {
         const { stage, objectives } = review(run)
         assert.equal(stage.modifiers.length, 0)
-        assert.equal(objectives.some(o => o.difficulty === 'hard'), level >= 3 && i === length - 1)
+        assert.ok(objectives.every(o => o.difficulty !== 'hard'))
         run = finalize(mark(run, true))
         if (i + 1 === length) break
         assert.equal(totals(run).total, totals(run).stages)
@@ -127,7 +123,21 @@ test('Ascension 4 weights cover scrolls, Compass and bounty with two-step transm
   assert.ok(goals.every(o => o.difficulty === 'hard'))
 })
 
-test('final-stage Compass regenerates the guaranteed Hard objective', () => {
+test('Ascension 3 and above quarter secondary completion points while preserving relic effects', () => {
+  for (const level of levels) {
+    const run = start(level)
+    const [primary, completed, failed] = review(run).objectives
+    run.attempt.marks = { [primary.id]: false, [completed.id]: true, [failed.id]: false }
+    acquire(run, item('Band-Aid'), normal)
+    const outcomes = finalize(run).results[0].outcomes
+    assert.equal(outcomes[1].passed, true)
+    assert.deepEqual(outcomes.map(o => o.earned), [5, points(completed) / (level >= 3 ? 4 : 2), 5])
+    acquire(run, item('Spare Parts'), normal)
+    assert.deepEqual(review(run).objectiveScores.map(o => o.earned), [5, points(completed), 5])
+  }
+})
+
+test('final-stage Compass uses ordinary tier rolls at Ascension 3', () => {
   let run = start(3)
   while (run.results.length < run.length - 1) {
     run = finalize(mark(run, true))
@@ -136,7 +146,7 @@ test('final-stage Compass regenerates the guaranteed Hard objective', () => {
     leaveShop(run)
   }
   spend(run, 'Broken Compass')
-  assert.ok(review(run).objectives.some(o => o.difficulty === 'hard'))
+  assert.ok(review(run).objectives.every(o => o.difficulty !== 'hard'))
 })
 
 test('Ascension 5 adds 25 points per finalized failure to one chest', () => {

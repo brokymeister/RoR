@@ -88,6 +88,8 @@
   div { position:fixed; inset:0; overflow:clip; pointer-events:none; z-index:-1; background:#0c0d1b }
   svg { display:block; width:100%; height:100%; opacity:.16; transition:opacity .45s }
   img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; opacity:0 }
+  /* D&DG backgrounds include dark borders in the source images. */
+  img[src^="/assets/games/dungeons&degenerategamblers/"] { scale:1.14 }
   img:global(.loaded) { opacity:.24; animation:background-reveal var(--game-reveal-duration) ease-out }
   div:has(img:global(.loaded)) svg { opacity:0; transition-duration:var(--game-reveal-duration); transition-timing-function:ease-out }
   @keyframes background-reveal { from { opacity:0 } to { opacity:.24 } }

@@ -19,7 +19,6 @@ Hard:
     ph2: Reach Floor 25 of the Mines.
     ph3: Unlock 18 entries in your Fish collection.
 
-
 Secondary Objectives:
 Easy:
     e1: Collect at least 10 forageable items. (Excluding Sap)

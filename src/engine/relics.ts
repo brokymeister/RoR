@@ -62,8 +62,7 @@ export function enterStage(run: Run) {
 export function ensureEasyObjective(stage: Run['stages'][number], random: () => number) {
   const objectives = [stage.primary, ...stage.secondary]
   if (objectives.some(objective => objective.difficulty === 'easy')) return true
-  const hardCount = objectives.filter(objective => objective.difficulty === 'hard').length
-  const choices = objectives.filter(target => target.difficulty !== 'hard' || hardCount > 1)
+  const choices = objectives
     .flatMap(target => replacements(stage, target.id, true)
       .filter(replacement => replacement.difficulty === 'easy')
       .map(replacement => ({ target, replacement })))
@@ -93,7 +92,7 @@ export function acquire(run: Run, relic: Item, random = Math.random) {
     for (let index = run.results.length; index < run.stages.length; index++) {
       const old = run.stages[index]!
       if (old.revealedSlots !== undefined) continue
-      const stage = generateStage(old.game, random, run.ascension, index === run.length - 1, bias,
+      const stage = generateStage(old.game, random, run.ascension, bias,
         undefined, run.strippedMode ? strippedWeights(run.ascension) : undefined)
       stage.modifiers = old.modifiers
       if (index === run.results.length && run.guaranteedEasyObjective && !ensureEasyObjective(stage, random)) continue

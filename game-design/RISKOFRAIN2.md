@@ -36,15 +36,14 @@ Timed:
     t1: Reach Stage 6 within 40 minutes.
 Curses:
     c1: Increase the primary objective’s difficulty requirement by 1 level.
-    c2: Enable the Artifact of Frailty.
-    c3: Enable the Artifact of Honor.
-    c4: Enable the Artifact of Spite.
-    c5: Enable the Artifact of Evolution.
+    c2: You must enable the Artifact of Frailty.
+    c3: You must enable the Artifact of Honor.
+    c4: You must enable the Artifact of Spite.
+    c5: You must enable the Artifact of Evolution.
 Blessings: 
     b1: Decrease the primary objective’s difficulty requirement by 1 level.
-    b2: Choose to play as any Survivor.
+    b2: You amy choose to play as any Survivor.
     b3: You may enable the Artifact of Command.
-
 
 Notes and Compatibility Rules:
 	b3 + e2

@@ -101,7 +101,7 @@
   </div>
 {/snippet}
 
-<button class="action game-settings" onclick={openSettings}>
+<button class="action game-settings-trigger" onclick={openSettings}>
   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
     stroke="currentColor" stroke-width="2" stroke-linejoin="round">
     <circle cx="12" cy="12" r="3" />
@@ -128,7 +128,7 @@
     {@const preference = draft[game.id]}
     {@const disabled = preference?.disabledDifficulties ?? []}
     {@const scale = game.primaryDifficultyScale}
-    <section class="game-settings">
+    <section>
       <div class="game-heading-card" bind:this={gameHeading} tabindex="-1" role="heading" aria-level="3" aria-label={game.name}>
         <GameCard {game} compact />
       </div>
@@ -217,9 +217,9 @@
 </dialog>
 
 <style>
-  .game-settings { display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  .game-settings-trigger { display:inline-flex; align-items:center; justify-content:center; gap:8px;
     background:#291d23; color:#ffd276; border-color:currentColor; box-shadow:none }
-  .game-settings:enabled:hover { background:#392b2b }
+  .game-settings-trigger:enabled:hover { background:#392b2b }
   dialog { width:min(36rem, calc(100% - 2rem)); max-height:calc(100dvh - 2rem); overflow:hidden; padding:20px; border:1px solid #a38acb; border-radius:12px; background:#19182d; color:#effaf5 }
   dialog[open] { display:flex; flex-direction:column }
   .dialog-page { display:flex; flex-direction:column; min-height:0 }

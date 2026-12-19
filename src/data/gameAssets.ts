@@ -1,5 +1,5 @@
 import assetPaths from 'virtual:public-game-assets'
-import type { Game, ObjectiveDifficulty } from '../types/run'
+import type { Game, Objective, ObjectiveDifficulty } from '../types/run'
 
 // Vite discovers files on disk. The app indexes them by their public URL paths.
 const artwork = new Map<string, string>()
@@ -34,14 +34,25 @@ export function difficultyIcon(gameId: string, difficulty: ObjectiveDifficulty) 
 }
 
 export function primaryArtworkFor(game: Game) {
-  if (game.id !== '9kings') return game.primaryArtwork
-  const kings = new Set(game.objectives.flatMap(objective =>
+  const decks = game.id === 'dungeons-and-degenerate-gamblers'
+  if (!decks && game.id !== '9kings') return game.primaryArtwork
+  const variants = new Set(game.objectives.flatMap(objective =>
     objective.category === 'primary' && objective.variant ? [objective.variant] : []))
-  return Object.fromEntries([...kings].flatMap(king => {
-    const filename = king.replace(/^King of /, '').toLowerCase()
-    const url = artwork.get(`${gameDirectory(game.id)}/kings/${filename}`)
-    return url ? [[king, url]] : []
+  const folder = decks ? 'decks' : 'kings'
+  return Object.fromEntries([...variants].flatMap(variant => {
+    const filename = (decks ? variant.replaceAll('’', "'") : variant.replace(/^King of /, '')).toLowerCase()
+    const url = artwork.get(`${gameDirectory(game.id)}/${folder}/${filename}`)
+    return url ? [[variant, url]] : []
   }))
+}
+
+export function primaryRequirementArtwork(objective: Objective) {
+  if (objective.category !== 'primary' || objective.gameId !== 'dungeons-and-degenerate-gamblers') return
+  const label = objective.description.match(/ Deck on (.+) difficulty\.$/)?.[1]
+  if (!label) return
+  const filename = label.toLowerCase().replace(/!$/, '').replaceAll(' ', '-')
+  const src = artwork.get(`${gameDirectory(objective.gameId)}/difficulties/${filename}`)
+  if (src) return { label, src }
 }
 
 export function gameAssets(gameId: string) {

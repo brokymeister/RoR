@@ -22,24 +22,23 @@ const modifiers: NonNullable<Game['modifiers']> = {
       effect: { ...ascensionAdjustment, delta: -1 },
     },
     {
-      id: `${gameId}-b2`, iconId: 'b2', name: 'Choose to play as any character.',
+      id: `${gameId}-b2`, iconId: 'b2', name: 'You may choose to play as any character.',
       effect: { kind: 'choose-primary-variant' },
     },
-    { id: `${gameId}-b3`, iconId: 'b3', name: 'You may enable Heirloom in Custom Mode.' },
-    { id: `${gameId}-b4`, iconId: 'b4', name: 'You may enable Flight in Custom Mode.' },
+    { id: `${gameId}-b5`, iconId: 'b3', name: 'You may restart the run once for free after viewing Neow’s starting options.' },
   ],
   curse: [
     {
       id: `${gameId}-c1`, iconId: 'c1', name: 'Increase the primary objective’s Ascension requirement by 1 level.',
       effect: { ...ascensionAdjustment, delta: 1 },
     },
-    { id: `${gameId}-c2`, iconId: 'c2', name: 'Enable Binary in Custom Mode.' },
-    { id: `${gameId}-c3`, iconId: 'c3', name: 'Enable Night Terrors and Terminal in Custom Mode.' },
     {
-      id: `${gameId}-c4`, iconId: 'c4', name: 'Enable Cursed Run in Custom Mode.',
+      id: `${gameId}-c5`, iconId: 'c2', name: 'You must take a path with the most Elites possible in each Act.',
       compatibility: { excludesObjectives: [`${gameId}-e5`, `${gameId}-s1`] },
     },
-    { id: `${gameId}-c5`, iconId: 'c5', name: 'You must take a path with the most Elites possible in each Act.' },
+    { id: `${gameId}-c6`, iconId: 'c3', name: 'You cannot skip any card rewards during Act 1.' },
+    { id: `${gameId}-c7`, iconId: 'c4', name: 'You must choose the leftmost card in the first card reward.' },
+    { id: `${gameId}-c8`, iconId: 'c5', name: 'You cannot purchase discounted cards from shops.' },
   ],
 }
 
@@ -75,16 +74,17 @@ export const slayTheSpire: Game = {
     secondary('e4', 'easy', 'End the run with at least 3 colorless cards in your deck.'),
     secondary('e5', 'easy', 'Visit at least 10 event rooms.'),
     secondary('n1', 'normal', 'Obtain the Emerald key.'),
-    secondary('n2', 'normal', 'Finish the run with no more than 16 cards in your deck.',
+    secondary('n2', 'normal', 'Win the run with no more than 16 cards in your deck.',
       { excludesObjectives: [`${gameId}-s2`] }),
     secondary('n3', 'normal', 'Defeat at least 1 Elite without losing HP.'),
     secondary('n4', 'normal', 'Gain at least 50 block in a single turn.'),
-    secondary('n5', 'normal', 'Finish the run with at least 3 copies of the same card. (Excluding starter cards)'),
+    secondary('n5', 'normal', 'Have at least 3 copies of the same card. (Excluding starter cards)'),
     secondary('h1', 'hard', 'Defeat at least 1 boss without losing HP.'),
-    secondary('h2', 'hard', 'Reach the Corrupt Heart encounter at the end of Act 4.'),
-    secondary('h3', 'hard', 'Finish the run with no more than 2 powers in your deck.'),
+    secondary('h2', 'hard', 'Reach the Corrupt Heart encounter at the end of Act 4.',
+      { excludesObjectives: [`${gameId}-e1`, `${gameId}-e2`, `${gameId}-n1`] }),
+    secondary('h3', 'hard', 'Win the run with no more than 2 powers in your deck.'),
     secondary('h4', 'hard', 'Smith at no more than 3 Rest Sites throughout the run.'),
-    secondary('h5', 'hard', "Enable all other characters' card pools in Custom Mode. Finish the run with at most 3 cards from your own pool."),
+    secondary('h5', 'hard', "Enable all other characters' card pools in Custom Mode. Win the run with at most 3 cards from your own pool."),
     {
       id: `${gameId}-s1`, iconId: 's1', gameId, category: 'secondary', kind: 'stretch', difficulty: 'normal',
       description: 'Defeat at least X Elites throughout the run.',
@@ -92,7 +92,7 @@ export const slayTheSpire: Game = {
     },
     {
       id: `${gameId}-s2`, iconId: 's2', gameId, category: 'secondary', kind: 'stretch', difficulty: 'normal',
-      description: 'Finish the run with at least X cards in your deck.',
+      description: 'Have at least X cards in your deck.',
       thresholds: [28, 30, 32, 34], milestoneUnit: { suffix: ' cards' },
     },
     {

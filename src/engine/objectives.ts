@@ -100,7 +100,7 @@ function swapGame(run: Run, stage: Stage, random: () => number) {
     const eligible = unseen.length ? unseen : candidates
     const game = eligible.length === 1 ? eligible[0]! : draw(eligible, 1, random)[0]!
     candidates.splice(candidates.indexOf(game), 1)
-    const next = generateStage(game, random, run.ascension, index === run.length - 1, bias, {
+    const next = generateStage(game, random, run.ascension, bias, {
       history: stage.replacedObjectiveIds, active: [stage.primary, ...stage.secondary],
     }, run.strippedMode ? strippedWeights(run.ascension) : undefined)
     next.replacedModifierIds = [...new Set([
@@ -126,7 +126,7 @@ function swapGame(run: Run, stage: Stage, random: () => number) {
       }
       if (!unseen.some(game => game.id === planned.game.id)) {
         const replacement = draw(unseen, 1, random)[0]!
-        run.stages[future] = generateStage(replacement, random, run.ascension, future === run.length - 1, bias,
+        run.stages[future] = generateStage(replacement, random, run.ascension, bias,
           undefined, run.strippedMode ? strippedWeights(run.ascension) : undefined)
       }
       used.add(run.stages[future]!.game.id)

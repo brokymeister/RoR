@@ -27,7 +27,7 @@ The goal is to create a roguelike of roguelikes: performance in earlier games pr
 9. After each non-final stage, open the mandatory reward chest, then visit a shop.
 10. Proceed to the next stage, or calculate final score and save the run to the personal leaderboard.
 
-The **Default** sort places games in this order from first to last. Balatro, Slay the Spire 2, Slay the Spire, Tiny Rogues, Guildrun, Risk of Rain 2, 9Kings, Luck be a Landlord, CloverPit, Dungeons & Degenerate Gamblers, Super Auto Pets, Minecraft, Stardew Valley, Terraria, Muck, League of Legends, and Valorant. Super Auto Pets uses shared placeholder objectives and modifiers.
+The **Default** sort places games in this order from first to last. Balatro, Slay the Spire 2, Slay the Spire, Tiny Rogues, Guildrun, Risk of Rain 2, 9Kings, Luck be a Landlord, CloverPit, Dungeons & Degenerate Gamblers, Minecraft, Stardew Valley, Terraria, Muck, League of Legends, and Valorant.
 
 Select at least one game. When the selection is smaller than the run length, games can repeat after each selected game has appeared or been rerolled out of. Each stage rolls its own objectives. Use Reveal game upon entering each stage to show the game, objectives, blessings, and curses together. Each stage starts with one primary and two secondary objectives before item effects. An objective added by Bounty Contract appears immediately.
 
@@ -37,12 +37,14 @@ The sort dropdown lists Default, Alphabetical, Most played, and Highest winrate.
 
 Game Settings lists the game catalog and lets players enable or disable starting choices. Keep at least one choice enabled per game. Settings persist in the browser and apply when starting a run. Disabled choices are excluded from primary objective rolls, replacements, and blessings that let players choose a starting variant.
 
+Games with a primary difficulty scale use separate Easy, Normal, and Hard sliders. The assigned requirements stay in tier order and may be equal. Changing the in-game requirement preserves the assigned scoring tier.
+
 Stripped mode is optional at game selection and supports all Ascensions. At levels 0 and 1, primary and secondary objective tiers roll at 33% Easy, 34% Normal, and 33% Hard. From level 2 onward, use the standard Ascension weights. Stripped mode skips the starting relic, items, gold, and the chest and shop between stages. Finalizing a non-final stage independently rolls blessing and curse chances using the selected Ascension for the next stage, then goes straight to the next game reveal. Normal retry tokens and objective scoring still apply. Run overview and Records identify Stripped mode and omit the economy details.
 
 ## 3. Games and objectives
 
 Game branding is loaded from `public/assets/games/<game-folder>/`. Name the game card images `logo` and `icon`, and the revealed stage image `background`, with a supported image extension such as `.webp`, `.png`, or `.jpeg`.
-For multiple stage backgrounds, use numbered names such as `bg1.jpg` and `bg2.webp`. Each game automatically cycles through its numbered backgrounds in ascending order each time it is revealed, returning to the first after the last. The cycle is saved across runs and reloads. Retries keep the revealed stage’s background.
+For multiple stage backgrounds, use numbered names such as `bg1.jpg` and `bg2.webp`. Each game automatically cycles through its numbered backgrounds in ascending order each time it is revealed, returning to the first after the last. The cycle is saved across runs and reloads. Retries keep the revealed stage’s background. Dungeons & Degenerate Gamblers backgrounds use a 14% zoom to crop the dark edges in the source images.
 
 | Game | Accent |
 | --- | --- |
@@ -78,7 +80,7 @@ Each supported game has its own pools of primary objectives, secondary objective
 The main goal of a stage, such as winning a run or defeating a boss. Difficulty tiers: Easy, Normal, Hard.
 
 ### Secondary objectives
-Optional objectives that award additional score only when the primary objective succeeds in the same attempt. Prefer tasks that encourage players to go out of their way to do something interesting rather than arbitrary restrictions.
+Optional objectives that award additional score in the same attempt. The penalty for failing the primary depends on Ascension. Prefer tasks that encourage players to go out of their way to do something interesting rather than arbitrary restrictions.
 
 | Type | Description |
 |---|---|
@@ -94,7 +96,7 @@ The [Balatro catalog](game-design/BALATRO.md), [Slay the Spire catalog](game-des
 
 Objective definitions should support IDs, descriptions, game ID, category, difficulty, milestone thresholds or time limits where applicable, and compatibility/prerequisite information. Avoid generating impossible combinations, objectives requiring unavailable DLC, or goals that cannot be completed within the selected stage.
 
-The [Dungeons & Degenerate Gamblers catalog](game-design/DUNGEONSANDDEGENERATEGAMBLERS.md) uses the standard objective weights and rolls among enabled starting decks. Its Normal secondary pool includes two stretch objectives and one timed objective.
+The [Dungeons & Degenerate Gamblers catalog](game-design/DUNGEONSANDDEGENERATEGAMBLERS.md) uses the standard objective weights and rolls among enabled starting decks. Its default primary requirements are Play it Safe, Triple Down!, and ALL IN! for Easy, Normal, and Hard. The stage shows the deck and difficulty sprites for the displayed requirement. Its Normal secondary pool includes two stretch objectives and one timed objective. Super Auto Pets is temporarily unavailable in new runs. Existing saves can still include it.
 
 The [Minecraft catalog](game-design/MINECRAFT.md), [Stardew Valley catalog](game-design/STARDEWVALLEY.md), and [Terraria catalog](game-design/TERRARIA.md) define their respective game rules, objectives, and modifiers. These games roll primary difficulty using the standard odds, then pick uniformly from the eligible objectives in that tier. Primary and secondary objective icons use the catalog IDs as filenames in the game's `objectives` folder. Stardew Valley has a 10% stretch chance and a 0% timed chance within Normal difficulty.
 
@@ -211,7 +213,7 @@ Relics grant passive effects while held during the run. Choose one of three at t
 | Eraser | Rerolled objectives and curses give +10 score. |
 | Band-Aid | Each failed objective gives +5 score. |
 | Pillow | Failing a primary or secondary objective guarantees at least one Easy objective in the next stage's starting lineup. |
-| Spare Parts | Completed secondary objectives score even if the primary objective fails. |
+| Spare Parts | Secondary objectives give full score even if the primary objective fails. |
 | Catalogue | The first reroll in each shop is free. |
 
 This list should be the only relics in the game now
@@ -220,7 +222,7 @@ Angel’s Feather, Blessed Pendant, Monkey’s Paw, and Blood Money can appear a
 
 Blood Money pays 100 gold when a new curse is first revealed. Chest curses pay when you select Reveal game. Devil’s Contract pays immediately on a revealed stage, or when you reveal the stage if it was hidden. Curse rerolls and retries grant no extra payout. Eraser adds its 10 points once per rerolled objective or curse, even after multiple rerolls.
 
-Band-Aid gives 5 points per failure before stage score bonuses. Pillow remembers a failure across retries and preserves Ascension's final-stage Hard objective. Multiple failures still guarantee one Easy objective.
+Band-Aid gives 5 points per failure after the secondary score penalty and before stage score bonuses. Pillow remembers a failure across retries. Multiple failures still guarantee one Easy objective.
 
 The Remote Control sprite appears beside the free reroll control. The reroll is available once per stage, shared across attempts. After use, the control becomes a non-expanding status row for the rest of the stage.
 
@@ -251,9 +253,9 @@ Players choose an ascension at the start of a run. Higher levels increase diffic
 | 0 | 1× | No modifiers. |
 | 1 | 1.1× | Blessings are less common. |
 | 2 | 1.2× | Easy objectives are less common. |
-| 3 | 1.3× | The final stage contains a guaranteed hard objective. |
+| 3 | 1.3× | Secondary objectives give even less score when failing the primary objective. |
 | 4 | 1.5× | Harder objectives are more common. |
-| 5 | 2× | Failed objectives increase the chance of a curse. |
+| 5 | 2× | Failed objectives increase the chance of receiving a curse. |
 
 Apply the selected level's final multiplier once. At Ascension 1 and above, the base blessing chance from chests drops from 20% to 10% before relic and consumable effects.
 
@@ -267,7 +269,7 @@ Each primary and secondary objective rolls difficulty separately using the objec
 
 If a difficulty has no eligible objectives, divide each remaining tier's weight by the sum of the remaining weights. For example, if only Normal and Hard are eligible at Ascension 4, Hard has a 47.1% chance (40 ÷ 85).
 
-At Ascension 3 and above, if the final stage rolls no Hard objective, replace one primary or secondary objective with a compatible Hard objective. This guarantee also applies when Broken Compass regenerates the final stage. Individual objective items can change the resulting objectives afterward.
+The final stage uses the same difficulty rolls as earlier stages, including when Broken Compass regenerates it.
 
 > Training wheels should be +10% chance for easy in all ascension levels. Yoga Mat and Stopwatch should both add +10% to their respective chances, but remember that is only withihn a normal objective. Remember that the normal objective chance is 85% normal, 10% stretch, 5% timed.
 
@@ -293,18 +295,18 @@ Score is the main measure of run performance. Gold is a separate spendable resou
 - Unused eligible retry tokens: 10 points each at run end.
 - Consumables and relics modify scores as specified in their tables.
 - Ascension applies its multiplier to the final score.
-- A failed primary normally blocks secondary points and bonuses. Spare Parts allows completed secondaries to score as usual, and Band-Aid still pays for failures. Failure does not terminate the run.
+- A failed primary reduces secondary objective scores by 50% at Ascensions 0–2 and 75% at Ascensions 3–5 after other objective bonuses. Band-Aid adds 5 points per failure afterward. Spare Parts gives secondary objectives full score at every Ascension. Failure does not terminate the run.
 
 ### Proposed calculation order (needs confirmation)
 1. Determine the completed objectives and applicable curse rewards in the latest attempt.
 2. Apply flat bonuses to each eligible objective/curse (Black Belt, Textbook, Necronomicon).
 3. Apply percentage bonuses after flat bonuses. Devil’s Contract multiplies the curse reward after its flat curse bonuses. Add the resulting curse points to the primary before applying its percentage bonuses. Add applicable objective percentages from Dice, Golden Dice, Bounty Contract, and Snowball, then apply the combined percentage to the objective.
-4. Sum the objective scores.
+4. Apply the secondary score penalty if the primary failed and Spare Parts is absent. Add Band-Aid points, then sum the objective scores.
 5. Apply eligible stage modifiers (Flawless Diamond, Checkered Flag).
 6. Sum finalized stage scores and add the unused retry token bonus.
 7. Apply the selected ascension multiplier once, then round the final score to the nearest whole point.
 
-Round fractional objective scores and each stage bonus up to two decimal places before summing them. Carry at most two decimal places into the final score calculation.
+Round fractional objective scores and each stage bonus up to two decimal places before summing them. Round each stage total to the nearest whole point after stage bonuses. Use these whole points for the running score and final score calculation.
 
 Display a score breakdown that identifies flat bonuses, grouped percentage bonuses, and stage multipliers. For example, a 50-point secondary with Textbook, two Dice, and Bounty Contract earns `(50 + 5) × (1 + 0.50 + 0.50 + 1.00) = 165 points`. The Stage Overview shows `Textbook +5 pts`, `Dice (x2) +100%`, and `Bounty Contract +100%`.
 
@@ -312,7 +314,7 @@ Display a score breakdown that identifies flat bonuses, grouped percentage bonus
 
 Record completed runs locally, including score, run length, run type, ascension, games, objective results, relics, item use, and retries. Best scores filters by Run length, Run type, and Ascension, in that order, and highlights the top matching run in yellow. All runs can be filtered by Run type. Run type offers All, Stripped, and Standard. All filters default to All each time Records opens, and older records without a run type count as Standard. Settings offers a confirmed action to delete completed history while preserving the active run.
 
-Per-game stats are derived from completed local run history. Each recorded stage counts as one play for its final game. Repeated stages count separately, and retries within a stage add no extra plays. The final primary objective determines the win or loss. For primaries with ranked outcomes, the worst result counts as a loss, including Loss in League of Legends and 10th–12th in Valorant. Win rate is wins divided by wins plus losses. Games without a decided result appear after games with a win rate in the normal Highest winrate order. These stats drive sorting, and a dedicated stats page is planned.
+Per-game stats are derived from completed local run history. Each recorded stage counts as one play for its final game. Repeated stages count separately, and retries within a stage add no extra plays. The final primary objective determines the win or loss. For primaries with ranked outcomes, the worst result counts as a loss, including Loss in League of Legends and 10th–12th in Valorant. Win rate is wins divided by wins plus losses. Games without a decided result appear after games with a win rate in the normal Highest winrate order. These stats drive sorting. The Stats screen has Overview, Games, Objectives, and Items views. Overview includes score history for up to 20 matching runs.
 
 The run recap uses colored objective result marks and item and relic icons with descriptions on hover or focus. Each stage lists items and relics discarded during that stage or in the chest and shop before it. It shows unused retry tokens, remaining gold, and the final score equation. Collapsed sections between stages show collected chest rewards, shop purchases at their paid prices, and the number of shop rerolls. Blessing and curse icons appear alongside chest loot, and the modifier name appears in the stage where it applies.
 
@@ -330,7 +332,7 @@ The app should look like a roguelike interface while behaving as a standard appl
 |---|---|
 | Main menu | Start or continue a run, view leaderboard and settings. |
 | Game selection | Choose games from a scrollable card grid. The heading, run summary, sort controls, and selection count with its explanation sit above the grid. The sticky footer places Game Settings on the left and Start Run on the right. Only the card grid scrolls. |
-| Run Configuration | Open from game selection to choose 3, 4, or 5 stages, Ascension 0–5, and Stripped mode. The summary updates immediately. |
+| Run Configuration | Open from game selection to choose 3, 4, or 5 stages, Ascension 0–5, and Stripped mode. The Ascension box expands to show every modifier through the selected level. The summary updates immediately. |
 | Starting relic selection | Choose one of three relic cards with sprites and descriptions. |
 | Active stage | Game-specific background, primary and secondary objective cards, blessings/curses, score, gold, retries, consumable inventory and relics. |
 | Attempt results | Record objective completion, stretch milestones and timed results; retry or finalize. |
@@ -340,13 +342,13 @@ The app should look like a roguelike interface while behaving as a standard appl
 | Leaderboard | Personal best scores and run history, filtered by run length and other relevant settings. |
 | Settings | Toggle reduced motion and dim scenery, or clear completed history with confirmation. |
 
-The main menu links to Records and Settings. Other screens share a header with Records, Settings, and Menu. When Records or Settings is opened from play, Back returns to the same run screen.
+The main menu links to Records, Stats, and Settings. Other screens share a header with Records, Stats, Settings, and Menu. Back returns to the previous screen when these views are opened during play.
 
 Main menu and header navigation buttons use Consolas. The game selection heading uses Georgia. Run Configuration and the summary use Consolas. The four summary sections are evenly spaced. Each label is centered above its value, and its icon is vertically centered to the left. The score multiplier value uses a dedicated icon for each Ascension, and the Mode icon follows Standard or Stripped. Transparent padding is trimmed so the summary icons share a visible height.
 
 On Reveal Game, the question mark and label fade out over 200 ms and the box stays visible as the game card fades in. Its border transitions from yellow to the game’s accent over 650 ms. The title, rules button, objectives, and modifiers fade in over 300 ms as the objective covers fade away. The background fills the viewport with a centered crop and fades in over 650 ms after decoding. The chest screen and revealed rewards use a 300 ms fade. These animations respect the app and system reduced-motion settings.
 
-The centered run overview groups Ascension, score, retry tokens, and gold in equal-width cells with subtle dividers. Hover over or focus Ascension to see a left-aligned bulleted list with a yellow score multiplier and cumulative modifier descriptions from Choose Games. Items and Relics sit beneath the overview. Stage progress sits beside the game title during a stage and is centered below the inventory divider on starting relic, chest, rewards, and shop screens. Completed stage markers and their outgoing connectors are green.
+The centered run overview groups Ascension, score, retry tokens, and gold in equal-width cells with subtle dividers. Hover over or focus Ascension to see a left-aligned bulleted list with a yellow score multiplier and cumulative modifier descriptions from Run Configuration. Items and Relics sit beneath the overview. The game title shrinks to fit on one line beside stage progress. On starting relic, chest, rewards, and shop screens, stage progress is centered below the inventory divider. Completed stage markers and their outgoing connectors are green.
 
 Objective cards name applied consumables, such as Dice and Transmutation Stone. Stage Overview shows the corresponding point breakdown. The Retry button shows the retry token icon alongside its label. Abandon Run sits to the left of the header menu buttons and asks “Are you sure?” before discarding a run.
 

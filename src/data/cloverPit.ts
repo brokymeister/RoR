@@ -38,7 +38,7 @@ const modifiers: NonNullable<Game['modifiers']> = {
 export const cloverPit: Game = {
   hasStretchObjectives: true,
   hasTimedObjectives: false,
-  primaryDifficultyScale: { ...deadlineAdjustment, label: 'Deadline', defaults: deadlines },
+  primaryDifficultyScale: { ...deadlineAdjustment, max: 20, label: 'Deadline', defaults: deadlines },
   id: gameId,
   name: 'CloverPit',
   emblem: 'cards',
@@ -68,7 +68,7 @@ export const cloverPit: Game = {
     secondary('h1', 'hard', 'Enter Sacred Mode.'),
     secondary('h2', 'hard', 'Skip an entire Deadline and open a Memory Pack.'),
     secondary('h3', 'hard', 'Obtain all 5 Cadaver Pieces without starting the run with any in your drawers.'),
-    secondary('h4', 'hard', 'Score 3 Jackpots in a single round.'),
+    secondary('h4', 'hard', 'Score an Ultra Jackpot or better.'),
     secondary('h5', 'hard', 'Have at least 4 different symbol modifiers on the board simultaneously.'),
     stretch('s1', 'Increase a symbol’s value to X.', [30, 60, 120, 240]),
     stretch('s2', 'Earn at least X coins in a single round.',

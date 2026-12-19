@@ -1,5 +1,25 @@
 <script lang="ts">
   import { centerTooltip } from './components/centerTooltip'
+
+  function fitGameTitle(title: HTMLHeadingElement) {
+    const container = title.parentElement!
+    const text = title.firstElementChild!
+    function fit() {
+      title.style.fontSize = ''
+      const available = container.clientWidth
+      const width = text.getBoundingClientRect().width
+      if (available > 0 && width > available) {
+        const fontSize = parseFloat(getComputedStyle(title).fontSize)
+        title.style.fontSize = `${fontSize * (available - 1) / width}px`
+      }
+    }
+    const resize = new ResizeObserver(fit)
+    resize.observe(container)
+    const content = new MutationObserver(fit)
+    content.observe(text, { childList: true, characterData: true, subtree: true })
+    fit()
+    return { destroy() { resize.disconnect(); content.disconnect() } }
+  }
   import { rulesForGame } from './data/gameRules'
   import { gameSorts, sortGames, summarizeGameStats, type GameSort } from './engine/gameStats'
   import { discardInventoryItem } from './engine/objectives'
@@ -51,9 +71,9 @@
     'No modifiers.',
     'Blessings are less common.',
     'Easy objectives are less common.',
-    'The final stage contains a guaranteed hard objective.',
+    'Secondary objectives give even less score when failing the primary objective.',
     'Harder objectives are more common.',
-    'Failed objectives increase the chance of a curse.',
+    'Failed objectives increase the chance of receiving a curse.',
   ]
   let save: ReturnType<typeof openSave> | undefined
   let warning = $state('')
@@ -398,7 +418,9 @@
     {@const rulesDescription = visibleGame && rulesForGame(visibleGame)}
     <div class="game-heading">
       <div class="game-title">
-        <h1 aria-live="polite" class:stage-revealed={!!visibleGame}>{visibleGame?.name ?? 'Unknown game'}</h1>
+        <h1 use:fitGameTitle aria-live="polite" class:stage-revealed={!!visibleGame}>
+          <span>{visibleGame?.name ?? 'Unknown game'}</span>
+        </h1>
         {#if rulesDescription}
           <div class="game-rules stage-revealed">
             <button type="button" aria-describedby="game-rules-tooltip">Game Rules</button>
@@ -532,7 +554,6 @@
             <small>
               {#if row.mark === undefined}Unmarked
               {:else if !row.mark}Failed{row.earned ? ' · ' + row.bonuses.join(' · ') : ''}
-              {:else if !row.eligible}Primary completion required
               {:else}Base {row.base} pts{row.bonuses.length ? ' · ' + row.bonuses.join(' · ') : ''}
               {/if}
             </small>
@@ -547,9 +568,6 @@
         <strong class="attempt-total">Total attempt score · {current.score} pts</strong>
         {#if owns(active.wallet, 'Snowball')}
           <p>Snowball · {current.streak * snowballPercent}% at end of attempt. Each success adds {snowballPercent}% in display order. A miss resets it.</p>
-        {/if}
-        {#if !current.spareParts && !current.primaryPassed}
-          <p>Secondary points count only if you complete the primary.</p>
         {/if}
         {#if current.defaultPrimaryResult && !current.primaryPassed}
           <p>Finishing without a primary result records {current.defaultPrimaryResult}. Unmarked secondaries count as failed.</p>
@@ -720,9 +738,17 @@
               <button aria-pressed={ascension === level} onclick={() => ascension = level}>{level}</button>
             {/each}
           </div>
-          <p class:modifier-description={ascension > 0} aria-live="polite">
-            {ascensionDescriptions[ascension]}
-          </p>
+          <div aria-live="polite">
+            {#if ascension === 0}
+              <p>{ascensionDescriptions[0]}</p>
+            {:else}
+              <ul class="modifier-description">
+                {#each ascensionDescriptions.slice(1, ascension + 1) as description}
+                  <li>{description}</li>
+                {/each}
+              </ul>
+            {/if}
+          </div>
         </div>
       </div>
       <div class="run-mode">
@@ -741,7 +767,8 @@
   main { --game-reveal-duration:.65s }
   main:not(.home) { padding-top:clamp(10px, 2svh, 22px) }
   header { flex-wrap:wrap }
-  .run-header,.game-heading { display:flex; flex-wrap:wrap; align-items:center; width:100%; row-gap:12px }
+  .run-header { display:flex; flex-wrap:wrap; align-items:center; width:100%; row-gap:12px }
+  .game-heading { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; width:100%; gap:clamp(14px,3vw,26px) }
   .game-heading + .stage { margin-top:26px }
   @media(max-width:650px){ .game-heading + .stage { margin-top:14px } }
   header:has(.run-header, .bars)::after { content:''; order:2; width:100%; border-top:1px solid #403953 }
@@ -765,7 +792,7 @@
   .stage-overview { row-gap:0 }
   .stage-overview h2 { margin-bottom:8px }
   .attempt-actions { padding:8px 0 4px; border-top-color:#544669 }
-  .attempt-total, .run-score-row:last-child b { color:#ffd276 }
+  .attempt-total, .run-score-row:last-child strong, .run-score-row:last-child b { color:#ffd276 }
   .attempt-breakdown ul { margin:0; padding:0; list-style:none }
   .attempt-breakdown li { border-top:1px solid #544669; padding:8px 0 }
   .attempt-breakdown .stage-bonus { padding-block:11px }
@@ -812,7 +839,8 @@
   .chest-item-actions button { margin:0; padding:8px 12px }
   .chest-item-actions button:disabled { color:#aaa; border-color:#888 }
   .stage-revealed { animation:stage-reveal .3s ease-out }
-  .game-title { display:flex; flex-wrap:wrap; align-items:center; gap:8px 32px; min-width:0 }
+  .game-title { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; min-width:0; container-type:inline-size }
+  .game-title h1 { font-size:clamp(20px,8cqi,52px); white-space:nowrap }
   .game-rules { position:relative }
   .game-rules button {
     padding:6px 10px; border:1px solid #68547f; border-radius:6px;
@@ -971,7 +999,10 @@
   .ascension strong { color:#ffd276 }
   .run-setup p { margin:0; padding-inline:5px; line-height:20px }
   .run-length p { text-align:center; font-size:13px }
-  .ascension p { font-size:clamp(10px, 4.4cqi, 13px) }
+  .ascension { grid-template-rows:minmax(31px, auto) 32px auto }
+  .ascension [aria-live] { padding-block:7px; font-size:13px; line-height:1.4 }
+  .modifier-description { margin:0; padding-inline:21px 5px }
+  .modifier-description li + li { margin-top:4px }
   .token-count,.ascension .modifier-description { color:#ff998b }
   .shop-count { color:#a5d4ff }
   .length { display:flex; background:#191829; padding:4px; border:1px solid #514466; border-radius:10px }
@@ -1012,10 +1043,12 @@
   .run-screen :global(button.action), .game-setup :global(button.action), .game-setup .length button[aria-pressed=true] {
     font-family:Consolas,monospace; font-weight:bold
   }
-  .game-heading,.run-header { column-gap:18px }
+  .run-header { column-gap:18px }
   .route { display:flex; align-items:center; margin-left:auto }
   .route i { width:20px; height:2px; background:#68547f }
   .route > span { position:relative; border:1px solid #68547f; border-radius:50%; width:40px; text-align:center; font:bold 18px/38px monospace; background:#1a162c }
+  .game-heading .route > span { width:clamp(24px,6vw,40px); font-size:clamp(12px,3vw,18px); line-height:calc(clamp(24px,6vw,40px) - 2px) }
+  .game-heading .route i { width:clamp(5px,2vw,20px) }
   .route .here { background:#ffcf75; color:#191326; box-shadow:0 0 18px #ffcf7544 }
   .route .cleared { color:#80edc4; border-color:currentColor }
   .route .cleared + i { background:#80edc4 }

@@ -2,20 +2,22 @@
 
 RoR generates roguelike-inspired challenges across multiple video games. Runs span 3, 4, or 5 games. The app tracks objectives, relics, consumables, rewards, and personal records.
 
-Open **Run Configuration** on the game selection screen to choose the run length, Ascension, and mode. Standard runs include relics, items, chests, and shops. Stripped runs skip the economy and still support Ascensions 0–5.
+Open **Run Configuration** on the game selection screen to choose the run length, Ascension, and mode. The Ascension box shows all modifiers through the selected level. Standard runs include relics, items, chests, and shops. Stripped runs skip the economy and still support Ascensions 0–5.
 
 Sort the game catalog by **Default**, **Alphabetical**, **Most played**, or **Highest winrate**. Use the arrow beside the dropdown to reverse the order. Play counts and win rates come from stage results in completed local runs.
 
+Use **Game Settings** to configure starting choices and primary difficulty where supported. **Records** shows best scores and run history. **Stats** shows score trends and breakdowns for games, objectives, and items.
+
 ## Local development
 
-Use Node.js 22 and run these commands from the project root in PowerShell.
+Use Node.js 22.12 or later in the Node.js 22 release line. Clone the repository or download and unzip it from GitHub, then run these commands from the project root in PowerShell.
 
 ```powershell
 npm.cmd ci
 npm.cmd run dev
 ```
 
-RoR uses Svelte, TypeScript, and Vite. Saves and display preferences are stored in the browser. A fresh browser or origin starts with an empty save.
+Open the local URL printed by Vite. RoR uses Svelte, TypeScript, and Vite. Saves and display preferences are stored in the browser. A fresh browser or origin starts with an empty save.
 
 ## Project handoff
 
@@ -24,5 +26,6 @@ RoR uses Svelte, TypeScript, and Vite. Saves and display preferences are stored 
 - [Balatro](game-design/BALATRO.md) contains its objective and modifier catalog, compatibility rules, and artwork IDs.
 - [Slay the Spire](game-design/SLAYTHESPIRE.md) and [Slay the Spire 2](game-design/SLAYTHESPIRE2.md) list their objectives, modifiers, and compatibility rules.
 - [Luck be a Landlord](game-design/LUCKBEALANDLORD.md) and [CloverPit](game-design/CLOVERPIT.md) document their objective and modifier catalogs.
+- [Dungeons & Degenerate Gamblers](game-design/DUNGEONSANDDEGENERATEGAMBLERS.md) documents starting decks, difficulty sliders, objectives, and modifiers.
 - [League of Legends](game-design/LEAGUEOFLEGENDS.md) and [Valorant](game-design/VALORANT.md) document match results and placement scoring.
 - [PROGRESS.md](PROGRESS.md) describes what is implemented, how to verify it, and where to resume.

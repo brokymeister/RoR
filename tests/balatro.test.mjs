@@ -104,7 +104,7 @@ test('stretch reports score only the highest marked milestone and reset on retry
     assert.equal(outcome.milestone, milestone)
   }
   run.attempt.marks[stage.primary.id] = false
-  assert.equal(review(run).result.outcomes[1].earned, 0)
+  assert.equal(review(run).result.outcomes[1].earned, 40)
   assert.deepEqual(retry(run).attempt.marks, {})
 })
 

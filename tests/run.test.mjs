@@ -28,7 +28,7 @@ test('a missed secondary allows a retry and the lower score replaces the first',
   assert.deepEqual(next.attempt.marks, {})
   assert.equal(review(next).canRetry, false)
   const done = finalize(mark(next, false, false, true))
-  assert.equal(done.results[0].score, 0)
+  assert.equal(done.results[0].score, 25)
   assert.equal(done.results[0].attempts, 2)
   assert.equal(done.retries, 0)
   assert.equal(finalize(done), done)
@@ -46,19 +46,19 @@ test('ending a stage records unmarked objectives as failures and keeps marked re
   assert.ok(partial.results[0].score > 0)
 })
 
-test('secondary marks survive primary corrections but earn points only on success', () => {
+test('secondary marks survive primary corrections and score half points on failure', () => {
   const run = mark(start(), undefined, true, true)
-  assert.equal(review(run).score, 0)
+  assert.equal(review(run).score, 50)
   const id = review(run).stage.primary.id
   run.attempt.marks[id] = true
   assert.equal(review(run).score, 200)
   run.attempt.marks[id] = false
-  assert.equal(review(run).score, 0)
+  assert.equal(review(run).score, 50)
   assert.equal(review(run).canRetry, true)
   const done = finalize(run)
   assert.deepEqual(done.results[0].outcomes.map(o => [o.passed, o.earned]),
-    [[false, 0], [true, 0], [true, 0]])
-  assert.equal(totals(done).stages, 0)
+    [[false, 0], [true, 25], [true, 25]])
+  assert.equal(totals(done).stages, 50)
 })
 
 test('partial and perfect reports can retry, leftover tokens score once', () => {
@@ -160,7 +160,7 @@ test('independent chest rolls allow all four combinations at the 20% boundary', 
       const next = retry(run)
       assert.deepEqual(review(next).stage.modifiers, stage.modifiers)
       const done = finalize(mark(next, false, true, true))
-      assert.equal(done.results[1].score, 0)
+      assert.equal(done.results[1].score, 50)
       advance(done)
       assert.deepEqual(review(done).stage.modifiers, [])
     }

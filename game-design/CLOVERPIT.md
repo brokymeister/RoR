@@ -1,13 +1,12 @@
 Timed objectives: No
 Stretch objectives: Yes
 Primary objective can fail: Yes
-Primary objective difficulties: Deadline 1, 2, 3, and so on
+Game Settings supports Deadlines 1–20. Curses can raise the target above 20.
 
 Primary Objectives:
     Easy: Complete Deadline 8.
 	Normal: Complete Deadline 10.
     Hard: Complete Deadline 12.
-
 
 Secondary Objectives:
 Easy:
@@ -26,7 +25,7 @@ Hard:
     h1: Enter Sacred Mode.
     h2: Skip an entire Deadline and open a Memory Pack.
     h3: Obtain all 5 Cadaver Pieces without starting the run with any in your drawers.
-    h4: Score 3 Jackpots in a single round.
+    h4: Score an Ultra Jackpot or better.
     h5: Have at least 4 different symbol modifiers on the board simultaneously.
 Stretched:
     s1: Increase a symbol’s value to X. (30, 60, 120, 240)

@@ -11,10 +11,10 @@ Primary Objectives:
 
 Secondary Objectives:
 Easy:
-    e1: Finish the run with at least 10 common symbols.
-    e2: Finish the run with at least 5 animal symbols.
-    e3: Finish the run with at least 5 human symbols.
-    e4: Finish the run with at least 5 food symbols.
+    e1: Have at least 10 common symbols in your deck.
+    e2: Have at least 5 animal symbols in your deck.
+    e3: Have at least 5 human symbols in your deck.
+    e4: Have at least 5 food symbols in your deck.
     e5: Destroy at least 1 Gambler.
 Normal:
     n1: Destroy at least 10 capsules.
@@ -25,9 +25,9 @@ Normal:
 Hard:
     h1: Destroy at least 4 chest symbols (Lockbox, Safe, Treasure Chest, Mega Chest)
     h2: Have at least 40 symbols in your deck simultaneously.
-    h3: Finish the run with at least 25 different symbols.
-    h4: Finish the run with no more than 3 Rare symbols.
-    h5: Finish the run with at least 3 different Hexes.
+    h3: Have at least 25 different symbols in your deck.
+    h4: Have no more than 3 Rare symbols in your deck.
+    h5: Have at least 3 different Hexes in your deck.
 Stretched:
     s1: Destroy at least X symbols. (20, 30, 40, 50)
     s2: Earn at least X Coins from a single spin. (100, 200, 300, 400)

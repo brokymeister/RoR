@@ -5,6 +5,7 @@
   import NormalizedIcon from './NormalizedIcon.svelte'
   import { temporaryObjectiveBonuses } from '../engine/objectives'
   import { tinyRoguesSpriteTransform } from '../data/spriteBounds'
+  import { primaryRequirementArtwork } from '../data/gameAssets'
   let { wallet, objective, curseBonus = 0, primaryArtwork, objectiveIcon, mark = $bindable() }: {
     wallet: Wallet
     objective: Objective
@@ -30,12 +31,15 @@
   const variantArtwork = $derived(objective.category === 'primary' && objective.variant
     ? primaryArtwork?.[objective.variant] : undefined)
   const animatedSprite = $derived(variantArtwork?.endsWith('.gif') ? variantArtwork : undefined)
-  const artwork = $derived(objective.category === 'primary' && primaryArtwork
+  const requirementArtwork = $derived(primaryRequirementArtwork(objective))
+  const artwork = $derived(objective.gameId === 'dungeons-and-degenerate-gamblers'
+    ? (objective.variant && variantArtwork ? [[objective.variant, variantArtwork]] : [])
+    : objective.category === 'primary' && primaryArtwork
     ? Object.entries(primaryArtwork).filter(([label, src]) => !src.endsWith('.gif') && objective.description.includes(label)) : [])
 </script>
 
 <article class:passed={!redCard && (mark === true || typeof mark === 'number')} class:failed={redCard}>
-  <div class="objective-body" class:with-artwork={artwork.length > 0 || !!animatedSprite || !!objectiveIcon}
+  <div class="objective-body" class:with-artwork={artwork.length > 0 || !!requirementArtwork || !!animatedSprite || !!objectiveIcon}
     class:valorant-secondary={valorantSecondary && !!objectiveIcon}>
     <small>{objective.category} · {objective.difficulty}{timed ? ' · Timed' : ''}{resultOptions ? ' · ' + resultLabel : stretch ? ' · stretch' : ' · ' + (points(objective, wallet) + curseBonus) + ' pts'}{boostLabels.length ? ' · ' + boostLabels.join(' · ') : ''}</small>
     <div class="objective-description">{objective.description}</div>
@@ -58,17 +62,20 @@
         <button class="fail" aria-pressed={mark === false} onclick={() => mark = false}>✕ Failed</button>
       {/if}
     </div>
-    {#if artwork.length || animatedSprite || objectiveIcon}
+    {#if artwork.length || requirementArtwork || animatedSprite || objectiveIcon}
       <span class="objective-artwork" class:guildrun-artwork={objective.gameId === 'guildrun'}
         class:rain-primary={objective.gameId === 'risk-of-rain-2' && objective.category === 'primary'} aria-hidden="true">
         {#if animatedSprite && objective.variant}
           <NormalizedIcon src={animatedSprite} title={objective.variant} animationTransform={tinyRoguesSpriteTransform(objective.variant)} />
         {/if}
+        {#if requirementArtwork}
+          <img class="stake-icon difficulty-chip" src={requirementArtwork.src} alt="" title={requirementArtwork.label} draggable="false" />
+        {/if}
         {#each artwork as [label, src], i (src)}
           {#if artwork.length > 1 && i === 0}
             <img class="stake-icon" {src} alt="" title={label} draggable="false" />
           {:else}
-            <NormalizedIcon {src} title={label} compact={artwork.length > 1} />
+            <NormalizedIcon {src} title={label} compact={artwork.length > 1 || !!requirementArtwork} />
           {/if}
         {/each}
         {#if objectiveIcon}
@@ -99,6 +106,7 @@
   }
   .guildrun-artwork { --normalized-icon-size:clamp(46px, 9vw, 74px) }
   .stake-icon { width:clamp(24px,4.5vw,34px); height:clamp(24px,4.5vw,34px); object-fit:contain }
+  .difficulty-chip { width:clamp(27px,5vw,38px); height:clamp(27px,5vw,38px) }
   .rain-primary { --normalized-icon-size:clamp(56px,10.8vw,91px) }
   .rain-primary .stake-icon { width:clamp(26px,4.86vw,37px); height:clamp(26px,4.86vw,37px) }
   .objective-controls { flex-wrap:wrap; display:flex; align-items:start; gap:8px; margin-top:10px }

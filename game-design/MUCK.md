@@ -11,10 +11,10 @@ Hard: Defeat Bob on Gamer difficulty.
 
 Secondary Objectives:
 Easy:
-		e1: Obtain a full set of Wolfskin Armor.
-		e2: Obtain a full set of Obamium Armor.
-		e3: Open 5 Rare Chests.
-		e4: Purchase at leaset 5 items from Woodmen.
+	e1: Obtain a full set of Wolfskin Armor.
+	e2: Obtain a full set of Obamium Armor.
+	e3: Open 5 Rare Chests.
+	e4: Purchase at leaset 5 items from Woodmen.
 Normal:
 	n1: Craft at least 2 of the following: Night Blade, Gronk's Sword, Chunky Hammer, and Chief's Spear.
 	n2: Obtain a full set of Chunkium Armor.

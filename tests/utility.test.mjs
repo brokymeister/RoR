@@ -1,6 +1,7 @@
 ﻿import test from 'node:test'
 import assert from 'node:assert/strict'
 import { games } from '../src/data/games.ts'
+import { legacyGame } from './fixtures/legacyGame.mjs'
 import { items } from '../src/data/items.ts'
 import { generateStage } from '../src/engine/generation.ts'
 import { useItem } from '../src/engine/objectives.ts'
@@ -8,8 +9,9 @@ import { startRun, retry, finalize, review, totals, points } from '../src/engine
 import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
 
 function setup(...names) {
-  const gameIds = ['super-auto-pets', 'luck-be-a-landlord', 'dungeons-and-degenerate-gamblers']
-  const run = startRun(gameIds.map(id => generateStage(games.find(game => game.id === id), () => 0.5)))
+  const gameIds = ['luck-be-a-landlord', 'dungeons-and-degenerate-gamblers']
+  const pool = [legacyGame, ...gameIds.map(id => games.find(game => game.id === id))]
+  const run = startRun(pool.map(game => generateStage(game, () => 0.5)))
   run.wallet.inventory = names.map(name => items.find(i => i.name === name))
   markAll(run)
   return run
@@ -36,7 +38,8 @@ test('Dice and Golden Dice stack, preserve marks and leave the catalog unchanged
   assert.equal(points(first), 50)
   assert.equal(points(second), 50)
   run.attempt.marks[stage.primary.id] = false
-  assert.equal(finalize(run).results[0].score, 0)
+  assert.equal(review(run).subtotal, 87.5)
+  assert.equal(finalize(run).results[0].score, 88)
   const next = retry(run)
   markAll(next)
   assert.equal(finalize(next).results[0].score, 275)

@@ -6,8 +6,9 @@ const decks = [
   'Signature Hearts', 'Signature Clubs', 'Signature Spades', 'Signature Diamonds', 'Signature Glitched',
   'Wizard’s', 'Giant Rat’s', 'Fortune Teller’s', 'Birthday',
 ]
-const difficultyLevels = ['Play it Safe', 'Double Down!', 'Triple Down!', 'Quadruple Down!']
-const tierRequirements = { easy: 'Play it Safe', normal: 'Triple Down!', hard: 'Quadruple Down!' }
+const difficultyPrefix = ' Deck on '
+const difficultyLevels = ['Play it Safe', 'Double Down!', 'Triple Down!', 'Quadruple Down!', 'ALL IN!']
+const tierRequirements = { easy: 'Play it Safe', normal: 'Triple Down!', hard: 'ALL IN!' }
 
 function secondary(iconId: string, difficulty: ObjectiveDifficulty, description: string,
   compatibility?: Objective['compatibility']): Objective {
@@ -18,10 +19,10 @@ const modifiers: NonNullable<Game['modifiers']> = {
   blessing: [
     {
       id: `${gameId}-b1`, iconId: 'b1', name: 'Decrease the primary objective’s difficulty requirement by 1 level.',
-      effect: { kind: 'adjust-primary-option', prefix: ' Deck on ', options: difficultyLevels, delta: -1 },
+      effect: { kind: 'adjust-primary-option', prefix: difficultyPrefix, options: difficultyLevels, delta: -1 },
     },
     {
-      id: `${gameId}-b2`, iconId: 'b2', name: 'Choose your starting deck.',
+      id: `${gameId}-b2`, iconId: 'b2', name: 'You may choose to play with any starting deck.',
       effect: { kind: 'choose-primary-variant' },
     },
     { id: `${gameId}-b3`, iconId: 'b3', name: 'You may restart the run once for free during Jack’s Tavern.' },
@@ -32,7 +33,7 @@ const modifiers: NonNullable<Game['modifiers']> = {
       stackedName: 'You must select the leftmost card in card rewards for the first {count} encounters.',
     },
     { id: `${gameId}-c2`, iconId: 'c2', name: 'You must always reveal the 4th card in card rewards.' },
-    { id: `${gameId}-c3`, iconId: 'c3', name: 'You cannot skip card rewards until you reach Floor 3.' },
+    { id: `${gameId}-c3`, iconId: 'c3', name: 'You can not skip card rewards until you reach Floor 3.' },
   ],
 }
 
@@ -41,6 +42,7 @@ export const dungeonsAndDegenerateGamblers: Game = {
   name: 'Dungeons & Degenerate Gamblers',
   emblem: 'cards',
   color: '#B85D6B',
+  primaryDifficultyScale: { prefix: difficultyPrefix, options: difficultyLevels, defaults: tierRequirements },
   hasStretchObjectives: true,
   hasTimedObjectives: true,
   normalObjectiveChances: { stretch: 10, timed: 5 },
@@ -54,12 +56,12 @@ export const dungeonsAndDegenerateGamblers: Game = {
       decks.map((variant): Objective => ({
         id: `${gameId}-win-${difficulty}-${variant.toLowerCase().replaceAll('’', '').replaceAll(' ', '-')}`,
         gameId, category: 'primary', difficulty, variant,
-        description: `Win a run with ${variant} Deck on ${tierRequirements[difficulty]} difficulty.`,
+        description: `Win a run with ${variant}${difficultyPrefix}${tierRequirements[difficulty]} difficulty.`,
       }))),
-    secondary('e1', 'easy', 'Finish the run with cards of all 4 standard suits in your deck.'),
-    secondary('e2', 'easy', 'Finish the run with at least 4 Negative cards in your deck.'),
-    secondary('e3', 'easy', 'Finish the run with at least 5 extra face cards in your deck.'),
-    secondary('e4', 'easy', 'Finish the run with at least 4 cards of value 11 or more in your deck.'),
+    secondary('e1', 'easy', 'Have cards of all 4 standard suits in your deck.'),
+    secondary('e2', 'easy', 'Have at least 4 Negative cards in your deck.'),
+    secondary('e3', 'easy', 'Have at least 5 extra face cards in your deck.'),
+    secondary('e4', 'easy', 'Have at least 4 cards of value 11 or more in your deck.'),
     secondary('e5', 'easy', 'Win an encounter without busting.'),
     secondary('n1', 'normal', 'Win 3 consecutive rounds with Blackjack.'),
     secondary('n2', 'normal', 'Win an encounter on Floor 2 or later without losing health.',
@@ -74,8 +76,8 @@ export const dungeonsAndDegenerateGamblers: Game = {
     secondary('h5', 'hard', 'Have at least 10 advantage in a single round.'),
     {
       id: `${gameId}-s1`, iconId: 's1', gameId, category: 'secondary', kind: 'stretch', difficulty: 'normal',
-      description: 'Finish the run with at least X more cards than your starting deck.',
-      thresholds: [15, 20, 25, 30], milestoneUnit: { suffix: ' more cards' },
+      description: 'Have at least X more cards than your starting deck.',
+      thresholds: [15, 20, 25, 30], milestoneUnit: { suffix: ' cards' },
     },
     {
       id: `${gameId}-s2`, iconId: 's2', gameId, category: 'secondary', kind: 'stretch', difficulty: 'normal',
@@ -84,7 +86,7 @@ export const dungeonsAndDegenerateGamblers: Game = {
     },
     {
       id: `${gameId}-t1`, iconId: 't1', gameId, category: 'secondary', kind: 'timed', difficulty: 'normal',
-      description: 'Finish the run within 40 minutes.',
+      description: 'Win the run within 40 minutes.',
     },
   ],
 }

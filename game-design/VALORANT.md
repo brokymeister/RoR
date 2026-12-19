@@ -26,10 +26,10 @@ Hard:
     h4: Get 10 kills with the Marshal.
     h5: Get 10 kills with the Bucky.
 Curses:
-    c1: Get your first 3 kills with the Classic.
+    c1: You must get your first 3 kills with the Classic.
     c2: You must walk whenever moving. Running is prohibited.
 Blessings:
-	b1: Gain 1 additional attempt. 
+	b1: Gain 1 additional attempt. Retrying resets all objective progress.
 
 Notes and Compatibility Rules:
     Primary Point Scaling: 150, 100, 50, 0

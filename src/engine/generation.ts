@@ -113,10 +113,10 @@ export function generateStages(pool: Game[], length: RunLength, random = Math.ra
     selected.push(...(distinct.length === 1 ? distinct : draw(distinct, count, random)))
   }
   const weights = strippedMode ? strippedWeights(level) : undefined
-  return selected.map((game, index) => generateStage(game, random, level, index === length - 1, undefined, undefined, weights))
+  return selected.map(game => generateStage(game, random, level, undefined, undefined, weights))
 }
 
-export function generateStage(game: Game, random = Math.random, level: Ascension = 0, finalStage = false, bias?: ObjectiveBias,
+export function generateStage(game: Game, random = Math.random, level: Ascension = 0, bias?: ObjectiveBias,
   replacedObjectives?: { history?: string[]; active: Objective[] }, weights?: ObjectiveWeights): Stage {
   const eligible = game.objectives.filter(o => o.gameId === game.id && o.category === 'primary')
   const history = replacedObjectives
@@ -127,16 +127,6 @@ export function generateStage(game: Game, random = Math.random, level: Ascension
   for (let i = 0; i < 2; i++) {
     const pool = preferUnseenObjectives(stage, unusedObjectives(stage, 'secondary'))
     stage.secondary.push(drawObjective(pool, level, random, game.normalObjectiveChances, bias, weights))
-  }
-  const objectives = [stage.primary, ...stage.secondary]
-  if (finalStage && rules(level).finalStageHard && objectives.every(o => o.difficulty !== 'hard')) {
-    const choices = objectives.flatMap(target => replacements(stage, target.id)
-      .filter(objective => objective.difficulty === 'hard')
-      .map(objective => ({ target, objective })))
-    const preferred = new Set(preferUnseenObjectives(stage, choices.map(choice => choice.objective)))
-    const { target, objective } = draw(choices.filter(choice => preferred.has(choice.objective)), 1, random)[0]!
-    if (target.category === 'primary') stage.primary = objective
-    else stage.secondary = stage.secondary.map(current => current.id === target.id ? objective : current)
   }
   return stage
 }

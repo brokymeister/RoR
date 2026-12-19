@@ -24,7 +24,6 @@ Hard:
     h4: Reach 100% Critical Strike Chance.
 Curses:
     c1: You must randomly select your first augment without rerolling.
-
 When c1 stacks, the curse applies to the first augments equal to the number of copies. Two copies display “You must randomly select your first 2 augments without rerolling.” Three copies display “You must randomly select your first 3 augments without rerolling.”
     c2: You may not use any augment rerolls.
 Blessings:
