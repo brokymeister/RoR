@@ -10,8 +10,14 @@
     compact?: boolean
   } = $props()
   const assets = $derived(gameAssets(game.id))
+  let pointerFocus = $state(false)
+  const focusHandlers = {
+    onpointerdown: () => { pointerFocus = true },
+    onkeydown: () => { pointerFocus = false },
+    onblur: () => { pointerFocus = false },
+  }
   const normalizeStageBranding = $derived(!toggle && !open && game.id === 'sts2')
-  const largerLogo = $derived(game.id === '9kings' || game.id === 'guildrun' || game.id === 'cloverpit')
+  const largerLogo = $derived(game.id === '9kings' || game.id === 'cloverpit')
 </script>
 
 {#snippet face()}
@@ -25,6 +31,8 @@
       </span>
     {:else}
       <img class="game-icon" class:spire-icon={game.id === 'slay-the-spire'}
+        class:guildrun-icon={game.id === 'guildrun'}
+        class:landlord-icon={game.id === 'luck-be-a-landlord'}
         class:cloverpit-icon={game.id === 'cloverpit'} class:valorant-icon={game.id === 'valorant'}
         src={assets.icon} alt="" draggable="false" />
     {/if}
@@ -74,6 +82,7 @@
       </span>
     {:else}
       <img class="game-logo" class:spire-logo={game.id === 'slay-the-spire'} class:larger-logo={largerLogo}
+        class:guildrun-logo={game.id === 'guildrun'}
         class:gamblers-logo={game.id === 'dungeons-and-degenerate-gamblers'}
         class:league-logo={game.id === 'league-of-legends'} class:valorant-logo={game.id === 'valorant'}
         class:minecraft-logo={game.id === 'minecraft'} class:muck-logo={game.id === 'muck'}
@@ -86,12 +95,12 @@
 {/snippet}
 
 {#if toggle}
-  <button class="card" style:--accent={game.color} aria-pressed={selected} aria-label={game.name} onclick={toggle}>
+  <button class="card" class:pointerFocus {...focusHandlers} style:--accent={game.color} aria-pressed={selected} aria-label={game.name} onclick={toggle}>
     <span aria-hidden="true">{selected ? '✓' : ''}</span>
     {@render face()}
   </button>
 {:else if open}
-  <button class="card" class:compact style:--accent={game.color} aria-label={game.name} onclick={open}>
+  <button class="card" class:compact class:pointerFocus {...focusHandlers} style:--accent={game.color} aria-label={game.name} onclick={open}>
     {@render face()}
   </button>
 {:else}
@@ -99,21 +108,25 @@
 {/if}
 
 <style>
+  button.card.pointerFocus:focus-visible { outline:none }
   .card { align-content:center; position:relative; display:grid; place-items:center; gap:14px; padding:34px 6px 24px; color:var(--accent); border:1px solid var(--accent); background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 73%),#191829; box-shadow:inset 0 -5px #100f20; }
   svg { width:130px; filter:drop-shadow(0 6px 0 #100f2080) }
   .game-icon { width:104px; height:80px; object-fit:contain; filter:drop-shadow(0 6px 0 #100f2080) }
-  .spire-icon { transform:translateY(4px) }
+  .spire-icon { transform:translateY(4px) scale(1.15) }
   .cloverpit-icon { transform:translateX(5px) }
+  .landlord-icon { transform:scale(.92) }
   .valorant-icon { transform:scale(1.06) }
   .game-logo { display:block; width:min(var(--logo-width, 156px),100%); height:var(--logo-height, 36px); object-fit:contain }
-  .spire-logo { --logo-width:192px; --logo-height:44px }
+  .spire-logo { --logo-width:192px; --logo-height:44px; position:relative; z-index:1 }
   /* Scale the wordmark without changing the card's icon or logo row. */
   .gamblers-logo { transform:translateY(8%) scale(2) }
   .larger-logo { transform:scale(1.33) }
+  .guildrun-icon { transform:translateY(4%) scale(1.12) }
+  .guildrun-logo { transform:translateY(10%) scale(1.5) }
   .league-logo { transform:translateY(4px) scale(1.4) }
   .valorant-logo { transform:translateY(4px) scale(1.1) }
-  .minecraft-logo { transform:scale(2) }
-  .muck-logo { transform:scale(.65) }
+  .minecraft-logo { transform:translateY(12%) scale(2.3) }
+  .muck-logo { transform:translateY(8%) scale(.65) }
   .combined-brand { display:block; width:min(156px,100%); height:122px; object-fit:contain; filter:drop-shadow(0 6px 0 #100f2080) }
   .stage-card { --brand-scale:1.8; transition:border-color var(--game-reveal-duration) ease-out }
   .stage-card .game-icon { width:min(calc(104px * var(--brand-scale)), 90%); height:calc(80px * var(--brand-scale)) }
@@ -124,7 +137,7 @@
   strong { color:#fff7e5; font-size:19px }
   .compact { aspect-ratio:3/4; gap:4px; padding:5px 3px; text-align:center }
   .compact svg,.compact .game-icon { width:80%; height:clamp(20px,5vw,44px) }
-  .compact .spire-icon { transform:translateY(2px) }
+  .compact .spire-icon { transform:translateY(2px) scale(1.15) }
   .compact .game-logo { width:100%; height:clamp(12px,3vw,23px) }
   .compact .spire-logo { height:clamp(15px,3.6vw,28px) }
   .compact .combined-brand { width:100%; height:clamp(36px,8vw,72px) }

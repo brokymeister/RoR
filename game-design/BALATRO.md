@@ -3,7 +3,9 @@ Stretch objectives: Yes
 Primary objective can fail: Yes
 Primary objective difficulties: White Stake, Red Stake, Green Stake, Black Stake, Blue Stake, Purple Stake, Orange Stake, Gold Stake
 
-Deck Types: Red, Blue, Yellow, Green, Black, Magic, Nebula, Ghost, Abandoned, Checkered, Zodiac, Painted, Anaglyph, Plasma, Erratic
+Game Rules: The run ends when you complete the primary objective or lose a Blind.
+
+Decks: Red, Blue, Yellow, Green, Black, Magic, Nebula, Ghost, Abandoned, Checkered, Zodiac, Painted, Anaglyph, Plasma, Erratic
 
 Primary Objectives:
     Easy: Beat Ante 8 on White Stake using the [Deck].

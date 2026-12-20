@@ -3,6 +3,8 @@ Stretch objectives: No
 Primary objective can fail: No
 Primary objective difficulties: Normal
 
+Game Rules: Losing the game does not count as a loss for your primary objective, but you will gain less points.
+
 Primary Objectives:
     p1: Play a game of ARAM Mayhem. Earn bonus points if you win.
 

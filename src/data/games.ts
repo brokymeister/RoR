@@ -1,6 +1,8 @@
 import { balatro } from './balatro.ts'
 import { cloverPit } from './cloverPit.ts'
 import { dungeonsAndDegenerateGamblers } from './dungeonsAndDegenerateGamblers.ts'
+import { enterTheGungeon } from './enterTheGungeon.ts'
+import { geometryDash } from './geometryDash.ts'
 import { guildrun } from './guildrun.ts'
 import { leagueOfLegends } from './leagueOfLegends.ts'
 import { luckBeALandlord } from './luckBeALandlord.ts'
@@ -32,4 +34,6 @@ export const games = [
   muck,
   leagueOfLegends,
   valorant,
+  enterTheGungeon,
+  geometryDash,
 ]

@@ -29,7 +29,7 @@ const modifiers: NonNullable<Game['modifiers']> = {
 
 export const muck: Game = {
   hasStretchObjectives: true,
-  hasTimedObjectives: true,
+  hasTimedObjectives: false,
   primaryDifficultyLabels: tiers,
   id: gameId,
   name: 'Muck',
@@ -37,7 +37,7 @@ export const muck: Game = {
   color: '#B58A60',
   primaryArtwork: Object.fromEntries(tierOptions.map(tier =>
     [`${primaryPrefix}${tier} difficulty`, `/assets/games/muck/difficulties/${tier.toLowerCase()}.webp`])),
-  normalObjectiveChances: { timed: 5, stretch: 10 },
+  normalObjectiveChances: { timed: 0, stretch: 10 },
   modifiers,
   sampleModifiers: {
     blessing: modifiers.blessing.map(({ name }) => name),
@@ -52,14 +52,17 @@ export const muck: Game = {
     secondary('e2', 'easy', 'Obtain a full set of Obamium Armor.'),
     secondary('e3', 'easy', 'Open 5 Rare Chests.'),
     secondary('e4', 'easy', 'Purchase at least 5 items from Woodmen.'),
+    secondary('e5', 'easy', 'Obtain 1 of each type of metal bar.'),
     secondary('n1', 'normal', "Craft at least 2 of the following: Night Blade, Gronk's Sword, Chunky Hammer, and Chief's Spear."),
     secondary('n2', 'normal', 'Obtain a full set of Chunkium Armor.'),
     secondary('n3', 'normal', 'Craft all 3 types of Elemental Arrows. (Water, Fire, Lightning)'),
     secondary('n4', 'normal', 'Complete 10 Battle Totems within the first 2 days.'),
+    secondary('n5', 'normal', 'Defeat a boss without taking damage.'),
     secondary('h1', 'hard', 'Defeat Bob using only melee attacks.'),
     secondary('h2', 'hard', 'Defeat a boss within the first day.'),
     secondary('h3', 'hard', 'Craft the Wyvern dagger.'),
     secondary('h4', 'hard', 'Consume at least 1 of every food item.'),
+    secondary('h5', 'hard', 'Repair the shipwreck by Day 9.'),
     {
       id: 'muck-s1', iconId: 's1', gameId, category: 'secondary', kind: 'stretch', difficulty: 'normal',
       description: 'Obtain X powerups.', thresholds: [30, 40, 50, 60],
@@ -69,10 +72,6 @@ export const muck: Game = {
       id: 'muck-s2', iconId: 's2', gameId, category: 'secondary', kind: 'stretch', difficulty: 'normal',
       description: 'Complete at least X Battle Totem challenges.', thresholds: [30, 35, 40, 45],
       milestoneUnit: { suffix: ' challenges' },
-    },
-    {
-      id: 'muck-t1', iconId: 't1', gameId, category: 'secondary', kind: 'timed', difficulty: 'normal',
-      description: 'Repair the shipwreck by Day 10.',
     },
   ],
 }

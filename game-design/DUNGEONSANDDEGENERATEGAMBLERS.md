@@ -3,6 +3,8 @@ Stretch objectives: Yes
 Primary objective can fail: Yes
 Primary objective difficulties: Easy, Normal, Hard
 
+Game Rules: The run ends when you complete the primary objective or die.
+
 Decks: Hearts, Clubs, Spades, Diamonds, Nothings, Glitched, Random, Black, Red, Full, Signature Hearts, Signature Clubs, Signature Spades, Signature Diamonds, Signature Glitched, Wizard’s, Giant Rat’s, Fortune Teller’s, Birthday
 
 Difficulties: Play it Safe, Double Down!, Triple Down!, Quadruple Down!, ALL IN!

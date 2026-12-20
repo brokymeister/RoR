@@ -3,6 +3,8 @@ Stretch objectives: Yes
 Primary objective can fail: Yes
 Primary objective difficulties: Ascension 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 
+Game Rules: The run ends when you complete the primary objective or die.
+
 Characters: Ironclad, Silent, Regent, Necrobinder, Defect, Fool
 
 Primary Objectives:

@@ -6,7 +6,8 @@
     const text = title.firstElementChild!
     function fit() {
       title.style.fontSize = ''
-      const available = container.clientWidth
+      // Flex layout reserves the rules button and gap before we measure the title.
+      const available = title.clientWidth
       const width = text.getBoundingClientRect().width
       if (available > 0 && width > available) {
         const fontSize = parseFloat(getComputedStyle(title).fontSize)
@@ -16,7 +17,7 @@
     const resize = new ResizeObserver(fit)
     resize.observe(container)
     const content = new MutationObserver(fit)
-    content.observe(text, { childList: true, characterData: true, subtree: true })
+    content.observe(container, { childList: true, characterData: true, subtree: true })
     fit()
     return { destroy() { resize.disconnect(); content.disconnect() } }
   }
@@ -233,7 +234,7 @@
 <svelte:head><title>Roguelike of Roguelikes · {screen === 'play' ? visibleGame?.name ?? run?.phase.kind ?? 'Run setup' : screen}</title></svelte:head>
 <main class:reduced class:quiet class:home={screen === 'menu'} class:game-setup={view === 'setup'}
   class:run-screen={screen === 'play' && !!run}>
-  <Landscape bright={screen === 'menu'} tint={screen === 'play' ? visibleGame?.color : undefined}
+  <Landscape bright={screen === 'menu'} stage={screen === 'play'} tint={screen === 'play' ? visibleGame?.color : undefined}
     background={screen === 'play' ? stageBackground : undefined} />
   {#if screen !== 'menu'}
     <header class:stage-header={(screen === 'play' && !!current) || centerStageProgress}>
@@ -839,9 +840,12 @@
   .chest-item-actions button { margin:0; padding:8px 12px }
   .chest-item-actions button:disabled { color:#aaa; border-color:#888 }
   .stage-revealed { animation:stage-reveal .3s ease-out }
-  .game-title { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; min-width:0; container-type:inline-size }
-  .game-title h1 { font-size:clamp(20px,8cqi,52px); white-space:nowrap }
-  .game-rules { position:relative }
+  .game-title { display:flex; align-items:center; gap:clamp(8px,2vw,16px); min-width:0; container-type:inline-size }
+  .game-title h1 { min-width:0; font-size:clamp(20px,8cqi,52px); white-space:nowrap }
+  .game-rules { position:relative; flex:none; white-space:nowrap }
+  @media(max-width:650px) {
+    .game-heading { grid-template-columns:minmax(0,1fr); gap:8px }
+  }
   .game-rules button {
     padding:6px 10px; border:1px solid #68547f; border-radius:6px;
     background:#19182d; color:#fff6df; font-size:14px; font-weight:600;

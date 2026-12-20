@@ -27,7 +27,7 @@ The goal is to create a roguelike of roguelikes: performance in earlier games pr
 9. After each non-final stage, open the mandatory reward chest, then visit a shop.
 10. Proceed to the next stage, or calculate final score and save the run to the personal leaderboard.
 
-The **Default** sort places games in this order from first to last. Balatro, Slay the Spire 2, Slay the Spire, Tiny Rogues, Guildrun, Risk of Rain 2, 9Kings, Luck be a Landlord, CloverPit, Dungeons & Degenerate Gamblers, Minecraft, Stardew Valley, Terraria, Muck, League of Legends, and Valorant.
+The **Default** sort places games in this order from first to last. Balatro, Slay the Spire 2, Slay the Spire, Guildrun, Tiny Rogues, Risk of Rain 2, 9Kings, Luck be a Landlord, CloverPit, Dungeons & Degenerate Gamblers, Minecraft, Stardew Valley, Terraria, Muck, League of Legends, Valorant, Enter the Gungeon, and Geometry Dash.
 
 Select at least one game. When the selection is smaller than the run length, games can repeat after each selected game has appeared or been rerolled out of. Each stage rolls its own objectives. Use Reveal game upon entering each stage to show the game, objectives, blessings, and curses together. Each stage starts with one primary and two secondary objectives before item effects. An objective added by Bounty Contract appears immediately.
 
@@ -35,7 +35,7 @@ The Select all checkbox selects every game when checked and clears the selection
 
 The sort dropdown lists Default, Alphabetical, Most played, and Highest winrate. The adjacent arrow reverses the current order. A fresh setup starts in Alphabetical order. The sort and direction are saved with the setup when a run begins.
 
-Game Settings lists the game catalog and lets players enable or disable starting choices. Keep at least one choice enabled per game. Settings persist in the browser and apply when starting a run. Disabled choices are excluded from primary objective rolls, replacements, and blessings that let players choose a starting variant.
+Game Settings lists the game catalog and lets players enable or disable starting choices. The selection heading and reset button use each game’s own term for decks, characters, classes, survivors, Kings, or Gungeoneers. Keep at least one choice enabled per game. Settings persist in the browser and apply when starting a run. Disabled choices are excluded from primary objective rolls, replacements, and blessings that let players choose a starting variant.
 
 Games with a primary difficulty scale use separate Easy, Normal, and Hard sliders. The assigned requirements stay in tier order and may be equal. Changing the in-game requirement preserves the assigned scoring tier.
 
@@ -52,10 +52,10 @@ For multiple stage backgrounds, use numbered names such as `bg1.jpg` and `bg2.we
 | Slay the Spire 2 | Mystic Purple `#C69AF4` |
 | Slay the Spire | `#C75B68` |
 | Risk of Rain 2 | Sky Blue `#68B5E8` |
-| Tiny Rogues | `#E89A55` |
+| Tiny Rogues | `#5555A8` |
 | Guildrun | Emerald Green `#72C99B` |
 | 9Kings | `#4E9D98` |
-| Luck be a Landlord | `#F4D35E` |
+| Luck be a Landlord | `#FDE047` |
 | CloverPit | `#8CAA47` |
 | Minecraft | `#1B6535` |
 | Stardew Valley | `#E9B44C` |
@@ -64,9 +64,12 @@ For multiple stage backgrounds, use numbered names such as `bg1.jpg` and `bg2.we
 | Muck | `#B58A60` |
 | League of Legends | `#087EAB` |
 | Valorant | `#FF4655` |
+| Enter the Gungeon | `#EABB2D` |
+| Geometry Dash | `#00E5EF` |
+
 Use the game ID as the folder name. Slay the Spire uses `slaythespire` for its `slay-the-spire` ID, and Slay the Spire 2 uses `slaythespire2` for its `sts2` ID. Luck be a Landlord uses `luckbealandlord` for its `luck-be-a-landlord` ID. Stardew Valley uses `stardewvalley` for its `stardew-valley` ID. League of Legends uses `leagueoflegends` for its `league-of-legends` ID. Browser URLs start with `/assets/games/<game-folder>/`.
 
-Put objective, blessing, and curse icons in the game’s `objectives` folder. The filename before the extension must match the icon ID. Use an image format the browser can display.
+Put objective, blessing, and curse icons in the game’s `objectives` folder. The filename before the extension must match the icon ID. Vite discovers WebP, PNG, JPEG, AVIF, GIF, and SVG files automatically. Objective GIFs retain their animation.
 
 For primary cards that use the objective’s scoring tier as artwork, put `easy`, `normal`, and `hard` sprites in the game’s `difficulties` folder. Luck be a Landlord and CloverPit use these sprites even when a modifier changes the target Floor or Deadline.
 
@@ -88,11 +91,15 @@ Optional objectives that award additional score in the same attempt. The penalty
 | Stretch | Multiple milestones with progressively higher score rewards. |
 | Timed | Complete a goal within a specified time limit. |
 
+The [Geometry Dash catalog](game-design/GEOMETRYDASH.md) requires 3, 4, or 5 rated levels within 75, 100, or 125 total attempts. The minimum rating starts at 4 Stars and stays within 1–10. Each default blessing adds 10 attempts and each default curse removes 10, down to zero. All 12 secondary objectives are standard.
+
+The [Enter the Gungeon catalog](game-design/ENTERTHEGUNGEON.md) pairs seven Gungeoneers with Chamber 4, 5, or 6 for Easy, Normal, or Hard. The Oubliette and Abbey objectives exclude each other. The R&G Dept objective requires a Normal or Hard primary. Each copy of the default curse adds two chests to destroy.
+
 The [Valorant catalog](game-design/VALORANT.md) defines one Normal primary scored by Deathmatch placement. The four placement bands, from 1st–3rd through 10th–12th, award 150, 100, 50, and 0 base points. Finishing the stage without selecting a placement records 10th–12th. Every listed placement completes the primary. The extra attempt blessing applies to the external Deathmatch challenge.
 
 The [League of Legends catalog](game-design/LEAGUEOFLEGENDS.md) defines one Normal ARAM Mayhem primary. Win awards 125 base points and Loss awards 25. Both results complete the primary for secondary scoring and relic effects. Finishing without selecting a match result records Loss.
 
-The [Balatro catalog](game-design/BALATRO.md), [Slay the Spire catalog](game-design/SLAYTHESPIRE.md), [Slay the Spire 2 catalog](game-design/SLAYTHESPIRE2.md), [Tiny Rogues catalog](game-design/TINYROGUES.md), [Guildrun catalog](game-design/GUILDRUN.md), [Risk of Rain 2 catalog](game-design/RISKOFRAIN2.md), [9Kings catalog](game-design/9KINGS.md), [Luck be a Landlord catalog](game-design/LUCKBEALANDLORD.md), [CloverPit catalog](game-design/CLOVERPIT.md), and [Muck catalog](game-design/MUCK.md) list those games' implemented objectives and modifiers. Guildrun, 9Kings, Luck be a Landlord, and CloverPit have a 10% stretch chance and a 0% timed chance within Normal difficulty. Stopwatch has no effect on those stages.
+The [Balatro catalog](game-design/BALATRO.md), [Slay the Spire catalog](game-design/SLAYTHESPIRE.md), [Slay the Spire 2 catalog](game-design/SLAYTHESPIRE2.md), [Tiny Rogues catalog](game-design/TINYROGUES.md), [Guildrun catalog](game-design/GUILDRUN.md), [Risk of Rain 2 catalog](game-design/RISKOFRAIN2.md), [9Kings catalog](game-design/9KINGS.md), [Luck be a Landlord catalog](game-design/LUCKBEALANDLORD.md), [CloverPit catalog](game-design/CLOVERPIT.md), and [Muck catalog](game-design/MUCK.md) list those games' implemented objectives and modifiers. Guildrun, Luck be a Landlord, CloverPit, and Muck have a 10% stretch chance and a 0% timed chance within Normal difficulty. Stopwatch has no effect on those stages.
 
 Objective definitions should support IDs, descriptions, game ID, category, difficulty, milestone thresholds or time limits where applicable, and compatibility/prerequisite information. Avoid generating impossible combinations, objectives requiring unavailable DLC, or goals that cannot be completed within the selected stage.
 
@@ -346,9 +353,9 @@ The main menu links to Records, Stats, and Settings. Other screens share a heade
 
 Main menu and header navigation buttons use Consolas. The game selection heading uses Georgia. Run Configuration and the summary use Consolas. The four summary sections are evenly spaced. Each label is centered above its value, and its icon is vertically centered to the left. The score multiplier value uses a dedicated icon for each Ascension, and the Mode icon follows Standard or Stripped. Transparent padding is trimmed so the summary icons share a visible height.
 
-On Reveal Game, the question mark and label fade out over 200 ms and the box stays visible as the game card fades in. Its border transitions from yellow to the game’s accent over 650 ms. The title, rules button, objectives, and modifiers fade in over 300 ms as the objective covers fade away. The background fills the viewport with a centered crop and fades in over 650 ms after decoding. The chest screen and revealed rewards use a 300 ms fade. These animations respect the app and system reduced-motion settings.
+On Reveal Game, the question mark and label fade out over 200 ms and the box stays visible as the game card fades in. Its border transitions from yellow to the game’s accent over 650 ms. The title, rules button, objectives, and modifiers fade in over 300 ms as the objective covers fade away. The background fills the viewport with a centered crop and fades in over 650 ms after decoding. Stage artwork displays at 24% opacity. The game’s accent tint peaks at 12% near the upper right, and the dark overlay increases from 20% opacity at the top to 80% at the bottom. The chest screen and revealed rewards use a 300 ms fade. These animations respect the app and system reduced-motion settings.
 
-The centered run overview groups Ascension, score, retry tokens, and gold in equal-width cells with subtle dividers. Hover over or focus Ascension to see a left-aligned bulleted list with a yellow score multiplier and cumulative modifier descriptions from Run Configuration. Items and Relics sit beneath the overview. The game title shrinks to fit on one line beside stage progress. On starting relic, chest, rewards, and shop screens, stage progress is centered below the inventory divider. Completed stage markers and their outgoing connectors are green.
+The centered run overview groups Ascension, score, retry tokens, and gold in equal-width cells with subtle dividers. Hover over or focus Ascension to see a left-aligned bulleted list with a yellow score multiplier and cumulative modifier descriptions from Run Configuration. Items and Relics sit beneath the overview. The title shrinks to keep the Game Rules button on the same line. Hovering over or focusing the button displays the Game Rules text from the catalog. At viewport widths of 650px or less, stage progress moves below the heading. On starting relic, chest, rewards, and shop screens, stage progress is centered below the inventory divider. Completed stage markers and their outgoing connectors are green.
 
 Objective cards name applied consumables, such as Dice and Transmutation Stone. Stage Overview shows the corresponding point breakdown. The Retry button shows the retry token icon alongside its label. Abandon Run sits to the left of the header menu buttons and asks “Are you sure?” before discarding a run.
 
@@ -357,6 +364,8 @@ On standard stages, a collapsed Items menu shows the used and total slot counts.
 The shop uses separate Items and Relics headings. Queued blessings and curses on the rewards screen read “Revealed in the next stage.” The recap groups chest rewards and shop activity under “After Stage X · Rewards & Purchases.”
 
 The results screen uses the heading `Final Score: X`. A single row of compact vertical game cards fades in with the heading, with arrows showing the order played. Run Overview shows completed objectives out of the total, such as “13/15 objectives completed.” Run Score Breakdown shows the individual stage scores and the rounding note beneath Final score. The results footer shows the run’s rank and total number of completed runs at that length, including the just-completed run. Earlier runs take precedence on tied scores. First place adds “New personal record!” before the placement message.
+
+The default keyboard focus outline is 1px wide with a 1px offset. Clicking a game card, including with Shift held, suppresses its outline until keyboard navigation resumes.
 
 Inventory item and relic descriptions and outlines clear when the pointer leaves, including after a click. Keyboard focus still reveals the description and highlights the sprite. Item and relic sprites use a common display size based on visible artwork. Eraser, Loyalty Card, Utility Belt, and Yoga Mat are enlarged and recentered. Flawless Diamond, Snowball, Stopwatch, and Training Wheels are recentered.
 

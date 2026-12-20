@@ -3,11 +3,12 @@ Stretch objectives: Yes
 Primary objective can fail: Yes
 Primary objective difficulties: Floor 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
 
+Game Rules: The run ends when you complete the primary objective or fail to pay rent.
+
 Primary Objectives:
     Easy: Defeat the Landlord on Floor 3
     Normal: Defeat the Landlord on Floor 10
     Hard: Defeat the Landlord on Floor 17
-
 
 Secondary Objectives:
 Easy:

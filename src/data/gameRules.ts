@@ -1,20 +1,19 @@
-import minecraftDesign from '../../game-design/MINECRAFT.md?raw'
-import stardewValleyDesign from '../../game-design/STARDEWVALLEY.md?raw'
-import terrariaDesign from '../../game-design/TERRARIA.md?raw'
 import type { Game } from '../types/run'
 
-function extractRules(design: string) {
-  return design
-    .split(/^Primary Objectives:/m, 1)[0]
-    ?.match(/^Game Rules:([\s\S]*)/m)?.[1].trim()
-}
+const catalogs = import.meta.glob<string>('../../game-design/*.md', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+})
 
-const gameRules: Partial<Record<string, string>> = {
-  minecraft: extractRules(minecraftDesign),
-  'stardew-valley': extractRules(stardewValleyDesign),
-  terraria: extractRules(terrariaDesign),
+const gameRules = new Map<string, string>()
+for (const [path, catalog] of Object.entries(catalogs)) {
+  const name = path.slice(path.lastIndexOf('/') + 1, -3).toLowerCase()
+  const rules = catalog.match(/^Game Rules:(.*)$/m)?.[1]?.trim()
+  if (rules) gameRules.set(name, rules)
 }
 
 export function rulesForGame(game: Game) {
-  return gameRules[game.id]
+  const name = game.id === 'sts2' ? 'slaythespire2' : game.id.replaceAll('-', '')
+  return gameRules.get(name)
 }

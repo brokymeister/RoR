@@ -106,7 +106,8 @@ const objectiveAnimations: Partial<Record<string, string>> = {
 }
 
 export function objectiveAnimationTransform(src: string) {
-  return objectiveAnimations[src]
+  // Keep new objective GIFs animated instead of flattening them onto a canvas.
+  return objectiveAnimations[src] ?? (/\/objectives\/[^/]+\.gif$/i.test(src) ? 'none' : undefined)
 }
 
 // Adjust character artwork after trimming transparent padding.

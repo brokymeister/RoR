@@ -51,7 +51,7 @@ export const tinyRogues: Game = {
   id: gameId,
   name: 'Tiny Rogues',
   emblem: 'gem',
-  color: '#E89A55',
+  color: '#5555A8',
   primaryVariantLabel: 'class',
   primaryArtwork: Object.fromEntries(classes.map(name =>
     [name, `/assets/games/tinyrogues/characters/${name.replaceAll(' ', '_')}.gif`])),

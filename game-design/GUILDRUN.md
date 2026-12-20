@@ -3,6 +3,8 @@ Stretch objectives: Yes
 Primary objective can fail: Yes
 Primary objective difficulties: None, C-tier, B-tier, A-tier, S-tier, SS-tier, SSS-tier
 
+Game Rules: The run ends when you complete the primary objective or lose.
+
 Primary Objectives:
 	Easy: Beat Act 2 on A-tier difficulty
 	Normal: Beat Act 2 on S-tier difficulty

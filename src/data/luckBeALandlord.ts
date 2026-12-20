@@ -40,7 +40,7 @@ export const luckBeALandlord: Game = {
   id: gameId,
   name: 'Luck be a Landlord',
   emblem: 'crown',
-  color: '#F4D35E',
+  color: '#FDE047',
   normalObjectiveChances: { timed: 0, stretch: 10 },
   modifiers,
   sampleModifiers: {

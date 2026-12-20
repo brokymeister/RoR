@@ -32,7 +32,7 @@
 </div>
 
 <style>
-  .variants { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 8.5rem),1fr)); gap:10px; margin:16px 0 }
+  .variants { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 8.5rem),1fr)); gap:10px; margin:var(--variant-grid-margin, 16px) 0 }
   button { --normalized-icon-size:40px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
     min-height:44px; padding:9px 12px; border:1px solid #5a8d7d; border-radius:8px; background:#18292c; color:#effaf5 }
   button:hover:enabled { background:#23413d; transform:none }

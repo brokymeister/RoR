@@ -1,7 +1,9 @@
-Timed objectives: No
+Timed objectives: Yes
 Stretch objectives: Yes
 Primary objective can fail: Yes
 Primary objective difficulties: Peasant, Squire, Knight, Lord, Baron, Count, Duke, Prince, King, King II, King III, King IV, King V, King VI, King VII, King VIII, King IX, King IX II, King IX III, King IX IV, King IX V, King IX VI, King IX VII, King IX VIII, King IX IX
+
+Game Rules: The run ends when you complete the primary objective or lose all your lives.
 
 Kings: Nothing, Spells, Greed, Blood, Nature, Nomads, Stone, Progress, Time
 
@@ -33,6 +35,8 @@ Stretched:
     s1: Reach year X in Endless mode. (40, 50, 60, 70)
     s2: Have at least X units in a single plot. (60, 80, 100, 120)
     s3: Have at least X different Enchantments on a single plot. (3, 5, 7, 9)
+Timed:
+    t1: Win the run within 30 minutes.
 Curses:
     c1: Increase the primary objective’s difficulty requirement by 1 tier.
     c2: You must leave at least 1 perk slot empty.

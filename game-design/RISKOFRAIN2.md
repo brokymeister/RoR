@@ -3,6 +3,8 @@ Stretch objectives: Yes
 Primary objective can fail: Yes
 Primary objective difficulties: Drizzle, Rainstorm, Monsoon
 
+Game Rules: The run ends when you complete the primary objective or die.
+
 Survivors: Commando, Huntress, Bandit, MUL-T, Engineer, Artificer, Mercenary, REX, Loader, Acrid, Captain, Railgunner, Void Fiend, Seeker, CHEF, False Son, Operator, Drifter
 
 Primary Objectives: 
@@ -42,7 +44,7 @@ Curses:
     c5: You must enable the Artifact of Evolution.
 Blessings: 
     b1: Decrease the primary objective’s difficulty requirement by 1 level.
-    b2: You amy choose to play as any Survivor.
+    b2: You may choose to play as any Survivor.
     b3: You may enable the Artifact of Command.
 
 Notes and Compatibility Rules:

@@ -15,8 +15,8 @@ const primaryDescription = (variant: string, tier: string) =>
   `Beat year 33 as ${variant}${primaryPrefix}${tier} difficulty.`
 
 function secondary(iconId: string, difficulty: ObjectiveDifficulty, description: string,
-  compatibility?: Objective['compatibility']): Objective {
-  return { id: `${gameId}-${iconId}`, iconId, gameId, category: 'secondary', kind: 'normal', difficulty, description, compatibility }
+  compatibility?: Objective['compatibility']) {
+  return { id: `${gameId}-${iconId}`, iconId, gameId, category: 'secondary', kind: 'normal', difficulty, description, compatibility } as const
 }
 
 function stretch(iconId: string, description: string, thresholds: number[], milestoneUnit: { prefix?: string; suffix?: string }): Objective {
@@ -54,14 +54,14 @@ const modifiers: NonNullable<Game['modifiers']> = {
 
 export const nineKings: Game = {
   hasStretchObjectives: true,
-  hasTimedObjectives: false,
+  hasTimedObjectives: true,
   primaryDifficultyScale: { prefix: primaryPrefix, options: difficultyOrder, defaults: { easy: primaryTier(tiers.easy), normal: primaryTier(tiers.normal), hard: primaryTier(tiers.hard) } },
   id: gameId,
   name: '9Kings',
   emblem: 'crown',
   color: '#4E9D98',
   primaryVariantLabel: 'King',
-  normalObjectiveChances: { timed: 0, stretch: 10 },
+  normalObjectiveChances: { timed: 5, stretch: 10 },
   modifiers,
   sampleModifiers: {
     blessing: modifiers.blessing.map(({ name }) => name),
@@ -95,5 +95,6 @@ export const nineKings: Game = {
     stretch('s1', 'Reach year X in Endless mode.', [40, 50, 60, 70], { prefix: 'Year ' }),
     stretch('s2', 'Have at least X units in a single plot.', [60, 80, 100, 120], { suffix: ' units' }),
     stretch('s3', 'Have at least X different Enchantments on a single plot.', [3, 5, 7, 9], { suffix: ' Enchantments' }),
+    { ...secondary('t1', 'normal', 'Win the run within 30 minutes.'), kind: 'timed' },
   ],
 }

@@ -1,7 +1,10 @@
 Timed objectives: No
 Stretch objectives: Yes
 Primary objective can fail: Yes
+Primary objective difficulties: Deadline 1–20
 Game Settings supports Deadlines 1–20. Curses can raise the target above 20.
+
+Game Rules: The run ends when you complete the primary objective or fail a Deadline.
 
 Primary Objectives:
     Easy: Complete Deadline 8.

@@ -3,6 +3,8 @@ Stretch objectives: No
 Primary objective can fail: No
 Primary objective difficulties: Normal
 
+Game Rules: Placing 10th-12th does not count as a loss for your primary objective, but will give no points.
+
 Primary Objectives:
     p1: Play a game of Deathmatch. Earn points based on your final placement. (1st-3rd, 4th-6th, 7th-9th, 10th-12th)
 

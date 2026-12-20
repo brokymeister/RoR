@@ -32,6 +32,11 @@ function stackedModifierName(modifier: Modifier, count: number) {
     .flatMap(game => game.modifiers?.[modifier.kind] ?? [])
     .find(definition => definition.id === modifier.id)?.stackedName)
   if (template) return template.replaceAll('{count}', String(count))
+  if (modifier.effect?.kind === 'adjust-primary-number') {
+    const amount = Math.abs(modifier.effect.delta)
+    const ending = ` by ${amount}.`
+    if (modifier.name.endsWith(ending)) return modifier.name.slice(0, -ending.length) + ` by ${amount * count}.`
+  }
   if (modifier.id === 'stardew-valley-c1') {
     const hoursEarlier = 2 * (count - 1)
     const hour = (24 - hoursEarlier % 24) % 24
@@ -39,7 +44,7 @@ function stackedModifierName(modifier: Modifier, count: number) {
     return `You must go to bed before ${hour % 12 || 12}:00 ${period}.`
   }
   return modifier.name.replace(
-    /\b(1|2|3)(x\b| (?:additional |extra )?(?:tiers?|levels?|Floors?|Antes?|Hearts?|days?|hours?|times?|attempts?|secondary objectives?|kills?|Totems?)\b)/,
+    /\b(1|2|3)(x\b| (?:additional |extra )?(?:tiers?|levels?|Floors?|Antes?|Hearts?|days?|hours?|times?|attempts?|secondary objectives?|kills?|Totems?|chests?)\b)/,
     (_, amount: string, unit: string) => {
       const plural = unit === 'x' || unit.endsWith('s') ? unit : unit + 's'
       return Number(amount) * count + plural

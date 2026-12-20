@@ -22,7 +22,7 @@ footer { padding:20px 0; border-top:1px solid #403953 }
 footer p { font-size:14px }
 button { font:inherit; color:inherit; cursor:pointer; background:none; border:none; transition:transform .15s; text-transform:capitalize }
 button:enabled:hover { transform:translateY(-3px) }
-:focus-visible { outline:3px solid white; outline-offset:4px }
+:focus-visible { outline:1px solid white; outline-offset:1px }
 .action { padding:14px 24px; background:linear-gradient(#ffde90,#ffbc5f); border:1px solid #ffe5af; color:#291d23; font-weight:800; border-radius:8px; box-shadow:0 4px #99542c }
 button:disabled { opacity:.45; cursor:default }
 @media(max-width:650px){

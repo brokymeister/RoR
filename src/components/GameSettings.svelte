@@ -133,13 +133,15 @@
         <GameCard {game} compact />
       </div>
       {#if variants.length}
-        <div class="settings-section" role="group" aria-labelledby="game-character-heading">
+        {@const variantLabel = game.primaryVariantLabel ?? 'starting deck'}
+        {@const selectionLabel = variantLabel === 'starting deck' ? 'Decks' : variantLabel === 'class' ? 'Classes' : variantLabel[0].toUpperCase() + variantLabel.slice(1) + 's'}
+        <div class="settings-section variant-section" role="group" aria-labelledby="game-variant-heading">
           <div class="settings-heading">
-            <h4 id="game-character-heading">Character Selections</h4>
+            <h4 id="game-variant-heading">{variantLabel === 'starting deck' ? 'Deck' : variantLabel[0].toUpperCase() + variantLabel.slice(1)} Selection</h4>
             <button class="menu-button" disabled={!preference?.disabledVariants?.length}
-              onclick={() => update(selectedGame, { disabledVariants: [] })}>Reset characters</button>
+              onclick={() => update(selectedGame, { disabledVariants: [] })}>Reset {selectionLabel.toLowerCase()}</button>
           </div>
-          <PrimaryVariantButtons {variants} suffix={(game.primaryVariantLabel ?? 'starting deck') === 'starting deck' ? ' Deck' : ''}
+          <PrimaryVariantButtons {variants} suffix={variantLabel === 'starting deck' ? ' Deck' : ''}
             gameId={game.id} artwork={primaryArtworkFor(game)} disabledVariants={preference?.disabledVariants ?? []}
             select={variant => toggle(selectedGame, variant)} />
         </div>
@@ -242,6 +244,7 @@
   .menu-button.discard { color:#ffc0bd; border-color:#a75d68 }
   .menu-button:enabled:hover { border-color:#a38acb; background:#292540 }
   .settings-section { display:grid; gap:8px; min-width:0; padding:8px 10px; border:1px solid #68647d; border-radius:8px }
+  .variant-section { --variant-grid-margin:8px; row-gap:0; padding-bottom:0 }
   .settings-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px }
   .settings-heading h4 { margin:0 }
   .slider { display:grid; gap:4px }

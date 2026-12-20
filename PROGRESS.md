@@ -1,8 +1,8 @@
 ﻿# RoR development handoff
 
-Last updated December 19, 2026
+Last updated December 20, 2026
 
-Start with [AGENTS.md](AGENTS.md), then read [GAME_DESIGN.md](GAME_DESIGN.md) for confirmed rules and [game-design/BALATRO.md](game-design/BALATRO.md) for the implemented Balatro catalog.
+Start with [AGENTS.md](AGENTS.md), then read [GAME_DESIGN.md](GAME_DESIGN.md) for confirmed rules and the relevant [game catalog](game-design/) for objectives and modifiers.
 
 ## Where to resume
 
@@ -18,7 +18,7 @@ Balatro objective definitions still reference /favicon.svg as placeholder artwor
 | --- | --- |
 | Setup | Run Configuration sets run length, Ascension 0–5, and Stripped mode. The info bar summarizes the choices with icons, and only the game card grid scrolls. Game Settings and Start Run stay in the sticky footer. Select at least one game or use Select all to toggle the catalog. A short pool repeats after all selected games have appeared or been rerolled out of. |
 | Game stats and sorting | Default follows catalog order. Alphabetical, Most played, and Highest winrate are also available, with a reverse button for all four sorts. Each stage in a completed run counts as one play. The primary objective determines the result, with the worst ranked result counting as a loss. |
-| Content | The 16 selectable games have custom objective and modifier catalogs, including Dungeons & Degenerate Gamblers. Super Auto Pets is temporarily unavailable in new runs. |
+| Content | All 18 selectable games have objective and modifier catalogs and a Game Rules tooltip. Ten include timed objectives. Super Auto Pets is temporarily unavailable in new runs. |
 | Generation | Each stage starts with one primary and two secondary objectives. Standard Easy/Normal/Hard weights are 30/50/20 at A0–1, 15/65/20 at A2–3, and 15/45/40 at A4–5. Stripped mode uses 33/34/33 at A0–1 and the standard weights at A2–5. Objective draws prioritize eligible objectives unseen that stage before allowing repeats. |
 | Reporting | Reveal each stage, then report objective results. Stretch objectives use the highest milestone selected. Timed objectives are self-reported and use standard difficulty scoring. Primary success unlocks secondary points and adds curse points to the primary objective. The Stage Overview shows curse bonuses by amount and Stretch buttons show milestones only. |
 | Retries and economy | Any attempt can be retried with a token. Retries clear attempt marks while preserving the assigned stage, modifiers, and spent items. Each non-final standard stage has a chest that grants 75–100 gold and a relic. When an item reward exceeds capacity, discard an item from the Items bar to enable Take item in the reward row. Stripped mode skips starting relics, items, gold, chests, and shops. Its non-final stages automatically roll independent blessing and curse chances for the next stage using the selected Ascension. Shop rerolls cost 10 gold plus 10 per previous reroll in that shop, with Loyalty Card applying its discount. |
@@ -26,6 +26,25 @@ Balatro objective definitions still reference /favicon.svg as placeholder artwor
 | Stage UI | The centered overview shows Ascension, score, retry tokens, and gold. Long game titles shrink to fit on one line beside stage progress. Progress moves below the inventory divider on starting relic and between-stage screens. The Items menu is collapsed by default and shows its slot count, including when empty. |
 | Scoring | Dice and Golden Dice stack with each other and Bounty Contract. After a primary failure, completed secondaries earn 50% at Ascensions 0–2 or 25% at Ascensions 3–5. Spare Parts restores full secondary score, and Band-Aid adds 5 points per failure after the penalty. Objective scores and stage bonuses round up to two decimals. Stage totals round to whole points, and the final run score rounds again after the Ascension multiplier. Unmarked objectives count as failures, with Valorant and League of Legends primaries defaulting to 10th–12th and Loss, respectively. |
 | Results and records | The finish screen highlights the final score, shows a personal record for a new high at that game count, and links back to the main menu. Its collapsed Run overview uses the same recap as Run History, with unused retry tokens, item and relic tooltips, colored outcome marks, and collapsible chest and shop details. Older runs lack chest and shop history. Best scores has Run length, Run type, and Ascension filters. Run History shares Run type. All filters start at All when Records opens. |
+
+## Game cards and stage artwork
+
+Game Selection, Game Settings, and the stage screen share `GameCard.svelte`. The card uses per-game sizing and positioning for icons and logos. Risk of Rain 2 uses one combined image. The Slay the Spire logo sits above its icon where they overlap.
+
+The stage background uses a centered cover crop. Keep its CSS class separate from the global `.stage` layout, whose vertical margins create bars above and below the artwork.
+
+## Objective updates
+
+- [9Kings](game-design/9KINGS.md) adds `t1` for winning within 30 minutes. Timed objectives have a 5% chance within Normal difficulty, or 15% with Stopwatch.
+- [Muck](game-design/MUCK.md) adds `e5` for collecting every metal bar and `n5` for defeating a boss without taking damage. Shipwreck repair is now a Hard objective (`h5`) due by Day 9. Muck has no timed objectives.
+
+## Geometry Dash implementation
+
+[Geometry Dash](game-design/GEOMETRYDASH.md) has three primary objectives, twelve standard secondaries, three blessings, and four curses. Attempt and Star adjustments update the displayed primary. All 12 secondary sprites and all seven modifier sprites are present in `public/assets/games/geometrydash/objectives/`. The User Coin sprites `n1.gif` and `h2.gif` retain their animation.
+
+## Enter the Gungeon implementation
+
+The [catalog](game-design/ENTERTHEGUNGEON.md) includes 21 primary combinations, 15 standard secondary objectives, three stretch objectives, a 45-minute timed objective, two blessings, and four curses. Gungeoneer Selection controls the starting pool. The choice blessing respects that pool.
 
 ## Balatro implementation
 

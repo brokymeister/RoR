@@ -1,5 +1,5 @@
-import { readdirSync } from 'node:fs'
-import { relative, resolve } from 'node:path'
+import { lstatSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, relative, resolve } from 'node:path'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { defineConfig, normalizePath, type Plugin } from 'vite'
 
@@ -40,7 +40,37 @@ function publicGameAssets(): Plugin {
   }
 }
 
-// https://vite.dev/config/
+function gameCatalogHeaders(): Plugin {
+  const defaults = [
+    'Timed objectives: Yes',
+    'Stretch objectives: Yes',
+    'Primary objective can fail: Yes',
+    'Primary objective difficulties: Easy, Normal, Hard',
+  ]
+  return {
+    name: 'game-catalog-headers',
+    configureServer(server) {
+      const directory = resolve(server.config.root, 'game-design')
+      function initialize(file: string) {
+        if (dirname(file) !== directory || !file.endsWith('.md') || !lstatSync(file, { throwIfNoEntry: false })?.isFile()) return
+        const original = readFileSync(file, 'utf8')
+        const bom = original.startsWith('\uFEFF') ? '\uFEFF' : ''
+        const body = original.slice(bom.length)
+        const newline = body.includes('\r\n') ? '\r\n' : '\n'
+        const lines = body.split(/\r?\n/)
+        const keys = defaults.map(line => line.split(':')[0] + ':')
+        const flags = lines.filter(line => keys.some(key => line.startsWith(key)))
+        if (keys.every(key => flags.some(line => line.startsWith(key)))) return
+        const header = keys.map((key, i) => flags.find(line => line.startsWith(key)) ?? defaults[i])
+        const rest = lines.filter(line => !flags.includes(line)).join(newline)
+        writeFileSync(file, bom + header.join(newline) + newline + newline + rest)
+      }
+      for (const name of readdirSync(directory)) initialize(resolve(directory, name))
+      server.watcher.on('add', file => initialize(resolve(file)))
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [svelte(), publicGameAssets()],
+  plugins: [svelte(), publicGameAssets(), gameCatalogHeaders()],
 })

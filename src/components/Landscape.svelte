@@ -1,5 +1,5 @@
 <script lang="ts">
-  let { bright, tint, background }: { bright: boolean; tint?: string; background?: string } = $props()
+  let { bright, stage, tint, background }: { bright: boolean; stage: boolean; tint?: string; background?: string } = $props()
   // Fixed scenery keeps the sky stable across navigation and independent of game rolls.
   const stars = Array.from({ length: 105 }, (_, i) => ({
     x: (i * 179 + 23) % 480, y: (i * i * 13 + 29 * i + 7) % 142
@@ -13,11 +13,12 @@
     } catch {
       return
     }
-    if (image.isConnected) image.classList.add('loaded')
+    if (!image.isConnected) return
+    image.classList.add('loaded')
   }
 </script>
 
-<div class:bright style:--tint={tint ?? '#8360be'} aria-hidden="true">
+<div class:bright class:stageBackground={stage} style:--tint={tint ?? '#8360be'} aria-hidden="true">
   <svg viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
     <defs>
       <linearGradient id="sky" x2="0" y2="1">
@@ -88,12 +89,12 @@
   div { position:fixed; inset:0; overflow:clip; pointer-events:none; z-index:-1; background:#0c0d1b }
   svg { display:block; width:100%; height:100%; opacity:.16; transition:opacity .45s }
   img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; opacity:0 }
-  /* D&DG backgrounds include dark borders in the source images. */
-  img[src^="/assets/games/dungeons&degenerategamblers/"] { scale:1.14 }
+  img[src^='/assets/games/dungeons&degenerategamblers/'] { scale:1.14 }
   img:global(.loaded) { opacity:.24; animation:background-reveal var(--game-reveal-duration) ease-out }
   div:has(img:global(.loaded)) svg { opacity:0; transition-duration:var(--game-reveal-duration); transition-timing-function:ease-out }
   @keyframes background-reveal { from { opacity:0 } to { opacity:.24 } }
-  div::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 75% 0%,color-mix(in srgb,var(--tint) 22%,transparent),transparent 65%),linear-gradient(#0c0d1b33,#0c0d1bcc) }
+  div::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 75% 0%,color-mix(in srgb,var(--tint) var(--tint-strength, 22%),transparent),transparent 65%),linear-gradient(#0c0d1b33,#0c0d1bcc) }
+  .stageBackground { --tint-strength:12% }
   .bright svg { opacity:1 }
   .bright::after { background:linear-gradient(90deg,#090c20ed 0%,#11142aba 34%,transparent 67%) }
   @media(max-aspect-ratio: 6/5) {
