@@ -6,9 +6,11 @@ Open **Run Configuration** on the game selection screen to choose the run length
 
 Sort the game catalog by **Default**, **Alphabetical**, **Most played**, or **Highest winrate**. Use the arrow beside the dropdown to reverse the order. Play counts and win rates come from stage results in completed local runs.
 
-Use **Game Settings** to configure starting choices and primary difficulty where supported. **Records** shows best scores and run history. **Stats** shows score trends and breakdowns for games, objectives, and items.
+Use **Game Settings** to configure starting choices and primary difficulty where supported. **Run History** lists recent runs and personal best scores. **Stats** shows score trends, objective completion rates, perfect clears, and breakdowns for games and items.
 
 After revealing a stage, hover over **Game Rules** or focus it with the keyboard to see the rules for that game.
+
+On standard stages, select **Use** on an item card to read its description and choose a target or confirm use. The popup stays open when you move the pointer away. Press **Esc**, click **×**, or click outside to close it. The **Items** section appears when you have at least one consumable and shows occupied slots and total capacity.
 
 ## Local development
 
@@ -41,3 +43,7 @@ Place sprites in `public/assets/games/<game-folder>/objectives/`. Match the file
 - [Dungeons & Degenerate Gamblers](game-design/DUNGEONSANDDEGENERATEGAMBLERS.md) documents starting decks, difficulty sliders, objectives, and modifiers.
 - [League of Legends](game-design/LEAGUEOFLEGENDS.md) and [Valorant](game-design/VALORANT.md) document match results and placement scoring.
 - [PROGRESS.md](PROGRESS.md) describes what is implemented, how to verify it, and where to resume.
+
+## Anonymous feedback
+
+See [feedback deployment](feedback-worker/README.md) to connect RoR’s feedback form to a private Discord channel.

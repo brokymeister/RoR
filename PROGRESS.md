@@ -1,6 +1,6 @@
-﻿# RoR development handoff
+# RoR development handoff
 
-Last updated December 20, 2026
+Last updated December 23, 2026
 
 Start with [AGENTS.md](AGENTS.md), then read [GAME_DESIGN.md](GAME_DESIGN.md) for confirmed rules and the relevant [game catalog](game-design/) for objectives and modifiers.
 
@@ -8,7 +8,7 @@ Start with [AGENTS.md](AGENTS.md), then read [GAME_DESIGN.md](GAME_DESIGN.md) fo
 
 Game Settings persists enabled starting choices and supported difficulty overrides per game. Configurable objective counts, score comparability, and leaderboard grouping for future custom rules remain open.
 
-The Stats screen shows score history and breakdowns for games, objectives, and items from completed local runs. Game catalog sorting uses per-game results from those runs.
+The Stats screen shows score history, objective completion rates, and perfect stage and run counts from completed local runs. The Games view uses square card artwork where available. The Objectives view groups timed and stretch objectives with other Normal secondary objectives. The Items view includes all run modes. Game catalog sorting uses per-game results from completed runs.
 
 Balatro objective definitions still reference /favicon.svg as placeholder artwork, but that file is absent in the current working tree. The objective cards use the separately resolved game artwork, so review the placeholder reference if a future view uses it.
 
@@ -23,9 +23,9 @@ Balatro objective definitions still reference /favicon.svg as placeholder artwor
 | Reporting | Reveal each stage, then report objective results. Stretch objectives use the highest milestone selected. Timed objectives are self-reported and use standard difficulty scoring. Primary success unlocks secondary points and adds curse points to the primary objective. The Stage Overview shows curse bonuses by amount and Stretch buttons show milestones only. |
 | Retries and economy | Any attempt can be retried with a token. Retries clear attempt marks while preserving the assigned stage, modifiers, and spent items. Each non-final standard stage has a chest that grants 75–100 gold and a relic. When an item reward exceeds capacity, discard an item from the Items bar to enable Take item in the reward row. Stripped mode skips starting relics, items, gold, chests, and shops. Its non-final stages automatically roll independent blessing and curse chances for the next stage using the selected Ascension. Shop rerolls cost 10 gold plus 10 per previous reroll in that shop, with Loyalty Card applying its discount. |
 | Items and relics | Hover or focus a slot to discard an item or relic. Utility Belt adds two item slots and can be removed once the remaining items fit. The [relic table](GAME_DESIGN.md#8-relics) lists the current values. Wildcard saves its shortlist across reloads. Transmutation Stone preserves existing boosts, and the Stage Overview shows its preserved points separately once the replacement is marked and eligible to score. Broken Compass prioritizes unseen selected games. In single-game runs it rerolls that game’s objectives and active modifiers. |
-| Stage UI | The centered overview shows Ascension, score, retry tokens, and gold. Long game titles shrink to fit on one line beside stage progress. Progress moves below the inventory divider on starting relic and between-stage screens. The Items menu is collapsed by default and shows its slot count, including when empty. |
+| Stage UI | The centered overview shows Ascension, score, retry tokens, and gold. Long game titles shrink to fit on one line beside stage progress. Progress moves below the inventory divider on starting relic and between-stage screens. Each consumable has a card with a Use button that opens its description and actions. The stage skips the consumable cards and count when the inventory is empty. |
 | Scoring | Dice and Golden Dice stack with each other and Bounty Contract. After a primary failure, completed secondaries earn 50% at Ascensions 0–2 or 25% at Ascensions 3–5. Spare Parts restores full secondary score, and Band-Aid adds 5 points per failure after the penalty. Objective scores and stage bonuses round up to two decimals. Stage totals round to whole points, and the final run score rounds again after the Ascension multiplier. Unmarked objectives count as failures, with Valorant and League of Legends primaries defaulting to 10th–12th and Loss, respectively. |
-| Results and records | The finish screen highlights the final score, shows a personal record for a new high at that game count, and links back to the main menu. Its collapsed Run overview uses the same recap as Run History, with unused retry tokens, item and relic tooltips, colored outcome marks, and collapsible chest and shop details. Older runs lack chest and shop history. Best scores has Run length, Run type, and Ascension filters. Run History shares Run type. All filters start at All when Records opens. |
+| Results and records | The finish screen highlights the final score, shows a personal record for a new high at that game count, and links back to the main menu. Its collapsed Run overview uses the same recap as Run History, with unused retry tokens, item and relic tooltips, colored outcome marks, and collapsible chest and shop details. Older runs lack chest and shop history. Best scores has Run length, Run type, and Ascension filters. Run History shares Run type. All filters start at All when Run History opens. |
 
 ## Game cards and stage artwork
 
@@ -37,6 +37,12 @@ The stage background uses a centered cover crop. Keep its CSS class separate fro
 
 - [9Kings](game-design/9KINGS.md) adds `t1` for winning within 30 minutes. Timed objectives have a 5% chance within Normal difficulty, or 15% with Stopwatch.
 - [Muck](game-design/MUCK.md) adds `e5` for collecting every metal bar and `n5` for defeating a boss without taking damage. Shipwreck repair is now a Hard objective (`h5`) due by Day 9. Muck has no timed objectives.
+
+## Recent catalog updates
+
+- [League of Legends](game-design/LEAGUEOFLEGENDS.md) now requires 800 Ability Power for `h4`. Curse `c3` allows only Mark (Snowball) among summoner spells. Bots mode remains a draft.
+- [Minecraft](game-design/MINECRAFT.md) moved the Iron Golem to primary `pn2`. Secondary objectives `n5` and `h4` now require an Emerald and breaking a spawner. Blessing `b2` allows the Bonus Chest. Curses `c7` and `c8` require third-person perspective and 30 FOV, respectively.
+- [Geometry Dash](game-design/GEOMETRYDASH.md) now asks players to collect 3 User Coins in a single level for `h2`.
 
 ## Geometry Dash implementation
 
@@ -89,4 +95,4 @@ node --test tests/*.test.mjs
 npm.cmd run build
 ```
 
-The automated suite has 119 tests. The latest desktop and mobile layouts still need a browser smoke test.
+The automated suite has 122 tests. A Chrome smoke test covered the empty inventory, duplicate items, and Wildcard selection. The latest popup text and desktop and mobile spacing still need a visual check.

@@ -17,8 +17,8 @@
 
 </script>
 
-<small>Records</small>
-<h1>{recent ? 'Run history' : 'Leaderboard'}</h1>
+<small>{recent ? 'Recent runs' : 'Run History'}</small>
+<h1>{recent ? 'Run History' : 'Leaderboard'}</h1>
 <nav>
   <button aria-pressed={!recent} onclick={() => recent = false}>Best scores</button>
   <button aria-pressed={recent} onclick={() => recent = true}>All runs ({history.length})</button>

@@ -22,7 +22,7 @@
   let gameId = $state('')
   let objectiveHeading = $state<HTMLHeadingElement>()
   let filters = $derived(history.filter(run => (!length || run.length === length) &&
-    (level === -1 || run.ascension === level) && (mode === 'all' || !!run.strippedMode === (mode === 'stripped'))))
+    (level === -1 || run.ascension === level) && (tab === 'Items' || mode === 'all' || !!run.strippedMode === (mode === 'stripped'))))
   let matchingRuns = $derived(gameId
     ? filters.filter(run => run.results.some(stage => stageGameId(stage, games) === gameId))
     : filters)
@@ -36,7 +36,10 @@
     run.stats?.objectiveEvents.some(event => event.objective.gameId === gameId)) : filters)
   let tracked = $derived(objectiveRuns.filter(run => run.stats).length)
   let selectedGame = $derived(games.find(game => game.id === gameId))
-  const catalog = games.map(game => ({ ...game, icon: gameAssets(game.id).icon }))
+  const catalog = games.map(game => {
+    const { icon, card } = gameAssets(game.id)
+    return { ...game, icon, card }
+  })
   const gameById = new Map(catalog.map(game => [game.id, game]))
   const itemByName = new Map(items.map(item => [item.name, item]))
 
@@ -68,10 +71,10 @@
     { label: 'Highest run score', value: number(overview.scores.highest), icon: 'multiplier.webp' },
     { label: 'Average run score', value: number(overview.scores.average) },
     { label: 'Stages played', value: number(stages.length) },
-    { label: 'Objective completion', value: rate(overview.completion) },
-    { label: 'Perfect stages', value: number(overview.perfectStages) },
-    { label: 'Perfect runs', value: number(overview.perfectRuns) },
-    { label: 'Highest Escalation completed', value: number(overview.highestLevel), icon: 'ascension.webp' },
+    { label: 'Objective Completion Rate', value: rate(overview.completion) },
+    { label: 'Perfect stages', value: number(overview.perfectStages), help: 'Clear every objective in a stage.' },
+    { label: 'Perfect runs', value: number(overview.perfectRuns), help: 'Clear every objective in every stage of a run.' },
+    { label: 'Highest Ascension completed', value: number(overview.highestLevel), icon: 'ascension.webp' },
   ])
   let itemCards = $derived([
     { label: 'Gold earned', value: number(inventory.earned), icon: 'gold.png' },
@@ -91,11 +94,22 @@
   }
 </script>
 
-{#snippet cards(entries: { label: string; value: string; icon?: string }[])}
+{#snippet cards(entries: { label: string; value: string; icon?: string; help?: string }[])}
   <dl class="cards">
     {#each entries as entry (entry.label)}
       <div>
-        <dt>{entry.label}</dt>
+        <dt>
+          {entry.label}
+          {#if entry.help}
+            <button class="help" aria-label={entry.help} data-tip={entry.help}>
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.4" />
+                <circle cx="8" cy="5" r="1" fill="currentColor" />
+                <path d="M8 7v4.5" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+            </button>
+          {/if}
+        </dt>
         <dd>
           {#if entry.icon}<PixelSprite path={'icons/' + entry.icon} size="21px" />{/if}
           {entry.value}
@@ -144,20 +158,20 @@
         {#each [3, 4, 5] as n}<option value={n}>{n} games</option>{/each}
       </select>
     </label>
-    <label>Escalation
+    <label>Ascension
       <select bind:value={level}>
         <option value={-1}>All levels</option>
         {#each levels as n}<option value={n}>{n}</option>{/each}
       </select>
     </label>
-    <label>Run mode
-      <select bind:value={mode}>
-        <option value="all">All modes</option>
-        <option value="standard">Standard</option>
-        <option value="stripped">Stripped</option>
-      </select>
-    </label>
     {#if tab !== 'Items'}
+      <label>Run mode
+        <select bind:value={mode}>
+          <option value="all">All modes</option>
+          <option value="standard">Standard</option>
+          <option value="stripped">Stripped</option>
+        </select>
+      </label>
       <label>Game
         <select bind:value={gameId}>
           <option value="">All games</option>
@@ -168,7 +182,7 @@
   </div>
 
   {#if tab === 'Overview'}
-    {#if selectedGame}<p class="note">Run scores include every stage in runs featuring {selectedGame.name}. Stage metrics use {selectedGame.name} stages.</p>{/if}
+    {#if selectedGame}<p class="note">Showing only runs featuring {selectedGame.name}.</p>{/if}
     {@render cards(overviewCards)}
     <ScoreHistory runs={overview.recent} />
   {:else if tab === 'Games'}
@@ -188,7 +202,8 @@
         </tr></thead>
         <tbody>
           {#each gameRows as row (row.game.id)}
-            {@const icon = gameById.get(row.game.id)?.icon}
+            {@const game = gameById.get(row.game.id)}
+            {@const icon = game?.card ?? game?.icon}
             <tr>
               <th scope="row">
                 <button class="game-name" style:--accent={row.game.color} onclick={() => inspect(row.game.id)}
@@ -206,17 +221,17 @@
       </table>
     </div>
   {:else if tab === 'Objectives'}
-    <div class="pair">
+    <div class="pair breakdown">
       <section class="panel">
-        <h2>By difficulty</h2>
+        <h2>Completion rate by difficulty</h2>
         {#each [['easy', '#8cd3a4'], ['normal', '#ffd276'], ['hard', '#ff9c9d']] as [difficulty, color]}
           {@render bar(label(difficulty!), groupCompletion(objectives.filter(row => row.objective.difficulty === difficulty)), color!)}
         {/each}
       </section>
       <section class="panel">
-        <h2>By objective type</h2>
-        {#each ['primary', 'secondary', 'timed', 'stretch'] as type}
-          {@render bar(label(type), groupCompletion(objectives.filter(row => objectiveType(row.objective) === type)), '#c3a6ff')}
+        <h2>Completion rate by objective type</h2>
+        {#each ['primary', 'secondary'] as type}
+          {@render bar(label(type), groupCompletion(objectives.filter(row => row.objective.category === type)), '#c3a6ff')}
         {/each}
       </section>
     </div>
@@ -281,6 +296,14 @@
   .cards { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin:0 }
   .cards div,.panel { background:#1b172b; border-radius:9px; padding:13px }
   dt { font-size:.82rem; color:#d9cbe8 }
+  dt:has(.help) { display:flex; align-items:center; gap:6px; color:#eeeef2 }
+  .help { position:relative; display:grid; place-items:center; padding:3px; margin:-3px; color:inherit; font:inherit; cursor:help; text-transform:none }
+  .help:enabled:is(:hover,:focus,:active) { transform:none; filter:none; z-index:2 }
+  .help:is(:hover,:focus)::after { content:attr(data-tip); position:absolute; bottom:calc(100% - 1px); right:-8px; width:min(165px,40vw); padding:9px; border:1px solid #796699; border-radius:6px; background:#29213d; line-height:1.4; text-align:left; cursor:default }
+  .cards div:nth-child(odd) .help::after { left:-8px; right:auto }
+  .pair.breakdown { grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr)) }
+  .breakdown .panel { container-type:inline-size }
+  .breakdown h2 { font-size:min(18px,5.35cqi); white-space:nowrap }
   dd { display:flex; align-items:center; gap:8px; margin:4px 0 0; font:700 clamp(19px, 4vw, 26px) Consolas,monospace; color:#ffd276 }
   .pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start }
   .bar { display:grid; grid-template-columns:1fr auto; gap:4px; color:#e0d5ec; font-size:.86rem }
@@ -300,6 +323,7 @@
   .game-name { text-align:left; text-transform:none; padding:4px 0; font-weight:650 }
   .game-name img,.fallback,.objective-name img { width:26px; height:26px; flex:none; object-fit:contain; image-rendering:pixelated }
   .game-name img,.fallback { background:color-mix(in srgb, var(--accent) 24%, #201a30); border-bottom:2px solid var(--accent); border-radius:4px }
+  .game-name img { object-fit:cover; image-rendering:auto; border-bottom:0 }
   .fallback { display:grid; place-items:center }
   .objective-name small { display:block; font-size:.73rem; text-transform:none; letter-spacing:0; font-weight:400 }
   .ranking { margin:0; padding:0; list-style:none }

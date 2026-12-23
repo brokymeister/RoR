@@ -1,0 +1,21 @@
+name = "ror-feedback"
+main = "worker.js"
+compatibility_date = "2026-04-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+FEEDBACK_ENABLED = "true"
+FEEDBACK_ORIGINS = "http://localhost:5173"
+FEEDBACK_GLOBAL_LIMIT = "30"
+
+[[durable_objects.bindings]]
+name = "FEEDBACK_GATE"
+class_name = "FeedbackGate"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["FeedbackGate"]
+
+[observability]
+enabled = false

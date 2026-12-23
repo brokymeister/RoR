@@ -91,6 +91,7 @@
   article.passed { border-left-color:#78e4ba; background:linear-gradient(105deg,#193637,#19182d) }
   article.failed { border-left-color:#ff998b; background:linear-gradient(105deg,#412433,#19182d) }
   .objective-body { display:grid }
+  article { padding-block:9px }
   .with-artwork { grid-template-columns:minmax(0, 1fr) auto; column-gap:12px }
   .with-artwork small,.with-artwork .objective-description,.with-artwork .objective-controls { grid-column:1 }
   .objective-artwork { grid-area:1 / 2 / 4 / 3; align-self:center; display:flex; align-items:center; gap:clamp(12px, 2vw, 18px) }
@@ -109,7 +110,7 @@
   .difficulty-chip { width:clamp(27px,5vw,38px); height:clamp(27px,5vw,38px) }
   .rain-primary { --normalized-icon-size:clamp(56px,10.8vw,91px) }
   .rain-primary .stake-icon { width:clamp(26px,4.86vw,37px); height:clamp(26px,4.86vw,37px) }
-  .objective-controls { flex-wrap:wrap; display:flex; align-items:start; gap:8px; margin-top:10px }
+  .objective-controls { flex-wrap:wrap; display:flex; align-items:start; gap:6px 8px; margin-top:6px }
   button { border:1px solid #716a87; font-size:14px; padding:7px 12px; border-radius:6px }
   [aria-pressed=true] { background:#78e4ba; color:#14222a; font-weight:bold }
   .fail[aria-pressed=true] { background:#ff998b }

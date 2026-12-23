@@ -11,7 +11,7 @@ Easy:
     pe2: Plant 7 different types of crops.
 Normal:
     pn1: Discover 5 different types of naturally generated structures.
-    pn2: Craft a full set of Iron Armor.
+    pn2: Create an Iron Golem.
 Hard:
     ph1: Enter the Nether.
     ph2: Obtain a Diamond.
@@ -28,12 +28,12 @@ Normal:
     n2: Obtain at least 10 different types of food.
     n3: Breed 5 different mob types.
     n4: Kill a hostile mob with a bow.
-    n5: Create an Iron Golem.
+    n5: Obtain an Emerald.
 Hard:
     h1: Obtain a music disc.
     h2: Craft a Golden Apple.
     h3: Save yourself from a fall of at least 50 blocks using a Water Bucket.
-    h4: Obtain an Ender Pearl.
+    h4: Break a spawner.
     h5: Obtain at least 6 different minerals from ores.
 Stretched:
     s1: Reach XP level X. (5, 10, 15, 20)
@@ -48,5 +48,8 @@ Curses:
     c4: You cannot loot naturally generated chests.
     c5: You cannot equip more than 2 pieces of armor at once.
     c6: You cannot eat meat.
+    c7: You must play in third-person perspective.
+    c8: You must keep your FOV set to 30.
 Blessings:
     b1: Start the run with 1 Totem of Undying.
+    b2: You may enable the Bonus Chest when creating your world.

@@ -59,7 +59,7 @@ export const geometryDash: Game = {
     secondary('n3', 'normal', 'Complete a level within 15 attempts.'),
     secondary('n4', 'normal', 'Complete a level from the Recent Tab.'),
     secondary('h1', 'hard', 'Complete an Insane level.'),
-    secondary('h2', 'hard', 'Collect all 3 User Coins in a single level.'),
+    secondary('h2', 'hard', 'Collect 3 User Coins in a single level.'),
     secondary('h3', 'hard', 'Complete an XL level.'),
     secondary('h4', 'hard', 'Complete at least 2 Harder levels.'),
   ],

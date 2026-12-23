@@ -31,7 +31,6 @@ Hard:
 	h3: Have all 6 Traits in the same category.
 	h4: Win the run without entering any armories.
 	h5: Win the run having 100% chance for any 1 hit type. (Ruthless, Lethal, Sneaky, Critical, Lucky, Cursed, Crushing)
-
 Stretch:
 	s1: Hold at least X gold at any point during the run. (100, 125, 150, 175)
 	s2: Have at least X points in a single core attribute. (30, 35, 40, 45)

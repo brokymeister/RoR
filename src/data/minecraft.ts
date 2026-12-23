@@ -21,6 +21,7 @@ function stretch(iconId: string, description: string, thresholds: number[],
 const modifiers: NonNullable<Game['modifiers']> = {
   blessing: [
     { id: 'minecraft-b1', iconId: 'b1', name: 'Start the run with 1 Totem of Undying.' },
+    { id: 'minecraft-b2', iconId: 'b2', name: 'You may enable the Bonus Chest when creating your world.' },
   ],
   curse: [
     { id: 'minecraft-c1', iconId: 'c1', name: 'Reduce your maximum health by 1 Heart.' },
@@ -29,6 +30,8 @@ const modifiers: NonNullable<Game['modifiers']> = {
     { id: 'minecraft-c4', iconId: 'c4', name: 'You cannot loot naturally generated chests.' },
     { id: 'minecraft-c5', iconId: 'c5', name: 'You cannot equip more than 2 pieces of armor at once.' },
     { id: 'minecraft-c6', iconId: 'c6', name: 'You cannot eat meat.' },
+    { id: 'minecraft-c7', iconId: 'c7', name: 'You must play in third-person perspective.' },
+    { id: 'minecraft-c8', iconId: 'c8', name: 'You must keep your FOV set to 30.' },
   ],
 }
 
@@ -49,7 +52,7 @@ export const minecraft: Game = {
     primary('pe1', 'easy', 'Craft a Cake.'),
     primary('pe2', 'easy', 'Plant 7 different types of crops.'),
     primary('pn1', 'normal', 'Discover 5 different types of naturally generated structures.'),
-    primary('pn2', 'normal', 'Craft a full set of Iron Armor.'),
+    primary('pn2', 'normal', 'Create an Iron Golem.'),
     primary('ph1', 'hard', 'Enter the Nether.'),
     primary('ph2', 'hard', 'Obtain a Diamond.'),
     secondary('e1', 'easy', 'Collect a Honey Bottle without angering any Bees.'),
@@ -61,11 +64,11 @@ export const minecraft: Game = {
     secondary('n2', 'normal', 'Obtain at least 10 different types of food.'),
     secondary('n3', 'normal', 'Breed 5 different mob types.'),
     secondary('n4', 'normal', 'Kill a hostile mob with a bow.'),
-    secondary('n5', 'normal', 'Create an Iron Golem.'),
+    secondary('n5', 'normal', 'Obtain an Emerald.'),
     secondary('h1', 'hard', 'Obtain a music disc.'),
     secondary('h2', 'hard', 'Craft a Golden Apple.'),
     secondary('h3', 'hard', 'Save yourself from a fall of at least 50 blocks using a Water Bucket.'),
-    secondary('h4', 'hard', 'Obtain an Ender Pearl.'),
+    secondary('h4', 'hard', 'Break a spawner.'),
     secondary('h5', 'hard', 'Obtain at least 6 different minerals from ores.'),
     stretch('s1', 'Reach XP level X.', [5, 10, 15, 20], { prefix: 'Level ' }),
     stretch('s2', 'Obtain at least X unique dye colors.', [8, 10, 12, 14], { suffix: ' colors' }),

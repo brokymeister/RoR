@@ -77,20 +77,20 @@
 </footer>
 
 <style>
-  footer { border-top:0 }
+  footer { border-top:0; padding-block:6px; row-gap:6px }
   .shop-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; padding-block:4px }
   .shop-heading h1 { margin:0 }
   .upcoming { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px }
   .modifier { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border:1px solid; border-radius:7px; font-size:14px }
   .blessing { background:#193637; border-color:#78e4ba; color:#9df2d0 }
   .curse { background:#412433; border-color:#ff998b; color:#ffafa1 }
-  .stock { display:grid; gap:6px; margin:12px 0 }
-  .shop-actions { display:flex; flex-wrap:wrap; gap:8px }
-  section { border:1px solid #64527b; background:linear-gradient(160deg,#322844,#17152b); padding:8px 12px; border-radius:10px; grid-template-columns:34px minmax(0,1fr) auto; align-items:center }
+  .stock { display:grid; gap:4px; margin:6px 0 }
+  .shop-actions { display:flex; flex-wrap:wrap; gap:4px 8px }
+  section { border:1px solid #64527b; background:linear-gradient(160deg,#322844,#17152b); padding:5px 12px; border-radius:10px; grid-template-columns:34px minmax(0,1fr) auto; align-items:center }
   .sold { opacity:.55 }
   .offer-heading { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 6px }
   .cost { color:#ffd276; white-space:nowrap }
-  .stock > section + small { margin-top:10px }
+  .stock > section + small { margin-top:4px }
   p { margin:0; font-size:14px }
   section button { padding:6px 10px; font-size:14px }
 </style>

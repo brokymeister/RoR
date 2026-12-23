@@ -19,6 +19,7 @@ const modifiers: NonNullable<Game['modifiers']> = {
       stackedName: 'You must randomly select your first {count} augments without rerolling.',
     },
     { id: 'league-of-legends-c2', iconId: 'c2', name: 'You may not use any augment rerolls.' },
+    { id: 'league-of-legends-c3', iconId: 'c3', name: 'You may not use any summoner spells other than Mark (Snowball).' },
   ],
 }
 
@@ -56,6 +57,6 @@ export const leagueOfLegends: Game = {
     secondary('h1', 'hard', 'Use the enemy team’s gate or Catapult.'),
     secondary('h2', 'hard', 'Purchase Heartsteel and reach 200 stacks. (300 if melee)', 'e3'),
     secondary('h3', 'hard', 'Build at least 3 items with active abilities.'),
-    secondary('h4', 'hard', 'Reach 100% Critical Strike Chance.'),
+    secondary('h4', 'hard', 'Reach 800 Ability Power.'),
   ],
 }

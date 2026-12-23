@@ -23,7 +23,7 @@ Normal:
     n4: Complete a level from the Recent Tab.
 Hard:
     h1: Complete an Insane level.
-    h2: Collect all 3 User Coins in a single level.
+    h2: Collect 3 User Coins in a single level.
     h3: Complete an XL level.
     h4: Complete at least 2 Harder levels.
 Curses:

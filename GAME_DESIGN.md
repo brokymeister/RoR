@@ -39,7 +39,7 @@ Game Settings lists the game catalog and lets players enable or disable starting
 
 Games with a primary difficulty scale use separate Easy, Normal, and Hard sliders. The assigned requirements stay in tier order and may be equal. Changing the in-game requirement preserves the assigned scoring tier.
 
-Stripped mode is optional at game selection and supports all Ascensions. At levels 0 and 1, primary and secondary objective tiers roll at 33% Easy, 34% Normal, and 33% Hard. From level 2 onward, use the standard Ascension weights. Stripped mode skips the starting relic, items, gold, and the chest and shop between stages. Finalizing a non-final stage independently rolls blessing and curse chances using the selected Ascension for the next stage, then goes straight to the next game reveal. Normal retry tokens and objective scoring still apply. Run overview and Records identify Stripped mode and omit the economy details.
+Stripped mode is optional at game selection and supports all Ascensions. At levels 0 and 1, primary and secondary objective tiers roll at 33% Easy, 34% Normal, and 33% Hard. From level 2 onward, use the standard Ascension weights. Stripped mode skips the starting relic, items, gold, and the chest and shop between stages. Finalizing a non-final stage independently rolls blessing and curse chances using the selected Ascension for the next stage, then goes straight to the next game reveal. Normal retry tokens and objective scoring still apply. Run overview and Run History identify Stripped mode and omit the economy details.
 
 ## 3. Games and objectives
 
@@ -159,7 +159,7 @@ Consumables are single-use items. Base inventory capacity depends on Ascension. 
 | Primary scroll | 25 gold | Reroll primary objective |
 | Secondary scroll | 25 gold | Reroll one secondary objective |
 | Unstable scroll | 25 gold | Reroll a blessing or curse |
-| Broken compass | 50 gold | Use to reroll a game, also rerolls secondary objectives + curses/blessings |
+| Broken Compass | 50 gold | Reroll the current game and all of its objectives. |
 | Wildcard | 50 gold | Reroll an objective into a choice of up to three replacements of any difficulty |
 | Transmutation Stone | 50 gold | Lower the difficulty of an objective without lowering score rewards |
 | Holy Water | 75 gold | Remove a curse |
@@ -319,13 +319,17 @@ Display a score breakdown that identifies flat bonuses, grouped percentage bonus
 
 ## 12. Personal leaderboards and saving
 
-Record completed runs locally, including score, run length, run type, ascension, games, objective results, relics, item use, and retries. Best scores filters by Run length, Run type, and Ascension, in that order, and highlights the top matching run in yellow. All runs can be filtered by Run type. Run type offers All, Stripped, and Standard. All filters default to All each time Records opens, and older records without a run type count as Standard. Settings offers a confirmed action to delete completed history while preserving the active run.
+Record completed runs locally, including score, run length, run type, ascension, games, objective results, relics, item use, and retries. Best scores filters by Run length, Run type, and Ascension, in that order, and highlights the top matching run in yellow. All runs can be filtered by Run type. Run type offers All, Stripped, and Standard. All filters default to All each time Run History opens, and older records without a run type count as Standard. Settings offers a confirmed action to delete completed history while preserving the active run.
 
 Per-game stats are derived from completed local run history. Each recorded stage counts as one play for its final game. Repeated stages count separately, and retries within a stage add no extra plays. The final primary objective determines the win or loss. For primaries with ranked outcomes, the worst result counts as a loss, including Loss in League of Legends and 10th–12th in Valorant. Win rate is wins divided by wins plus losses. Games without a decided result appear after games with a win rate in the normal Highest winrate order. These stats drive sorting. The Stats screen has Overview, Games, Objectives, and Items views. Overview includes score history for up to 20 matching runs.
 
 The run recap uses colored objective result marks and item and relic icons with descriptions on hover or focus. Each stage lists items and relics discarded during that stage or in the chest and shop before it. It shows unused retry tokens, remaining gold, and the final score equation. Collapsed sections between stages show collected chest rewards, shop purchases at their paid prices, and the number of shop rerolls. Blessing and curse icons appear alongside chest loot, and the modifier name appears in the stage where it applies.
 
-Distinguishing finished runs, victories (all primary objectives completed), and perfect victories (all objectives completed) is a proposed classification, not a requirement yet.
+Stats Overview reports Objective Completion Rate and the highest Ascension completed. A perfect stage clears every objective in that stage. A perfect run clears every objective in every stage. Both metrics have tooltips that appear on hover and keyboard focus. Selecting a game limits run metrics to runs featuring that game and stage metrics to stages played in that game.
+
+The Games view uses square `card` artwork from each game's asset folder, with the existing icon or game initial as a fallback. The Objectives view shows completion rates by difficulty and by objective type. Timed and stretch objectives count toward Normal difficulty and are grouped with other secondary objectives for the type breakdown. The Items view includes all run modes and can be filtered by run length and Ascension.
+
+Classifying victories based on primary objective completion remains a proposal.
 
 Save active runs automatically so players may close the application between games. Preserve randomized results on reload rather than generating new rewards. Local save export/import and seeded replay are desirable later features, not required for the first prototype.
 
@@ -349,7 +353,7 @@ The app should look like a roguelike interface while behaving as a standard appl
 | Leaderboard | Personal best scores and run history, filtered by run length and other relevant settings. |
 | Settings | Toggle reduced motion and dim scenery, or clear completed history with confirmation. |
 
-The main menu links to Records, Stats, and Settings. Other screens share a header with Records, Stats, Settings, and Menu. Back returns to the previous screen when these views are opened during play.
+The main menu links to Run History, Stats, and Settings. Other screens share a header with Run History, Stats, Settings, and Menu. Back returns to the previous screen when these views are opened during play.
 
 Main menu and header navigation buttons use Consolas. The game selection heading uses Georgia. Run Configuration and the summary use Consolas. The four summary sections are evenly spaced. Each label is centered above its value, and its icon is vertically centered to the left. The score multiplier value uses a dedicated icon for each Ascension, and the Mode icon follows Standard or Stripped. Transparent padding is trimmed so the summary icons share a visible height.
 
@@ -359,7 +363,11 @@ The centered run overview groups Ascension, score, retry tokens, and gold in equ
 
 Objective cards name applied consumables, such as Dice and Transmutation Stone. Stage Overview shows the corresponding point breakdown. The Retry button shows the retry token icon alongside its label. Abandon Run sits to the left of the header menu buttons and asks “Are you sure?” before discarding a run.
 
-On standard stages, a collapsed Items menu shows the used and total slot counts. Opening it reveals one expandable row per consumable. An empty inventory still shows its count. Remote Control has its own row.
+On standard stages, show the occupied and total slots as `Items 2/3`. Give each consumable its own card, including duplicate copies. Center the icon and name together above a compact Use button. When the inventory is empty, skip the item heading, cards, and their divider. Remote Control has its own row.
+
+Use opens a popup anchored to the card. Show the in-game description and the controls for that item. Keep the popup open when the pointer moves away and while Wildcard changes from target selection to replacement choices. Close it on successful use, Escape, ×, or a click outside. Present warnings about lost bonuses or extra objectives separately when the player commits to the action.
+
+Keep a small margin above the RoR bar and below the page content. Use compact spacing between the inventory divider and stage label, between the title and cards, and around objectives, modifiers, and shop offers. Chest and reward screens keep more space around the inventory and progress indicator. On the final score screen, group Run Overview, the score breakdown, placement, and Main Menu button closely. Let score rows grow individually when their text wraps.
 
 The shop uses separate Items and Relics headings. Queued blessings and curses on the rewards screen read “Revealed in the next stage.” The recap groups chest rewards and shop activity under “After Stage X · Rewards & Purchases.”
 

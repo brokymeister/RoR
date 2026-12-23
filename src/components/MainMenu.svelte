@@ -37,7 +37,7 @@
     </button>
     <button onclick={records}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 2h14v2h4v5l-4 4h-3l-2 2v4h4v3H6v-3h4v-4l-2-2H5L1 9V4h4zm0 4H3v2l3 3h1zm14 0-2 5h1l3-3V6z"/></svg>
-      Records
+      Run History
     </button>
     <button onclick={stats}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13h5v9H2zm8-6h5v15h-5zm8-5h5v20h-5z"/></svg>

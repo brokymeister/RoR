@@ -6,7 +6,7 @@ import { defineConfig, normalizePath, type Plugin } from 'vite'
 function publicGameAssets(): Plugin {
   const moduleId = 'virtual:public-game-assets'
   const resolvedId = '\0' + moduleId
-  const artwork = /^[^/]+\/(?:(?:logo|icon|background|bg\d+)|(?:decks|difficulties|objectives|kings)\/[^/]+)\.(?:webp|png|jpe?g|avif|gif|svg)$/i
+  const artwork = /^[^/]+\/(?:(?:logo|icon|card|background|bg\d+)|(?:decks|difficulties|objectives|kings)\/[^/]+)\.(?:webp|png|jpe?g|avif|gif|svg|ico)$/i
   let directory: string
 
   return {

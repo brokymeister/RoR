@@ -39,10 +39,10 @@
 </div>
 
 <style>
-  [role=group] { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px 12px }
+  [role=group] { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:var(--inventory-padding-block,4px) 12px }
   small { padding:0 4px; letter-spacing:1px }
   @media(max-width:700px) {
-    [role=group] { padding:6px; gap:4px }
+    [role=group] { padding:var(--inventory-padding-block,4px) 6px; gap:4px }
     small { width:100% }
     .icon,i { max-width:36px; max-height:36px }
   }

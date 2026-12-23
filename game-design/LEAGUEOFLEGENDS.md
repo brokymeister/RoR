@@ -23,11 +23,12 @@ Hard:
     h1: Use the enemy team’s gate or Catapult.
     h2: Purchase Heartsteel and reach 200 stacks. (300 if melee)
     h3: Build at least 3 items with active abilities.
-    h4: Reach 100% Critical Strike Chance.
+    h4: Reach 800 Ability Power.
 Curses:
     c1: You must randomly select your first augment without rerolling.
 When c1 stacks, the curse applies to the first augments equal to the number of copies. Two copies display “You must randomly select your first 2 augments without rerolling.” Three copies display “You must randomly select your first 3 augments without rerolling.”
     c2: You may not use any augment rerolls.
+    c3: You may not use any summoner spells other than Mark (Snowball).
 Blessings:
 	b1: You may reroll 1 secondary objective.
 
@@ -39,3 +40,5 @@ Notes and Compatibility Rules
     Result buttons are neutral until selected. Win turns green. Loss turns the selected button and primary card red.
 	Prevent:
 	e3 + h2
+
+    To do: Add bots mode as prim obj

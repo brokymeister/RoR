@@ -1,5 +1,6 @@
 <script lang="ts">
   import { centerTooltip } from './components/centerTooltip'
+  import Feedback from './components/Feedback.svelte'
 
   function fitGameTitle(title: HTMLHeadingElement) {
     const container = title.parentElement!
@@ -233,7 +234,7 @@
 
 <svelte:head><title>Roguelike of Roguelikes · {screen === 'play' ? visibleGame?.name ?? run?.phase.kind ?? 'Run setup' : screen}</title></svelte:head>
 <main class:reduced class:quiet class:home={screen === 'menu'} class:game-setup={view === 'setup'}
-  class:run-screen={screen === 'play' && !!run}>
+  class:run-screen={screen === 'play' && !!run} class:chest-spacing={view === 'chest' || view === 'loot'}>
   <Landscape bright={screen === 'menu'} stage={screen === 'play'} tint={screen === 'play' ? visibleGame?.color : undefined}
     background={screen === 'play' ? stageBackground : undefined} />
   {#if screen !== 'menu'}
@@ -283,7 +284,7 @@
         {#if screen !== 'play' && back === 'play'}
           <button onclick={() => navigate('play')}>Back</button>
         {/if}
-        <button aria-current={screen === 'records' ? 'page' : undefined} onclick={() => navigate('records')}>Records</button>
+        <button aria-current={screen === 'records' ? 'page' : undefined} onclick={() => navigate('records')}>Run History</button>
         <button aria-current={screen === 'stats' ? 'page' : undefined} onclick={() => navigate('stats')}>Stats</button>
         <button aria-current={screen === 'settings' ? 'page' : undefined} onclick={() => navigate('settings')}>Settings</button>
         <button onclick={() => navigate('menu')}>Menu</button>
@@ -414,7 +415,7 @@
     <Shop bind:run leave={() => leaveShop(active)} />
   {:else if run && current}
     {@const active = run}
-    <small>Stage {active.results.length + 1} / {active.stages.length} · Attempt {active.attempt.number}</small>
+    <small class="stage-attempt">Stage {active.results.length + 1} / {active.stages.length} · Attempt {active.attempt.number}</small>
     {@const stage = current.stage}
     {@const rulesDescription = visibleGame && rulesForGame(visibleGame)}
     <div class="game-heading">
@@ -537,7 +538,7 @@
         {/if}
       </article>
     {/each}
-    {#if !active.strippedMode || active.wallet.inventory.length || owns(active.wallet, 'Remote Control')}
+    {#if active.wallet.inventory.length || owns(active.wallet, 'Remote Control') || active.guaranteedBlessing}
       {#if stage.modifiers.length}
         <hr class="stage-overview-divider" />
       {/if}
@@ -764,19 +765,30 @@
   {/if}
 </main>
 
+<Feedback />
+
 <style>
   main { --game-reveal-duration:.65s }
-  main:not(.home) { padding-top:clamp(10px, 2svh, 22px) }
+  main:not(.home) { padding-block:clamp(5px,1svh,11px) 2.5svh }
+  main.run-screen { padding-block:clamp(5px,1.25svh,12px) }
   header { flex-wrap:wrap }
+  .run-screen > header { row-gap:8px; padding-bottom:8px }
+  main.chest-spacing { padding-block:2.5svh; --inventory-padding-block:8px }
+  .chest-spacing > header { row-gap:16px; padding-bottom:14px }
+  .chest-spacing > header.stage-header { margin-bottom:12px }
+  .chest-spacing .hud { padding-block:8px }
+  .chest-spacing .interlude-progress .route { margin-bottom:16px }
   .run-header { display:flex; flex-wrap:wrap; align-items:center; width:100%; row-gap:12px }
-  .game-heading { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; width:100%; gap:clamp(14px,3vw,26px) }
-  .game-heading + .stage { margin-top:26px }
-  @media(max-width:650px){ .game-heading + .stage { margin-top:14px } }
+  .game-heading { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; width:100%; column-gap:clamp(8px,2vw,16px) }
+  .game-title h1 { margin-block:0 }
+  .stage { margin:6px 0 12px; row-gap:8px }
+  .stage > section { gap:6px }
   header:has(.run-header, .bars)::after { content:''; order:2; width:100%; border-top:1px solid #403953 }
   .run-header { order:3; justify-content:center; flex-direction:column }
   .run-header .route { align-self:flex-end }
-  .interlude-progress .route { justify-content:center; margin:0 0 16px }
-  header.stage-header { margin-bottom:12px }
+  .interlude-progress .route { justify-content:center; margin:0 0 8px }
+  header.stage-header { margin-bottom:8px }
+  .run-screen > header:has(+ .stage-attempt) { margin-bottom:4px }
   .bars { display:flex; justify-content:center; gap:10px; width:100%; min-width:0; order:4 }
   .bars :global(.inventory-panel) { min-width:0; max-width:100% }
   .loot-actions { justify-content:flex-end }
@@ -787,25 +799,29 @@
   .abandon-actions { display:flex; flex-wrap:wrap; gap:8px }
   .abandon-actions button { margin:0 }
   .history-confirmation { display:grid; gap:8px; padding:12px; border:1px solid #544669; border-radius:8px }
-  .attempt-breakdown { padding:12px 16px; margin-bottom:16px }
-  .stage-overview-divider { border:0; border-top:1px solid #544669; margin:24px 0 16px }
+  .attempt-breakdown { padding:8px 16px; margin-bottom:8px }
+  .stage-overview-divider { border:0; border-top:1px solid #544669; margin:10px 0 8px }
   .attempt-breakdown h2 { margin:0 0 2px; font-size:18px }
-  .stage-overview { row-gap:0 }
-  .stage-overview h2 { margin-bottom:8px }
-  .attempt-actions { padding:8px 0 4px; border-top-color:#544669 }
+  .stage-overview { row-gap:0; padding-block:6px; margin-bottom:4px }
+  .stage-overview h2 { margin-bottom:5px }
+  .stage-overview small { display:block }
+  .attempt-actions { padding:6px 0 3px; row-gap:8px; border-top-color:#544669 }
+  .attempt-actions p { margin:2px 0 0 }
+  .attempt-actions button { padding-block:10px }
   .attempt-total, .run-score-row:last-child strong, .run-score-row:last-child b { color:#ffd276 }
   .attempt-breakdown ul { margin:0; padding:0; list-style:none }
-  .attempt-breakdown li { border-top:1px solid #544669; padding:8px 0 }
-  .attempt-breakdown .stage-bonus { padding-block:11px }
+  .attempt-breakdown li { border-top:1px solid #544669; padding:5px 0 }
+  .stage-overview .stage-bonus { padding-block:7px }
   .attempt-breakdown li div { display:flex; justify-content:space-between; gap:12px }
   .attempt-breakdown b { white-space:nowrap }
   .attempt-breakdown small { letter-spacing:0; text-transform:none }
-  .run-end { margin:12px 0; padding-bottom:0 }
-  .run-end ul { display:grid; grid-auto-rows:1fr }
+  .run-end { margin:6px 0; padding-block:6px 0; row-gap:4px }
+  .run-end .run-score-row { padding-block:4px }
+  .run-end + footer { padding:8px 0 4px; row-gap:8px }
   .run-score-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:center; column-gap:12px }
   .run-score-row small { grid-column:1 }
   .run-score-row b { grid-area:1 / 2 / 3; align-self:center }
-  .run-placement { display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px; margin-inline-end:auto; line-height:20px }
+  .run-placement { display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px; margin:0 auto 0 0; line-height:20px }
   .personal-best { display:inline-flex; align-items:center; gap:6px; color:#ffd276; font-weight:700 }
   .personal-best::before {
     content:''; flex:none; width:16px; height:16px; background:currentColor;
@@ -815,7 +831,7 @@
       31.25% 87.5%,31.25% 93.75%,18.75% 93.75%,18.75% 68.75%,25% 68.75%,25% 56.25%,
       12.5% 56.25%,12.5% 50%,0 50%,0 37.5%,37.5% 37.5%,37.5% 18.75%,43.75% 18.75%);
   }
-  .curse,.blessing { display:grid; grid-template-columns:36px 1fr; align-items:center; gap:12px; margin-bottom:14px; border-radius:0 }
+  .curse,.blessing { display:grid; grid-template-columns:36px 1fr; align-items:center; gap:12px; padding-block:9px; margin-bottom:8px; border-radius:0 }
   .with-modifier-art { grid-template-columns:36px minmax(0, 1fr) auto }
   .modifier-art { align-self:center; --normalized-icon-size:36px }
   .modifier-art.upside-down { transform:rotate(180deg) }
@@ -844,13 +860,20 @@
   .game-title h1 { min-width:0; font-size:clamp(20px,8cqi,52px); white-space:nowrap }
   .game-rules { position:relative; flex:none; white-space:nowrap }
   @media(max-width:650px) {
-    .game-heading { grid-template-columns:minmax(0,1fr); gap:8px }
+    .game-heading { grid-template-columns:minmax(0,1fr); row-gap:2px }
+    main.chest-spacing { --inventory-padding-block:6px }
   }
   .game-rules button {
     padding:6px 10px; border:1px solid #68547f; border-radius:6px;
     background:#19182d; color:#fff6df; font-size:14px; font-weight:600;
   }
   .game-rules button:hover { transform:none }
+  @media(max-width:650px) {
+    .game-heading { row-gap:0 }
+    .game-title h1 { font-size:clamp(20px,7cqi,34px); line-height:1.05 }
+    .game-rules button { padding-block:3px; line-height:1.2 }
+    .game-heading .route { margin-left:0 }
+  }
   .game-rules-tooltip.centered-tooltip {
     visibility:hidden; position:absolute; top:100%; z-index:5;
     width:min(340px, calc(100vw - 24px)); max-height:50vh; overflow:auto; padding:10px 12px;
@@ -958,7 +981,7 @@
     .game-selection-status { flex-basis:100%; text-align:left }
   }
   nav button[aria-current="page"] { border-color:#ffd276 }
-  .hud { width:min(100%, 680px); display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding:8px 0 }
+  .hud { width:min(100%, 680px); display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding:4px 0 }
   .stripped-hud { width:min(100%, 510px); grid-template-columns:repeat(3,minmax(0,1fr)) }
   .hud > div { padding:0 8px; text-align:center }
   .hud > div + div { border-left:1px solid #cfb6ff38 }
@@ -1014,7 +1037,7 @@
   .length [aria-pressed=true] { background:#ffd276; color:#291d23 }
   .grid { margin:18px 0 }
   .game-setup { display:flex; flex-direction:column; height:100svh; overflow:clip;
-    padding-block:clamp(6px, 1svh, 12px) }
+    padding-block:clamp(3px, .5svh, 6px) }
   .game-setup > header { flex:none; margin-bottom:8px }
   .game-selection-heading,.run-summary,.game-list-controls,.game-selection { flex:none }
   .game-grid {
@@ -1064,7 +1087,7 @@
   .centered-tooltip { left:50%; text-align:center;
     translate:clamp(calc(-1 * var(--space-left, 50%)), -50%, calc(var(--space-right, 50%) - 100%)) }
   .cleared:hover .stage-game-name { visibility:visible }
-  .final-recap { margin:12px 0 }
+  .final-recap { margin:6px 0; padding-block:10px }
   .played-games { --arrow-space:clamp(12px,4vw,32px); display:flex; justify-content:center; gap:var(--arrow-space);
     list-style:none; margin:16px 0; padding:0; animation:arrive .28s ease-out }
   .played-games li { position:relative; flex:1 1 92px; min-width:0; max-width:92px }

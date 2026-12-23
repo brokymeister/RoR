@@ -6,7 +6,9 @@ const artwork = new Map<string, string>()
 for (const path of assetPaths) {
   const extensionStart = path.lastIndexOf('.')
   const key = path.slice(0, extensionStart)
-  if (!artwork.has(key) || path.endsWith('.webp')) artwork.set(key, path)
+  if (!artwork.has(key) || path.endsWith('.webp') || artwork.get(key)?.endsWith('.ico')) {
+    artwork.set(key, path)
+  }
 }
 
 function gameDirectory(gameId: string) {
@@ -65,6 +67,7 @@ export function gameAssets(gameId: string) {
   return {
     logo: artwork.get(`${directory}/logo`),
     icon: artwork.get(`${directory}/icon`),
+    card: artwork.get(`${directory}/card`),
     background: artwork.get(`${directory}/background`),
     backgrounds,
   }

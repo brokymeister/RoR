@@ -39,3 +39,12 @@ Notes and Compatibility Rules:
     Every placement counts as a completed primary for secondary scoring and relic effects.
     For game stats, 10th–12th counts as a loss and all higher placement bands count as wins.
     Selecting 10th-12th turns the result button and primary card red.
+
+    Move sheriff to normal ares to hard?
+    Knife kill
+    killstreak
+    SCoped in kills
+    no crosshair
+    change sensitivity
+    unbind controls
+    RAnge challenges?
