@@ -50,6 +50,7 @@
   import { levels, rules, startingRetries, type Ascension } from './data/ascensions'
   import GameCard from './components/GameCard.svelte'
   import { difficultyIcon, gameAssets, gameIcon, primaryArtworkFor } from './data/gameAssets'
+  import { createArtworkPreloader } from './preloadArtwork'
   import Shop from './components/Shop.svelte'
   import { openChest, collect, leaveShop, takeChestItem } from './engine/rewards'
   import { hasShop, shopCount } from './engine/shop'
@@ -89,6 +90,12 @@
   const gameStats = $derived(summarizeGameStats(games, history))
   const displayedGames = $derived(sortGames(games, gameStats, gameSort, reverseGameSort))
   let backgroundCycles = $state(save?.data.backgroundCycles ?? {})
+  const preloadArtwork = createArtworkPreloader()
+  $effect(() => {
+    const index = run?.results.length ?? 0
+    const stages = screen === 'play' && run ? run.stages.slice(index, index + 2) : []
+    preloadArtwork(stages, backgroundCycles)
+  })
   type Screen = 'menu' | 'settings' | 'records' | 'stats' | 'play'
   let screen = $state<Screen>('menu')
   let back = $state<'menu' | 'play'>('menu')
