@@ -139,7 +139,7 @@
 
 <style>
   .launcher { position:fixed; z-index:10; right:max(8px, env(safe-area-inset-right)); bottom:max(8px, env(safe-area-inset-bottom)); }
-  .launcher button { display:grid; place-items:center; width:44px; height:44px; border:1px solid #9576bc; border-radius:50%; background:#19182d; color:#cfb6ff; box-shadow:0 3px 12px #090815aa; }
+  .launcher button { display:grid; place-items:center; width:44px; height:44px; border:1px solid #9576bc; border-radius:50%; background:#19182dcc; color:#cfb6ff; box-shadow:0 3px 12px #090815aa; }
   .launcher button:enabled { transform:none; }
   [role=tooltip] { visibility:hidden; position:absolute; right:0; bottom:calc(100% + 6px); white-space:nowrap; background:#19182d; border:1px solid #9576bc; border-radius:6px; padding:4px 8px; pointer-events:none; }
   .launcher button:is(:hover,:focus-visible) + span { visibility:visible; }
@@ -147,7 +147,7 @@
     :global(#app > main:not(.game-setup)) { margin-bottom:calc(52px + env(safe-area-inset-bottom)); }
     :global(#app > main.game-setup) { padding-bottom:calc(54px + env(safe-area-inset-bottom)); }
   }
-  dialog { width:min(36rem, calc(100% - 2rem)); max-height:calc(100dvh - 2rem); padding:20px; border:1px solid #a38acb; border-radius:12px; background:#19182d; color:#effaf5; }
+  dialog { width:min(36rem, calc(100% - 2rem)); max-height:calc(100dvh - 2rem); padding:20px; border:1px solid #a38acb; border-radius:12px; background:#19182dcc; color:#effaf5; }
   dialog::backdrop { background:#0c0d1baf; }
   .heading, .controls { display:flex; align-items:center; justify-content:space-between; gap:8px; }
   .heading { border-bottom:1px solid #544669; }
@@ -155,7 +155,7 @@
   .close { min-width:44px; min-height:44px; font-size:1.5rem; }
   fieldset { display:grid; gap:10px; margin:12px 0 8px; padding:0; border:0; min-inline-size:0; }
   label { display:grid; gap:4px; }
-  select, textarea { width:100%; min-height:44px; background:#242139; color:inherit; border:1px solid #9576bc; border-radius:6px; font:inherit; padding:8px; }
+  select, textarea { width:100%; min-height:44px; background:#242139cc; color:inherit; border:1px solid #9576bc; border-radius:6px; font:inherit; padding:8px; }
   textarea { resize:vertical; }
   .counter { justify-self:end; color:#bdb7d1; font-size:.875rem; }
   .controls { flex-wrap:wrap; }

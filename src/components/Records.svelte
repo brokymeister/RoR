@@ -66,7 +66,7 @@
 
 <style>
   nav,.filters { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 }
-  button,select { padding:10px 14px; border-radius:8px; background:#30254f; color:inherit; font:inherit; border:1px solid #514466 }
+  button,select { padding:10px 14px; border-radius:8px; background:#30254fcc; color:inherit; font:inherit; border:1px solid #514466 }
   .filters { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; width:fit-content; max-width:100% }
   select { display:block; width:100%; margin-top:4px }
   @media (max-width:370px) { .filters { grid-auto-flow:row } }

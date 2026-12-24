@@ -73,6 +73,7 @@ export interface Game {
   hasTimedObjectives: boolean
   nonFailablePrimary?: boolean
   primaryDifficultyScale?: PrimaryDifficultyScale
+  primaryAttemptDefaults?: Record<ObjectiveDifficulty, number>
   primaryDifficultyLabels?: Record<ObjectiveDifficulty, string>
   normalObjectiveChances?: NormalObjectiveChances
   primaryArtwork?: Record<string, string>

@@ -25,5 +25,5 @@
 </div>
 
 <style>
-  .run-recap :global(details) { background:#161424 }
+  .run-recap :global(details) { background:#161424cc }
 </style>

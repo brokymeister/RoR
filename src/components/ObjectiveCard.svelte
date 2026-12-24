@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { assetUrl } from '../assetUrl'
   import type { Objective, ObjectiveMark } from '../types/run'
   import { objectiveBoostBonuses, points, primaryResultOptions } from '../engine/run'
   import type { Wallet } from '../engine/shop'
@@ -69,11 +70,11 @@
           <NormalizedIcon src={animatedSprite} title={objective.variant} animationTransform={tinyRoguesSpriteTransform(objective.variant)} />
         {/if}
         {#if requirementArtwork}
-          <img class="stake-icon difficulty-chip" src={requirementArtwork.src} alt="" title={requirementArtwork.label} draggable="false" />
+          <img class="stake-icon difficulty-chip" src={assetUrl(requirementArtwork.src)} alt="" title={requirementArtwork.label} draggable="false" />
         {/if}
         {#each artwork as [label, src], i (src)}
           {#if artwork.length > 1 && i === 0}
-            <img class="stake-icon" {src} alt="" title={label} draggable="false" />
+            <img class="stake-icon" src={assetUrl(src)} alt="" title={label} draggable="false" />
           {:else}
             <NormalizedIcon {src} title={label} compact={artwork.length > 1 || !!requirementArtwork} />
           {/if}
@@ -88,8 +89,8 @@
 
 <style>
   article { border-radius:0 }
-  article.passed { border-left-color:#78e4ba; background:linear-gradient(105deg,#193637,#19182d) }
-  article.failed { border-left-color:#ff998b; background:linear-gradient(105deg,#412433,#19182d) }
+  article.passed { border-left-color:#78e4ba; background:linear-gradient(105deg,#193637cc,#19182dcc) }
+  article.failed { border-left-color:#ff998b; background:linear-gradient(105deg,#412433cc,#19182dcc) }
   .objective-body { display:grid }
   article { padding-block:9px }
   .with-artwork { grid-template-columns:minmax(0, 1fr) auto; column-gap:12px }

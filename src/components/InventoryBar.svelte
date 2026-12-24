@@ -47,8 +47,8 @@
     .icon,i { max-width:36px; max-height:36px }
   }
   .slot { position:relative }
-  .icon,i { width:42px; height:42px; border:1px solid #65507e; border-radius:7px; background:#302741; display:grid; place-content:center }
-  i { background:#100f20; border-style:dashed; border-color:#423855 }
+  .icon,i { width:42px; height:42px; border:1px solid #65507e; border-radius:7px; background:#302741cc; display:grid; place-content:center }
+  i { background:#100f20cc; border-style:dashed; border-color:#423855 }
   .icon:enabled:is(:hover,:focus-visible,:active) { border-color:#ffd276; transform:none; filter:none }
   .popover { display:none; position:absolute; z-index:4; top:100%; width:min(260px,90vw); left:50%; translate:clamp(calc(5vw - var(--center)), -50%, calc(95vw - var(--center) - 100%)); text-align:center; background:#151324; border:1px solid #9576bc; border-radius:8px; padding:12px; font-size:14px; box-shadow:0 8px 24px #090815aa }
   .slot:is(:hover,:has(:focus-visible)) .popover { display:block }

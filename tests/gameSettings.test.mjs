@@ -1,10 +1,33 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { geometryDash } from '../src/data/geometryDash.ts'
 import { riskOfRain2 } from '../src/data/riskOfRain2.ts'
 import { primaryVariants } from '../src/engine/blessings.ts'
 import { replacements } from '../src/engine/generation.ts'
 import { createRun } from '../src/engine/run.ts'
-import { applyGameSettings, gameSettingsKey, readGameSettings } from '../src/stores/gameSettings.ts'
+import { applyGameSettings, gameSettingsKey, primaryLevelLabel, readGameSettings, sameGameSettings } from '../src/stores/gameSettings.ts'
+
+test('Geometry Dash settings customize primary stars and attempts independently', () => {
+  const load = preference => readGameSettings({ getItem: () => JSON.stringify({ geometrydash: preference }) }, [geometryDash])
+  const primary = preference => applyGameSettings(geometryDash, load(preference).geometrydash)
+    .objectives.filter(o => o.category === 'primary').map(o => o.description)
+  const primaryLevels = { easy: 1, normal: 5, hard: 10 }
+  const attemptLimits = { easy: 42, normal: 65, hard: 90 }
+  assert.deepEqual(primary({ primaryLevels, attemptLimits, disabledDifficulties: ['normal'] }), [
+    'Complete 3 rated levels of at least 1 Star within 42 total attempts.',
+    'Complete 4 rated levels of at least 5 Stars within 65 total attempts.',
+    'Complete 5 rated levels of at least 10 Stars within 90 total attempts.',
+  ])
+  assert.equal(primaryLevelLabel(geometryDash.primaryDifficultyScale, 5), '5 Stars')
+  assert.deepEqual(load({ attemptLimit: 42 }).geometrydash.attemptLimits, { easy: 42, normal: 42, hard: 42 })
+  assert.match(primary({ attemptLimits: { hard: 1 } })[0], /75 total attempts/)
+  assert.match(primary({ primaryLevels })[1], /5 Stars within 100 total attempts/)
+  assert.match(primary({ attemptLimit: 1 })[0], /within 1 total attempt\./)
+  assert.equal(sameGameSettings([geometryDash], load({ attemptLimit: 1 }), {}), false)
+  for (const attemptLimit of [0, -1, 1.5, '12', null, 'abc']) {
+    assert.deepEqual(primary({ attemptLimits: { normal: attemptLimit } }), primary({}))
+  }
+})
 
 test('saved game settings limit new primary objectives, replacements, and blessing choices', () => {
   const game = riskOfRain2

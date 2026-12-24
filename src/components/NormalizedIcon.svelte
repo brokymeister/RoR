@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { assetUrl } from '../assetUrl'
   import { characterArtworkStyle, objectiveAnimationTransform } from '../data/spriteBounds'
 
   let { src, title, compact = false, animationTransform, matchHeight = false }: {
@@ -56,9 +57,9 @@
   style:--character-scale={artworkStyle?.scale} style:--character-offset-x={artworkStyle?.offsetX}
   style:--artwork-ratio={matchHeight ? artworkRatio : undefined} {title}>
   {#if transform}
-    <img {src} alt="" draggable="false" style:transform />
+    <img src={assetUrl(src)} alt="" draggable="false" style:transform />
   {:else}
-    <img {src} alt="" draggable="false" hidden={normalized} onload={event => {
+    <img src={assetUrl(src)} alt="" draggable="false" hidden={normalized} onload={event => {
       if (event.currentTarget instanceof HTMLImageElement) trim(event.currentTarget)
     }} />
     <canvas bind:this={canvas} hidden={!normalized}></canvas>

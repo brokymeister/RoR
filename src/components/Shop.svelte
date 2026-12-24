@@ -82,11 +82,11 @@
   .shop-heading h1 { margin:0 }
   .upcoming { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px }
   .modifier { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border:1px solid; border-radius:7px; font-size:14px }
-  .blessing { background:#193637; border-color:#78e4ba; color:#9df2d0 }
-  .curse { background:#412433; border-color:#ff998b; color:#ffafa1 }
+  .blessing { background:#193637cc; border-color:#78e4ba; color:#9df2d0 }
+  .curse { background:#412433cc; border-color:#ff998b; color:#ffafa1 }
   .stock { display:grid; gap:4px; margin:6px 0 }
   .shop-actions { display:flex; flex-wrap:wrap; gap:4px 8px }
-  section { border:1px solid #64527b; background:linear-gradient(160deg,#322844,#17152b); padding:5px 12px; border-radius:10px; grid-template-columns:34px minmax(0,1fr) auto; align-items:center }
+  section { border:1px solid #64527b; background:linear-gradient(160deg,#322844cc,#17152bcc); padding:5px 12px; border-radius:10px; grid-template-columns:34px minmax(0,1fr) auto; align-items:center }
   .sold { opacity:.55 }
   .offer-heading { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 6px }
   .cost { color:#ffd276; white-space:nowrap }

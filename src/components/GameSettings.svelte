@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte'
+  import { validAttemptLimit } from '../stores/gameSettings'
   import { primaryVariants } from '../engine/blessings'
   import { primaryArtworkFor } from '../data/gameAssets'
   import { clampPrimaryLevel, primaryLevel, primaryDifficulties, primaryLevelLabel, sameGameSettings, type GameSettings } from '../stores/gameSettings'
@@ -21,6 +22,7 @@
   let content = $state<HTMLDivElement>()
   let game = $state.raw<Game>()
   let previewLevels = $state<PrimaryLevels>({})
+  let attempts = $state<PrimaryLevels>({})
   let gameHeading = $state<HTMLDivElement>()
   let grid = $state<HTMLDivElement>()
   const variants = $derived(game ? primaryVariants(game) : [])
@@ -72,6 +74,7 @@
   }
 
   async function openGame(selected: Game) {
+    attempts = { ...selected.primaryAttemptDefaults, ...draft[selected.id]?.attemptLimits }
     previewLevels = {}
     game = selected
     await tick()
@@ -80,6 +83,18 @@
   }
 
   async function returnToGames() {
+    if (game?.primaryAttemptDefaults) {
+      const attemptLimits: PrimaryLevels = {}
+      for (const tier of difficulties) {
+        const value = attempts[tier]
+        if (!validAttemptLimit(value)) {
+          dialog.querySelector<HTMLInputElement>('#attempt-' + tier)?.focus()
+          return
+        }
+        if (value !== game.primaryAttemptDefaults[tier]) attemptLimits[tier] = value
+      }
+      update(game, { attemptLimits })
+    }
     const index = games.findIndex(entry => entry.id === game?.id)
     game = undefined
     await tick()
@@ -150,8 +165,16 @@
         {@const min = 'options' in scale ? 0 : scale.min}
         {@const max = 'options' in scale ? scale.options.length - 1 : scale.max ??
           Math.max(20, primaryLevel(scale, preference?.primaryLevels, 'hard') + 5)}
-        <div class="settings-section" role="group" aria-labelledby="game-difficulty-heading">
-          {@render resetDifficulty(selectedGame, !Object.keys(preference?.primaryLevels ?? {}).length)}
+        <div class="settings-section" role="group" aria-labelledby={game.id === 'geometrydash' ? 'star-heading' : 'game-difficulty-heading'}>
+          {#if game.id === 'geometrydash'}
+            <div class="settings-heading">
+              <h4 id="star-heading">Minimum Star Rating</h4>
+              <button class="menu-button" disabled={!Object.keys(preference?.primaryLevels ?? {}).length}
+                onclick={() => update(selectedGame, { primaryLevels: {} })}>Reset stars</button>
+            </div>
+          {:else}
+            {@render resetDifficulty(selectedGame, !Object.keys(preference?.primaryLevels ?? {}).length)}
+          {/if}
           {#each difficulties as tier}
             {@const value = primaryLevel(scale, preference?.primaryLevels, tier)}
             {@const preview = primaryLevelLabel(scale, previewLevels[tier] ?? value)}
@@ -170,7 +193,29 @@
             </label>
           {/each}
         </div>
-      {:else if difficulties.length === 3}
+      {/if}
+      {#if game.primaryAttemptDefaults}
+        {@const defaults = game.primaryAttemptDefaults}
+        <div class="settings-section" role="group" aria-labelledby="attempt-heading">
+          <div class="settings-heading">
+            <h4 id="attempt-heading">Total Attempts</h4>
+            <button class="menu-button" disabled={difficulties.every(tier => attempts[tier] === defaults[tier])}
+              onclick={() => attempts = { ...defaults }}>Reset attempts</button>
+          </div>
+          {#each difficulties as tier}
+            {@const invalid = !validAttemptLimit(attempts[tier])}
+            <label class="attempt">{tierLabels[tier]}
+              <input id="attempt-{tier}" type="number" min="1" step="1" required
+                bind:value={attempts[tier]} aria-invalid={invalid}
+                aria-describedby={invalid ? 'error-' + tier : undefined} />
+            </label>
+            {#if invalid}
+              <small id="error-{tier}" role="alert">Enter a whole number greater than 0.</small>
+            {/if}
+          {/each}
+        </div>
+      {/if}
+      {#if !scale && difficulties.length === 3}
         <div class="settings-section" role="group" aria-labelledby="game-difficulty-heading">
           {@render resetDifficulty(selectedGame, !disabled.length)}
           {#each difficulties as tier}
@@ -222,7 +267,7 @@
   .game-settings-trigger { display:inline-flex; align-items:center; justify-content:center; gap:8px;
     background:#291d23; color:#ffd276; border-color:currentColor; box-shadow:none }
   .game-settings-trigger:enabled:hover { background:#392b2b }
-  dialog { width:min(36rem, calc(100% - 2rem)); max-height:calc(100dvh - 2rem); overflow:hidden; padding:20px; border:1px solid #a38acb; border-radius:12px; background:#19182d; color:#effaf5 }
+  dialog { width:min(36rem, calc(100% - 2rem)); max-height:calc(100dvh - 2rem); overflow:hidden; padding:20px; border:1px solid #a38acb; border-radius:12px; background:#19182dcc; color:#effaf5 }
   dialog[open] { display:flex; flex-direction:column }
   .dialog-page { display:flex; flex-direction:column; min-height:0 }
   .dialog-content { min-height:0; overflow-y:auto; scrollbar-width:none; padding:7px; margin-inline:-7px }
@@ -236,18 +281,22 @@
   .catalog { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px }
   @media(max-width:430px) { .catalog { grid-template-columns:repeat(3,minmax(0,1fr)) } }
   .game-heading-card { width:96px; margin:0 auto 8px }
-  .menu-button { padding:5px 9px; background:#1b1b32; color:#effaf5; border:1px solid #544669; border-radius:7px; font: .8rem Consolas,monospace }
+  .menu-button { padding:5px 9px; background:#1b1b32cc; color:#effaf5; border:1px solid #544669; border-radius:7px; font: .8rem Consolas,monospace }
   .dialog-footer .menu-button { min-height:44px; min-width:96px; padding:10px 20px; font-size:1rem }
   .discard-overlay { position:absolute; inset:0; z-index:1; display:grid; place-items:center; padding:16px; background:#0c0d1b80 }
-  .discard-confirmation { display:grid; width:min(100%, 26rem); gap:8px; padding:16px; border:1px solid #a38acb; border-radius:10px; background:#19182d; box-shadow:0 8px 24px #0c0d1bbf }
+  .discard-confirmation { display:grid; width:min(100%, 26rem); gap:8px; padding:16px; border:1px solid #a38acb; border-radius:10px; background:#19182dcc; box-shadow:0 8px 24px #0c0d1bbf }
   .discard-confirmation h3, .discard-confirmation p { margin:0 }
   .menu-button.discard { color:#ffc0bd; border-color:#a75d68 }
-  .menu-button:enabled:hover { border-color:#a38acb; background:#292540 }
+  .menu-button:enabled:hover { border-color:#a38acb; background:#292540cc }
   .settings-section { display:grid; gap:8px; min-width:0; padding:8px 10px; border:1px solid #68647d; border-radius:8px }
   .variant-section { --variant-grid-margin:8px; row-gap:0; padding-bottom:0 }
   .settings-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px }
   .settings-heading h4 { margin:0 }
   .slider { display:grid; gap:4px }
+  .attempt { display:flex; align-items:center; justify-content:space-between }
+  .attempt input { width:8em; padding:6px; font:inherit; background:#111125; color:inherit; border:1px solid #a38acb; border-radius:6px }
+  .attempt input[aria-invalid="true"] { border-color:#ff9595 }
+  small[role="alert"] { color:#ff9595 }
   .slider span { display:flex; justify-content:space-between; gap:12px }
   .slider input { width:100%; margin:0; accent-color:#bca3ef }
   .difficulty { display:flex; align-items:center; gap:8px; min-height:32px }

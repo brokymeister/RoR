@@ -51,7 +51,7 @@
 </figure>
 
 <style>
-  figure { margin:0; background:#1b172b; border-radius:10px; padding:16px }
+  figure { margin:0; background:#1b172bcc; border-radius:10px; padding:16px }
   figcaption { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:6px 14px }
   h2 { font:700 18px Consolas,monospace; margin:0; color:#ffe3a9 }
   span, details { color:#ccc0dd; font-size:.85rem }

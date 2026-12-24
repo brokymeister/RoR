@@ -34,8 +34,8 @@
 <style>
   .variants { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 8.5rem),1fr)); gap:10px; margin:var(--variant-grid-margin, 16px) 0 }
   button { --normalized-icon-size:40px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
-    min-height:44px; padding:9px 12px; border:1px solid #5a8d7d; border-radius:8px; background:#18292c; color:#effaf5 }
-  button:hover:enabled { background:#23413d; transform:none }
-  button[aria-pressed=false] { background:#242238; border-color:#68647d; filter:grayscale(1) }
+    min-height:44px; padding:9px 12px; border:1px solid #5a8d7d; border-radius:8px; background:#18292ccc; color:#effaf5 }
+  button:hover:enabled { background:#23413dcc; transform:none }
+  button[aria-pressed=false] { background:#242238cc; border-color:#68647d; filter:grayscale(1) }
   button[aria-pressed=true]:disabled { opacity:1; cursor:default }
 </style>

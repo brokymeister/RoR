@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { assetUrl } from '../assetUrl'
   import { tick } from 'svelte'
   import { games } from '../data/games'
   import { levels } from '../data/ascensions'
@@ -208,7 +209,7 @@
               <th scope="row">
                 <button class="game-name" style:--accent={row.game.color} onclick={() => inspect(row.game.id)}
                   aria-label={row.game.name + ' objective statistics'}>
-                  {#if icon}<img src={icon} alt="" draggable="false" />
+                  {#if icon}<img src={assetUrl(icon)} alt="" draggable="false" />
                   {:else}<span class="fallback" aria-hidden="true">{row.game.name[0]}</span>{/if}
                   {row.game.name}
                 </button>
@@ -254,7 +255,7 @@
               <tr>
                 <th scope="row">
                   <span class="objective-name">
-                    {#if icon}<img src={icon} alt="" loading="lazy" draggable="false" />{/if}
+                    {#if icon}<img src={assetUrl(icon)} alt="" loading="lazy" draggable="false" />{/if}
                     <span>{game?.objectives.find(o => o.id === objective.id)?.description ?? objective.description}
                       <small>{game?.name ?? objective.gameId} · {label(objective.difficulty)} · {label(objectiveType(objective))}</small>
                     </span>
@@ -289,12 +290,12 @@
   h2 { font:700 18px Consolas,monospace; color:#ffe3a9; margin:0 }
   .views { display:flex; flex-wrap:wrap; gap:4px; border-bottom:1px solid #54446b }
   .views button { padding:9px clamp(8px, 3vw, 22px); border-radius:6px 6px 0 0; color:#d9cbe8; font-weight:650 }
-  .views button[aria-pressed=true] { background:#30254f; color:#ffd276; box-shadow:inset 0 -2px #ffd276 }
+  .views button[aria-pressed=true] { background:#30254fcc; color:#ffd276; box-shadow:inset 0 -2px #ffd276 }
   .filters { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 155px), 1fr)); gap:10px }
   label { display:grid; gap:5px; color:#d9cbe8; font-size:.84rem }
-  select { min-width:0; max-width:100%; font:inherit; color:#fff6df; background:#29213d; border:1px solid #54446b; border-radius:6px; padding:8px }
+  select { min-width:0; max-width:100%; font:inherit; color:#fff6df; background:#29213dcc; border:1px solid #54446b; border-radius:6px; padding:8px }
   .cards { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin:0 }
-  .cards div,.panel { background:#1b172b; border-radius:9px; padding:13px }
+  .cards div,.panel { background:#1b172bcc; border-radius:9px; padding:13px }
   dt { font-size:.82rem; color:#d9cbe8 }
   dt:has(.help) { display:flex; align-items:center; gap:6px; color:#eeeef2 }
   .help { position:relative; display:grid; place-items:center; padding:3px; margin:-3px; color:inherit; font:inherit; cursor:help; text-transform:none }
@@ -307,8 +308,8 @@
   dd { display:flex; align-items:center; gap:8px; margin:4px 0 0; font:700 clamp(19px, 4vw, 26px) Consolas,monospace; color:#ffd276 }
   .pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start }
   .bar { display:grid; grid-template-columns:1fr auto; gap:4px; color:#e0d5ec; font-size:.86rem }
-  progress { grid-column:1 / -1; appearance:none; width:100%; height:6px; border:0; border-radius:4px; background:#382e4b; accent-color:var(--bar-color) }
-  progress::-webkit-progress-bar { background:#382e4b; border-radius:4px }
+  progress { grid-column:1 / -1; appearance:none; width:100%; height:6px; border:0; border-radius:4px; background:#382e4bcc; accent-color:var(--bar-color) }
+  progress::-webkit-progress-bar { background:#382e4bcc; border-radius:4px }
   progress::-webkit-progress-value { background:var(--bar-color); border-radius:4px }
   progress::-moz-progress-bar { background:var(--bar-color); border-radius:4px }
   .table-scroll { overflow:auto; padding:4px 12px }
@@ -322,7 +323,7 @@
   .game-name,.objective-name { display:flex; align-items:center; gap:9px }
   .game-name { text-align:left; text-transform:none; padding:4px 0; font-weight:650 }
   .game-name img,.fallback,.objective-name img { width:26px; height:26px; flex:none; object-fit:contain; image-rendering:pixelated }
-  .game-name img,.fallback { background:color-mix(in srgb, var(--accent) 24%, #201a30); border-bottom:2px solid var(--accent); border-radius:4px }
+  .game-name img,.fallback { background:color-mix(in srgb, var(--accent) 24%, #201a30cc); border-bottom:2px solid var(--accent); border-radius:4px }
   .game-name img { object-fit:cover; image-rendering:auto; border-bottom:0 }
   .fallback { display:grid; place-items:center }
   .objective-name small { display:block; font-size:.73rem; text-transform:none; letter-spacing:0; font-weight:400 }

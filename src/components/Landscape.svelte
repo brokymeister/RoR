@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { assetUrl } from '../assetUrl'
   let { bright, stage, tint, background }: { bright: boolean; stage: boolean; tint?: string; background?: string } = $props()
   // Fixed scenery keeps the sky stable across navigation and independent of game rolls.
   const stars = Array.from({ length: 105 }, (_, i) => ({
@@ -80,7 +81,7 @@
   </svg>
   {#if background}
     {#key background}
-      <img src={background} alt="" draggable="false" decoding="async" onload={showBackground} />
+      <img src={assetUrl(background)} alt="" draggable="false" decoding="async" onload={showBackground} />
     {/key}
   {/if}
 </div>
@@ -89,7 +90,7 @@
   div { position:fixed; inset:0; overflow:clip; pointer-events:none; z-index:-1; background:#0c0d1b }
   svg { display:block; width:100%; height:100%; opacity:.16; transition:opacity .45s }
   img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; opacity:0 }
-  img[src^='/assets/games/dungeons&degenerategamblers/'] { scale:1.14 }
+  img[src*='/assets/games/dungeons&degenerategamblers/'] { scale:1.14 }
   img:global(.loaded) { opacity:.24; animation:background-reveal var(--game-reveal-duration) ease-out }
   div:has(img:global(.loaded)) svg { opacity:0; transition-duration:var(--game-reveal-duration); transition-timing-function:ease-out }
   @keyframes background-reveal { from { opacity:0 } to { opacity:.24 } }

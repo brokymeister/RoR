@@ -840,11 +840,11 @@
   .blessing-choices { display:grid; gap:10px; margin:12px 0 0 }
   .blessing-choices button {
     width:100%; min-height:44px; padding:9px 12px; border:1px solid #5a8d7d;
-    border-radius:8px; background:#18292c; color:#effaf5; font:inherit; text-align:left;
+    border-radius:8px; background:#18292ccc; color:#effaf5; font:inherit; text-align:left;
   }
-  .blessing-choices button:hover { background:#23413d; transform:none }
+  .blessing-choices button:hover { background:#23413dcc; transform:none }
   .blessing-choices p { margin:0 }
-  .loot { gap:0; background:#19182dec; border:1px solid #504267; border-radius:12px; padding:4px 16px; margin-bottom:16px }
+  .loot { gap:0; background:#19182dcc; border:1px solid #504267; border-radius:12px; padding:4px 16px; margin-bottom:16px }
   .loot h1 { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:26px; padding:6px 0 }
   .gold-amount { color:#ffd276 }
   .reward { display:grid; grid-template-columns:36px 1fr; align-items:center; gap:12px; padding:10px 0; border-top:1px solid #403953 }
@@ -865,7 +865,7 @@
   }
   .game-rules button {
     padding:6px 10px; border:1px solid #68547f; border-radius:6px;
-    background:#19182d; color:#fff6df; font-size:14px; font-weight:600;
+    background:#19182dcc; color:#fff6df; font-size:14px; font-weight:600;
   }
   .game-rules button:hover { transform:none }
   @media(max-width:650px) {
@@ -890,7 +890,7 @@
   .game-slot.hidden > :global(.stage-card) { border-color:#ffcd73 }
   .reveal { position:absolute; inset:0; width:100%; height:100%; display:grid; place-content:center; gap:6px;
     text-align:center; font-size:18px; font-weight:700; border:1px solid #493c60; border-left:3px solid #b894ec;
-    background:linear-gradient(115deg,#292441,#19182d); opacity:0; pointer-events:none; transition:opacity .3s ease-out }
+    background:linear-gradient(115deg,#292441cc,#19182dcc); opacity:0; pointer-events:none; transition:opacity .3s ease-out }
   .slot.hidden > .reveal {
     opacity:1; pointer-events:auto; transition-duration:var(--game-reveal-duration);
   }
@@ -901,7 +901,7 @@
   .slot:first-child small,.mystery .reveal-label > span { color:#ffcd73 }
   .game-slot { min-height:206px }
   .mystery { border:1px solid #ffcd73; font-size:19px; transition-duration:var(--game-reveal-duration);
-    background:radial-gradient(ellipse at 50% 35%,#3b332f,transparent 73%),#191829; box-shadow:inset 0 -5px #100f20 }
+    background:radial-gradient(ellipse at 50% 35%,#3b332f,transparent 73%),#191829cc; box-shadow:inset 0 -5px #100f20 }
   .mystery:enabled:hover,.mystery:enabled:active { transform:none; filter:none }
   .reveal-label { display:grid; gap:6px; transition:opacity .2s ease-out }
   .mystery:disabled .reveal-label { opacity:0 }
@@ -910,7 +910,7 @@
   .brand { font:900 clamp(19px,3vw,29px) Georgia,serif; color:#ffdb91; text-shadow:0 3px #985833; letter-spacing:-.025em; text-align:left }
   nav { display:flex; gap:8px; flex-wrap:wrap }
   nav { margin-left:auto }
-  nav button,.setting { padding:9px 14px; background:#1b1b32; border:1px solid #544669; border-radius:7px }
+  nav button,.setting { padding:9px 14px; background:#1b1b32cc; border:1px solid #544669; border-radius:7px }
   nav button { font-family:Consolas,monospace }
   .setting { font-weight:650 }
   .game-selection-panel {
@@ -922,7 +922,7 @@
   .run-config-button,.run-summary { font-family:Consolas,monospace }
   .run-config-button {
     display:inline-flex; align-items:center; gap:10px;
-    padding:8px 16px; background:#2a2530; color:#ffd276;
+    padding:8px 16px; background:#2a2530cc; color:#ffd276;
     border:1px solid #79603f; border-radius:14px; font-weight:700;
   }
   .config-icon { display:grid; gap:5px; width:16px }
@@ -934,7 +934,7 @@
   .config-icon i:last-child::after { left:20% }
   .run-summary {
     display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px;
-    margin:var(--selection-gap) 0; padding:5px 16px; background:#211e2e; border:1px solid #3d384c; border-radius:14px;
+    margin:var(--selection-gap) 0; padding:5px 16px; background:#211e2ecc; border:1px solid #3d384c; border-radius:14px;
     text-align:center; line-height:1.3;
   }
   .run-summary > div {
@@ -960,16 +960,16 @@
   .game-sort-controls { display:flex; align-items:stretch; gap:4px }
   .game-sort,.reverse-game-sort {
     max-width:100%; padding:4px 7px; color:inherit; font:inherit; font-size:14px;
-    background:#191725; border:1px solid #373244; border-radius:0;
+    background:#191725cc; border:1px solid #373244; border-radius:0;
   }
   .game-sort:focus-visible,.reverse-game-sort:focus-visible { outline:1px solid #ffd276; outline-offset:-1px }
   .reverse-game-sort { min-width:28px; color:#ffd276 }
-  .reverse-game-sort[aria-pressed=true] { background:#332a3a; border-color:#79603f }
+  .reverse-game-sort[aria-pressed=true] { background:#332a3acc; border-color:#79603f }
   .game-selection-status { flex:1 1 250px; text-align:right; color:#e8e1ef; font-size:14px }
   .game-selection-status p { margin:2px 0 0; color:#c8c3d1; font-size:13px }
   .run-configuration {
     width:min(440px, calc(100% - 24px)); max-height:calc(100dvh - 24px); overflow:auto;
-    padding:20px; background:#191725; color:#fff6df; border:1px solid #504267; border-radius:16px;
+    padding:20px; background:#191725cc; color:#fff6df; border:1px solid #504267; border-radius:16px;
   }
   .run-configuration::backdrop { background:#090713bb }
   .run-configuration h2 { margin:0 0 14px }
@@ -985,7 +985,7 @@
   .stripped-hud { width:min(100%, 510px); grid-template-columns:repeat(3,minmax(0,1fr)) }
   .hud > div { padding:0 8px; text-align:center }
   .hud > div + div { border-left:1px solid #cfb6ff38 }
-  .hud,.bars :global(.inventory-panel),.attempt-breakdown { border:1px solid #68547f; border-radius:8px; background:#242039 }
+  .hud,.bars :global(.inventory-panel),.attempt-breakdown { border:1px solid #68547f; border-radius:8px; background:#242039cc }
   .level { position:relative }
   .level button { padding:0; text-align:center; cursor:help }
   .level button:enabled:hover { transform:none }
@@ -1013,7 +1013,7 @@
   .run-setup { display:grid; gap:10px; color:#cfbfdc; font-size:14px }
   .run-length,.ascension { display:grid; grid-template-rows:1fr 32px 1fr; align-items:center;
     min-height:96px; min-width:0; container-type:inline-size;
-    padding-inline:7px; background:#201d32; border:1px solid #504267; border-radius:10px }
+    padding-inline:7px; background:#201d32cc; border:1px solid #504267; border-radius:10px }
   .setup-heading { display:flex; align-items:center; justify-content:space-between; gap:4px 8px;
     flex-wrap:wrap; padding-inline:5px; line-height:20px }
   .setup-heading > *, .run-setup p { text-box:trim-both cap alphabetic }
@@ -1032,7 +1032,7 @@
   .modifier-description li + li { margin-top:4px }
   .token-count,.ascension .modifier-description { color:#ff998b }
   .shop-count { color:#a5d4ff }
-  .length { display:flex; background:#191829; padding:4px; border:1px solid #514466; border-radius:10px }
+  .length { display:flex; background:#191829cc; padding:4px; border:1px solid #514466; border-radius:10px }
   .length button { padding:9px 14px; font-weight:700; border-radius:6px }
   .length [aria-pressed=true] { background:#ffd276; color:#291d23 }
   .grid { margin:18px 0 }
@@ -1051,7 +1051,7 @@
   }
   .game-grid::-webkit-scrollbar { display:none }
   .game-grid :global(button.card) {
-    border-radius:14px; background:#252232; box-shadow:none;
+    border-radius:14px; background:#252232cc; box-shadow:none;
     grid-template-columns:minmax(0,1fr); justify-content:stretch;
     min-width:0; padding:5px; gap:4px; scroll-margin:5px;
   }
@@ -1063,7 +1063,7 @@
   @media(max-width:650px) { .game-grid { --game-row:104px; grid-template-columns:repeat(2,minmax(0,1fr)) } }
   .game-selection { position:sticky; bottom:0; z-index:1; flex-direction:row; flex-wrap:wrap;
     justify-content:space-between; align-items:center; gap:8px;
-    margin:0; padding:4px 0 5px; border-top:1px solid #403b4e; background:#10101f }
+    margin:0; padding:4px 0 5px; border-top:1px solid #403b4e; background:#10101fcc }
   .game-selection > :global(button.action) { padding-block:12px }
   .game-selection > .action { margin-left:auto }
   .action { flex-shrink:0 }
@@ -1073,7 +1073,7 @@
   .run-header { column-gap:18px }
   .route { display:flex; align-items:center; margin-left:auto }
   .route i { width:20px; height:2px; background:#68547f }
-  .route > span { position:relative; border:1px solid #68547f; border-radius:50%; width:40px; text-align:center; font:bold 18px/38px monospace; background:#1a162c }
+  .route > span { position:relative; border:1px solid #68547f; border-radius:50%; width:40px; text-align:center; font:bold 18px/38px monospace; background:#1a162ccc }
   .game-heading .route > span { width:clamp(24px,6vw,40px); font-size:clamp(12px,3vw,18px); line-height:calc(clamp(24px,6vw,40px) - 2px) }
   .game-heading .route i { width:clamp(5px,2vw,20px) }
   .route .here { background:#ffcf75; color:#191326; box-shadow:0 0 18px #ffcf7544 }

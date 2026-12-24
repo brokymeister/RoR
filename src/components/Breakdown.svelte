@@ -88,7 +88,7 @@
   .outcome-mark { display:inline-block; min-width:1.25em; color:#ff998b; font-size:1.15em; font-weight:900; text-align:center }
   .outcome-mark.passed { color:#78e4ba }
   .interlude { display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap:8px }
-  .interlude-panel { display:block; padding:10px 14px; border-left:2px solid #64527b; background:#211b30 }
+  .interlude-panel { display:block; padding:10px 14px; border-left:2px solid #64527b; background:#211b30cc }
   h3 { margin:0 0 4px; font-size:15px; color:#ffd276 }
   .interlude-panel p { margin:3px 0; font-size:14px }
   .chest-modifier { display:inline-flex; align-items:center; gap:4px; vertical-align:middle }

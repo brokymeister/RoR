@@ -19,6 +19,10 @@ RoR builds as a static Svelte/Vite site. The feedback endpoint runs separately o
 5. Set `VITE_FEEDBACK_ENDPOINT=https://ror-feedback.<account-subdomain>.workers.dev/api/feedback` in the frontend build environment and run `npm run build`. Publish `dist/` to your usual static host. If the Worker is routed to `/api/feedback` on the RoR domain, the frontend uses that path by default.
 6. Send a test from the deployed site and verify the private channel receives one embed, including the selected game, package version, and server timestamp. Redeploy the Worker when the catalogue or package version changes so its validation and version match the frontend release.
 
+## Troubleshooting delivery
+
+Run `npx wrangler tail --config feedback-worker/wrangler.toml` from the repository root while submitting a test. A successful Worker invocation can still return HTTP 502. Look for the Discord response status and sanitized reason. Check the webhook secret for `unknown_webhook` or `invalid_webhook_token`, channel access for `missing_permissions`, and the reported embed fields for `invalid_form_body`. For `thread_required`, configure the webhook secret with a valid `thread_id` query parameter or use a private text channel. Keep webhook URLs, secrets, IP addresses, and message contents out of diagnostic logs.
+
 ## Limits and privacy
 
 - The browser applies a 60-second cooldown after successful delivery and respects a server retry timer. The Worker allows up to five forwarding attempts per IP address and 30 globally in any rolling ten minutes by default. Set `FEEDBACK_GLOBAL_LIMIT` to an integer from 1 to 1,000. Failed delivery attempts count toward those limits, and shared networks share the IP allowance.

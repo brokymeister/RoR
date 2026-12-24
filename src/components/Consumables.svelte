@@ -16,34 +16,64 @@
   let openPanel: HTMLElement | undefined
 
   function anchorPanel(panel: HTMLElement) {
-    const trigger = panel.previousElementSibling!
+    const trigger = panel.previousElementSibling as HTMLButtonElement
+    const card = panel.parentElement!
+
+    function show() {
+      if (!panel.matches(':popover-open')) panel.showPopover({ source: trigger })
+      position()
+    }
+    function enter(event: PointerEvent) {
+      if (event.pointerType === 'mouse') show()
+    }
+    function leave(event: PointerEvent) {
+      if (event.pointerType === 'mouse' && !card.matches(':has(:focus-visible)')) panel.hidePopover()
+    }
+    function focus(event: FocusEvent) {
+      if (panel.contains(event.relatedTarget as Node | null)) return
+      if (trigger.matches(':focus-visible')) show()
+    }
+    function blur(event: FocusEvent) {
+      if (!card.contains(event.relatedTarget as Node | null) && !card.matches(':hover')) panel.hidePopover()
+    }
+
     function position() {
       if (!panel.matches(':popover-open')) return
       const rect = trigger.getBoundingClientRect()
       const width = document.documentElement.clientWidth
       const height = document.documentElement.clientHeight
+      panel.style.width = Math.min(rect.width + 24, width - 24) + 'px'
       const left = rect.left + (rect.width - panel.offsetWidth) / 2
       const above = rect.top - 18
       const below = height - rect.bottom - 18
       const flip = below < panel.scrollHeight + 2 && above > below
       panel.style.maxHeight = Math.max(150, flip ? above : below) + 'px'
-      const top = flip ? rect.top - panel.offsetHeight - 6 : rect.bottom + 6
+      // Keep the panel touching the card so the pointer can reach its actions.
+      const top = flip ? rect.top - panel.offsetHeight : rect.bottom
       panel.style.left = Math.max(12, Math.min(left, width - panel.offsetWidth - 12)) + 'px'
       panel.style.top = Math.max(12, Math.min(top, height - panel.offsetHeight - 12)) + 'px'
-      panel.style.transformOrigin = flip ? 'bottom' : 'top'
     }
     const observer = new ResizeObserver(position)
     observer.observe(panel)
     observer.observe(trigger)
+    card.addEventListener('pointerenter', enter)
+    card.addEventListener('pointerleave', leave)
+    trigger.addEventListener('focus', focus)
+    card.addEventListener('focusout', blur)
     window.addEventListener('scroll', position)
     window.addEventListener('resize', position)
     return { destroy() {
       observer.disconnect()
+      card.removeEventListener('pointerenter', enter)
+      card.removeEventListener('pointerleave', leave)
+      trigger.removeEventListener('focus', focus)
+      card.removeEventListener('focusout', blur)
       window.removeEventListener('scroll', position)
       window.removeEventListener('resize', position)
     } }
   }
   const remoteControl = $derived(run.wallet.relics.find(item => item.name === 'Remote Control'))
+  const cards = $derived(remoteControl ? [...run.wallet.inventory, remoteControl] : run.wallet.inventory)
   const allEasy = $derived([stage.primary, ...stage.secondary].every(objective => objective.difficulty === 'easy'))
 
   function displayed(objective: Objective) {
@@ -83,38 +113,25 @@
     </div>
   {/if}
   {#if run.guaranteedBlessing}<strong>Next chest · Blessing guaranteed</strong>{/if}
-  {#if remoteControl && run.remoteRerollUsed}
-    <div class="used-remote"><ItemIcon item={remoteControl} size={28} /> Remote Control · Used this stage</div>
-  {:else if remoteControl}
-    <details>
-      <summary><ItemIcon item={remoteControl} size={28} /> Remote Control · Free objective reroll</summary>
-      <div class="objective-reroll-choices">
-        {#each remoteRerollTargets(run, stage) as objective (objective.id)}
-          {@const target = displayed(objective)}
-          {@const warning = replacementWarning(target)}
-          {#if warning}<p>{warning}</p>{/if}
-          <button onclick={() => useRemoteReroll(run, objective.id)}>{target.description}</button>
-        {:else}
-          <p>No eligible objectives.</p>
-        {/each}
-      </div>
-    </details>
-  {/if}
-  {#if run.wallet.inventory.length}
+  {#if cards.length}
     <div class="item-list">
-      {#each run.wallet.inventory as item, slot}
+      {#each cards as item, slot}
         {@const panelId = id + '-item-' + slot}
+        {@const used = item === remoteControl && run.remoteRerollUsed}
         {#key item.name}
           <div class="item-card">
-            <div class="item-name"><ItemIcon {item} size={32} /> {item.name}</div>
-            <button class="use" popovertarget={panelId} aria-label={'Use ' + item.name}>Use</button>
+            <button class="item-name" class:used popovertarget={panelId} popovertargetaction="show"
+              aria-label={used ? 'Remote Control used this stage' : 'Use ' + item.name}>
+              <ItemIcon {item} size={32} /> {item.name}{used ? ' · Used' : ''}
+            </button>
             <div class="item-panel" id={panelId} popover="auto" use:anchorPanel
               onbeforetoggle={event => { if (event.newState === 'open') openPanel = event.currentTarget }}>
-              <div class="panel-heading">
-                <p class="item-description"><ItemDescription description={item.description} /></p>
-                <button class="close" popovertarget={panelId} popovertargetaction="hide" aria-label="Close">×</button>
-              </div>
-              {@render actions(item, slot)}
+              <p class="item-description"><ItemDescription description={item.description} /></p>
+              {#if item === remoteControl}
+                {@render remoteActions()}
+              {:else}
+                {@render actions(item, slot)}
+              {/if}
             </div>
           </div>
         {/key}
@@ -122,6 +139,25 @@
     </div>
   {/if}
 </section>
+
+{#snippet remoteActions()}
+  {#if run.remoteRerollUsed}
+    <button disabled>Used this stage</button>
+  {:else}
+    <div class="objective-reroll-choices">
+      {#each remoteRerollTargets(run, stage) as objective (objective.id)}
+        {@const target = displayed(objective)}
+        {@const warning = replacementWarning(target)}
+        {#if warning}<p>{warning}</p>{/if}
+        <button onclick={() => {
+          if (useRemoteReroll(run, objective.id)) openPanel?.hidePopover()
+        }}>{target.description}</button>
+      {:else}
+        <button disabled>No eligible objectives</button>
+      {/each}
+    </div>
+  {/if}
+{/snippet}
 
 {#snippet actions(item: Item, slot: number)}
   {@const menu = modifierMenu(run, item.name)}
@@ -172,26 +208,23 @@
 
 <style>
   section { margin-bottom:8px }
-  .item-heading,.item-name,.panel-heading { display:flex; align-items:center; gap:8px }
+  .item-heading,.item-name { display:flex; align-items:center; gap:8px }
   .item-heading { flex-wrap:wrap }
   .item-heading span { color:#ffd276; font-size:14px }
   .item-list { display:grid; gap:10px; grid-template-columns:repeat(auto-fill,minmax(min(100%,216px),1fr)) }
-  .item-card { display:flex; flex-direction:column; gap:8px; padding:12px; border:1px solid #64527b; border-radius:10px; background:linear-gradient(145deg,#302942,#19172b) }
-  .item-name { justify-content:center; text-align:center; font-weight:700; line-height:1.2 }
-  .item-description { margin:6px 0 10px; color:#ded5eb }
-  button.use { align-self:center; margin:auto 0 0; padding:7px 20px; text-align:center; font-weight:700; color:#ffda86; border-color:#997544; background:#352b30 }
-  button.use:hover { background:#514032 }
-  .item-panel { position:fixed; inset:auto; margin:0; width:min(380px,100vw - 24px); padding:12px; overflow:auto;
-    overscroll-behavior:contain; background:#19162c; color:#fff6df; border:1px solid #aa8bd2; border-radius:10px;
-    box-shadow:0 10px 32px #080615aa; font-size:14px }
-  .item-panel:popover-open { animation:open-panel .14s ease-out }
-  @keyframes open-panel { from { opacity:0; transform:scale(.96) } }
-  .panel-heading { justify-content:space-between; align-items:flex-start; color:#ffd276 }
-  .panel-heading .close { flex:none }
-  button.close { margin:0; padding:0; width:30px; text-align:center; font-size:20px; border-color:#64527b }
-  .item-panel button:not(.close) { width:100%; margin:8px 0 0; text-transform:none }
-  .used-remote { font-weight:700 }
+  .item-card { display:grid }
+  .item-name { margin:0; padding:12px; border:1px solid #64527b; border-radius:10px; background:linear-gradient(145deg,#302942cc,#19172bcc);
+    justify-content:center; text-align:center; font-weight:700; line-height:1.2; text-transform:none }
+  .item-name:enabled:is(:hover,:focus-visible,:active), .item-card:has(:popover-open) .item-name {
+    border-color:#ffd276; transform:none; filter:none }
+  .item-description { margin:0; }
+  .item-panel { position:fixed; inset:auto; margin:0; width:min(260px,90vw); padding:12px; overflow:auto;
+    overscroll-behavior:contain; background:#151324; color:#fff6df; border:1px solid #9576bc; border-radius:8px;
+    box-shadow:0 8px 24px #090815aa; font-size:14px; text-align:center }
+  .item-panel .objective-reroll-choices { margin-inline:auto }
+  .item-panel button { max-width:100%; margin:8px auto 0; padding:5px 10px; text-align:center; text-transform:none; overflow-wrap:anywhere }
+  .item-name.used { color:#bdb7d1 }
   p:empty { display:none }
   button { display:block; margin:10px 0; padding:10px 14px; border:1px solid #cfb6ff; border-radius:8px; text-align:left }
-  button:enabled:hover { background:#403953 }
+  button:enabled:hover { background:#403953cc }
 </style>

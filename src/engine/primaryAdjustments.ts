@@ -36,6 +36,11 @@ export function primaryAdjustmentsFit({ primary, modifiers }: Stage) {
   })
 }
 
+export function formatPrimaryCounts(description: string) {
+  return description.replace(/\b(\d+) (Star|total attempt)s?\b/g,
+    (_, count, unit) => `${count} ${unit}${count === '1' ? '' : 's'}`)
+}
+
 export function adjustPrimaryDescription(description: string, effect: Modifier['effect']) {
   if (effect?.kind === 'replace-primary-text') {
     for (const [from, to] of Object.entries(effect.replacements)) description = description.replace(from, to)
@@ -47,8 +52,8 @@ export function adjustPrimaryDescription(description: string, effect: Modifier['
   const start = prefixIndex + effect.prefix.length
   const requirement = description.slice(start)
   if (effect.kind === 'adjust-primary-number') {
-    return description.slice(0, start) + requirement.replace(/^\d+/, number =>
-      String(Math.min(effect.max ?? Infinity, Math.max(effect.min ?? -Infinity, Number(number) + effect.delta))))
+    return formatPrimaryCounts(description.slice(0, start) + requirement.replace(/^\d+/, number =>
+      String(Math.min(effect.max ?? Infinity, Math.max(effect.min ?? -Infinity, Number(number) + effect.delta)))))
   }
   const index = effect.options.findIndex(option => requirement.startsWith(option))
   const current = effect.options[index]

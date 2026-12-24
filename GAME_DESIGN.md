@@ -231,7 +231,7 @@ Blood Money pays 100 gold when a new curse is first revealed. Chest curses pay w
 
 Band-Aid gives 5 points per failure after the secondary score penalty and before stage score bonuses. Pillow remembers a failure across retries. Multiple failures still guarantee one Easy objective.
 
-The Remote Control sprite appears beside the free reroll control. The reroll is available once per stage, shared across attempts. After use, the control becomes a non-expanding status row for the rest of the stage.
+Remote Control grants one free objective reroll per stage, shared across attempts. Show it after the consumables using the same card and action panel. It occupies no item slot and appears even when the inventory is empty. After use, mark the card Used and show Used this stage in its panel.
 
 Reroll choice buttons share the width of the longest choice in their group, capped by the available space. Objective targets keep their original capitalization and display the objective text without a “Reroll” prefix.
 
@@ -355,6 +355,10 @@ The app should look like a roguelike interface while behaving as a standard appl
 
 The main menu links to Run History, Stats, and Settings. Other screens share a header with Run History, Stats, Settings, and Menu. Back returns to the previous screen when these views are opened during play.
 
+Place How to Play directly below New Run on the main menu only. Use a scrollable dialog sized like Game Settings, with Done and Escape to close.
+
+Use 80% opacity for purple panel and card backgrounds throughout the run, including starting relics, chests, rewards, and shops. Use fully opaque backgrounds for tooltips and action popovers.
+
 Main menu and header navigation buttons use Consolas. The game selection heading uses Georgia. Run Configuration and the summary use Consolas. The four summary sections are evenly spaced. Each label is centered above its value, and its icon is vertically centered to the left. The score multiplier value uses a dedicated icon for each Ascension, and the Mode icon follows Standard or Stripped. Transparent padding is trimmed so the summary icons share a visible height.
 
 On Reveal Game, the question mark and label fade out over 200 ms and the box stays visible as the game card fades in. Its border transitions from yellow to the game’s accent over 650 ms. The title, rules button, objectives, and modifiers fade in over 300 ms as the objective covers fade away. The background fills the viewport with a centered crop and fades in over 650 ms after decoding. Stage artwork displays at 24% opacity. The game’s accent tint peaks at 12% near the upper right, and the dark overlay increases from 20% opacity at the top to 80% at the bottom. The chest screen and revealed rewards use a 300 ms fade. These animations respect the app and system reduced-motion settings.
@@ -363,9 +367,9 @@ The centered run overview groups Ascension, score, retry tokens, and gold in equ
 
 Objective cards name applied consumables, such as Dice and Transmutation Stone. Stage Overview shows the corresponding point breakdown. The Retry button shows the retry token icon alongside its label. Abandon Run sits to the left of the header menu buttons and asks “Are you sure?” before discarding a run.
 
-On standard stages, show the occupied and total slots as `Items 2/3`. Give each consumable its own card, including duplicate copies. Center the icon and name together above a compact Use button. When the inventory is empty, skip the item heading, cards, and their divider. Remote Control has its own row.
+On standard stages, display occupied and total slots as `Items 2/3` when carrying consumables. Give each copy its own card with a centered icon and name.
 
-Use opens a popup anchored to the card. Show the in-game description and the controls for that item. Keep the popup open when the pointer moves away and while Wildcard changes from target selection to replacement choices. Close it on successful use, Escape, ×, or a click outside. Present warnings about lost bonuses or extra objectives separately when the player commits to the action.
+Hover, keyboard focus, or a tap opens a panel anchored to the card. Center the description and action buttons. Match the inventory discard panels and extend 12 px past each edge of the card where space permits. Keep the panel open as the pointer enters it and as Wildcard switches from targets to replacement choices. Close on successful use, Escape, outside click, or leaving the card and panel when keyboard focus is elsewhere. Preserve warnings about lost bonuses and extra objectives.
 
 Keep a small margin above the RoR bar and below the page content. Use compact spacing between the inventory divider and stage label, between the title and cards, and around objectives, modifiers, and shop offers. Chest and reward screens keep more space around the inventory and progress indicator. On the final score screen, group Run Overview, the score breakdown, placement, and Main Menu button closely. Let score rows grow individually when their text wraps.
 
@@ -381,7 +385,7 @@ Images have native dragging disabled. Hovering over a completed stage circle in 
 
 ## 14. Technical direction
 
-Current project: RoR, initialized using Svelte 5 + TypeScript + Vite. Use custom CSS, Svelte reactive state and localStorage initially. No backend, database, game engine or additional dependencies unless justified. Keep scoring, generation and item effects in framework-independent TypeScript modules.
+Current project: RoR, initialized using Svelte 5 + TypeScript + Vite. Use custom CSS, Svelte reactive state and localStorage initially. Runs and saves operate locally. Anonymous feedback uses a separate [Cloudflare Worker](feedback-worker/README.md) that forwards the message and optional game to Discord. Feedback failures must never block gameplay. Keep scoring, generation and item effects in framework-independent TypeScript modules.
 
 Suggested source organization (create incrementally):
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { assetUrl } from '../assetUrl'
   import type { Game } from '../types/run'
   import { gameAssets } from '../data/gameAssets'
   import NormalizedIcon from './NormalizedIcon.svelte'
@@ -22,7 +23,7 @@
 
 {#snippet face()}
   {#if game.id === 'risk-of-rain-2' && assets.icon}
-    <img class="combined-brand" src={assets.icon} alt={game.name} draggable="false" />
+    <img class="combined-brand" src={assetUrl(assets.icon)} alt={game.name} draggable="false" />
   {:else}
   {#if assets.icon}
     {#if normalizeStageBranding}
@@ -34,7 +35,7 @@
         class:guildrun-icon={game.id === 'guildrun'}
         class:landlord-icon={game.id === 'luck-be-a-landlord'}
         class:cloverpit-icon={game.id === 'cloverpit'} class:valorant-icon={game.id === 'valorant'}
-        src={assets.icon} alt="" draggable="false" />
+        src={assetUrl(assets.icon)} alt="" draggable="false" />
     {/if}
   {:else}
   <svg viewBox="0 0 96 80" aria-hidden="true" fill="currentColor">
@@ -86,7 +87,7 @@
         class:gamblers-logo={game.id === 'dungeons-and-degenerate-gamblers'}
         class:league-logo={game.id === 'league-of-legends'} class:valorant-logo={game.id === 'valorant'}
         class:minecraft-logo={game.id === 'minecraft'} class:muck-logo={game.id === 'muck'}
-        src={assets.logo} alt={game.name} draggable="false" />
+        src={assetUrl(assets.logo)} alt={game.name} draggable="false" />
     {/if}
   {:else}
     <strong>{game.name}</strong>
@@ -109,7 +110,7 @@
 
 <style>
   button.card.pointerFocus:focus-visible { outline:none }
-  .card { align-content:center; position:relative; display:grid; place-items:center; gap:14px; padding:34px 6px 24px; color:var(--accent); border:1px solid var(--accent); background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 73%),#191829; box-shadow:inset 0 -5px #100f20; }
+  .card { align-content:center; position:relative; display:grid; place-items:center; gap:14px; padding:34px 6px 24px; color:var(--accent); border:1px solid var(--accent); background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 73%),#191829cc; box-shadow:inset 0 -5px #100f20; }
   svg { width:130px; filter:drop-shadow(0 6px 0 #100f2080) }
   .game-icon { width:104px; height:80px; object-fit:contain; filter:drop-shadow(0 6px 0 #100f2080) }
   .spire-icon { transform:translateY(4px) scale(1.15) }
