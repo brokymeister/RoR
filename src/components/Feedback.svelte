@@ -79,9 +79,9 @@
       } else if (response.status === 429) {
         const seconds = Number(response.headers.get('Retry-After'))
         setCooldown(Number.isFinite(seconds) && seconds > 0 ? seconds : 60)
-        error = 'Feedback is rate limited. Please try again when the timer ends.'
+        error = 'Feedback is rate limited.'
       } else if (response.status === 409) {
-        error = 'This submission is still being processed. Please try again shortly.'
+        error = 'Still processing. Please try again shortly.'
       } else {
         error = 'Feedback could not be sent. Please try again later.'
       }
@@ -126,9 +126,9 @@
       </label>
       <span id="feedback-count" class="counter">{message.length.toLocaleString()} / {feedbackMessageLimit.toLocaleString()}</span>
     </fieldset>
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
     <div class="controls">
-      <div>
+      <div class="messages">
+        <p class="error" role="alert">{error}</p>
         <p role="status">{pending ? 'Sending feedback…' : success ? 'Feedback sent. Thank you!' : ''}</p>
         {#if remaining}<p>Send again in {remaining}s.</p>{/if}
       </div>
@@ -158,8 +158,12 @@
   select, textarea { width:100%; min-height:44px; background:#242139cc; color:inherit; border:1px solid #9576bc; border-radius:6px; font:inherit; padding:8px; }
   textarea { resize:vertical; }
   .counter { justify-self:end; color:#bdb7d1; font-size:.875rem; }
-  .controls { flex-wrap:wrap; }
+  .controls { display:grid; grid-template-columns:minmax(0, 1fr) auto; }
+  .messages { font-size:.875rem; line-height:1.35; block-size:2lh; overflow:auto; }
+  .controls p { margin:0; }
   .controls button { margin-inline-start:auto; }
-  .controls p:empty { margin:0; }
+  @media (max-width:34rem) {
+    .controls { grid-template-columns:1fr; }
+  }
   .error { color:#ff998b; }
 </style>
