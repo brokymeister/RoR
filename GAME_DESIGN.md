@@ -37,7 +37,7 @@ The sort dropdown lists Default, Alphabetical, Most played, and Highest winrate.
 
 Game Settings lists the game catalog and lets players enable or disable starting choices. The selection heading and reset button use each game’s own term for decks, characters, classes, survivors, Kings, or Gungeoneers. Keep at least one choice enabled per game. Settings persist in the browser and apply when starting a run. Disabled choices are excluded from primary objective rolls, replacements, and blessings that let players choose a starting variant.
 
-Games with a primary difficulty scale use separate Easy, Normal, and Hard sliders. The assigned requirements stay in tier order and may be equal. Changing the in-game requirement preserves the assigned scoring tier.
+Games with a primary difficulty scale use separate Easy, Normal, and Hard sliders. Players can disable individual primary tiers, but at least one must remain enabled. New runs exclude disabled tiers from all primary rolls and replacements. Secondary objectives are unaffected. The assigned requirements stay in tier order and may be equal. Changing the in-game requirement preserves the assigned scoring tier.
 
 Stripped mode is optional at game selection and supports all Ascensions. At levels 0 and 1, primary and secondary objective tiers roll at 33% Easy, 34% Normal, and 33% Hard. From level 2 onward, use the standard Ascension weights. Stripped mode skips the starting relic, items, gold, and the chest and shop between stages. Finalizing a non-final stage independently rolls blessing and curse chances using the selected Ascension for the next stage, then goes straight to the next game reveal. Normal retry tokens and objective scoring still apply. Run overview and Run History identify Stripped mode and omit the economy details.
 
@@ -231,7 +231,7 @@ Blood Money pays 100 gold when a new curse is first revealed. Chest curses pay w
 
 Band-Aid gives 5 points per failure after the secondary score penalty and before stage score bonuses. Pillow remembers a failure across retries. Multiple failures still guarantee one Easy objective.
 
-Remote Control grants one free objective reroll per stage, shared across attempts. Show it after the consumables using the same card and action panel. It occupies no item slot and appears even when the inventory is empty. After use, mark the card Used and show Used this stage in its panel.
+Remote Control grants one free objective reroll per stage, shared across attempts. Show it before the consumables using the same card and action panel. It occupies no item slot and appears even when the inventory is empty. After use, mark the card Used and show Used this stage in its panel.
 
 Reroll choice buttons share the width of the longest choice in their group, capped by the available space. Objective targets keep their original capitalization and display the objective text without a “Reroll” prefix.
 
@@ -369,7 +369,7 @@ Objective cards name applied consumables, such as Dice and Transmutation Stone. 
 
 On standard stages, display occupied and total slots as `Items 2/3` when carrying consumables. Give each copy its own card with a centered icon and name.
 
-Hover, keyboard focus, or a tap opens a panel anchored to the card. Center the description and action buttons. Match the inventory discard panels and extend 12 px past each edge of the card where space permits. Keep the panel open as the pointer enters it and as Wildcard switches from targets to replacement choices. Close on successful use, Escape, outside click, or leaving the card and panel when keyboard focus is elsewhere. Preserve warnings about lost bonuses and extra objectives.
+Hover, keyboard focus, or a tap opens a panel anchored to the card. Center the description and action buttons. Match the inventory discard panels and extend 12 px past each edge of the card where space permits. If the panel would scroll, widen it until the content fits or it reaches the viewport margins. Keep the panel open as the pointer enters it and as Wildcard switches from targets to replacement choices. Close on successful use, Escape, outside click, or leaving the card and panel when keyboard focus is elsewhere. Show warnings about lost bonuses and extra objectives above the affected actions in the panel. Item use requires no browser confirmation.
 
 Keep a small margin above the RoR bar and below the page content. Use compact spacing between the inventory divider and stage label, between the title and cards, and around objectives, modifiers, and shop offers. Chest and reward screens keep more space around the inventory and progress indicator. On the final score screen, group Run Overview, the score breakdown, placement, and Main Menu button closely. Let score rows grow individually when their text wraps.
 

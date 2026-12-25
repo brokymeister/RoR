@@ -17,10 +17,10 @@ test('D&DG sliders use five ordered difficulties and the blessing lowers a custo
     ['Play it Safe', 'Double Down!', 'Triple Down!', 'Quadruple Down!', 'ALL IN!'])
   const saved = { [game.id]: { disabledDifficulties: ['hard'], primaryLevels: { easy: 1, normal: 3, hard: 3 } } }
   const settings = readGameSettings({ getItem: () => JSON.stringify(saved) }, [game])
-  assert.deepEqual(settings[game.id].disabledDifficulties, [])
+  assert.deepEqual(settings[game.id].disabledDifficulties, ['hard'])
   assert.equal(clampPrimaryLevel(scale, settings[game.id].primaryLevels, 'hard', 0), 3)
   const stage = generateStage(applyGameSettings(game, settings[game.id]), () => 0.99)
-  assert.equal(stage.primary.difficulty, 'hard')
+  assert.equal(stage.primary.difficulty, 'normal')
   assert.match(stage.primary.description, /Quadruple Down! difficulty/)
   assert.ok(addModifier(stage, 'blessing', () => 0))
   assert.match(presentedPrimary(stage).description, /Triple Down! difficulty/)

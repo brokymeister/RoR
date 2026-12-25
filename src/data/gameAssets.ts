@@ -35,6 +35,13 @@ export function difficultyIcon(gameId: string, difficulty: ObjectiveDifficulty) 
   return artwork.get(`${gameDirectory(gameId)}/difficulties/${difficulty}`)
 }
 
+export function objectiveArtwork(game: Game) {
+  const directory = gameDirectory(game.id)
+  const paths = [...artwork].flatMap(([key, path]) =>
+    key.startsWith(directory + '/objectives/') || key.startsWith(directory + '/difficulties/') ? [path] : [])
+  return [...paths, ...Object.values(primaryArtworkFor(game) ?? {})]
+}
+
 export function primaryArtworkFor(game: Game) {
   const decks = game.id === 'dungeons-and-degenerate-gamblers'
   if (!decks && game.id !== '9kings') return game.primaryArtwork

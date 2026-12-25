@@ -6,7 +6,7 @@ preview_urls = false
 
 [vars]
 FEEDBACK_ENABLED = "true"
-FEEDBACK_ORIGINS = "http://localhost:5173"
+FEEDBACK_ORIGINS = "http://localhost:5173,https://brokymeister.github.io"
 FEEDBACK_GLOBAL_LIMIT = "30"
 
 [[durable_objects.bindings]]

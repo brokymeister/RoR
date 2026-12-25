@@ -86,7 +86,7 @@ export function modifierMenu(run: Run, item: string): Menu | undefined {
             target, label: (modifier.kind === 'curse' ? 'Curse' : 'Blessing') + ' · ' + label,
             note: modifier.kind === 'curse' && modifier.points === 100 ? contractBonusWarning('Replacing', label) : undefined,
           })),
-        reason: 'No modifiers available to reroll'
+        reason: 'No curses or blessings available to reroll'
       }
     case 'Holy Water':
     case 'Holy Chalice': {
@@ -98,7 +98,7 @@ export function modifierMenu(run: Run, item: string): Menu | undefined {
             target, label: (convert ? 'Convert' : 'Remove') + ' · ' + label + ' (lose ' + curseValue(run.wallet, modifier) + ' potential pts)',
             note: convert && modifier.points === 100 ? contractBonusWarning('Converting', label) : undefined,
           })),
-        reason: convert && curses.length ? 'No new blessings available' : 'No active curses'
+        reason: convert && curses.length ? 'No compatible blessings available' : 'No active curses'
       }
     }
   }

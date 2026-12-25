@@ -247,7 +247,22 @@ test('Stone replaces unpaired Normal secondaries, preserving reward and clearing
   assert.equal(run.wallet.inventory.length, 1)
 })
 
-test('empty and exhausted pools never consume items or duplicate modifiers', () => {
+test('Holy Chalice stacks the default blessing when all blessings are active', () => {
+  for (const game of games) {
+    const run = setup('Holy Chalice')
+    const stage = run.stages[0] = generateStage(game, () => 0.5)
+    for (const blessing of game.modifiers.blessing) {
+      stage.modifiers.push({ ...blessing, kind: 'blessing', points: 0, applied: true })
+    }
+    assert.ok(addModifier(stage, 'curse', () => 0), game.id)
+    const curse = stage.modifiers.at(-1)
+    assert.ok(useItem(run, 0, curse.name), game.id)
+    assert.equal(stage.modifiers.at(-1).iconId, 'b1', game.id)
+    assert.ok(!stage.modifiers.includes(curse))
+  }
+})
+
+test('empty and exhausted pools without defaults never consume items or duplicate modifiers', () => {
   const run = setup('Unstable Scroll', 'Holy Chalice', 'Devil’s Contract')
   const stage = run.stages[0]
   assert.equal(useItem(run, 0), false)

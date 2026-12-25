@@ -143,6 +143,19 @@
     {@const preference = draft[game.id]}
     {@const disabled = preference?.disabledDifficulties ?? []}
     {@const scale = game.primaryDifficultyScale}
+    {#snippet tierToggle(tier: ObjectiveDifficulty)}
+      <input type="checkbox" checked={!disabled.includes(tier)}
+        disabled={disabled.length >= difficulties.length - 1 && !disabled.includes(tier)}
+        onchange={event => {
+          const enabled = event.currentTarget.checked
+          if (!enabled && selectedGame.primaryAttemptDefaults && !validAttemptLimit(attempts[tier])) {
+            attempts[tier] = preference?.attemptLimits?.[tier] ?? selectedGame.primaryAttemptDefaults[tier]
+          }
+          update(selectedGame, { disabledDifficulties: enabled
+            ? disabled.filter(value => value !== tier) : [...disabled, tier] })
+        }} />
+      {selectedGame.primaryDifficultyLabels?.[tier] ?? tierLabels[tier]}
+    {/snippet}
     <section>
       <div class="game-heading-card" bind:this={gameHeading} tabindex="-1" role="heading" aria-level="3" aria-label={game.name}>
         <GameCard {game} compact />
@@ -169,18 +182,19 @@
           {#if game.id === 'geometrydash'}
             <div class="settings-heading">
               <h4 id="star-heading">Minimum Star Rating</h4>
-              <button class="menu-button" disabled={!Object.keys(preference?.primaryLevels ?? {}).length}
-                onclick={() => update(selectedGame, { primaryLevels: {} })}>Reset stars</button>
+              <button class="menu-button" disabled={!disabled.length && !Object.keys(preference?.primaryLevels ?? {}).length}
+                onclick={() => update(selectedGame, { disabledDifficulties: [], primaryLevels: {} })}>Reset stars</button>
             </div>
           {:else}
-            {@render resetDifficulty(selectedGame, !Object.keys(preference?.primaryLevels ?? {}).length)}
+            {@render resetDifficulty(selectedGame, !disabled.length && !Object.keys(preference?.primaryLevels ?? {}).length)}
           {/if}
           {#each difficulties as tier}
             {@const value = primaryLevel(scale, preference?.primaryLevels, tier)}
             {@const preview = primaryLevelLabel(scale, previewLevels[tier] ?? value)}
-            <label class="slider">
-              <span>{tierLabels[tier]} <b>{preview}</b></span>
-              <input type="range" {min} {max} {value} aria-valuetext={preview}
+            <div class="slider" class:inactive={disabled.includes(tier)}>
+              <span><label class="difficulty">{@render tierToggle(tier)}</label> <b>{preview}</b></span>
+              <input type="range" disabled={disabled.includes(tier)}
+                aria-label="{tierLabels[tier]} requirement" {min} {max} {value} aria-valuetext={preview}
                 oninput={event => {
                   const next = constrainDifficulty(event.currentTarget, selectedGame, scale, tier)
                   previewLevels[tier] = next === value ? undefined : next
@@ -190,7 +204,7 @@
                   if (next !== value) update(selectedGame, { primaryLevels: { ...preference?.primaryLevels, [tier]: next } })
                   previewLevels[tier] = undefined
                 }} />
-            </label>
+            </div>
           {/each}
         </div>
       {/if}
@@ -204,8 +218,8 @@
           </div>
           {#each difficulties as tier}
             {@const invalid = !validAttemptLimit(attempts[tier])}
-            <label class="attempt">{tierLabels[tier]}
-              <input id="attempt-{tier}" type="number" min="1" step="1" required
+            <label class="attempt" class:inactive={disabled.includes(tier)}>{tierLabels[tier]}
+              <input id="attempt-{tier}" type="number" disabled={disabled.includes(tier)} min="1" step="1" required
                 bind:value={attempts[tier]} aria-invalid={invalid}
                 aria-describedby={invalid ? 'error-' + tier : undefined} />
             </label>
@@ -215,21 +229,17 @@
           {/each}
         </div>
       {/if}
-      {#if !scale && difficulties.length === 3}
+      {#if !scale && difficulties.length > 1}
         <div class="settings-section" role="group" aria-labelledby="game-difficulty-heading">
           {@render resetDifficulty(selectedGame, !disabled.length)}
           {#each difficulties as tier}
-            <label class="difficulty">
-              <input type="checkbox" checked={!disabled.includes(tier)}
-                disabled={disabled.length === 2 && !disabled.includes(tier)}
-                onchange={event => update(selectedGame, { disabledDifficulties: event.currentTarget.checked
-                  ? disabled.filter(value => value !== tier) : [...disabled, tier] })} />
-              {game.primaryDifficultyLabels?.[tier] ?? tierLabels[tier]}
+            <label class="difficulty" class:inactive={disabled.includes(tier)}>
+              {@render tierToggle(tier)}
             </label>
           {/each}
         </div>
       {/if}
-      {#if !variants.length && !scale && difficulties.length !== 3}
+      {#if !variants.length && !scale && difficulties.length <= 1}
         <p>This game has no configurable settings.</p>
       {/if}
     </section>
@@ -298,6 +308,8 @@
   .attempt input[aria-invalid="true"] { border-color:#ff9595 }
   small[role="alert"] { color:#ff9595 }
   .slider span { display:flex; justify-content:space-between; gap:12px }
-  .slider input { width:100%; margin:0; accent-color:#bca3ef }
+  .slider input[type="range"] { width:100%; margin:0; accent-color:#bca3ef }
   .difficulty { display:flex; align-items:center; gap:8px; min-height:32px }
+  .inactive { filter:grayscale(1); opacity:.55 }
+  .difficulty:has(input:enabled), .difficulty input:enabled { cursor:pointer }
 </style>

@@ -30,6 +30,11 @@ export function primaryDifficulties(game: Game) {
     objective.category === 'primary' && objective.difficulty === tier))
 }
 
+function validatedDisabledTiers(game: Game, disabled: ObjectiveDifficulty[]) {
+  const difficulties = primaryDifficulties(game)
+  return difficulties.filter(tier => disabled.includes(tier)).slice(0, Math.max(0, difficulties.length - 1))
+}
+
 export function defaultPrimaryLevel(scale: PrimaryDifficultyScale, tier: ObjectiveDifficulty) {
   return 'options' in scale ? scale.options.indexOf(String(scale.defaults[tier])) : Number(scale.defaults[tier])
 }
@@ -95,7 +100,6 @@ export function readGameSettings(storage: Pick<Storage, 'getItem'>, games: Game[
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue
     const preference: GamePreference = entry
     const variants = primaryVariants(game)
-    const difficulties = primaryDifficulties(game)
     const scale = game.primaryDifficultyScale
     const disabledVariants = Array.isArray(preference.disabledVariants) ? preference.disabledVariants : []
     const disabledDifficulties = Array.isArray(preference.disabledDifficulties) ? preference.disabledDifficulties : []
@@ -103,8 +107,7 @@ export function readGameSettings(storage: Pick<Storage, 'getItem'>, games: Game[
       disabledVariants: variants.filter(variant => disabledVariants.includes(variant)).slice(0, Math.max(0, variants.length - 1)),
       ...(game.primaryAttemptDefaults && { attemptLimits: attemptOverrides(game, preference.attemptLimits,
         'attemptLimit' in entry ? entry.attemptLimit : undefined) }),
-      disabledDifficulties: !scale && difficulties.length === 3
-        ? difficulties.filter(tier => disabledDifficulties.includes(tier)).slice(0, 2) : [],
+      disabledDifficulties: validatedDisabledTiers(game, disabledDifficulties),
       primaryLevels: scale ? orderedPrimaryLevels(scale, preference.primaryLevels) : {},
     }
   }
@@ -121,6 +124,7 @@ export function applyGameSettings(game: Game, preference: GamePreference = {}): 
   }
   const limits = attemptOverrides(game, preference.attemptLimits)
   if (!Object.keys(limits).length && !disabledVariants.length && !disabledDifficulties.length && !Object.keys(chosenLevels).length) return game
+  const excluded = validatedDisabledTiers(game, disabledDifficulties)
   function updateRequirement(description: string, tier: ObjectiveDifficulty) {
     const limit = limits[tier]
     if (limit) description = description.replace(/within \d+ total attempts/, `within ${limit} total attempts`)
@@ -133,8 +137,7 @@ export function applyGameSettings(game: Game, preference: GamePreference = {}): 
     ...game,
     objectives: game.objectives.flatMap<Objective>(objective => {
       if (objective.category !== 'primary') return [objective]
-      if ((!scale && disabledDifficulties.includes(objective.difficulty)) ||
-          (objective.variant && disabledVariants.includes(objective.variant))) return []
+      if (excluded.includes(objective.difficulty) || (objective.variant && disabledVariants.includes(objective.variant))) return []
       if (!scale) return [objective]
       return [{
         ...objective,

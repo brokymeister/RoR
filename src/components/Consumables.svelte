@@ -42,18 +42,34 @@
       const rect = trigger.getBoundingClientRect()
       const width = document.documentElement.clientWidth
       const height = document.documentElement.clientHeight
-      panel.style.width = Math.min(rect.width + 24, width - 24) + 'px'
-      const left = rect.left + (rect.width - panel.offsetWidth) / 2
       const above = rect.top - 18
       const below = height - rect.bottom - 18
-      const flip = below < panel.scrollHeight + 2 && above > below
-      panel.style.maxHeight = Math.max(150, flip ? above : below) + 'px'
+      const available = Math.floor(Math.max(above, below))
+      let widest = width - 24
+      let narrowest = Math.min(Math.ceil(rect.width + 24), widest)
+      // Measure without a scrollbar so it doesn't change the line wrapping.
+      panel.style.maxHeight = 'none'
+      panel.style.width = narrowest + 'px'
+      if (panel.offsetHeight > available) {
+        while (narrowest < widest) {
+          const mid = Math.floor((narrowest + widest) / 2)
+          panel.style.width = mid + 'px'
+          if (panel.offsetHeight > available) narrowest = mid + 1
+          else widest = mid
+        }
+        panel.style.width = narrowest + 'px'
+      }
+      const left = rect.left + (rect.width - panel.offsetWidth) / 2
+      const flip = below < panel.offsetHeight && above > below
+      panel.style.maxHeight = available + 'px'
       // Keep the panel touching the card so the pointer can reach its actions.
       const top = flip ? rect.top - panel.offsetHeight : rect.bottom
       panel.style.left = Math.max(12, Math.min(left, width - panel.offsetWidth - 12)) + 'px'
       panel.style.top = Math.max(12, Math.min(top, height - panel.offsetHeight - 12)) + 'px'
     }
     const observer = new ResizeObserver(position)
+    const content = new MutationObserver(position)
+    content.observe(panel, { childList: true, characterData: true, subtree: true })
     observer.observe(panel)
     observer.observe(trigger)
     card.addEventListener('pointerenter', enter)
@@ -64,6 +80,7 @@
     window.addEventListener('resize', position)
     return { destroy() {
       observer.disconnect()
+      content.disconnect()
       card.removeEventListener('pointerenter', enter)
       card.removeEventListener('pointerleave', leave)
       trigger.removeEventListener('focus', focus)
@@ -73,27 +90,18 @@
     } }
   }
   const remoteControl = $derived(run.wallet.relics.find(item => item.name === 'Remote Control'))
-  const cards = $derived(remoteControl ? [...run.wallet.inventory, remoteControl] : run.wallet.inventory)
+  const cards = $derived(remoteControl ? [remoteControl, ...run.wallet.inventory] : run.wallet.inventory)
   const allEasy = $derived([stage.primary, ...stage.secondary].every(objective => objective.difficulty === 'easy'))
 
   function displayed(objective: Objective) {
     return objective.category === 'primary' ? presentedPrimary({ ...stage, primary: objective }) : objective
   }
 
-  function spend(slot: number, target = '', choice = '', warning?: string) {
+  const objectives = $derived([stage.primary, ...stage.secondary])
+  const compassBonuses = $derived([...new Set(objectives.flatMap(temporaryObjectiveBonuses))])
+
+  function spend(slot: number, target = '', choice = '') {
     const name = run.wallet.inventory[slot]?.name
-    const objectives = [stage.primary, ...stage.secondary]
-    if (name === 'Broken Compass') {
-      const bonuses = [...new Set(objectives.flatMap(temporaryObjectiveBonuses))]
-      warning = [
-        bonuses.length ? `Rerolling removes temporary objective bonuses from ${bonuses.join(', ')}.` : '',
-        stage.secondary.length > 2 ? 'Extra objectives will be lost.' : '',
-      ].filter(Boolean).join('\n')
-    } else if (name === 'Primary Scroll' || name === 'Secondary Scroll' || name === 'Wildcard') {
-      const objective = objectives.find(o => o.id === target)
-      if (objective) warning = replacementWarning(objective)
-    }
-    if (warning && !window.confirm(warning)) return
     if (useItem(run, slot, target, choice)) {
       openPanel?.hidePopover()
       message = name === 'Mystery Box' ? 'Found ' + run.wallet.inventory[slot]?.name + '!' : name + ' used.'
@@ -130,7 +138,7 @@
               {#if item === remoteControl}
                 {@render remoteActions()}
               {:else}
-                {@render actions(item, slot)}
+                {@render actions(item, remoteControl ? slot - 1 : slot)}
               {/if}
             </div>
           </div>
@@ -148,7 +156,7 @@
       {#each remoteRerollTargets(run, stage) as objective (objective.id)}
         {@const target = displayed(objective)}
         {@const warning = replacementWarning(target)}
-        {#if warning}<p>{warning}</p>{/if}
+        {#if warning}<p class="item-warning">{warning}</p>{/if}
         <button onclick={() => {
           if (useRemoteReroll(run, objective.id)) openPanel?.hidePopover()
         }}>{target.description}</button>
@@ -162,18 +170,23 @@
 {#snippet actions(item: Item, slot: number)}
   {@const menu = modifierMenu(run, item.name)}
   {@const wildcard = item.name === 'Wildcard' ? wildcardChoices(run, stage, slot) : undefined}
-  {@const targets = [stage.primary, ...stage.secondary].map(target => ({
+  {@const targets = objectives.map(target => ({
     target: displayed(target), options: objectiveChoices(stage, item.name, target.id).map(displayed)
   })).filter(row => row.options.length)}
   {#if menu}
     <div class:objective-reroll-choices={item.name === 'Unstable Scroll'}>
       {#each menu.actions as action}
-        <button onclick={() => spend(slot, action.target, '', action.note)}>{action.target ? action.label : 'Use'}</button>
+        {#if action.note}<p class="item-warning">{action.note}</p>{/if}
+        <button onclick={() => spend(slot, action.target)}>{action.target ? action.label : 'Use'}</button>
       {:else}
         <button disabled>{menu.reason}</button>
       {/each}
     </div>
   {:else if item.name === 'Retry Ticket' || item.name === 'Mystery Box' || item.name === 'Broken Compass'}
+    {#if item.name === 'Broken Compass'}
+      {#if compassBonuses.length}<p class="item-warning">Rerolling removes temporary objective bonuses from {compassBonuses.join(', ')}.</p>{/if}
+      {#if stage.secondary.length > 2}<p class="item-warning">Extra objectives will be lost.</p>{/if}
+    {/if}
     <button onclick={() => spend(slot)}>Use</button>
   {:else if item.name === 'Bounty Contract'}
     {@const available = unusedObjectives(stage, 'secondary').length > 0}
@@ -181,7 +194,10 @@
       {available ? 'Use' : 'No unused secondary objectives'}
     </button>
   {:else if wildcard}
+    {@const selected = objectives.find(o => o.id === wildcard.targetId)}
+    {@const warning = selected && replacementWarning(displayed(selected))}
     <div class="objective-reroll-choices">
+      {#if warning}<p class="item-warning">{warning}</p>{/if}
       {#each wildcard.options as option (option.id)}
         <button onclick={() => spend(slot, wildcard.targetId, option.id)}>{displayed(option).description} · {points(option, run.wallet)} pts</button>
       {/each}
@@ -192,6 +208,10 @@
   {:else}
     <div class:objective-reroll-choices={item.name !== 'Dice' && item.name !== 'Golden Dice'}>
       {#each targets as { target, options }}
+        {#if item.name === 'Primary Scroll' || item.name === 'Secondary Scroll' || item.name === 'Wildcard'}
+          {@const warning = replacementWarning(target)}
+          {#if warning}<p class="item-warning">{warning}</p>{/if}
+        {/if}
         {#if item.name === 'Wildcard'}
           <button onclick={() => rollWildcard(run, slot, target.id)}>{target.description}</button>
         {:else if item.name === 'Dice' || item.name === 'Golden Dice'}
@@ -217,6 +237,7 @@
     justify-content:center; text-align:center; font-weight:700; line-height:1.2; text-transform:none }
   .item-name:enabled:is(:hover,:focus-visible,:active), .item-card:has(:popover-open) .item-name {
     border-color:#ffd276; transform:none; filter:none }
+  .item-warning { margin:8px 0 0; color:#ffd276; font-size:13px }
   .item-description { margin:0; }
   .item-panel { position:fixed; inset:auto; margin:0; width:min(260px,90vw); padding:12px; overflow:auto;
     overscroll-behavior:contain; background:#151324; color:#fff6df; border:1px solid #9576bc; border-radius:8px;

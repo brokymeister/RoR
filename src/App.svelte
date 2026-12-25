@@ -50,6 +50,7 @@
   import { levels, rules, startingRetries, type Ascension } from './data/ascensions'
   import GameCard from './components/GameCard.svelte'
   import { difficultyIcon, gameAssets, gameIcon, primaryArtworkFor } from './data/gameAssets'
+  import { multiplierIcon, setupIcons } from './data/runArtwork'
   import { createArtworkPreloader } from './preloadArtwork'
   import Shop from './components/Shop.svelte'
   import { openChest, collect, leaveShop, takeChestItem } from './engine/rewards'
@@ -90,11 +91,11 @@
   const gameStats = $derived(summarizeGameStats(games, history))
   const displayedGames = $derived(sortGames(games, gameStats, gameSort, reverseGameSort))
   let backgroundCycles = $state(save?.data.backgroundCycles ?? {})
-  const preloadArtwork = createArtworkPreloader()
+  const preloadArtwork = createArtworkPreloader(games)
   $effect(() => {
     const index = run?.results.length ?? 0
     const stages = screen === 'play' && run ? run.stages.slice(index, index + 2) : []
-    preloadArtwork(stages, backgroundCycles)
+    preloadArtwork(stages, backgroundCycles, screen === 'menu' || (screen === 'play' && !run), run?.strippedMode)
   })
   type Screen = 'menu' | 'settings' | 'records' | 'stats' | 'play'
   let screen = $state<Screen>('menu')
@@ -251,7 +252,7 @@
         {@const activeRules = rules(run.ascension)}
         <div class="run-header">
           <div class="hud" class:stripped-hud={run.strippedMode}>
-            <div class="level">
+            <div class="hud-detail">
               <button aria-describedby="level-effects">
                 <small>Ascension</small><strong>{run.ascension}</strong>
               </button>
@@ -266,7 +267,18 @@
                 {/if}
               </ul>
             </div>
-            <div><small>Score</small><strong>{score.total}</strong></div>
+            <div class="hud-detail">
+              <button type="button" aria-describedby="stage-scores">
+                <small>Score</small><strong>{score.total}</strong>
+              </button>
+              <ul class="centered-tooltip" use:centerTooltip id="stage-scores" role="tooltip">
+                {#each run.results as result, index}
+                  <li><span>Stage {index + 1} · {result.game}</span><b>{result.score} pts</b></li>
+                {:else}
+                  <li>No stages completed yet.</li>
+                {/each}
+              </ul>
+            </div>
             <div><small>Retry tokens</small><strong class="hud-amount">{run.retries + run.ticketRetries}<span class="hud-coin"><RetryToken /></span></strong>
             </div>
             {#if !run.strippedMode}
@@ -653,25 +665,25 @@
         {#snippet summaryLabel(label: string, icon: string)}
           <dt>
             <span aria-hidden="true">
-              {#key icon}<NormalizedIcon src={'/assets/icons/' + icon} matchHeight />{/key}
+              {#key icon}<NormalizedIcon src={icon} matchHeight />{/key}
             </span>
             {label}
           </dt>
         {/snippet}
-        <div>{@render summaryLabel('Run length', 'run%20length.webp')}<dd>{length} Stages</dd></div>
-        <div>{@render summaryLabel('Ascension', 'ascension.webp')}<dd>Level {ascension}</dd></div>
+        <div>{@render summaryLabel('Run length', setupIcons.length)}<dd>{length} Stages</dd></div>
+        <div>{@render summaryLabel('Ascension', setupIcons.ascension)}<dd>Level {ascension}</dd></div>
         <div>
-          {@render summaryLabel('Multiplier', 'multiplier.webp')}
+          {@render summaryLabel('Multiplier', setupIcons.multiplier)}
           <dd class="score-value">
             <span role="img" aria-label={`×${settings.scorePercent / 100} Score`}>
               {#key settings.scorePercent}
-                <NormalizedIcon src={`/assets/icons/x${settings.scorePercent / 100}.png`} matchHeight />
+                <NormalizedIcon src={multiplierIcon(settings.scorePercent)} matchHeight />
               {/key}
             </span>
           </dd>
         </div>
         <div>
-          {@render summaryLabel('Mode', strippedMode ? 'stripped.png' : 'standard.webp')}
+          {@render summaryLabel('Mode', strippedMode ? setupIcons.stripped : setupIcons.standard)}
           <dd>{strippedMode ? 'Stripped' : 'Standard'}</dd>
         </div>
       </dl>
@@ -993,15 +1005,18 @@
   .hud > div { padding:0 8px; text-align:center }
   .hud > div + div { border-left:1px solid #cfb6ff38 }
   .hud,.bars :global(.inventory-panel),.attempt-breakdown { border:1px solid #68547f; border-radius:8px; background:#242039cc }
-  .level { position:relative }
-  .level button { padding:0; text-align:center; cursor:help }
-  .level button:enabled:hover { transform:none }
-  #level-effects { visibility:hidden; position:absolute; top:100%; z-index:6; width:min(320px,89vw); list-style:disc; text-align:left;
+  .hud-detail { position:relative }
+  .hud-detail button { padding:0; text-align:center; cursor:help }
+  .hud-detail button:enabled:hover { transform:none }
+  .hud-detail .centered-tooltip { visibility:hidden; position:absolute; top:100%; z-index:6; width:min(320px,89vw); list-style:disc; text-align:left;
     margin:0; padding:12px 16px 12px 32px; background:#17152b; color:#fff6df; border:1px solid #9576bc;
     border-radius:8px; font-size:14px; box-shadow:0 8px 24px #090815aa }
-  #level-effects li + li { margin-top:6px }
+  .hud-detail li + li { margin-top:6px }
   #level-effects .score-multiplier { color:#ffd276 }
-  .level:is(:hover,:focus-within) #level-effects { visibility:visible }
+  .hud-detail:is(:hover,:focus-within) .centered-tooltip { visibility:visible }
+  #stage-scores { padding-left:16px; width:min(370px,89vw) }
+  #stage-scores li { display:flex; justify-content:space-between; gap:12px }
+  #stage-scores b { color:#ffd276; white-space:nowrap; font-variant-numeric:tabular-nums }
   .hud small { display:block; letter-spacing:1px }
   .hud strong { font:800 23px/1.2 monospace; color:#fff6df }
   .hud div:last-child strong { color:#ffda86 }
@@ -1054,7 +1069,7 @@
     grid-template-columns:repeat(4,minmax(0,1fr));
     grid-auto-rows:var(--game-row);
     gap:var(--game-gap); align-content:start;
-    overflow-y:auto; overscroll-behavior-y:contain; scrollbar-width:none;
+    overflow-x:hidden; overflow-y:auto; overscroll-behavior-y:contain; scrollbar-width:none;
   }
   .game-grid::-webkit-scrollbar { display:none }
   .game-grid :global(button.card) {

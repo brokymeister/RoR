@@ -15,7 +15,6 @@ test('Geometry Dash settings customize primary stars and attempts independently'
   const attemptLimits = { easy: 42, normal: 65, hard: 90 }
   assert.deepEqual(primary({ primaryLevels, attemptLimits, disabledDifficulties: ['normal'] }), [
     'Complete 3 rated levels of at least 1 Star within 42 total attempts.',
-    'Complete 4 rated levels of at least 5 Stars within 65 total attempts.',
     'Complete 5 rated levels of at least 10 Stars within 90 total attempts.',
   ])
   assert.equal(primaryLevelLabel(geometryDash.primaryDifficultyScale, 5), '5 Stars')
@@ -46,4 +45,15 @@ test('saved game settings limit new primary objectives, replacements, and blessi
     assert.ok(alternatives.length)
     assert.ok(alternatives.every(objective => objective.variant === enabled))
   }
+})
+
+test('primary tier settings always preserve a playable tier and all secondaries', () => {
+  const disabledDifficulties = ['easy', 'normal', 'hard']
+  const storage = { getItem: () => JSON.stringify({ geometrydash: { disabledDifficulties } }) }
+  const configured = applyGameSettings(geometryDash, readGameSettings(storage, [geometryDash]).geometrydash)
+  assert.deepEqual(configured.objectives.filter(o => o.category === 'primary').map(o => o.difficulty), ['hard'])
+  const secondary = game => game.objectives.filter(o => o.category === 'secondary')
+  assert.deepEqual(secondary(configured), secondary(geometryDash))
+  assert.deepEqual(readGameSettings(storage, [configured]).geometrydash.disabledDifficulties, [])
+  assert.deepEqual(applyGameSettings(configured, { disabledDifficulties }).objectives, configured.objectives)
 })
