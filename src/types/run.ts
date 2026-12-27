@@ -4,7 +4,7 @@ export type PrimaryLevels = Partial<Record<ObjectiveDifficulty, number>>
 export type PrimaryDifficultyScale = {
   prefix: string
   defaults: Record<ObjectiveDifficulty, string | number>
-} & ({ options: readonly string[] } | { label: string; min: number; max?: number })
+} & ({ options: readonly string[] } | { label: string; min: number; max?: number; input?: 'number' })
 export type ObjectiveMark = boolean | number | undefined
 export type ObjectiveBoost = 'Dice' | 'Golden Dice' | 'Bounty Contract'
 type ResultOption = { label: string; points: number; tone?: 'win' | 'lose' }

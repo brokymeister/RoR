@@ -20,7 +20,7 @@
   const resultOptions = $derived(primaryResultOptions(objective))
   const selectedResult = $derived(typeof mark === 'number' ? resultOptions?.[mark - 1] : undefined)
   const redCard = $derived(mark === false || selectedResult?.tone === 'lose')
-  const resultLabel = $derived(objective.category === 'primary' && objective.matchResults ? 'Match result' : 'Placement')
+  const resultLabel = 'Match Result'
   const valorantSecondary = $derived(objective.gameId === 'valorant' && objective.category === 'secondary')
   const boostLabels = $derived([
     ...objectiveBoostBonuses(objective).map(bonus => bonus.name + ' applied'),

@@ -1,10 +1,12 @@
 import { balatro } from './balatro.ts'
+import { clashRoyale } from './clashRoyale.ts'
 import { cloverPit } from './cloverPit.ts'
 import { dungeonsAndDegenerateGamblers } from './dungeonsAndDegenerateGamblers.ts'
 import { enterTheGungeon } from './enterTheGungeon.ts'
 import { geometryDash } from './geometryDash.ts'
 import { guildrun } from './guildrun.ts'
 import { leagueOfLegends } from './leagueOfLegends.ts'
+import { lethalCompany } from './lethalCompany.ts'
 import { luckBeALandlord } from './luckBeALandlord.ts'
 import { minecraft } from './minecraft.ts'
 import { muck } from './muck.ts'
@@ -36,4 +38,6 @@ export const games = [
   valorant,
   enterTheGungeon,
   geometryDash,
+  clashRoyale,
+  lethalCompany,
 ]

@@ -23,6 +23,8 @@ const gameFolders: Record<string, string> = {
   'risk-of-rain-2': 'riskofrain2',
   'luck-be-a-landlord': 'luckbealandlord',
   'stardew-valley': 'stardewvalley',
+  'clash-royale': 'clashroyale',
+  'lethal-company': 'lethalcompany',
   'league-of-legends': 'leagueoflegends',
 }
 

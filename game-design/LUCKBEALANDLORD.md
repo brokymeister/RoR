@@ -34,7 +34,7 @@ Stretched:
     s2: Earn at least X Coins from a single spin. (100, 200, 300, 400)
 Curses:
     c1: Increase the primary objective’s difficulty requirement by 1 Floor.
-    c2: You may not use Reroll Tokens.
+    c2: You cannot use Reroll Tokens.
     c3: You must take the first 3 Hexes offered to you.
 Blessings:
 	b1: Decrease the primary objective’s difficulty requirement by 1 Floor.

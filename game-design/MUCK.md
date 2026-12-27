@@ -34,8 +34,8 @@ Stretched:
 	s2: Complete at least X Battle Totem challenges. (30, 35, 40, 45)
 Curses:
 	c1: Increase the primary objective’s difficulty requirement by 1 tier.
-	c2: You may not open free powerup chests.
-	c3: You may take no more than 1 item from each loot chest.
+	c2: You cannot open free powerup chests.
+	c3: You can only take 1 item from each loot chest.
 Blessings:
 	b1: Decrease the primary objective’s difficulty requirement by 1 tier.
 	b2: You may restart the run once for free before the first day ends.

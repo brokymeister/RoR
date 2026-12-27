@@ -27,7 +27,7 @@ The goal is to create a roguelike of roguelikes: performance in earlier games pr
 9. After each non-final stage, open the mandatory reward chest, then visit a shop.
 10. Proceed to the next stage, or calculate final score and save the run to the personal leaderboard.
 
-The **Default** sort places games in this order from first to last. Balatro, Slay the Spire 2, Slay the Spire, Guildrun, Tiny Rogues, Risk of Rain 2, 9Kings, Luck be a Landlord, CloverPit, Dungeons & Degenerate Gamblers, Minecraft, Stardew Valley, Terraria, Muck, League of Legends, Valorant, Enter the Gungeon, and Geometry Dash.
+The **Default** sort places games in this order from first to last. Balatro, Slay the Spire 2, Slay the Spire, Guildrun, Tiny Rogues, Risk of Rain 2, 9Kings, Luck be a Landlord, CloverPit, Dungeons & Degenerate Gamblers, Minecraft, Stardew Valley, Terraria, Muck, League of Legends, Valorant, Enter the Gungeon, Geometry Dash, and Clash Royale.
 
 Select at least one game. When the selection is smaller than the run length, games can repeat after each selected game has appeared or been rerolled out of. Each stage rolls its own objectives. Use Reveal game upon entering each stage to show the game, objectives, blessings, and curses together. Each stage starts with one primary and two secondary objectives before item effects. An objective added by Bounty Contract appears immediately.
 
@@ -65,9 +65,10 @@ For multiple stage backgrounds, use numbered names such as `bg1.jpg` and `bg2.we
 | League of Legends | `#087EAB` |
 | Valorant | `#FF4655` |
 | Enter the Gungeon | `#EABB2D` |
+| Clash Royale | `#419DFF` |
 | Geometry Dash | `#00E5EF` |
 
-Use the game ID as the folder name. Slay the Spire uses `slaythespire` for its `slay-the-spire` ID, and Slay the Spire 2 uses `slaythespire2` for its `sts2` ID. Luck be a Landlord uses `luckbealandlord` for its `luck-be-a-landlord` ID. Stardew Valley uses `stardewvalley` for its `stardew-valley` ID. League of Legends uses `leagueoflegends` for its `league-of-legends` ID. Browser URLs start with `/assets/games/<game-folder>/`.
+Use the game ID as the folder name. Slay the Spire uses `slaythespire` for its `slay-the-spire` ID, and Slay the Spire 2 uses `slaythespire2` for its `sts2` ID. Luck be a Landlord uses `luckbealandlord` for its `luck-be-a-landlord` ID. Stardew Valley uses `stardewvalley` for its `stardew-valley` ID. League of Legends uses `leagueoflegends` for its `league-of-legends` ID. Clash Royale uses clashroyale for its clash-royale ID. Browser URLs start with `/assets/games/<game-folder>/`.
 
 Put objective, blessing, and curse icons in the game’s `objectives` folder. The filename before the extension must match the icon ID. Vite discovers WebP, PNG, JPEG, AVIF, GIF, and SVG files automatically. Objective GIFs retain their animation.
 
@@ -95,7 +96,9 @@ The [Geometry Dash catalog](game-design/GEOMETRYDASH.md) requires 3, 4, or 5 rat
 
 The [Enter the Gungeon catalog](game-design/ENTERTHEGUNGEON.md) pairs seven Gungeoneers with Chamber 4, 5, or 6 for Easy, Normal, or Hard. The Oubliette and Abbey objectives exclude each other. The R&G Dept objective requires a Normal or Hard primary. Each copy of the default curse adds two chests to destroy.
 
-The [Valorant catalog](game-design/VALORANT.md) defines one Normal primary scored by Deathmatch placement. The four placement bands, from 1st–3rd through 10th–12th, award 150, 100, 50, and 0 base points. Finishing the stage without selecting a placement records 10th–12th. Every listed placement completes the primary. The extra attempt blessing applies to the external Deathmatch challenge.
+The [Clash Royale catalog](game-design/CLASHROYALE.md) scores three Classic 1v1 battles at 50 points per win up to 150. Extra battles count toward wins and secondary objectives. Zero wins completes the primary and counts as a loss in game stats. Normal secondary rolls have a 10% stretch chance and no timed objectives.
+
+The [Valorant catalog](game-design/VALORANT.md) defines one Normal primary scored by Deathmatch placement. The four placement bands, from 1st–3rd through 10th–12th, award 150, 100, 50, and 0 base points. Finishing the stage without selecting a placement records 10th–12th. For win rate, 1st–9th counts as a win and 10th–12th counts as a loss. Every placement completes the primary, so completed secondary objectives earn full points and no primary failure penalties apply. The extra attempt blessing applies to the external Deathmatch challenge.
 
 The [League of Legends catalog](game-design/LEAGUEOFLEGENDS.md) defines one Normal ARAM Mayhem primary. Win awards 125 base points and Loss awards 25. Both results complete the primary for secondary scoring and relic effects. Finishing without selecting a match result records Loss.
 
@@ -125,7 +128,7 @@ Check adjustments against the primary requirement after applying the modifiers t
 - A retry costs one token. The Retry button is visible on revealed stages and is disabled when no tokens remain. Any attempt can be retried, including a perfect attempt or one with unmarked objectives.
 - Spending the token discards the previous result. Only the latest attempt counts, even if it scores lower. Never combine objectives across attempts. Keep the same objectives and start with all results unmarked.
 - Finalized stages cannot be revisited.
-- Ending a stage keeps marked results. Unmarked objectives count as failures except for the Valorant and League of Legends primaries, which record their lowest result and count as completed.
+- Ending a stage keeps marked results. Unmarked objectives count as failures except for the Valorant, League of Legends, and Clash Royale primaries, which record their lowest result and count as completed.
 - Running out of retry tokens does not end the run.
 - Unused score-eligible tokens award 10 points each at the end of the run, before any applicable bonuses.
 - Retry Tickets grant extra tokens that do not contribute to the unused-token score bonus.

@@ -27,11 +27,14 @@ test('Super Auto Pets is absent from the catalog and can still resume from a leg
   assert.equal(finalize(resumed).results[0].game, legacyGame.name)
 })
 
-test('saved D&DG stretch objectives use the current button labels and keep their marks', () => {
-  const game = games.find(game => game.id === 'dungeons-and-degenerate-gamblers')
+for (const [gameId, suffix] of [
+  ['dungeons-and-degenerate-gamblers', ' more cards'],
+  ['clash-royale', ' Crown Towers'],
+]) test(`saved ${gameId} stretch objectives use the current button labels and keep their marks`, () => {
+  const game = games.find(game => game.id === gameId)
   const active = createRun([game], 3, normal, 0, true)
   const s1 = game.objectives.find(objective => objective.iconId === 's1')
-  const old = { ...s1, milestoneUnit: { suffix: ' more cards' } }
+  const old = { ...s1, milestoneUnit: { suffix } }
   const stage = active.stages[0]
   stage.secondary[0] = old
   stage.game = { ...game, objectives: game.objectives.map(objective => objective.id === old.id ? old : objective) }

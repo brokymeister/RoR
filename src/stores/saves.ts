@@ -70,6 +70,14 @@ function validActive(run: Run) {
   }
 }
 
+const revisedCurseText = new Map([
+  ['You may not use any augment rerolls.', 'You cannot use any augment rerolls.'],
+  ['You may not use any summoner spells other than Mark (Snowball).', 'You cannot use any summoner spells other than Mark (Snowball).'],
+  ['You may not use Reroll Tokens.', 'You cannot use Reroll Tokens.'],
+  ['You may not open free powerup chests.', 'You cannot open free powerup chests.'],
+  ['You may take no more than 1 item from each loot chest.', 'You can only take 1 item from each loot chest.'],
+])
+
 // Keep the active slot and the completed list in one atomic localStorage write.
 export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localStorage) {
   let previous = storage.getItem(key)
@@ -77,9 +85,14 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
     if ((field === 'game' || field === 'name') && value === 'Dungeons & Degenerate Gamblers (D&DG)') {
       return 'Dungeons & Degenerate Gamblers'
     }
+    if (typeof value === 'string') return revisedCurseText.get(value) ?? value
     if (value?.id === 'dungeons-and-degenerate-gamblers-s1' && value.kind === 'stretch' &&
         value.milestoneUnit?.suffix === ' more cards') {
       value.milestoneUnit.suffix = ' cards'
+    }
+    if (value?.id === 'clash-royale-s1' && value.kind === 'stretch' &&
+        value.milestoneUnit?.suffix === ' Crown Towers') {
+      value.milestoneUnit.suffix = ' Towers'
     }
     if (value?.name === 'Spare Parts' && value.kind === 'relic') {
       value.description = items.find(item => item.name === value.name)!.description

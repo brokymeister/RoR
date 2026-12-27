@@ -19,6 +19,8 @@ test('Geometry Dash settings customize primary stars and attempts independently'
   ])
   assert.equal(primaryLevelLabel(geometryDash.primaryDifficultyScale, 5), '5 Stars')
   assert.deepEqual(load({ attemptLimit: 42 }).geometrydash.attemptLimits, { easy: 42, normal: 42, hard: 42 })
+  assert.deepEqual(load({ attemptLimits: { easy: 150, normal: 80, hard: 30 } }).geometrydash.attemptLimits,
+    { easy: 80, normal: 80, hard: 80 })
   assert.match(primary({ attemptLimits: { hard: 1 } })[0], /75 total attempts/)
   assert.match(primary({ primaryLevels })[1], /5 Stars within 100 total attempts/)
   assert.match(primary({ attemptLimit: 1 })[0], /within 1 total attempt\./)

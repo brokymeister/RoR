@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte'
-  import { validAttemptLimit } from '../stores/gameSettings'
+  import { attemptScale } from '../stores/gameSettings'
   import { primaryVariants } from '../engine/blessings'
   import { primaryArtworkFor } from '../data/gameAssets'
   import { clampPrimaryLevel, primaryLevel, primaryDifficulties, primaryLevelLabel, sameGameSettings, type GameSettings } from '../stores/gameSettings'
@@ -83,14 +83,11 @@
   }
 
   async function returnToGames() {
+    dialog.querySelector<HTMLInputElement>('.level-number:focus')?.blur()
     if (game?.primaryAttemptDefaults) {
       const attemptLimits: PrimaryLevels = {}
       for (const tier of difficulties) {
         const value = attempts[tier]
-        if (!validAttemptLimit(value)) {
-          dialog.querySelector<HTMLInputElement>('#attempt-' + tier)?.focus()
-          return
-        }
         if (value !== game.primaryAttemptDefaults[tier]) attemptLimits[tier] = value
       }
       update(game, { attemptLimits })
@@ -143,14 +140,26 @@
     {@const preference = draft[game.id]}
     {@const disabled = preference?.disabledDifficulties ?? []}
     {@const scale = game.primaryDifficultyScale}
+    {#snippet numberField(bounds: PrimaryDifficultyScale, levels: PrimaryLevels | undefined, tier: ObjectiveDifficulty,
+      label: string, commit: (value: number) => void)}
+      {@const value = primaryLevel(bounds, levels, tier)}
+      {@const min = clampPrimaryLevel(bounds, levels, tier, -Infinity)}
+      {@const max = clampPrimaryLevel(bounds, levels, tier, Number.MAX_SAFE_INTEGER)}
+      <input class="level-number" type="number" aria-label="{tierLabels[tier]} {label}" disabled={disabled.includes(tier)}
+        {min} {max} step="1" required {value}
+        onblur={event => {
+          const input = event.currentTarget
+          const next = Number.isSafeInteger(input.valueAsNumber)
+            ? clampPrimaryLevel(bounds, levels, tier, input.valueAsNumber) : value
+          input.value = String(next)
+          if (next !== value) commit(next)
+        }} />
+    {/snippet}
     {#snippet tierToggle(tier: ObjectiveDifficulty)}
       <input type="checkbox" checked={!disabled.includes(tier)}
         disabled={disabled.length >= difficulties.length - 1 && !disabled.includes(tier)}
         onchange={event => {
           const enabled = event.currentTarget.checked
-          if (!enabled && selectedGame.primaryAttemptDefaults && !validAttemptLimit(attempts[tier])) {
-            attempts[tier] = preference?.attemptLimits?.[tier] ?? selectedGame.primaryAttemptDefaults[tier]
-          }
           update(selectedGame, { disabledDifficulties: enabled
             ? disabled.filter(value => value !== tier) : [...disabled, tier] })
         }} />
@@ -174,7 +183,23 @@
             select={variant => toggle(selectedGame, variant)} />
         </div>
       {/if}
-      {#if scale}
+      {#if scale && 'input' in scale && scale.input === 'number'}
+        <div class="settings-section" role="group" aria-labelledby="game-difficulty-heading">
+          <div class="settings-heading">
+            <h4 id="game-difficulty-heading">{scale.label}</h4>
+            <button class="menu-button" disabled={!disabled.length && !Object.keys(preference?.primaryLevels ?? {}).length}
+              onclick={() => update(selectedGame, { disabledDifficulties: [], primaryLevels: {} })}>Reset difficulty</button>
+          </div>
+          {#each difficulties as tier}
+            {@const levels = preference?.primaryLevels}
+            <div class="attempt" class:inactive={disabled.includes(tier)}>
+              <label class="difficulty">{@render tierToggle(tier)}</label>
+              {@render numberField(scale, levels, tier, scale.label, next =>
+                update(selectedGame, { primaryLevels: { ...levels, [tier]: next } }))}
+            </div>
+          {/each}
+        </div>
+      {:else if scale}
         {@const min = 'options' in scale ? 0 : scale.min}
         {@const max = 'options' in scale ? scale.options.length - 1 : scale.max ??
           Math.max(20, primaryLevel(scale, preference?.primaryLevels, 'hard') + 5)}
@@ -217,15 +242,9 @@
               onclick={() => attempts = { ...defaults }}>Reset attempts</button>
           </div>
           {#each difficulties as tier}
-            {@const invalid = !validAttemptLimit(attempts[tier])}
             <label class="attempt" class:inactive={disabled.includes(tier)}>{tierLabels[tier]}
-              <input id="attempt-{tier}" type="number" disabled={disabled.includes(tier)} min="1" step="1" required
-                bind:value={attempts[tier]} aria-invalid={invalid}
-                aria-describedby={invalid ? 'error-' + tier : undefined} />
+              {@render numberField(attemptScale(defaults), attempts, tier, 'total attempts', next => attempts[tier] = next)}
             </label>
-            {#if invalid}
-              <small id="error-{tier}" role="alert">Enter a whole number greater than 0.</small>
-            {/if}
           {/each}
         </div>
       {/if}
@@ -304,9 +323,7 @@
   .settings-heading h4 { margin:0 }
   .slider { display:grid; gap:4px }
   .attempt { display:flex; align-items:center; justify-content:space-between }
-  .attempt input { width:8em; padding:6px; font:inherit; background:#111125; color:inherit; border:1px solid #a38acb; border-radius:6px }
-  .attempt input[aria-invalid="true"] { border-color:#ff9595 }
-  small[role="alert"] { color:#ff9595 }
+  .level-number { width:8em; padding:6px; font:inherit; background:#111125; color:inherit; border:1px solid #a38acb; border-radius:6px }
   .slider span { display:flex; justify-content:space-between; gap:12px }
   .slider input[type="range"] { width:100%; margin:0; accent-color:#bca3ef }
   .difficulty { display:flex; align-items:center; gap:8px; min-height:32px }

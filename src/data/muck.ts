@@ -22,8 +22,8 @@ const modifiers: NonNullable<Game['modifiers']> = {
       id: 'muck-c1', iconId: 'c1', name: 'Increase the primary objective’s difficulty requirement by 1 tier.',
       effect: { kind: 'adjust-primary-option', prefix: primaryPrefix, options: tierOptions, delta: 1 },
     },
-    { id: 'muck-c2', iconId: 'c2', name: 'You may not open free powerup chests.' },
-    { id: 'muck-c3', iconId: 'c3', name: 'You may take no more than 1 item from each loot chest.' },
+    { id: 'muck-c2', iconId: 'c2', name: 'You cannot open free powerup chests.' },
+    { id: 'muck-c3', iconId: 'c3', name: 'You can only take 1 item from each loot chest.' },
   ],
 }
 

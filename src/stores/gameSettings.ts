@@ -16,10 +16,17 @@ export function validAttemptLimit(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0
 }
 
+export function attemptScale(defaults: Record<ObjectiveDifficulty, number>) {
+  return { defaults, min: 1, prefix: 'within ', label: 'total attempts' }
+}
+
 function attemptOverrides(game: Game, limits?: PrimaryLevels, legacy?: unknown) {
   const result: PrimaryLevels = {}
-  if (game.primaryAttemptDefaults) for (const tier of tiers) {
-    const value = limits ? limits[tier] : legacy
+  if (!game.primaryAttemptDefaults) return result
+  const saved = limits ?? (validAttemptLimit(legacy) ? { easy: legacy, normal: legacy, hard: legacy } : {})
+  const ordered = orderedPrimaryLevels(attemptScale(game.primaryAttemptDefaults), saved)
+  for (const tier of tiers) {
+    const value = ordered[tier]
     if (validAttemptLimit(value) && value !== game.primaryAttemptDefaults[tier]) result[tier] = value
   }
   return result

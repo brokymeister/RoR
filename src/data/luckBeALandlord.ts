@@ -28,7 +28,7 @@ const modifiers: NonNullable<Game['modifiers']> = {
       id: `${gameId}-c1`, iconId: 'c1', name: 'Increase the primary objective’s difficulty requirement by 1 Floor.',
       effect: { ...floorAdjustment, delta: 1 },
     },
-    { id: `${gameId}-c2`, iconId: 'c2', name: 'You may not use Reroll Tokens.' },
+    { id: `${gameId}-c2`, iconId: 'c2', name: 'You cannot use Reroll Tokens.' },
     { id: `${gameId}-c3`, iconId: 'c3', name: 'You must take the first 3 Hexes offered to you.' },
   ],
 }

@@ -18,8 +18,8 @@ const modifiers: NonNullable<Game['modifiers']> = {
       id: 'league-of-legends-c1', iconId: 'c1', name: 'You must randomly select your first augment without rerolling.',
       stackedName: 'You must randomly select your first {count} augments without rerolling.',
     },
-    { id: 'league-of-legends-c2', iconId: 'c2', name: 'You may not use any augment rerolls.' },
-    { id: 'league-of-legends-c3', iconId: 'c3', name: 'You may not use any summoner spells other than Mark (Snowball).' },
+    { id: 'league-of-legends-c2', iconId: 'c2', name: 'You cannot use any augment rerolls.' },
+    { id: 'league-of-legends-c3', iconId: 'c3', name: 'You cannot use any summoner spells other than Mark (Snowball).' },
   ],
 }
 

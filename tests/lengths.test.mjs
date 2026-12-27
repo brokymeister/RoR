@@ -50,7 +50,7 @@ for (const [length, retries, shops] of [[3, 1, [1, 2]], [4, 2, [1, 2, 3]], [5, 2
     assert.deepEqual(actualShops, shops)
     assert.equal(run.phase.kind, 'finished')
     assert.equal(run.wallet.relics.length, length)
-    const stagePoints = selected.reduce((sum, game) => sum + (game.id === 'valorant' ? 250 :
+    const stagePoints = selected.reduce((sum, game) => sum + (['valorant', 'clash-royale'].includes(game.id) ? 250 :
       game.id === 'league-of-legends' ? 225 : 200), 0)
     assert.equal(totals(run).total, stagePoints + retries * 10)
   })

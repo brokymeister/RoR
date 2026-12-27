@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Entry } from '../stores/saves'
   import { modifierStacks } from '../engine/modifiers'
+  import { primaryResultOptions } from '../engine/run'
   import GoldIcon from './GoldIcon.svelte'
   import PixelSprite from './PixelSprite.svelte'
   import RecordItem from './RecordItem.svelte'
@@ -18,12 +19,11 @@
         </p>
       {/each}
       {#each result.outcomes as outcome}
+        {@const options = primaryResultOptions(outcome.objective)}
         <p><span class="outcome-mark" class:passed={outcome.passed} role="img" aria-label={outcome.passed ? 'Completed' : 'Failed'}>{outcome.passed ? '✓' : '✕'}</span>
           <span class="recap-label">{outcome.objective.difficulty}</span> · {outcome.objective.description}
-          {#if outcome.milestone !== undefined && outcome.objective.category === 'primary' && outcome.objective.placements}
-            · Placement {outcome.objective.placements[outcome.milestone - 1]?.label}
-          {:else if outcome.milestone !== undefined && outcome.objective.category === 'primary' && outcome.objective.matchResults}
-            · {outcome.objective.matchResults[outcome.milestone - 1]?.label}
+          {#if outcome.milestone !== undefined && options}
+            · Match Result · {options[outcome.milestone - 1]?.label}
           {:else if outcome.milestone !== undefined && outcome.objective.category === 'secondary' && outcome.objective.kind === 'stretch'}
             · Milestone {outcome.objective.thresholds[outcome.milestone - 1]}
           {/if}

@@ -21,6 +21,14 @@
   let level = $state(-1)
   let mode = $state('all')
   let gameId = $state('')
+
+  function resetFilters() {
+    length = 0
+    level = -1
+    mode = 'all'
+    gameId = ''
+  }
+
   let objectiveHeading = $state<HTMLHeadingElement>()
   let filters = $derived(history.filter(run => (!length || run.length === length) &&
     (level === -1 || run.ascension === level) && (tab === 'Items' || mode === 'all' || !!run.strippedMode === (mode === 'stripped'))))
@@ -180,6 +188,8 @@
         </select>
       </label>
     {/if}
+    <button type="button" class="reset-filters" onclick={resetFilters}
+      disabled={length === 0 && level === -1 && mode === 'all' && !gameId}>Reset filters</button>
   </div>
 
   {#if tab === 'Overview'}
@@ -292,8 +302,9 @@
   .views button { padding:9px clamp(8px, 3vw, 22px); border-radius:6px 6px 0 0; color:#d9cbe8; font-weight:650 }
   .views button[aria-pressed=true] { background:#30254fcc; color:#ffd276; box-shadow:inset 0 -2px #ffd276 }
   .filters { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 155px), 1fr)); gap:10px }
+  .filters .reset-filters { align-self:end; width:fit-content; padding-inline:14px }
   label { display:grid; gap:5px; color:#d9cbe8; font-size:.84rem }
-  select { min-width:0; max-width:100%; font:inherit; color:#fff6df; background:#29213dcc; border:1px solid #54446b; border-radius:6px; padding:8px }
+  select, .reset-filters { box-sizing:border-box; width:100%; min-width:0; height:calc(1.25em + 18px); font:inherit; font-size:.84rem; color:#fff6df; background:#29213dcc; border:1px solid #54446b; border-radius:6px; padding:8px }
   .cards { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin:0 }
   .cards div,.panel { background:#1b172bcc; border-radius:9px; padding:13px }
   dt { font-size:.82rem; color:#d9cbe8 }

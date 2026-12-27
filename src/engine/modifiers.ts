@@ -34,8 +34,10 @@ function stackedModifierName(modifier: Modifier, count: number) {
   if (template) return template.replaceAll('{count}', String(count))
   if (modifier.effect?.kind === 'adjust-primary-number') {
     const amount = Math.abs(modifier.effect.delta)
-    const ending = ` by ${amount}.`
-    if (modifier.name.endsWith(ending)) return modifier.name.slice(0, -ending.length) + ` by ${amount * count}.`
+    const ending = `${amount}.`
+    if (modifier.name.endsWith(` by ${ending}`) || modifier.name.endsWith(` by $${ending}`)) {
+      return modifier.name.slice(0, -ending.length) + `${amount * count}.`
+    }
   }
   if (modifier.id === 'stardew-valley-c1') {
     const hoursEarlier = 2 * (count - 1)
