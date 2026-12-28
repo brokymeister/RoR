@@ -40,13 +40,13 @@ const modifiers: NonNullable<Game['modifiers']> = {
 
 export const terraria: Game = {
   hasStretchObjectives: true,
-  hasTimedObjectives: true,
+  hasTimedObjectives: false,
   primaryDifficultyLabels: enemyDifficulty,
   id: gameId,
   name: 'Terraria',
   emblem: 'gem',
   color: '#32A653',
-  normalObjectiveChances: { timed: 5, stretch: 10 },
+  normalObjectiveChances: { timed: 0, stretch: 10 },
   modifiers,
   sampleModifiers: {
     blessing: modifiers.blessing.map(({ name }) => name),
@@ -80,9 +80,5 @@ export const terraria: Game = {
     stretch('s1', 'Research X unique items.', [30, 40, 50, 60], ' items'),
     stretch('s2', 'House X unique NPCs.', [3, 5, 7, 9], ' NPCs'),
     stretch('s3', 'Unlock X Bestiary entries.', [20, 30, 40, 50], ' entries'),
-    {
-      id: 'terraria-t1', iconId: 't1', gameId, category: 'secondary', kind: 'timed', difficulty: 'normal',
-      description: 'Complete the primary objective within 30 minutes.',
-    },
   ],
 }

@@ -1,7 +1,7 @@
 import { levels, type Ascension } from '../data/ascensions.ts'
 import { items } from '../data/items.ts'
 import { totals, type Run } from '../engine/run.ts'
-import { curseRevealed } from '../engine/relics.ts'
+import { canOfferRelic, curseRevealed } from '../engine/relics.ts'
 import type { Wallet } from '../engine/shop'
 import type { RunLength, Stage } from '../types/run'
 
@@ -78,6 +78,25 @@ const revisedCurseText = new Map([
   ['You may take no more than 1 item from each loot chest.', 'You can only take 1 item from each loot chest.'],
 ])
 
+function retireStopwatch(run: Run) {
+  const { wallet, phase } = run
+  wallet.relics = wallet.relics.filter(item => item.name !== 'Stopwatch')
+  if (phase.kind === 'loot' && phase.relic?.name === 'Stopwatch') delete phase.relic
+  if (phase.kind !== 'starter' && phase.kind !== 'shop') return
+  const offers = phase.kind === 'starter' ? phase.choices : phase.stock.map(offer => offer.item)
+  const index = offers.findIndex(item => item.name === 'Stopwatch')
+  if (index < 0) return
+  const taken = new Set([...wallet.relics, ...offers].map(item => item.name))
+  const replacement = items.find(item => item.kind === 'relic' && !taken.has(item.name) && canOfferRelic(run, item))
+  if (phase.kind === 'starter') {
+    if (replacement) phase.choices[index] = replacement
+  } else if (replacement && !phase.stock[index]!.sold) {
+    phase.stock[index]!.item = replacement
+  } else {
+    phase.stock.splice(index, 1)
+  }
+}
+
 // Keep the active slot and the completed list in one atomic localStorage write.
 export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localStorage) {
   let previous = storage.getItem(key)
@@ -102,6 +121,7 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
   if ((data.active !== null && !validActive(data.active)) || !Array.isArray(data.history) ||
       !data.history.every(r => validResults(r) && r.results.length === r.length &&
         Number.isFinite(r.score.total) && Array.isArray(r.relics))) throw new Error('Invalid save')
+  if (data.active) retireStopwatch(data.active)
   for (const result of data.active?.results ?? []) result.score = Math.round(result.score)
   return {
     data,

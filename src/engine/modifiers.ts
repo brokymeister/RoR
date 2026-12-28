@@ -12,7 +12,7 @@ export { addModifier } from './modifierDraw.ts'
 export function modifierStacks(modifiers: Modifier[]) {
   const stacks: Modifier[][] = []
   for (const modifier of modifiers) {
-    const stack = isDefaultModifier(modifier.kind, modifier.iconId)
+    const stack = isDefaultModifier(modifier.kind, modifier.iconId) || modifier.id === 'geometrydash-c3'
       ? stacks.find(([first]) => first?.kind === modifier.kind && first.iconId === modifier.iconId &&
           (first.id ?? first.name) === (modifier.id ?? modifier.name))
       : undefined

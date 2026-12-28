@@ -37,5 +37,9 @@ Blessings:
 	b3: Decrease the primary objective’s minimum Star requirement by 1. 
 
 Notes and Compatibility Rules
-    Attempt count bounds: 0-infinity
+    Total Attempts defaults to 75, 100, and 125. Enter whole numbers with Easy ≤ Normal ≤ Hard.
+    Each required level needs at least 1 attempt. The minimums are 3 for Easy, 4 for Normal, and 5 for Hard.
+    If c1 would leave fewer attempts than required levels, exclude c1 and stack c3 instead once distinct curses run out.
     Star bounds: 1-10
+    c4 requires a minimum Star rating of at most 8 on Easy, 7 on Normal, or 6 on Hard after active modifiers.
+    While c4 is active, c3 stops raising the requirement at that limit. Further fallback copies still award points.

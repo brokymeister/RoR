@@ -45,8 +45,6 @@ Notes and Compatibility Rules
 	Lower bound: Floor 1
 	Apply standard rules to rerolls, curse/blessings, objectives, probabilities
 
-## RoR implementation
-
-- Normal secondary rolls have a 10% base stretch chance and a 0% timed chance.
-- The `luck-be-a-landlord` game ID uses `public/assets/games/luckbealandlord/` for its artwork. Numbered backgrounds cycle in ascending order, and the Easy, Normal, and Hard primary sprites live in `difficulties/`.
-- Primary sprites follow the objective’s scoring tier while Floor modifiers change the displayed target. The game accent is `#F4D35E`.
+	Normal secondary rolls have a 10% base stretch chance and a 0% timed chance.
+	The `luck-be-a-landlord` game ID uses `public/assets/games/luckbealandlord/` for its artwork. Numbered backgrounds cycle in ascending order, and the Easy, Normal, and Hard primary sprites live in `difficulties/`.
+	Primary sprites follow the objective’s scoring tier while Floor modifiers change the displayed target. The game accent is `#F4D35E`.

@@ -1,4 +1,4 @@
-Timed objectives: Yes
+Timed objectives: No
 Stretch objectives: Yes
 Primary objective can fail: Yes
 Primary objective difficulties: Easy, Normal, Hard
@@ -8,8 +8,6 @@ Game Rules: The run ends when you complete the primary objective or die.
 Decks: Hearts, Clubs, Spades, Diamonds, Nothings, Glitched, Random, Black, Red, Full, Signature Hearts, Signature Clubs, Signature Spades, Signature Diamonds, Signature Glitched, Wizard’s, Giant Rat’s, Fortune Teller’s, Birthday
 
 Difficulties: Play it Safe, Double Down!, Triple Down!, Quadruple Down!, ALL IN!
-
-Game Settings provides a slider for each scoring tier. The assigned game difficulties must stay in Easy, Normal, Hard order and can share the same setting.
 
 Primary Objectives:
     Easy: Win a run with [Deck Type] Deck on Play it Safe difficulty.
@@ -38,8 +36,6 @@ Hard:
 Stretched:
     s1: Have at least X more cards than your starting deck. (15, 20, 25, 30)
     s2: Hold at least X chips before the end of the run. (500, 1000, 1500, 2000)
-Timed:
-    t1: Win the run within 40 minutes.
 Curses:
     c1: You must select the leftmost card in card rewards for the first encounter.
     c2: You must always reveal the 4th card in card rewards.
@@ -50,7 +46,9 @@ Blessings:
 	b3: You may restart the run once for free during Jack’s Tavern.
 
 Notes and Compatibility Rules
+	Game Settings provides a slider for each scoring tier. The assigned game difficulties must stay in Easy, Normal, Hard order and can share the same setting.
+
 	Prevent
 	n2 + h2
 
-When no unique eligible modifier remains, repeat b1 for blessings or c1 for curses. Each b1 lowers the difficulty requirement by one level, down to Play it Safe. Each c1 extends the leftmost-card requirement to one more opening encounter.
+	When no unique eligible modifier remains, repeat b1 for blessings or c1 for curses. Each b1 lowers the difficulty requirement by one level, down to Play it Safe. Each c1 extends the leftmost-card requirement to one more opening encounter.

@@ -11,6 +11,7 @@ import { luckBeALandlord } from './luckBeALandlord.ts'
 import { minecraft } from './minecraft.ts'
 import { muck } from './muck.ts'
 import { nineKings } from './nineKings.ts'
+import { plateUp } from './plateUp.ts'
 import { riskOfRain2 } from './riskOfRain2.ts'
 import { slayTheSpire } from './slayTheSpire.ts'
 import { slayTheSpire2 } from './slayTheSpire2.ts'
@@ -40,4 +41,5 @@ export const games = [
   geometryDash,
   clashRoyale,
   lethalCompany,
+  plateUp,
 ]

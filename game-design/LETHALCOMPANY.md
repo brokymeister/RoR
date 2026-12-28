@@ -8,7 +8,7 @@ Game Rules: Start a new save file. The run ends upon completing your second quot
 Primary Objectives:
     Easy: Complete 2 quotas and sell at least $500 worth of scrap in total.
 	Normal: Complete 2 quotas and sell at least $800 worth of scrap in total.
-    Hard: Complete 2 quotas sell at least $1200 worth of scrap in total.
+    Hard: Complete 2 quotas and sell at least $1200 worth of scrap in total.
 
 Secondary Objectives:
 Easy:
@@ -35,7 +35,7 @@ Curses:
     c1: Increase the primary objective’s sales requirement by $150.
     c2: You cannot visit Easy moons.
     c3: You must only enter facilities through Fire Exits.
-    c4: You must visit a moon with a weather conditions whenever possible.
+    c4: You must visit a moon with a weather condition whenever possible.
     c5: You must leave every moon before 7 PM.
 Blessings:
 	b1: Reduce the primary objective’s sales requirement by $150.
@@ -43,6 +43,8 @@ Blessings:
 	b3: You may restart once for free. Restarting resets all objective progress.
 
 Notes and Compatibility Rules
+	Scrap Sales Requirement ($) defaults to 500, 800, and 1200. Enter whole dollars with 1 ≤ Easy ≤ Normal ≤ Hard. Sales modifiers stack in $150 increments and cannot lower the target below $0.
+
 	Prevent:
 	n1 + c5
 	Any combination of n5, h2, h3

@@ -58,5 +58,5 @@ Notes and Compatibility Rules:
         s3 + h4
 
     Apply all relevant compatibility checks when rerolling objectives, blessings, or curses.
-Normal secondary rolls use the [shared type chances and relic adjustments](../GAME_DESIGN.md#10-ascensions).
+    Normal secondary rolls use the [shared type chances and relic adjustments](../GAME_DESIGN.md#10-ascensions).
     The character blessing opens a picker. Apply Neow’s optional restart in Slay the Spire 2.

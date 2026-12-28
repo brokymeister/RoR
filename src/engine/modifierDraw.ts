@@ -1,6 +1,9 @@
 import type { Modifier, Stage } from '../types/run'
 import { compatible } from './compatibility.ts'
-import { adjustPrimaryDescription, isDefaultModifier, primaryAdjustmentAtBound, primaryAdjustmentFits } from './primaryAdjustments.ts'
+import {
+  adjustPrimaryDescription, canApplyStarSequence, isDefaultModifier, meetsAttemptMinimum,
+  primaryAdjustmentAtBound, primaryAdjustmentFits, primaryAdjustmentsFit, primaryEffect,
+} from './primaryAdjustments.ts'
 
 type Kind = Modifier['kind']
 
@@ -16,14 +19,23 @@ export function modifierKey(gameId: string, kind: Kind, modifier: Pick<Modifier,
 export function remaining(stage: Stage, kind: Kind, replacing?: Modifier) {
   const definitions = stage.game.modifiers?.[kind] ?? stage.game.sampleModifiers[kind].map(name => ({ name, id: undefined, iconId: undefined, effect: undefined }))
   const modifiers = stage.modifiers.filter(m => m !== replacing)
-  const description = modifiers.reduce((current, { effect }) => adjustPrimaryDescription(current, effect), stage.primary.description)
+  const { primary } = stage
+  // A curse may depend on the attempts or Star reduction supplied by a blessing.
+  if (replacing && stage.game.id === 'geometrydash' && !primaryAdjustmentsFit({ ...stage, modifiers })) return []
+  const description = modifiers.reduce((current, modifier, index) =>
+    adjustPrimaryDescription(current, primaryEffect(primary, modifiers, modifier, index)), primary.description)
+  const effectFor = (definition: typeof definitions[number]) => primaryEffect(primary, modifiers, definition)
   const compatibleDefinitions = definitions.filter(definition =>
+    (definition.id !== 'geometrydash-c4' || canApplyStarSequence(primary, description)) &&
+    (definition.id !== 'geometrydash-c1' || meetsAttemptMinimum(stage.primary, adjustPrimaryDescription(description, definition.effect))) &&
     compatible({ ...stage, modifiers: [...modifiers, { ...definition, kind, points: 0 }] }))
-  const distinct = compatibleDefinitions.filter(definition => primaryAdjustmentFits(description, definition.effect) &&
+  const distinct = compatibleDefinitions.filter(definition => primaryAdjustmentFits(description, effectFor(definition)) &&
     !stage.modifiers.some(m => m.name === definition.name))
   if (distinct.length) return distinct
-  return compatibleDefinitions.filter(definition => isDefaultModifier(kind, definition.iconId) &&
-    (primaryAdjustmentFits(description, definition.effect) || primaryAdjustmentAtBound(description, definition.effect)))
+  const useStars = stage.game.id === 'geometrydash' && kind === 'curse' &&
+    !compatibleDefinitions.some(definition => definition.iconId === 'c1')
+  return compatibleDefinitions.filter(definition => (useStars ? definition.iconId === 'c3' : isDefaultModifier(kind, definition.iconId)) &&
+    (primaryAdjustmentFits(description, effectFor(definition)) || primaryAdjustmentAtBound(description, effectFor(definition))))
 }
 
 export function addModifier(stage: Stage, kind: Kind, random = Math.random,

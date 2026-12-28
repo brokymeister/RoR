@@ -1,16 +1,20 @@
 ﻿# RoR
 
-RoR generates roguelike-inspired challenges across 18 video games. Runs span 3, 4, or 5 games. The app tracks objectives, relics, consumables, rewards, and personal records.
+RoR generates roguelike-inspired challenges across 21 video games. Runs span 3, 4, or 5 games. The app tracks objectives, relics, consumables, rewards, and personal records.
 
 Choose **How to Play** below **New Run** on the main menu for a guide to objectives, rewards, retries, and scoring.
 
 Open **Run Configuration** on the game selection screen to choose the run length, Ascension, and mode. The Ascension box shows all modifiers through the selected level. Standard runs include relics, items, chests, and shops. Stripped runs skip the economy and still support Ascensions 0–5.
+
+Use **Search games** to filter by name without losing your selections or sort order. **Select all** applies to the entire catalog, including games hidden by the search.
 
 Sort the game catalog by **Default**, **Alphabetical**, **Most played**, or **Highest winrate**. Use the arrow beside the dropdown to reverse the order. Play counts and win rates come from stage results in completed local runs.
 
 Use **Game Settings** to configure starting choices and primary difficulty where supported. **Run History** lists recent runs and personal best scores. **Stats** shows score trends, objective completion rates, perfect clears, and breakdowns for games and items.
 
 After revealing a stage, hover over **Game Rules** or focus it with the keyboard to see the rules for that game.
+
+Seven games support timed objectives. When one appears, track the time yourself and report whether you met the deadline. Timed objectives score like other Normal objectives.
 
 On standard stages, hover over an item card, focus it with the keyboard, or tap it to see its description and actions. Move onto the panel to choose a target or use the item. Move the pointer away, press **Esc**, or tap outside to close it. To discard an item or relic, open its slot in the inventory bar.
 
@@ -40,6 +44,8 @@ Place sprites in `public/assets/games/<game-folder>/objectives/`. Match the file
 - [AGENTS.md](AGENTS.md) contains project and development instructions.
 - [GAME_DESIGN.md](GAME_DESIGN.md) contains confirmed rules and open design questions.
 - [Geometry Dash](game-design/GEOMETRYDASH.md) lists rated level targets, attempt limits, secondary objectives, and modifiers.
+- [Lethal Company](game-design/LETHALCOMPANY.md) covers quotas, scrap sales targets, stretch milestones, and incompatible objectives and curses.
+- [PlateUp!](game-design/PLATEUP.md) covers restaurant days, recipe choices, coin and reroll milestones, and modifier restrictions.
 - [Enter the Gungeon](game-design/ENTERTHEGUNGEON.md) lists the seven Gungeoneers, Chamber targets, secondary objectives, and modifiers.
 - [Balatro](game-design/BALATRO.md) contains its objective and modifier catalog, compatibility rules, and artwork IDs.
 - [Slay the Spire](game-design/SLAYTHESPIRE.md) and [Slay the Spire 2](game-design/SLAYTHESPIRE2.md) list their objectives, modifiers, and compatibility rules.

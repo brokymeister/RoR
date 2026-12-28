@@ -1,7 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte'
-  import { attemptScale } from '../stores/gameSettings'
-  import { primaryVariants } from '../engine/blessings'
+  import { attemptScale, variantGroups } from '../stores/gameSettings'
   import { primaryArtworkFor } from '../data/gameAssets'
   import { clampPrimaryLevel, primaryLevel, primaryDifficulties, primaryLevelLabel, sameGameSettings, type GameSettings } from '../stores/gameSettings'
   import type { Game, ObjectiveDifficulty, PrimaryDifficultyScale, PrimaryLevels } from '../types/run'
@@ -25,7 +24,8 @@
   let attempts = $state<PrimaryLevels>({})
   let gameHeading = $state<HTMLDivElement>()
   let grid = $state<HTMLDivElement>()
-  const variants = $derived(game ? primaryVariants(game) : [])
+  const groups = $derived(game ? variantGroups(game) : [])
+  const hasVariants = $derived(groups.some(group => group.variants.length))
   const difficulties = $derived(game ? primaryDifficulties(game) : [])
   const tierLabels = { easy: 'Easy', normal: 'Normal', hard: 'Hard' }
   const hasChanges = $derived(!sameGameSettings(games, draft, settings))
@@ -64,11 +64,11 @@
     draft = { ...draft, [selected.id]: { ...draft[selected.id], ...preference } }
   }
 
-  function toggle(selected: Game, variant: string) {
+  function toggle(selected: Game, variant: string, variants: string[]) {
     const disabled = draft[selected.id]?.disabledVariants ?? []
     if (disabled.includes(variant)) {
       update(selected, { disabledVariants: disabled.filter(value => value !== variant) })
-    } else if (disabled.length < variants.length - 1) {
+    } else if (variants.some(other => other !== variant && !disabled.includes(other))) {
       update(selected, { disabledVariants: [...disabled, variant] })
     }
   }
@@ -169,7 +169,7 @@
       <div class="game-heading-card" bind:this={gameHeading} tabindex="-1" role="heading" aria-level="3" aria-label={game.name}>
         <GameCard {game} compact />
       </div>
-      {#if variants.length}
+      {#if hasVariants}
         {@const variantLabel = game.primaryVariantLabel ?? 'starting deck'}
         {@const selectionLabel = variantLabel === 'starting deck' ? 'Decks' : variantLabel === 'class' ? 'Classes' : variantLabel[0].toUpperCase() + variantLabel.slice(1) + 's'}
         <div class="settings-section variant-section" role="group" aria-labelledby="game-variant-heading">
@@ -178,9 +178,13 @@
             <button class="menu-button" disabled={!preference?.disabledVariants?.length}
               onclick={() => update(selectedGame, { disabledVariants: [] })}>Reset {selectionLabel.toLowerCase()}</button>
           </div>
-          <PrimaryVariantButtons {variants} suffix={variantLabel === 'starting deck' ? ' Deck' : ''}
-            gameId={game.id} artwork={primaryArtworkFor(game)} disabledVariants={preference?.disabledVariants ?? []}
-            select={variant => toggle(selectedGame, variant)} />
+          {#each groups as { tier, variants }}
+            {#if tier}<strong class="variant-tier">{tierLabels[tier]}</strong>{/if}
+            <PrimaryVariantButtons {variants} suffix={variantLabel === 'starting deck' ? ' Deck' : ''}
+              gameId={game.id} artwork={primaryArtworkFor(game)}
+              disabledVariants={variants.filter(variant => preference?.disabledVariants?.includes(variant))}
+              select={variant => toggle(selectedGame, variant, variants)} />
+          {/each}
         </div>
       {/if}
       {#if scale && 'input' in scale && scale.input === 'number'}
@@ -243,7 +247,7 @@
           </div>
           {#each difficulties as tier}
             <label class="attempt" class:inactive={disabled.includes(tier)}>{tierLabels[tier]}
-              {@render numberField(attemptScale(defaults), attempts, tier, 'total attempts', next => attempts[tier] = next)}
+              {@render numberField(attemptScale(defaults, tier), attempts, tier, 'total attempts', next => attempts[tier] = next)}
             </label>
           {/each}
         </div>
@@ -258,7 +262,7 @@
           {/each}
         </div>
       {/if}
-      {#if !variants.length && !scale && difficulties.length <= 1}
+      {#if !hasVariants && !scale && difficulties.length <= 1}
         <p>This game has no configurable settings.</p>
       {/if}
     </section>
@@ -319,6 +323,7 @@
   .menu-button:enabled:hover { border-color:#a38acb; background:#292540cc }
   .settings-section { display:grid; gap:8px; min-width:0; padding:8px 10px; border:1px solid #68647d; border-radius:8px }
   .variant-section { --variant-grid-margin:8px; row-gap:0; padding-bottom:0 }
+  .variant-tier { margin-top:8px; font-size:0.9rem; color:#ffd276 }
   .settings-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px }
   .settings-heading h4 { margin:0 }
   .slider { display:grid; gap:4px }

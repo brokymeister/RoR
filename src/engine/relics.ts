@@ -14,9 +14,6 @@ const earlyRelics = new Set(['Angel’s Feather', 'Blessed Pendant', 'Monkey’s
 export function canOfferRelic(run: Pick<Run, 'length' | 'results' | 'selectedGames'>, item: Item) {
   if (item.kind !== 'relic') return true
   const games = run.selectedGames
-  if (item.name === 'Stopwatch') {
-    return games.filter(game => game.hasTimedObjectives).length * 2 > games.length
-  }
   if (item.name === 'Yoga Mat') {
     return games.filter(game => game.hasStretchObjectives).length * 2 > games.length
   }
@@ -76,7 +73,6 @@ export function objectiveBias(wallet: Wallet): ObjectiveBias {
   return {
     easy: owns(wallet, 'Training Wheels'),
     stretch: owns(wallet, 'Yoga Mat'),
-    timed: owns(wallet, 'Stopwatch'),
   }
 }
 
@@ -87,7 +83,7 @@ export function acquire(run: Run, relic: Item, random = Math.random) {
   run.stats?.relics.push(relic.name)
   if (relic.name === 'Money Tree') wallet.gold += moneyTreeGold
   if (relic.name === '1-Up Mushroom') run.retries++
-  if (['Training Wheels', 'Yoga Mat', 'Stopwatch'].includes(relic.name)) {
+  if (['Training Wheels', 'Yoga Mat'].includes(relic.name)) {
     const bias = objectiveBias(wallet)
     for (let index = run.results.length; index < run.stages.length; index++) {
       const old = run.stages[index]!

@@ -1,4 +1,24 @@
+import { requiredLevels } from '../data/geometryDash.ts'
 import type { Modifier, Stage } from '../types/run'
+
+function increasingStarLimit(primary: Stage['primary']) {
+  return 10 - (requiredLevels[primary.difficulty] - 1)
+}
+
+export function canApplyStarSequence(primary: Stage['primary'], description: string) {
+  const stars = description.match(/at least (\d+) Stars?/)?.[1]
+  return Number(stars) <= increasingStarLimit(primary)
+}
+
+// Only cap increases after c4. Earlier curses must still qualify for c4 on their own.
+export function primaryEffect(primary: Stage['primary'], modifiers: Modifier[],
+  { id, effect }: Pick<Modifier, 'id' | 'effect'>, index = modifiers.length) {
+  if (id === 'geometrydash-c3' && effect?.kind === 'adjust-primary-number' &&
+      modifiers.some((m, i) => i < index && m.id === 'geometrydash-c4')) {
+    return { ...effect, max: increasingStarLimit(primary) }
+  }
+  return effect
+}
 
 export function primaryAdjustmentFits(description: string, effect: Modifier['effect']) {
   return (effect?.kind !== 'adjust-primary-number' && effect?.kind !== 'adjust-primary-option' && effect?.kind !== 'replace-primary-text') ||
@@ -25,14 +45,23 @@ export function isDefaultModifier(kind: Modifier['kind'], iconId?: string) {
   return iconId === (kind === 'blessing' ? 'b1' : 'c1')
 }
 
+export function meetsAttemptMinimum(primary: Stage['primary'], description: string) {
+  if (primary.gameId !== 'geometrydash') return true
+  const attempts = description.match(/within (\d+) total attempts?/)?.[1]
+  return Number(attempts) >= requiredLevels[primary.difficulty]
+}
+
 export function primaryAdjustmentsFit({ primary, modifiers }: Stage) {
   let description = primary.description
-  return modifiers.every(({ effect, kind, iconId }) => {
+  return modifiers.every((modifier, index) => {
+    const { kind, iconId, id } = modifier
+    if (id === 'geometrydash-c4' && !canApplyStarSequence(primary, description)) return false
+    const effect = primaryEffect(primary, modifiers, modifier, index)
     if (!primaryAdjustmentFits(description, effect)) {
-      return isDefaultModifier(kind, iconId) && primaryAdjustmentAtBound(description, effect)
+      return (isDefaultModifier(kind, iconId) || id === 'geometrydash-c3') && primaryAdjustmentAtBound(description, effect)
     }
     description = adjustPrimaryDescription(description, effect)
-    return true
+    return meetsAttemptMinimum(primary, description)
   })
 }
 

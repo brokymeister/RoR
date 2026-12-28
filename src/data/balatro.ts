@@ -81,7 +81,7 @@ const modifiers = {
 
 export const balatro: Game = {
   hasStretchObjectives: true,
-  hasTimedObjectives: true,
+  hasTimedObjectives: false,
   primaryDifficultyScale: {
     prefix: ' on ', options: stakeLevels,
     defaults: { easy: stakeRequirement(stakes.easy), normal: stakeRequirement(stakes.normal), hard: stakeRequirement(stakes.hard) },
@@ -90,7 +90,7 @@ export const balatro: Game = {
   name: 'Balatro',
   emblem: 'cards',
   color: '#ff907a',
-  normalObjectiveChances: { timed: 5, stretch: 10 },
+  normalObjectiveChances: { timed: 0, stretch: 10 },
   primaryArtwork: Object.fromEntries([
     ...stakeLevels.map(stake => [stake, `/assets/games/balatro/stakes/${stake.toLowerCase().replace(' ', '-')}.webp`]),
     ...decks.map(deck => [`${deck} Deck`, `/assets/games/balatro/decks/${deck === 'Blue' ? 'blue-deckl' : `${deck.toLowerCase()}-deck`}.webp`]),
@@ -135,9 +135,5 @@ export const balatro: Game = {
     stretch('s1', 'hold-cash', 'Have at least $X at any point during the run.', [50, 75, 100, 125], { prefix: '$' }),
     stretch('s2', 'finish-with-enhanced-cards', 'Have at least X enhanced cards in your deck.', [8, 12, 16, 20], { suffix: ' cards' }),
     stretch('s3', 'finish-with-additional-cards', 'Add at least X cards to your deck.', [6, 10, 14, 18], { suffix: ' cards' }),
-    {
-      id: 'balatro-finish-within-thirty-minutes', iconId: 't1', gameId, category: 'secondary', kind: 'timed',
-      difficulty: 'normal', description: 'Complete the primary objective within 30 minutes.', artwork: objectiveArtwork,
-    },
   ],
 }

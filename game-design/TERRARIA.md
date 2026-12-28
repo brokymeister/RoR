@@ -1,4 +1,4 @@
-Timed objectives: Yes
+Timed objectives: No
 Stretch objectives: Yes
 Primary objective can fail: Yes
 Primary objective difficulties: Journey, Classic, Expert (Master is applied by curse c2)
@@ -42,8 +42,6 @@ Stretched:
     s1: Research X unique items. (30, 40, 50, 60)
     s2: House X unique NPCs. (3, 5, 7, 9)
     s3: Unlock X Bestiary entries. (20, 30, 40, 50)
-Timed:
-    t1: Complete the primary objective within 30 minutes.
 Curses:
     c1: You must increase the enemy spawnrate by 1x.
     c2: You must increase the enemy difficulty to Master.

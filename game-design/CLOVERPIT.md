@@ -2,7 +2,6 @@ Timed objectives: No
 Stretch objectives: Yes
 Primary objective can fail: Yes
 Primary objective difficulties: Deadline 1–20
-Game Settings supports Deadlines 1–20. Curses can raise the target above 20.
 
 Game Rules: The run ends when you complete the primary objective or fail a Deadline.
 
@@ -43,14 +42,14 @@ Blessings:
 	b2: You may restart the run once for free before reaching Deadline 3.
 
 Notes and Compatibility Rules
+	Game Settings supports Deadlines 1–20. Curses can raise the target above 20.
+
 	Prevent:
 	n1 + h2
 
 	Lower bound: 1
 	Upper bound: Infinite
 
-## RoR implementation
-
-- Normal secondary rolls have a 10% base stretch chance and a 0% timed chance.
-- Primary objective cards use the Easy, Normal, and Hard sprites in `public/assets/games/cloverpit/difficulties/`. Deadline modifiers change the displayed target while the sprite follows the objective’s scoring tier.
-- Game cards use accent color `#8CAA47`, a 5-pixel rightward icon offset, and a logo scaled to 133%.
+	Normal secondary rolls have a 10% base stretch chance and a 0% timed chance.
+	Primary objective cards use the Easy, Normal, and Hard sprites in `public/assets/games/cloverpit/difficulties/`. Deadline modifiers change the displayed target while the sprite follows the objective’s scoring tier.
+	Game cards use accent color `#8CAA47`, a 5-pixel rightward icon offset, and a logo scaled to 133%.

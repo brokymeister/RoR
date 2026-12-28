@@ -1,3 +1,4 @@
+import { requiredLevels } from '../data/geometryDash.ts'
 import { primaryVariants } from '../engine/blessings.ts'
 import { formatPrimaryCounts } from '../engine/primaryAdjustments.ts'
 import type { Game, Objective, ObjectiveDifficulty, PrimaryDifficultyScale, PrimaryLevels } from '../types/run'
@@ -16,15 +17,20 @@ export function validAttemptLimit(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0
 }
 
-export function attemptScale(defaults: Record<ObjectiveDifficulty, number>) {
-  return { defaults, min: 1, prefix: 'within ', label: 'total attempts' }
+export function attemptScale(defaults: Record<ObjectiveDifficulty, number>, tier: ObjectiveDifficulty) {
+  return { defaults, min: requiredLevels[tier], prefix: 'within ', label: 'total attempts' }
 }
 
 function attemptOverrides(game: Game, limits?: PrimaryLevels, legacy?: unknown) {
   const result: PrimaryLevels = {}
   if (!game.primaryAttemptDefaults) return result
   const saved = limits ?? (validAttemptLimit(legacy) ? { easy: legacy, normal: legacy, hard: legacy } : {})
-  const ordered = orderedPrimaryLevels(attemptScale(game.primaryAttemptDefaults), saved)
+  const bounded: PrimaryLevels = {}
+  for (const tier of tiers) {
+    const value = saved[tier]
+    if (typeof value === 'number' && Number.isSafeInteger(value)) bounded[tier] = Math.max(requiredLevels[tier], value)
+  }
+  const ordered = orderedPrimaryLevels(attemptScale(game.primaryAttemptDefaults, 'easy'), bounded)
   for (const tier of tiers) {
     const value = ordered[tier]
     if (validAttemptLimit(value) && value !== game.primaryAttemptDefaults[tier]) result[tier] = value
@@ -72,7 +78,7 @@ export function clampPrimaryLevel(scale: PrimaryDifficultyScale, levels: Primary
     : primaryLevel(scale, levels, tier === 'hard' ? 'normal' : 'easy')
   const max = tier === 'hard' ? ('options' in scale ? scale.options.length - 1 : scale.max ?? Infinity)
     : primaryLevel(scale, levels, tier === 'easy' ? 'normal' : 'hard')
-  return Math.min(max, Math.max(min, value))
+  return Math.min(max, Math.max(min, 'options' in scale ? 0 : scale.min, value))
 }
 
 function orderedPrimaryLevels(scale: PrimaryDifficultyScale, levels?: PrimaryLevels) {
@@ -98,6 +104,20 @@ export function primaryLevelLabel(scale: PrimaryDifficultyScale, value: number) 
   return 'options' in scale ? scale.options[value]!.replace(/ difficulty$/, '') : `${scale.label} ${value}`
 }
 
+export function variantGroups(game: Game) {
+  if (!game.groupVariantsByDifficulty) return [{ tier: undefined, variants: primaryVariants(game) }]
+  return primaryDifficulties(game).map(tier => ({
+    tier,
+    variants: game.objectives.flatMap(o =>
+      o.category === 'primary' && o.difficulty === tier && o.variant ? [o.variant] : []),
+  }))
+}
+
+function validatedDisabledVariants(game: Game, disabled: string[]) {
+  return variantGroups(game).flatMap(({ variants }) =>
+    variants.filter(variant => disabled.includes(variant)).slice(0, Math.max(0, variants.length - 1)))
+}
+
 export function readGameSettings(storage: Pick<Storage, 'getItem'>, games: Game[]): GameSettings {
   const saved: unknown = JSON.parse(storage.getItem(gameSettingsKey) ?? 'null')
   if (!saved || typeof saved !== 'object') return {}
@@ -106,12 +126,11 @@ export function readGameSettings(storage: Pick<Storage, 'getItem'>, games: Game[
     const entry = (saved as Record<string, unknown>)[game.id]
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue
     const preference: GamePreference = entry
-    const variants = primaryVariants(game)
     const scale = game.primaryDifficultyScale
     const disabledVariants = Array.isArray(preference.disabledVariants) ? preference.disabledVariants : []
     const disabledDifficulties = Array.isArray(preference.disabledDifficulties) ? preference.disabledDifficulties : []
     settings[game.id] = {
-      disabledVariants: variants.filter(variant => disabledVariants.includes(variant)).slice(0, Math.max(0, variants.length - 1)),
+      disabledVariants: validatedDisabledVariants(game, disabledVariants),
       ...(game.primaryAttemptDefaults && { attemptLimits: attemptOverrides(game, preference.attemptLimits,
         'attemptLimit' in entry ? entry.attemptLimit : undefined) }),
       disabledDifficulties: validatedDisabledTiers(game, disabledDifficulties),
@@ -122,7 +141,8 @@ export function readGameSettings(storage: Pick<Storage, 'getItem'>, games: Game[
 }
 
 export function applyGameSettings(game: Game, preference: GamePreference = {}): Game {
-  const { disabledVariants = [], disabledDifficulties = [], primaryLevels = {} } = preference
+  const { disabledDifficulties = [], primaryLevels = {} } = preference
+  const disabledVariants = validatedDisabledVariants(game, preference.disabledVariants ?? [])
   const scale = game.primaryDifficultyScale
   const chosenLevels: PrimaryLevels = {}
   if (scale) for (const tier of tiers) {

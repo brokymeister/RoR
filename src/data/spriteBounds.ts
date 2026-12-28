@@ -35,7 +35,6 @@ export const spriteBounds: Partial<Record<string, [number, number, number, numbe
   'relics/necronomicon.png': [130, 157, 963, 972],
   'relics/remote-control.png': [251, 148, 811, 949],
   'relics/snowball.png': [157, 296, 1021, 672],
-  'relics/stopwatch.png': [197, 108, 806, 1048],
   'relics/textbook.png': [130, 179, 958, 896],
   'relics/training-wheels.png': [181, 193, 940, 932],
   'relics/utility-belt.png': [160, 380, 930, 576],

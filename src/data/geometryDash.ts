@@ -1,11 +1,13 @@
 import type { Game, Objective, ObjectiveDifficulty } from '../types/run'
 
 const gameId = 'geometrydash'
+export const requiredLevels = { easy: 3, normal: 4, hard: 5 }
 const primaryAttemptDefaults = { easy: 75, normal: 100, hard: 125 }
 const attempts = { kind: 'adjust-primary-number', prefix: 'within ', min: 0 } as const
 const stars = { kind: 'adjust-primary-number', prefix: 'at least ', min: 1, max: 10 } as const
 
-function primary(difficulty: ObjectiveDifficulty, levels: number): Objective {
+function primary(difficulty: ObjectiveDifficulty): Objective {
+  const levels = requiredLevels[difficulty]
   const limit = primaryAttemptDefaults[difficulty]
   return {
     id: `${gameId}-${difficulty}`, gameId, category: 'primary', difficulty,
@@ -51,9 +53,9 @@ export const geometryDash: Game = {
     curse: modifiers.curse.map(({ name }) => name),
   },
   objectives: [
-    primary('easy', 3),
-    primary('normal', 4),
-    primary('hard', 5),
+    primary('easy'),
+    primary('normal'),
+    primary('hard'),
     secondary('e1', 'easy', 'Complete a level from the Daily Safe.'),
     secondary('e2', 'easy', 'Complete a level from the Event Safe.'),
     secondary('e3', 'easy', 'Complete a level from the Trending tab.'),

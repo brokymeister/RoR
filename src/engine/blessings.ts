@@ -1,7 +1,7 @@
 import type { Game, Modifier, Objective, Stage } from '../types/run'
 import { draw, preferUnseenObjectives, replaceObjective, replacements } from './generation.ts'
 import { basePoints, type Run } from './run.ts'
-import { adjustPrimaryDescription } from './primaryAdjustments.ts'
+import { adjustPrimaryDescription, primaryEffect } from './primaryAdjustments.ts'
 
 export function presentedPrimary(stage: Stage): Objective {
   const { primary } = stage
@@ -14,10 +14,10 @@ export function presentedPrimary(stage: Stage): Objective {
       description = description.slice(0, start) + variant + description.slice(start + primary.variant.length)
     }
   }
-  for (const { effect, kind } of stage.modifiers) {
+  for (const [index, modifier] of stage.modifiers.entries()) {
     const before = description
-    description = adjustPrimaryDescription(description, effect)
-    if (before !== description) applied[kind]++
+    description = adjustPrimaryDescription(description, primaryEffect(primary, stage.modifiers, modifier, index))
+    if (before !== description) applied[modifier.kind]++
   }
   return !applied.blessing && !applied.curse ? primary : {
     ...primary, variant: variant ?? primary.variant, description,

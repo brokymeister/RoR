@@ -1,4 +1,4 @@
-Timed objectives: Yes
+Timed objectives: No
 Stretch objectives: Yes
 Primary objective can fail: Yes
 Primary objective difficulties: White Stake, Red Stake, Green Stake, Black Stake, Blue Stake, Purple Stake, Orange Stake, Gold Stake
@@ -34,8 +34,6 @@ Stretch:
     s1 — Have at least $X at any point during the run. ($50, $75, $100, $125)
     s2 — Have at least X enhanced cards in your deck. (8, 12, 16, 20)
     s3 — Add at least X cards to your deck. (6, 10, 14, 18)
-Timed:
-    t1 — Complete the primary objective within 30 minutes.
 Curses:
     c1 — Increase the primary objective’s Ante requirement by 1 Ante.
     c2 — You must purchase the first affordable Joker you encounter. You may not sell it before reaching Ante 6.

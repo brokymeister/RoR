@@ -37,7 +37,6 @@ export const items: Item[] = [
   { name: 'Textbook', kind: 'relic', price: 150, description: 'Normal objectives give +5 score.' },
   { name: 'Training Wheels', kind: 'relic', price: 150, description: 'Easy objectives are more common.' },
   { name: 'Yoga Mat', kind: 'relic', price: 150, description: 'Stretch objectives are more common and give +5 score.' },
-  { name: 'Stopwatch', kind: 'relic', price: 150, description: 'Timed objectives are more common and give +5 score.' },
   { name: 'Snowball', kind: 'relic', price: 150, description: 'Every consecutive objective completed gives 3% more score, resets on failed objective.' },
   { name: 'Eraser', kind: 'relic', price: 150, description: 'Rerolled objectives and curses give +10 score.' },
   { name: 'Band-Aid', kind: 'relic', price: 150, description: 'Failed objectives give +5 score.' },

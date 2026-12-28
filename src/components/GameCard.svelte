@@ -84,6 +84,7 @@
     {:else}
       <img class="game-logo" class:spire-logo={game.id === 'slay-the-spire'} class:larger-logo={largerLogo}
         class:guildrun-logo={game.id === 'guildrun'}
+        class:plateup-logo={game.id === 'plateup'}
         class:gamblers-logo={game.id === 'dungeons-and-degenerate-gamblers'}
         class:league-logo={game.id === 'league-of-legends'} class:valorant-logo={game.id === 'valorant'}
         class:minecraft-logo={game.id === 'minecraft'} class:muck-logo={game.id === 'muck'}
@@ -122,6 +123,7 @@
   /* Scale the wordmark without changing the card's icon or logo row. */
   .gamblers-logo { transform:translateY(8%) scale(2) }
   .larger-logo { transform:scale(1.33) }
+  .plateup-logo { transform:scale(1.5) }
   .guildrun-icon { transform:translateY(4%) scale(1.12) }
   .guildrun-logo { transform:translateY(10%) scale(1.5) }
   .league-logo { transform:translateY(4px) scale(1.4) }

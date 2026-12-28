@@ -77,7 +77,8 @@ export interface Game {
   primaryDifficultyLabels?: Record<ObjectiveDifficulty, string>
   normalObjectiveChances?: NormalObjectiveChances
   primaryArtwork?: Record<string, string>
-  primaryVariantLabel?: 'character' | 'starting deck' | 'class' | 'survivor' | 'King' | 'Gungeoneer'
+  primaryVariantLabel?: 'character' | 'starting deck' | 'class' | 'survivor' | 'King' | 'Gungeoneer' | 'recipe'
+  groupVariantsByDifficulty?: boolean
   objectives: Objective[]
 }
 

@@ -75,7 +75,6 @@ function objectiveScore(objective: Objective, wallet?: Wallet, streak = 0, miles
     { relic: 'Black Belt', applies: difficulty === 'hard', amount: 10 },
     { relic: 'Textbook', applies: difficulty === 'normal', amount: 5 },
     { relic: 'Yoga Mat', applies: objective.category === 'secondary' && objective.kind === 'stretch', amount: 5 },
-    { relic: 'Stopwatch', applies: objective.category === 'secondary' && objective.kind === 'timed', amount: 5 },
     { relic: 'Eraser', applies: objective.rerolled, amount: eraserPoints },
   ]
   for (const { relic, applies, amount } of flatBonuses) {

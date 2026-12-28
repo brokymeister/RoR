@@ -44,8 +44,8 @@ export const dungeonsAndDegenerateGamblers: Game = {
   color: '#B85D6B',
   primaryDifficultyScale: { prefix: difficultyPrefix, options: difficultyLevels, defaults: tierRequirements },
   hasStretchObjectives: true,
-  hasTimedObjectives: true,
-  normalObjectiveChances: { stretch: 10, timed: 5 },
+  hasTimedObjectives: false,
+  normalObjectiveChances: { stretch: 10, timed: 0 },
   modifiers,
   sampleModifiers: {
     blessing: modifiers.blessing.map(({ name }) => name),
@@ -83,10 +83,6 @@ export const dungeonsAndDegenerateGamblers: Game = {
       id: `${gameId}-s2`, iconId: 's2', gameId, category: 'secondary', kind: 'stretch', difficulty: 'normal',
       description: 'Hold at least X chips before the end of the run.',
       thresholds: [500, 1000, 1500, 2000], milestoneUnit: { suffix: ' chips' },
-    },
-    {
-      id: `${gameId}-t1`, iconId: 't1', gameId, category: 'secondary', kind: 'timed', difficulty: 'normal',
-      description: 'Win the run within 40 minutes.',
     },
   ],
 }

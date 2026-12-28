@@ -62,7 +62,7 @@ export function draw<T>(pool: T[], count: number, random: () => number): T[] {
   return Array.from({ length: count }, () => remaining.splice(Math.floor(random() * remaining.length), 1)[0]!)
 }
 
-export type ObjectiveBias = Partial<Record<'easy' | 'stretch' | 'timed', boolean>>
+export type ObjectiveBias = Partial<Record<'easy' | 'stretch', boolean>>
 type ObjectiveWeights = ReturnType<typeof rules>['weights']
 export function strippedWeights(level: Ascension): ObjectiveWeights {
   return level < 2 ? { easy: 33, normal: 34, hard: 33 } : rules(level).weights
@@ -90,8 +90,7 @@ export function drawObjective(pool: Objective[], level: Ascension, random = Math
 export function drawWithinDifficulty(eligible: Objective[], random: () => number, chances?: NormalObjectiveChances, bias?: ObjectiveBias) {
   const normalSecondary = eligible[0]?.difficulty === 'normal' && eligible[0].category === 'secondary'
   if (normalSecondary && (chances || eligible.some(o => o.category === 'secondary' && o.kind !== 'normal'))) {
-    const baseTimed = chances?.timed ?? 5
-    const timed = baseTimed + (baseTimed > 0 && bias?.timed ? 10 : 0)
+    const timed = chances?.timed ?? 5
     const stretch = (chances?.stretch ?? 10) + (bias?.stretch ? 10 : 0)
     const roll = random() * 100
     const kind = roll < timed ? 'timed' : roll < timed + stretch ? 'stretch' : 'normal'

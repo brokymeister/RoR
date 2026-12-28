@@ -62,6 +62,8 @@
   import { createRun, retryValue, finalize, retry, review, roundPointsUp, startingGold, totals, type Run, snowballPercent } from './engine/run'
 
   let pool = $state.raw<typeof games>([])
+  let gameSearch = $state('')
+  let gameGrid = $state<HTMLDivElement>()
   let gameSort = $state<GameSort>('alphabetical')
   let reverseGameSort = $state(false)
   const lengths: RunLength[] = [3, 4, 5]
@@ -89,7 +91,14 @@
   let run = $state<Run | null>(save?.data.active ?? null)
   let history = $state.raw<Entry[]>(save?.data.history ?? [])
   const gameStats = $derived(summarizeGameStats(games, history))
-  const displayedGames = $derived(sortGames(games, gameStats, gameSort, reverseGameSort))
+  function searchKey(text: string) {
+    return text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+  }
+  const searchTerm = $derived(searchKey(gameSearch))
+  const sortedGames = $derived(sortGames(games, gameStats, gameSort, reverseGameSort))
+  const displayedGames = $derived(searchTerm
+    ? sortedGames.filter(game => searchKey(game.name).includes(searchTerm))
+    : sortedGames)
   let backgroundCycles = $state(save?.data.backgroundCycles ?? {})
   const preloadArtwork = createArtworkPreloader(games)
   $effect(() => {
@@ -138,6 +147,7 @@
   function startSelectedRun() {
     const enabledPool = pool.map(game => applyGameSettings(game, gameSettings[game.id]))
     run = createRun(enabledPool, length, Math.random, ascension, strippedMode)
+    gameSearch = ''
     try {
       localStorage.setItem(lastRunSetupKey, JSON.stringify({
         length, ascension, strippedMode, sort: gameSort, reverseSort: reverseGameSort, gameIds: pool.map(game => game.id),
@@ -689,6 +699,13 @@
       </dl>
 
       <div class="game-list-controls">
+        <label class="game-search">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
+          </svg>
+          <input type="search" aria-label="Search games" placeholder="Search games" bind:value={gameSearch}
+            oninput={() => gameGrid?.scrollTo(0, 0)} />
+        </label>
         <div class="game-sort-controls">
           <select class="game-sort" aria-label="Sort games" bind:value={gameSort}>
             <option value="catalog">Default</option>
@@ -705,7 +722,7 @@
           <input type="checkbox" checked={pool.length === games.length}
             indeterminate={pool.length > 0 && pool.length < games.length}
             onchange={event => pool = event.currentTarget.checked ? [...games] : []} />
-          Select all
+          {searchTerm ? 'Select all games' : 'Select all'}
         </label>
         <div class="game-selection-status" role="status">
           <strong>{pool.length} {pool.length === 1 ? 'game' : 'games'} selected</strong>
@@ -723,10 +740,12 @@
         </div>
       </div>
 
-      <div class="grid game-grid" role="region" aria-label="Available games">
+      <div class="grid game-grid" bind:this={gameGrid} role="region" aria-label="Available games">
         {#each displayedGames as game (game.id)}
           <GameCard {game} selected={pool.includes(game)}
             toggle={() => pool = pool.includes(game) ? pool.filter(g => g !== game) : [...pool, game]} />
+        {:else}
+          <p class="no-games" role="status">No games found. Try another name.</p>
         {/each}
       </div>
       <footer class="game-selection">
@@ -977,11 +996,16 @@
   .select-all,.run-mode label { display:inline-flex; align-items:center; gap:6px; cursor:pointer }
   .select-all input,.run-mode input { accent-color:#ffd276 }
   .game-sort-controls { display:flex; align-items:stretch; gap:4px }
-  .game-sort,.reverse-game-sort {
+  .game-search { position:relative; flex:1 1 170px; max-width:260px; min-width:0 }
+  .game-search svg { position:absolute; left:9px; top:50%; transform:translateY(-50%); color:#ffd276; pointer-events:none }
+  .game-search input,.game-sort,.reverse-game-sort {
     max-width:100%; padding:4px 7px; color:inherit; font:inherit; font-size:14px;
     background:#191725cc; border:1px solid #373244; border-radius:0;
   }
-  .game-sort:focus-visible,.reverse-game-sort:focus-visible { outline:1px solid #ffd276; outline-offset:-1px }
+  .game-search input { width:100%; padding-left:32px; border-radius:7px; color-scheme:dark }
+  .game-search input::placeholder { color:#c8c3d1 }
+  .game-search input:focus,.game-sort:focus-visible,.reverse-game-sort:focus-visible { outline:1px solid #ffd276; outline-offset:-1px }
+  .no-games { grid-column:1/-1; text-align:center; color:#c8c3d1 }
   .reverse-game-sort { min-width:28px; color:#ffd276 }
   .reverse-game-sort[aria-pressed=true] { background:#332a3acc; border-color:#79603f }
   .game-selection-status { flex:1 1 250px; text-align:right; color:#e8e1ef; font-size:14px }
@@ -996,6 +1020,8 @@
   .run-mode { margin-top:12px }
   .run-mode p { margin:4px 0 0; font-size:13px }
   @media(max-width:600px) {
+    .game-search { flex-basis:100%; max-width:none }
+    .game-search input { font-size:16px }
     .run-summary { grid-template-columns:repeat(2,minmax(0,1fr)) }
     .game-selection-status { flex-basis:100%; text-align:left }
   }

@@ -27,9 +27,11 @@ The goal is to create a roguelike of roguelikes: performance in earlier games pr
 9. After each non-final stage, open the mandatory reward chest, then visit a shop.
 10. Proceed to the next stage, or calculate final score and save the run to the personal leaderboard.
 
-The **Default** sort places games in this order from first to last. Balatro, Slay the Spire 2, Slay the Spire, Guildrun, Tiny Rogues, Risk of Rain 2, 9Kings, Luck be a Landlord, CloverPit, Dungeons & Degenerate Gamblers, Minecraft, Stardew Valley, Terraria, Muck, League of Legends, Valorant, Enter the Gungeon, Geometry Dash, and Clash Royale.
+The **Default** sort places games in this order from first to last. Balatro, Slay the Spire 2, Slay the Spire, Guildrun, Tiny Rogues, Risk of Rain 2, 9Kings, Luck be a Landlord, CloverPit, Dungeons & Degenerate Gamblers, Minecraft, Stardew Valley, Terraria, Muck, League of Legends, Valorant, Enter the Gungeon, Geometry Dash, Clash Royale, Lethal Company, and PlateUp!
 
 Select at least one game. When the selection is smaller than the run length, games can repeat after each selected game has appeared or been rerolled out of. Each stage rolls its own objectives. Use Reveal game upon entering each stage to show the game, objectives, blessings, and curses together. Each stage starts with one primary and two secondary objectives before item effects. An objective added by Bounty Contract appears immediately.
+
+Search filters the sorted catalog as you type, ignoring case, spaces, and punctuation. Hidden games keep their selection state and count toward the selected total. Starting a run clears the search.
 
 The Select all checkbox selects every game when checked and clears the selection when unchecked. It shows a mixed state when only some games are selected.
 
@@ -37,9 +39,13 @@ The sort dropdown lists Default, Alphabetical, Most played, and Highest winrate.
 
 Game Settings lists the game catalog and lets players enable or disable starting choices. The selection heading and reset button use each game’s own term for decks, characters, classes, survivors, Kings, or Gungeoneers. Keep at least one choice enabled per game. Settings persist in the browser and apply when starting a run. Disabled choices are excluded from primary objective rolls, replacements, and blessings that let players choose a starting variant.
 
-Games with a primary difficulty scale use separate Easy, Normal, and Hard sliders. Players can disable individual primary tiers, but at least one must remain enabled. New runs exclude disabled tiers from all primary rolls and replacements. Secondary objectives are unaffected. The assigned requirements stay in tier order and may be equal. Changing the in-game requirement preserves the assigned scoring tier.
+Games with configurable primary requirements use separate Easy, Normal, and Hard controls. Players can disable individual primary tiers, but at least one must remain enabled. New runs exclude disabled tiers from all primary rolls and replacements. Secondary objectives are unaffected. The assigned requirements stay in tier order and may be equal. Changing the in-game requirement preserves the assigned scoring tier.
+
+Geometry Dash’s **Total Attempts** and Lethal Company’s **Scrap Sales Requirement ($)** use number fields. When a field loses focus, the game adjusts whole numbers to the nearest allowed value so that Easy ≤ Normal ≤ Hard. Geometry Dash requires at least 3, 4, and 5 attempts respectively. Lethal Company requires at least $1 before modifiers. Empty or fractional entries restore the previous value.
 
 Stripped mode is optional at game selection and supports all Ascensions. At levels 0 and 1, primary and secondary objective tiers roll at 33% Easy, 34% Normal, and 33% Hard. From level 2 onward, use the standard Ascension weights. Stripped mode skips the starting relic, items, gold, and the chest and shop between stages. Finalizing a non-final stage independently rolls blessing and curse chances using the selected Ascension for the next stage, then goes straight to the next game reveal. Normal retry tokens and objective scoring still apply. Run overview and Run History identify Stripped mode and omit the economy details.
+
+PlateUp! groups recipes by difficulty. Keep at least one recipe enabled per tier or use the tier checkbox to exclude that difficulty from rolls. Day sliders range from 1 to 15 and default to 9, 12, and 15. The recipe blessing lets players switch recipes while keeping the assigned day and scoring tier.
 
 ## 3. Games and objectives
 
@@ -67,8 +73,10 @@ For multiple stage backgrounds, use numbered names such as `bg1.jpg` and `bg2.we
 | Enter the Gungeon | `#EABB2D` |
 | Clash Royale | `#419DFF` |
 | Geometry Dash | `#00E5EF` |
+| Lethal Company | `#FF781F` |
+| PlateUp! | `#FFA63D` |
 
-Use the game ID as the folder name. Slay the Spire uses `slaythespire` for its `slay-the-spire` ID, and Slay the Spire 2 uses `slaythespire2` for its `sts2` ID. Luck be a Landlord uses `luckbealandlord` for its `luck-be-a-landlord` ID. Stardew Valley uses `stardewvalley` for its `stardew-valley` ID. League of Legends uses `leagueoflegends` for its `league-of-legends` ID. Clash Royale uses clashroyale for its clash-royale ID. Browser URLs start with `/assets/games/<game-folder>/`.
+Use the game ID as the folder name. Slay the Spire uses `slaythespire` for its `slay-the-spire` ID, and Slay the Spire 2 uses `slaythespire2` for its `sts2` ID. Luck be a Landlord uses `luckbealandlord` for its `luck-be-a-landlord` ID. Stardew Valley uses `stardewvalley` for its `stardew-valley` ID. League of Legends uses `leagueoflegends` for its `league-of-legends` ID. Clash Royale uses `clashroyale` for `clash-royale`. Lethal Company uses `lethalcompany` for `lethal-company`. Browser URLs start with `/assets/games/<game-folder>/`.
 
 Put objective, blessing, and curse icons in the game’s `objectives` folder. The filename before the extension must match the icon ID. Vite discovers WebP, PNG, JPEG, AVIF, GIF, and SVG files automatically. Objective GIFs retain their animation.
 
@@ -92,7 +100,9 @@ Optional objectives that award additional score in the same attempt. The penalty
 | Stretch | Multiple milestones with progressively higher score rewards. |
 | Timed | Complete a goal within a specified time limit. |
 
-The [Geometry Dash catalog](game-design/GEOMETRYDASH.md) requires 3, 4, or 5 rated levels within 75, 100, or 125 total attempts. The minimum rating starts at 4 Stars and stays within 1–10. Each default blessing adds 10 attempts and each default curse removes 10, down to zero. All 12 secondary objectives are standard.
+The [Geometry Dash catalog](game-design/GEOMETRYDASH.md) requires 3, 4, or 5 rated levels with default limits of 75, 100, or 125 total attempts. The minimum rating starts at 4 Stars and stays within 1–10. Each b1 adds 10 attempts. Each c1 removes 10 attempts only if at least one attempt per required level remains. Otherwise c3 replaces c1 as the repeatable curse and raises the Star requirement by 1 up to 10. With c4, the first level must leave room for each subsequent level to increase by at least 1 Star. This limits both c4 eligibility and c3 increases to 8 Stars on Easy, 7 on Normal, and 6 on Hard. Further fallback copies still award points. All 12 secondary objectives are standard.
+
+The [Lethal Company catalog](game-design/LETHALCOMPANY.md) requires two quotas and total scrap sales of $500, $800, or $1200 by default. Each default blessing lowers the sales target by $150, down to zero. Each default curse raises it by $150. Normal secondary rolls have a 10% stretch chance and no timed objectives.
 
 The [Enter the Gungeon catalog](game-design/ENTERTHEGUNGEON.md) pairs seven Gungeoneers with Chamber 4, 5, or 6 for Easy, Normal, or Hard. The Oubliette and Abbey objectives exclude each other. The R&G Dept objective requires a Normal or Hard primary. Each copy of the default curse adds two chests to destroy.
 
@@ -102,13 +112,13 @@ The [Valorant catalog](game-design/VALORANT.md) defines one Normal primary score
 
 The [League of Legends catalog](game-design/LEAGUEOFLEGENDS.md) defines one Normal ARAM Mayhem primary. Win awards 125 base points and Loss awards 25. Both results complete the primary for secondary scoring and relic effects. Finishing without selecting a match result records Loss.
 
-The [Balatro catalog](game-design/BALATRO.md), [Slay the Spire catalog](game-design/SLAYTHESPIRE.md), [Slay the Spire 2 catalog](game-design/SLAYTHESPIRE2.md), [Tiny Rogues catalog](game-design/TINYROGUES.md), [Guildrun catalog](game-design/GUILDRUN.md), [Risk of Rain 2 catalog](game-design/RISKOFRAIN2.md), [9Kings catalog](game-design/9KINGS.md), [Luck be a Landlord catalog](game-design/LUCKBEALANDLORD.md), [CloverPit catalog](game-design/CLOVERPIT.md), and [Muck catalog](game-design/MUCK.md) list those games' implemented objectives and modifiers. Guildrun, Luck be a Landlord, CloverPit, and Muck have a 10% stretch chance and a 0% timed chance within Normal difficulty. Stopwatch has no effect on those stages.
+The [Balatro catalog](game-design/BALATRO.md), [Slay the Spire catalog](game-design/SLAYTHESPIRE.md), [Slay the Spire 2 catalog](game-design/SLAYTHESPIRE2.md), [Tiny Rogues catalog](game-design/TINYROGUES.md), [Guildrun catalog](game-design/GUILDRUN.md), [Risk of Rain 2 catalog](game-design/RISKOFRAIN2.md), [9Kings catalog](game-design/9KINGS.md), [Luck be a Landlord catalog](game-design/LUCKBEALANDLORD.md), [CloverPit catalog](game-design/CLOVERPIT.md), and [Muck catalog](game-design/MUCK.md) list those games' implemented objectives and modifiers. Balatro, Guildrun, Luck be a Landlord, CloverPit, and Muck have a 10% stretch chance and a 0% timed chance within Normal difficulty.
 
 Objective definitions should support IDs, descriptions, game ID, category, difficulty, milestone thresholds or time limits where applicable, and compatibility/prerequisite information. Avoid generating impossible combinations, objectives requiring unavailable DLC, or goals that cannot be completed within the selected stage.
 
-The [Dungeons & Degenerate Gamblers catalog](game-design/DUNGEONSANDDEGENERATEGAMBLERS.md) uses the standard objective weights and rolls among enabled starting decks. Its default primary requirements are Play it Safe, Triple Down!, and ALL IN! for Easy, Normal, and Hard. The stage shows the deck and difficulty sprites for the displayed requirement. Its Normal secondary pool includes two stretch objectives and one timed objective. Super Auto Pets is temporarily unavailable in new runs. Existing saves can still include it.
+The [Dungeons & Degenerate Gamblers catalog](game-design/DUNGEONSANDDEGENERATEGAMBLERS.md) uses the standard objective weights and rolls among enabled starting decks. Its default primary requirements are Play it Safe, Triple Down!, and ALL IN! for Easy, Normal, and Hard. The stage shows the deck and difficulty sprites for the displayed requirement. Its Normal secondary pool includes two stretch objectives with a combined 10% chance and no timed objectives. Super Auto Pets is temporarily unavailable in new runs. Existing saves can still include it.
 
-The [Minecraft catalog](game-design/MINECRAFT.md), [Stardew Valley catalog](game-design/STARDEWVALLEY.md), and [Terraria catalog](game-design/TERRARIA.md) define their respective game rules, objectives, and modifiers. These games roll primary difficulty using the standard odds, then pick uniformly from the eligible objectives in that tier. Primary and secondary objective icons use the catalog IDs as filenames in the game's `objectives` folder. Stardew Valley has a 10% stretch chance and a 0% timed chance within Normal difficulty.
+The [Minecraft catalog](game-design/MINECRAFT.md), [Stardew Valley catalog](game-design/STARDEWVALLEY.md), and [Terraria catalog](game-design/TERRARIA.md) define their respective game rules, objectives, and modifiers. These games roll primary difficulty using the standard odds, then pick uniformly from the eligible objectives in that tier. Primary and secondary objective icons use the catalog IDs as filenames in the game's `objectives` folder. Stardew Valley and Terraria have a 10% stretch chance and a 0% timed chance within Normal difficulty.
 
 ## 4. Blessings and curses
 
@@ -218,7 +228,6 @@ Relics grant passive effects while held during the run. Choose one of three at t
 | Textbook | Normal objectives give +5 score. |
 | Training Wheels | Easy objectives are more common. |
 | Yoga Mat | Stretch objectives are more common and give +5 score. |
-| Stopwatch | Timed objectives are more common and give +5 score. |
 | Snowball | Every consecutive objective completed gives 3% more score, resets on failed objective. |
 | Eraser | Rerolled objectives and curses give +10 score. |
 | Band-Aid | Each failed objective gives +5 score. |
@@ -226,7 +235,7 @@ Relics grant passive effects while held during the run. Choose one of three at t
 | Spare Parts | Secondary objectives give full score even if the primary objective fails. |
 | Catalogue | The first reroll in each shop is free. |
 
-This list should be the only relics in the game now
+These 22 relics form the complete pool for starter choices, reward chests, and shops. Yoga Mat is eligible when more than half of the selected games support stretch objectives.
 
 Angel’s Feather, Blessed Pendant, Monkey’s Paw, and Blood Money can appear as starting relics or in earlier chests and shops. They are excluded from the last chest and the shop that follows it.
 
@@ -281,9 +290,9 @@ If a difficulty has no eligible objectives, divide each remaining tier's weight 
 
 The final stage uses the same difficulty rolls as earlier stages, including when Broken Compass regenerates it.
 
-> Training wheels should be +10% chance for easy in all ascension levels. Yoga Mat and Stopwatch should both add +10% to their respective chances, but remember that is only withihn a normal objective. Remember that the normal objective chance is 85% normal, 10% stretch, 5% timed.
+Training Wheels moves 10 percentage points from Normal to Easy at every Ascension.
 
-> Training Wheels should take the 10% that it adds from the normal objective chance only remember
+Timed objectives have a 5% base chance within Normal secondary rolls in Slay the Spire, Slay the Spire 2, Tiny Rogues, Risk of Rain 2, 9Kings, Minecraft, and Enter the Gungeon. No relic increases that chance. In these games, Yoga Mat changes the standard, stretch, and timed split from 85/10/5 to 75/20/5.
 
 Scrolls, Remote Control, Bounty Contract, and Wildcard roll difficulty before choosing an eligible objective. Wildcard rolls up to three distinct replacements in the selected objective’s category. Transmutation Stone draws uniformly from eligible objectives one tier below the selected objective.
 
@@ -382,7 +391,7 @@ The results screen uses the heading `Final Score: X`. A single row of compact ve
 
 The default keyboard focus outline is 1px wide with a 1px offset. Clicking a game card, including with Shift held, suppresses its outline until keyboard navigation resumes.
 
-Inventory item and relic descriptions and outlines clear when the pointer leaves, including after a click. Keyboard focus still reveals the description and highlights the sprite. Item and relic sprites use a common display size based on visible artwork. Eraser, Loyalty Card, Utility Belt, and Yoga Mat are enlarged and recentered. Flawless Diamond, Snowball, Stopwatch, and Training Wheels are recentered.
+Inventory item and relic descriptions and outlines clear when the pointer leaves, including after a click. Keyboard focus still reveals the description and highlights the sprite. Item and relic sprites use a common display size based on visible artwork. Eraser, Loyalty Card, Utility Belt, and Yoga Mat are enlarged and recentered. Flawless Diamond, Snowball, and Training Wheels are recentered.
 
 Images have native dragging disabled. Hovering over a completed stage circle in the HUD shows the game played in that stage.
 
