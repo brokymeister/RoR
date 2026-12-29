@@ -342,7 +342,7 @@
     <section class="results settings-section" aria-labelledby="display-heading">
       <h2 id="display-heading">Display</h2>
       <div class="display-controls">
-        <button class="setting" aria-pressed={reduced} onclick={() => toggleSetting('reduced')}>Reduce motion <strong>{reduced ? 'On' : 'Off'}</strong></button>
+        <button class="setting" aria-pressed={reduced} onclick={() => toggleSetting('reduced')}>Reduced Motion <strong>{reduced ? 'On' : 'Off'}</strong></button>
         <button class="setting" aria-pressed={quiet} onclick={() => toggleSetting('quiet')}>Dim scenery <strong>{quiet ? 'On' : 'Off'}</strong></button>
       </div>
       {#if preferenceError}<p role="alert">Preferences are temporary in this browser.</p>{/if}

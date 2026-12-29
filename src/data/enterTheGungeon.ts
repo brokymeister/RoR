@@ -1,7 +1,9 @@
 import type { Game, Objective, ObjectiveDifficulty } from '../types/run'
 
 const gameId = 'enterthegungeon'
-const gungeoneers = ['Convict', 'Hunter', 'Marine', 'Pilot', 'Blasphemy', 'Robot', 'Paradox']
+const gungeoneers = ['Convict', 'Hunter', 'Marine', 'Pilot', 'Bullet', 'Robot', 'Paradox']
+const sprites = Object.fromEntries(gungeoneers.map(name =>
+  [name, `/assets/games/enterthegungeon/gungeoneers/${name.toLowerCase()}.gif`]))
 const chambers = { easy: 4, normal: 5, hard: 6 } as const
 const primaryDescription = (variant: string, chamber: number) => `Beat Chamber ${chamber} as The ${variant}.`
 
@@ -34,6 +36,8 @@ export const enterTheGungeon: Game = {
   emblem: 'gem',
   color: '#EABB2D',
   primaryVariantLabel: 'Gungeoneer',
+  // Older active runs still refer to The Bullet by the name of its weapon.
+  primaryArtwork: { ...sprites, Blasphemy: sprites.Bullet },
   hasStretchObjectives: true,
   hasTimedObjectives: true,
   normalObjectiveChances: { timed: 5, stretch: 10 },
@@ -45,7 +49,7 @@ export const enterTheGungeon: Game = {
   objectives: [
     ...(Object.keys(chambers) as ObjectiveDifficulty[]).flatMap(difficulty =>
       gungeoneers.map((variant): Objective => ({
-        id: `${gameId}-${difficulty}-${variant.toLowerCase()}`,
+        id: `${gameId}-${difficulty}-${variant === 'Bullet' ? 'blasphemy' : variant.toLowerCase()}`,
         gameId, category: 'primary', difficulty, variant,
         description: primaryDescription(variant, chambers[difficulty]),
         easier: difficulty === 'hard' ? primaryDescription(variant, chambers.normal) :
@@ -69,7 +73,7 @@ export const enterTheGungeon: Game = {
     secondary('h5', 'hard', 'Beat Chamber 2 using only your starting gun.'),
     stretch('s1', 'Obtain at least X Master Rounds.', [1, 2, 3, 4], ' Master Rounds'),
     stretch('s2', 'Have at least X different guns.', [6, 9, 12, 15], ' guns'),
-    stretch('s3', 'Have at least X casings.', [100, 150, 200, 250], ' casings'),
+    stretch('s3', 'Have at least X shells.', [100, 150, 200, 250], ' shells'),
     { ...secondary('t1', 'normal', 'Complete the primary objective within 45 minutes.'), kind: 'timed' },
   ],
 }

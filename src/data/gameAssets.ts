@@ -57,6 +57,28 @@ export function primaryArtworkFor(game: Game) {
   }))
 }
 
+export function primaryImages(objective: Objective, artwork?: Record<string, string>): [string, string][] {
+  if (objective.category !== 'primary' || !artwork) return []
+  if (objective.gameId === 'dungeons-and-degenerate-gamblers') {
+    const variant = objective.variant
+    return variant && artwork[variant] ? [[variant, artwork[variant]]] : []
+  }
+  return Object.entries(artwork).filter(([label, src]) =>
+    !src.endsWith('.gif') && objective.description.includes(label))
+}
+
+export function objectiveStatsIcon(objective: Objective, artwork?: Record<string, string>, entry?: Objective) {
+  const icon = gameIcon(objective.gameId, entry?.iconId ?? objective.iconId)
+  if (objective.category === 'secondary' || icon) return icon
+  // A stage can show a difficulty badge before its character or deck.
+  const variant = objective.variant ?? entry?.variant
+  return (variant ? artwork?.[variant] : undefined)
+    ?? primaryImages(objective, artwork).at(-1)?.[1]
+    ?? (entry ? primaryImages(entry, artwork).at(-1)?.[1] : undefined)
+    ?? primaryRequirementArtwork(objective)?.src
+    ?? difficultyIcon(objective.gameId, objective.difficulty)
+}
+
 export function primaryRequirementArtwork(objective: Objective) {
   if (objective.category !== 'primary' || objective.gameId !== 'dungeons-and-degenerate-gamblers') return
   const label = objective.description.match(/ Deck on (.+) difficulty\.$/)?.[1]

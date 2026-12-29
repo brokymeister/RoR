@@ -114,6 +114,7 @@ export function variantGroups(game: Game) {
 }
 
 function validatedDisabledVariants(game: Game, disabled: string[]) {
+  if (game.id === 'enterthegungeon' && disabled.includes('Blasphemy')) disabled = [...disabled, 'Bullet']
   return variantGroups(game).flatMap(({ variants }) =>
     variants.filter(variant => disabled.includes(variant)).slice(0, Math.max(0, variants.length - 1)))
 }

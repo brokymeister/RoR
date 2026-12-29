@@ -6,7 +6,7 @@
   import NormalizedIcon from './NormalizedIcon.svelte'
   import { temporaryObjectiveBonuses } from '../engine/objectives'
   import { tinyRoguesSpriteTransform } from '../data/spriteBounds'
-  import { primaryRequirementArtwork } from '../data/gameAssets'
+  import { primaryImages, primaryRequirementArtwork } from '../data/gameAssets'
   let { wallet, objective, curseBonus = 0, primaryArtwork, objectiveIcon, mark = $bindable() }: {
     wallet: Wallet
     objective: Objective
@@ -33,10 +33,7 @@
     ? primaryArtwork?.[objective.variant] : undefined)
   const animatedSprite = $derived(variantArtwork?.endsWith('.gif') ? variantArtwork : undefined)
   const requirementArtwork = $derived(primaryRequirementArtwork(objective))
-  const artwork = $derived(objective.gameId === 'dungeons-and-degenerate-gamblers'
-    ? (objective.variant && variantArtwork ? [[objective.variant, variantArtwork]] : [])
-    : objective.category === 'primary' && primaryArtwork
-    ? Object.entries(primaryArtwork).filter(([label, src]) => !src.endsWith('.gif') && objective.description.includes(label)) : [])
+  const artwork = $derived(primaryImages(objective, primaryArtwork))
 </script>
 
 <article class:passed={!redCard && (mark === true || typeof mark === 'number')} class:failed={redCard}>
@@ -67,7 +64,8 @@
       <span class="objective-artwork" class:guildrun-artwork={objective.gameId === 'guildrun'}
         class:rain-primary={objective.gameId === 'risk-of-rain-2' && objective.category === 'primary'} aria-hidden="true">
         {#if animatedSprite && objective.variant}
-          <NormalizedIcon src={animatedSprite} title={objective.variant} animationTransform={tinyRoguesSpriteTransform(objective.variant)} />
+          <NormalizedIcon src={animatedSprite} title={objective.variant}
+            animationTransform={objective.gameId === 'tiny-rogues' ? tinyRoguesSpriteTransform(objective.variant) : undefined} />
         {/if}
         {#if requirementArtwork}
           <img class="stake-icon difficulty-chip" src={assetUrl(requirementArtwork.src)} alt="" title={requirementArtwork.label} draggable="false" />

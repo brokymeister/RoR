@@ -3,7 +3,7 @@
   import { tick } from 'svelte'
   import { games } from '../data/games'
   import { levels } from '../data/ascensions'
-  import { gameAssets, gameIcon } from '../data/gameAssets'
+  import { gameAssets, objectiveStatsIcon, primaryArtworkFor } from '../data/gameAssets'
   import { items } from '../data/items'
   import type { Entry } from '../stores/saves'
   import {
@@ -49,8 +49,8 @@
   let selectedGame = $derived(games.find(game => game.id === gameId))
   const catalog = games.map(game => {
     const { icon, card } = gameAssets(game.id)
-    return { ...game, icon, card }
-  })
+    return { ...game, icon, card, primaryArtwork: primaryArtworkFor(game) }
+  }).sort((a, b) => a.name.localeCompare(b.name))
   const gameById = new Map(catalog.map(game => [game.id, game]))
   const itemByName = new Map(items.map(item => [item.name, item]))
 
@@ -264,12 +264,13 @@
           <tbody>
             {#each objectives as { objective, attempted, completed, rerolled }}
               {@const game = gameById.get(objective.gameId)}
-              {@const icon = gameIcon(objective.gameId, objective.iconId) ?? game?.icon}
+              {@const entry = game?.objectives.find(o => o.id === objective.id)}
+              {@const icon = objectiveStatsIcon(objective, game?.primaryArtwork, entry) ?? game?.icon}
               <tr>
                 <th scope="row">
                   <span class="objective-name">
                     {#if icon}<img src={assetUrl(icon)} alt="" loading="lazy" draggable="false" />{/if}
-                    <span>{game?.objectives.find(o => o.id === objective.id)?.description ?? objective.description}
+                    <span>{entry?.description ?? objective.description}
                       <small>{game?.name ?? objective.gameId} · {label(objective.difficulty)} · {label(objectiveType(objective))}</small>
                     </span>
                   </span>
