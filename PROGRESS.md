@@ -44,6 +44,25 @@ Game Selection, Game Settings, and the stage screen share `GameCard.svelte`. The
 
 The stage background uses a centered cover crop. Keep its CSS class separate from the global `.stage` layout, whose vertical margins create bars above and below the artwork.
 
+### Optimizing new artwork
+
+Keep originals in Git before processing. Add assets under `public/assets/` and commit the source images first. From the project root with development dependencies installed, preview the candidates, apply them, and verify the result.
+
+```sh
+npm run optimize-images -- --dry-run
+npm run optimize-images
+node --experimental-strip-types --test tests/*.test.mjs
+npm run build -- --base=/RoR/
+```
+
+Review the affected screens and commit both the new WebPs and the removed sources together. Sharp runs locally as a development tool. The script replaces files in place only for savings of at least 5% and 512 bytes. It skips files below 8 KiB, existing WebPs within their limits, animation, vectors, ICOs and conflicting WebP siblings. A second run leaves the optimized files unchanged. To change the size policy, start from the Git originals.
+
+The longest-edge limits in `scripts/optimize-images.mjs` account for the enlarged stage logos, transparent sprite padding, chest and starter relics. Backgrounds keep their full resolution. Static graphics use lossless WebP encoding after any resize. PixelSprite assets use nearest-neighbor sampling. Keep new UI references behind `assetUrl` or `PixelSprite` so the Vite file list can resolve older PNG and JPEG keys to WebP while retaining the original sprite measurements and saved paths. Check any direct CSS or HTML URLs manually when adding new consumers.
+
+[Image audit](image-audit.csv) compares the 861 images at `c9e07b4` with the optimized set. Sizes are bytes. Branding boxes were measured in Edge at 1440 × 1000 in selection, Game Settings and a stage for every game. Other sizes describe CSS ranges or limits by component, before trimming transparent margins. ICO dimensions use the largest frame. Usage lists describe each asset role. The audit is a snapshot and stays outside the production build.
+
+On a cold local Vite production preview at `/RoR/`, Edge reported 15,702,281 transferred bytes before optimization and 135,456 after on the main menu. Opening game selection brought the cumulative total to 2,385,262 bytes. The menu warms card artwork on New Run pointer entry or focus. Item sprites load when displayed. Stage preloading covers the current and upcoming rolls and skips speculative downloads of all possible rerolls.
+
 ## Objective updates
 
 - [9Kings](game-design/9KINGS.md) adds `t1` for winning within 30 minutes. Timed objectives have a 5% chance within Normal difficulty.

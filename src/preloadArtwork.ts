@@ -1,16 +1,13 @@
-import { items } from './data/items'
-import { itemSprite, setupArtwork } from './data/runArtwork'
+import { setupArtwork } from './data/runArtwork'
 import { assetUrl } from './assetUrl'
-import { difficultyIcon, gameAssets, gameIcon, objectiveArtwork, primaryArtworkFor, primaryRequirementArtwork } from './data/gameAssets'
+import { difficultyIcon, gameAssets, gameIcon, primaryArtworkFor, primaryRequirementArtwork } from './data/gameAssets'
 import type { Game, Stage } from './types/run'
 
 export function createArtworkPreloader(games: readonly Game[]) {
-  const sprites = items.map(item => '/assets/' + itemSprite(item))
   const cards = games.flatMap(game => {
     const { icon, logo } = gameAssets(game.id)
     return game.id === 'risk-of-rain-2' && icon ? [icon] : [icon, logo]
   })
-  const rerolls = new Map<string, string[]>()
   const images = new Map<string, HTMLImageElement>()
   return (stages: Stage[], cycles: Record<string, number>, showCards: boolean, strippedMode = false) => {
     const wanted = new Set<string>()
@@ -28,7 +25,6 @@ export function createArtworkPreloader(games: readonly Game[]) {
       for (const path of setupArtwork) request(path, 'auto')
       for (const path of cards) request(path, 'auto')
     }
-    for (const path of sprites) request(path, 'low')
     const nextSequence = new Map<string, number>()
     for (const [index, stage] of stages.entries()) {
       const { game, primary, secondary } = stage
@@ -58,12 +54,6 @@ export function createArtworkPreloader(games: readonly Game[]) {
       for (const modifier of [...next.modifiers.blessing, ...next.modifiers.curse]) {
         request(gameIcon(next.id, modifier.artworkId ?? modifier.iconId), 'low')
       }
-    }
-    const current = stages[0]?.game
-    if (current) {
-      const paths = rerolls.get(current.id) ?? objectiveArtwork(games.find(game => game.id === current.id) ?? current)
-      rerolls.set(current.id, paths)
-      for (const path of paths) request(path, 'low')
     }
     for (const path of images.keys()) if (!wanted.has(path)) images.delete(path)
   }

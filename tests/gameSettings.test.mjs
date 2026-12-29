@@ -5,7 +5,20 @@ import { riskOfRain2 } from '../src/data/riskOfRain2.ts'
 import { primaryVariants } from '../src/engine/blessings.ts'
 import { replacements } from '../src/engine/generation.ts'
 import { createRun } from '../src/engine/run.ts'
-import { applyGameSettings, gameSettingsKey, readGameSettings } from '../src/stores/gameSettings.ts'
+import { applyGameSettings, gameSettingsKey, readGameSettings, sameGameSettings } from '../src/stores/gameSettings.ts'
+
+test('card settings comparison ignores saved defaults and changes to other games', () => {
+  const games = [geometryDash, riskOfRain2]
+  const saved = JSON.stringify({
+    [geometryDash.id]: { attemptLimits: geometryDash.primaryAttemptDefaults },
+    [riskOfRain2.id]: { disabledVariants: ['Void Fiend'] },
+  })
+  const settings = readGameSettings({ getItem: () => saved }, games)
+  assert.equal(sameGameSettings([geometryDash], settings, {}), true)
+  assert.equal(sameGameSettings([riskOfRain2], settings, {}), false)
+  settings[riskOfRain2.id].disabledVariants = []
+  assert.equal(sameGameSettings(games, settings, {}), true)
+})
 
 test('saved game settings limit new primary objectives, replacements, and blessing choices', () => {
   const game = riskOfRain2

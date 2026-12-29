@@ -3,14 +3,18 @@
   import type { Game } from '../types/run'
   import { gameAssets } from '../data/gameAssets'
   import NormalizedIcon from './NormalizedIcon.svelte'
-  let { game, selected = false, toggle, open, compact = false }: {
+  import { sameGameSettings, type GameSettings } from '../stores/gameSettings'
+  let { game, settings, selected = false, toggle, open, compact = false }: {
     game: Game
+    settings?: GameSettings
     selected?: boolean
     toggle?: () => void
     open?: () => void
     compact?: boolean
   } = $props()
   const assets = $derived(gameAssets(game.id))
+  const customized = $derived(settings && !sameGameSettings([game], settings, {}))
+  const label = $derived(customized ? `${game.name}, custom settings` : game.name)
   let pointerFocus = $state(false)
   const focusHandlers = {
     onpointerdown: () => { pointerFocus = true },
@@ -22,6 +26,12 @@
 </script>
 
 {#snippet face()}
+  {#if customized}
+    <svg class="settings-cog" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+      <title>Custom game settings</title>
+      <path fill-rule="evenodd" d="M10 1h4l.6 3 2 .9 2.6-1.7 2.8 3-1.8 2.5.8 2 3 .6v3.4l-3 .6-.8 2 1.8 2.5-2.8 3-2.6-1.7-2 .9-.6 3h-4l-.6-3-2-.9-2.6 1.7-2.8-3 1.8-2.5-.8-2-3-.6v-3.4l3-.6.8-2L2 6.2l2.8-3 2.6 1.7 2-.9zM12 9a4 4 0 1 0 0 8 4 4 0 1 0 0-8" transform="translate(0 -1)"/>
+    </svg>
+  {/if}
   {#if game.id === 'risk-of-rain-2' && assets.icon}
     <img class="combined-brand" src={assetUrl(assets.icon)} alt={game.name} draggable="false" />
   {:else}
@@ -97,12 +107,12 @@
 {/snippet}
 
 {#if toggle}
-  <button class="card" class:pointerFocus {...focusHandlers} style:--accent={game.color} aria-pressed={selected} aria-label={game.name} onclick={toggle}>
+  <button class="card" class:pointerFocus {...focusHandlers} style:--accent={game.color} aria-pressed={selected} aria-label={label} onclick={toggle}>
     <span aria-hidden="true">{selected ? '✓' : ''}</span>
     {@render face()}
   </button>
 {:else if open}
-  <button class="card" class:compact class:pointerFocus {...focusHandlers} style:--accent={game.color} aria-label={game.name} onclick={open}>
+  <button class="card" class:compact class:pointerFocus {...focusHandlers} style:--accent={game.color} aria-label={label} onclick={open}>
     {@render face()}
   </button>
 {:else}
@@ -110,6 +120,8 @@
 {/if}
 
 <style>
+  /* Keep the logo and settings cog in the card's own stacking context. */
+  button.card { isolation:isolate }
   button.card.pointerFocus:focus-visible { outline:none }
   .card { align-content:center; position:relative; display:grid; place-items:center; gap:14px; padding:34px 6px 24px; color:var(--accent); border:1px solid var(--accent); background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 73%),#191829cc; box-shadow:inset 0 -5px #100f20; }
   svg { width:130px; filter:drop-shadow(0 6px 0 #100f2080) }
@@ -152,4 +164,8 @@
   @media(max-width:650px){ button.card:not(.compact) { grid-template-columns:68px auto; justify-content:start; padding:8px 42px 8px 8px; gap:6px } button:not(.compact) svg { width:74px } strong { font-size:16px } }
   @media(max-width:650px){ button:not(.compact) .game-icon { width:64px; height:54px } button:not(.compact) .game-logo { max-width:124px } button:not(.compact) .combined-brand { grid-column:1/-1; height:94px } }
   @media(max-width:650px){ button:not(.compact) .spire-logo { max-width:152px } }
+  .card svg.settings-cog {
+    position:absolute; bottom:4px; right:4px; z-index:2; width:20px; height:20px;
+    padding:3px; border-radius:50%; background:#171421; color:#ffd276; filter:none;
+  }
 </style>

@@ -3,21 +3,43 @@ import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
 import { readdirSync, existsSync } from 'node:fs'
 import { games } from '../src/data/games.ts'
+import { items } from '../src/data/items.ts'
+import { itemSprite, setupArtwork } from '../src/data/runArtwork.ts'
+import { spriteBounds } from '../src/data/spriteBounds.ts'
 import { applyGameSettings, readGameSettings } from '../src/stores/gameSettings.ts'
 import { createRun, finalize } from '../src/engine/run.ts'
 import { openSave, record } from '../src/stores/saves.ts'
 import { createHistoryBackup, readHistoryBackup } from '../src/stores/historyBackup.ts'
 import { summarizeObjectives } from '../src/engine/statistics.ts'
-const paths = readdirSync('public/assets/games', { recursive: true })
-  .map(path => '/assets/games/' + path.replaceAll('\\', '/'))
+const paths = readdirSync('public/assets', { recursive: true })
+  .map(path => '/assets/' + path.replaceAll('\\', '/'))
 const hooks = registerHooks({
   resolve(id, context, next) {
     if (id !== 'virtual:public-game-assets') return next(id, context)
     return { shortCircuit: true, url: 'data:text/javascript,export default ' + encodeURIComponent(JSON.stringify(paths)) }
   },
 })
-const { objectiveStatsIcon, primaryArtworkFor } = await import('../src/data/gameAssets.ts')
+const { gameAssets, objectiveStatsIcon, primaryArtworkFor } = await import('../src/data/gameAssets.ts')
+const { resolveArtwork } = await import('../src/assetUrl.ts')
 hooks.deregister()
+
+test('catalog, sprite keys and legacy save paths resolve to shipped artwork', () => {
+  const pathsToCheck = [
+    ...setupArtwork,
+    ...items.map(item => '/assets/' + itemSprite(item)),
+    ...Object.keys(spriteBounds).map(path => '/assets/' + path),
+    '/assets/games/leagueoflegends/logo.png',
+    '/assets/games/riskofrain2/survivors/Loader.png',
+  ]
+  for (const game of games) {
+    const { icon, logo, card, background, backgrounds } = gameAssets(game.id)
+    assert.ok(icon && (logo || game.id === 'risk-of-rain-2'), game.id)
+    pathsToCheck.push(icon, logo, card, background, ...backgrounds, ...Object.values(game.primaryArtwork ?? {}))
+  }
+  for (const path of pathsToCheck.filter(Boolean)) {
+    assert.ok(paths.includes(decodeURIComponent(resolveArtwork(path))), path)
+  }
+})
 
 test('Gungeon keeps Bullet selections, artwork and stats across the Blasphemy rename', async () => {
   const game = games.find(g => g.id === 'enterthegungeon')

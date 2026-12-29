@@ -27,7 +27,7 @@ The goal is to create a roguelike of roguelikes: performance in earlier games pr
 9. After each non-final stage, open the mandatory reward chest, then visit a shop.
 10. Proceed to the next stage, or calculate final score and save the run to the personal leaderboard.
 
-Select at least one game. When the selection is smaller than the run length, games can repeat after each selected game has appeared or been rerolled out of. Each stage rolls its own objectives. Use Reveal game upon entering each stage to show the game, objectives, blessings, and curses together. Each stage starts with one primary and two secondary objectives before item effects. An objective added by Bounty Contract appears immediately.
+Select at least one game. When the selection is smaller than the run length, games can repeat after each selected game has appeared or been rerolled out of. Each stage rolls its own objectives. The game, objectives, blessings, and curses appear together after four seconds on the stage screen. Select Reveal game to show them immediately. Each stage starts with one primary and two secondary objectives before item effects. An objective added by Bounty Contract appears immediately.
 
 Search filters the sorted catalog as you type, ignoring case, spaces, and punctuation. Hidden games keep their selection state and count toward the selected total. Starting a run clears the search.
 
@@ -133,10 +133,10 @@ Check adjustments against the primary requirement after applying the modifiers t
 - A set number of retry tokens is shared across the entire run.
 - Each game has an initial attempt that does not cost a token.
 - Start with one retry token for a three-game run and two for a four- or five-game run.
-- A retry costs one token. The Retry button is visible on revealed stages and is disabled when no tokens remain. Any attempt can be retried, including a perfect attempt or one with unmarked objectives.
+- A retry costs one token. The Retry button appears once every objective has a marked result, including failures. It is disabled when no tokens remain. Perfect attempts can also be retried.
 - Spending the token discards the previous result. Only the latest attempt counts, even if it scores lower. Never combine objectives across attempts. Keep the same objectives and start with all results unmarked.
 - Finalized stages cannot be revisited.
-- Ending a stage keeps marked results. Unmarked objectives count as failures except for the Valorant, League of Legends, and Clash Royale primaries, which record their lowest result and count as completed.
+- If any objective is unmarked, the first click on End stage or Finish run shows a warning where the Retry button normally appears. Click again to confirm. Changing a mark clears the confirmation. Ending a stage keeps marked results. Unmarked objectives count as failures except for the Valorant, League of Legends, and Clash Royale primaries, which record their lowest result and count as completed.
 - Running out of retry tokens does not end the run.
 - Unused retry tokens award 10 points each at the end of the run, before any applicable bonuses.
 - Each Retry Ticket grants one retry token that counts toward the unused-token bonus.
@@ -237,7 +237,7 @@ These 22 relics form the complete pool for starter choices, reward chests, and s
 
 Angel’s Feather, Blessed Pendant, Monkey’s Paw, and Blood Money can appear as starting relics or in earlier chests and shops. They are excluded from the last chest and the shop that follows it.
 
-Blood Money pays 100 gold when a new curse is first revealed. Chest curses pay when you select Reveal game. Devil’s Contract pays immediately on a revealed stage, or when you reveal the stage if it was hidden. Curse rerolls and retries grant no extra payout. Eraser adds its 10 points once per rerolled objective or curse, even after multiple rerolls.
+Blood Money pays 100 gold when a new curse is first revealed. Chest curses pay when the stage is revealed, manually or automatically. Devil’s Contract pays immediately on a revealed stage, or when you reveal the stage if it was hidden. Curse rerolls and retries grant no extra payout. Eraser adds its 10 points once per rerolled objective or curse, even after multiple rerolls.
 
 Band-Aid gives 5 points per failure after the secondary score penalty and before stage score bonuses. Pillow remembers a failure across retries. Multiple failures still guarantee one Easy objective.
 

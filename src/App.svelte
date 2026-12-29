@@ -107,7 +107,7 @@
   $effect(() => {
     const index = run?.results.length ?? 0
     const stages = screen === 'play' && run ? run.stages.slice(index, index + 2) : []
-    preloadArtwork(stages, backgroundCycles, screen === 'menu' || (screen === 'play' && !run), run?.strippedMode)
+    preloadArtwork(stages, backgroundCycles, screen === 'play' && !run, run?.strippedMode)
   })
   type Screen = 'menu' | 'settings' | 'records' | 'stats' | 'play'
   let screen = $state<Screen>('menu')
@@ -166,6 +166,7 @@
       back = screen
     }
     screen = next
+    pendingFinish = null
     confirmAbandon = false
   }
 
@@ -206,8 +207,15 @@
   const ordinalRules = new Intl.PluralRules('en', { type: 'ordinal' })
   const ordinalSuffixes = { one: 'st', two: 'nd', few: 'rd', other: 'th', zero: 'th', many: 'th' }
 
+  // A changed mark, reroll or retry produces a new review and needs fresh confirmation.
+  let pendingFinish = $state.raw<ReturnType<typeof review>>(null)
   function finishStage(active: Run) {
-    if (active.phase.kind !== 'stage') return
+    if (active.phase.kind !== 'stage' || !current) return
+    if (!current.result && pendingFinish !== current) {
+      pendingFinish = current
+      return
+    }
+    pendingFinish = null
     const next = finalize(active)
     if (next.phase.kind === 'finished') {
       const entry = record(next)
@@ -219,6 +227,16 @@
     confirmAbandon = false
   }
   let current = $derived(run && review(run))
+  $effect(() => {
+    const stage = current?.stage
+    if (view !== 'stage' || !stage || stage.revealedSlots) return
+    const timer = window.setTimeout(() => {
+      if (view === 'stage' && run && current?.stage === stage && !stage.revealedSlots) {
+        revealStage(stage, backgroundCycles, run.wallet)
+      }
+    }, 4000)
+    return () => window.clearTimeout(timer)
+  })
   let visibleGame = $derived(current?.stage.revealedSlots ? current.stage.game : undefined)
   const stageGame = $derived(current?.stage.game)
   const stageGameData = $derived(stageGame && (games.find(game => game.id === stageGame.id) ?? stageGame))
@@ -246,7 +264,9 @@
   </div>
 {/snippet}
 
-<svelte:head><title>Roguelike of Roguelikes · {screen === 'play' ? visibleGame?.name ?? run?.phase.kind ?? 'Run setup' : screen}</title></svelte:head>
+<svelte:head>
+  <title>{screen === 'menu' ? 'RoR – Roguelike of Roguelikes' : `Roguelike of Roguelikes · ${screen === 'play' ? visibleGame?.name ?? run?.phase.kind ?? 'Run setup' : screen}`}</title>
+</svelte:head>
 <main class:reduced class:quiet class:home={screen === 'menu'} class:game-setup={view === 'setup'}
   class:run-screen={screen === 'play' && !!run} class:chest-spacing={view === 'chest' || view === 'loot'}>
   <Landscape bright={screen === 'menu'} stage={screen === 'play'} tint={screen === 'play' ? visibleGame?.color : undefined}
@@ -335,7 +355,8 @@
   {/if}
   {#if warning}<p role="alert">{warning}</p>{/if}
   {#if screen === 'menu'}
-    <MainMenu {run} play={() => navigate('play')} start={() => { run = null; navigate('play') }}
+    <MainMenu {run} prepareSetup={() => preloadArtwork([], backgroundCycles, true)}
+      play={() => navigate('play')} start={() => { run = null; navigate('play') }}
       records={() => navigate('records')} stats={() => navigate('stats')} settings={() => navigate('settings')} />
   {:else if screen === 'settings'}
     <h1>Settings</h1>
@@ -436,6 +457,7 @@
     {@const active = run}
     <small class="stage-attempt">Stage {active.results.length + 1} / {active.stages.length} · Attempt {active.attempt.number}</small>
     {@const stage = current.stage}
+    {@const lastStage = active.results.length + 1 === active.stages.length}
     {@const rulesDescription = visibleGame && rulesForGame(visibleGame)}
     <div class="game-heading">
       <div class="game-title">
@@ -597,15 +619,23 @@
         {:else if current.result.outcomes.every(o => o.passed)}
           <p>All objectives completed!</p>
         {/if}
-        {#if current.canRetry && current.score > 0}
+        {#if current.result && current.canRetry && current.score > 0}
           <p>Retrying discards these {current.score} points, even if you score less.</p>
-        {:else if !current.canRetry}
+        {:else if current.result && !current.canRetry}
           <p>No retries left.</p>
         {/if}
       </div>
-      <button class="retry" disabled={!current.canRetry} onclick={() => run = retry(active)}>Retry <RetryToken /></button>
-      <button class="action" onclick={() => finishStage(active)}>
-        {active.results.length + 1 === active.stages.length ? 'Finish run' : 'End stage'} →
+      {#if current.result}
+        <button class="retry" disabled={!current.canRetry} onclick={() => run = retry(active)}>Retry <RetryToken /></button>
+      {:else}
+        <span class="finish-warning" role="status">
+          {#if pendingFinish === current}
+            Unmarked objectives · Click again to confirm
+          {/if}
+        </span>
+      {/if}
+      <button class="action finish-stage" onclick={() => finishStage(active)}>
+        {lastStage ? 'Finish run' : 'End stage'} →
       </button>
     </footer>
     </section>
@@ -713,10 +743,11 @@
             oninput={() => gameGrid?.scrollTo(0, 0)} />
         </label>
         <div class="game-sort-controls">
-          <select class="game-sort" aria-label="Sort games" bind:value={gameSort}>
+          <select class="game-sort" aria-label="Sort games" bind:value={gameSort}
+            onchange={() => reverseGameSort = false}>
             <option value="alphabetical">Alphabetical</option>
-            <option value="most-played">Most played</option>
-            <option value="highest-winrate">Highest winrate</option>
+            <option value="most-played">{gameSort === 'most-played' && reverseGameSort ? 'Least played' : 'Most played'}</option>
+            <option value="highest-winrate">{gameSort === 'highest-winrate' && reverseGameSort ? 'Lowest winrate' : 'Highest winrate'}</option>
           </select>
           <button class="reverse-game-sort" aria-label="Reverse sort order" aria-pressed={reverseGameSort}
             title="Reverse sort order" onclick={() => reverseGameSort = !reverseGameSort}>
@@ -747,14 +778,14 @@
 
       <div class="grid game-grid" bind:this={gameGrid} role="region" aria-label="Available games">
         {#each displayedGames as game (game.id)}
-          <GameCard {game} selected={pool.includes(game)}
+          <GameCard {game} settings={gameSettings} selected={pool.includes(game)}
             toggle={() => pool = pool.includes(game) ? pool.filter(g => g !== game) : [...pool, game]} />
         {:else}
           <p class="no-games" role="status">No games found. Try another name.</p>
         {/each}
       </div>
       <footer class="game-selection">
-        <GameSettings {games} settings={gameSettings} save={saveGameSettings} storageError={gameSettingsError} />
+        <GameSettings games={sortedGames} settings={gameSettings} save={saveGameSettings} storageError={gameSettingsError} />
         <UpcomingGames />
         <button class="action" disabled={!pool.length} onclick={startSelectedRun}>Start Run →</button>
       </footer>
@@ -849,6 +880,12 @@
   .attempt-actions { padding:6px 0 3px; row-gap:8px; border-top-color:#544669 }
   .attempt-actions p { margin:2px 0 0 }
   .attempt-actions button { padding-block:10px }
+  .finish-stage { flex-shrink:0 }
+  .finish-warning {
+    flex:none; margin-left:auto; width:22em; min-height:1.25em; text-align:center; white-space:nowrap;
+    color:#ffd276; font-size:13px; font-weight:600; line-height:1.25;
+  }
+  @media(max-width:650px) { .finish-warning { margin-inline:auto; font-size:min(13px, 3.6vw) } }
   .attempt-total, .run-score-row:last-child strong, .run-score-row:last-child b { color:#ffd276 }
   .attempt-breakdown ul { margin:0; padding:0; list-style:none }
   .attempt-breakdown li { border-top:1px solid #544669; padding:5px 0 }
@@ -1010,7 +1047,18 @@
     --normalized-icon-height:18px;
     display:grid; place-items:center; min-height:1.3em;
   }
-  .select-all { color:#ffd276 }
+  .select-all input {
+    appearance:none; margin:0; width:16px; height:16px; border-radius:5px;
+    background:#191725; border:1px solid #93899f; cursor:pointer;
+  }
+  .select-all input:is(:checked,:indeterminate) { background:#ffd276; border-color:#ffd276 }
+  .select-all input:is(:checked,:indeterminate)::before {
+    content:''; display:block; width:9px; margin:6px auto; border-bottom:2px solid #291d23;
+  }
+  .select-all input:checked:not(:indeterminate)::before {
+    width:8px; height:4px; border-left:2px solid #291d23; margin-top:3px; transform:rotate(-45deg);
+  }
+  @media (forced-colors:active) { .select-all input { appearance:auto } }
   .game-list-controls {
     display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px;
     padding-bottom:4px; border-bottom:1px solid #403b4e;
@@ -1020,11 +1068,12 @@
   .game-sort-controls { display:flex; align-items:stretch; gap:4px }
   .game-search { position:relative; flex:1 1 170px; max-width:260px; min-width:0 }
   .game-search svg { position:absolute; left:9px; top:50%; transform:translateY(-50%); color:#ffd276; pointer-events:none }
-  .game-search input,.game-sort,.reverse-game-sort {
+  .game-search input,.game-sort,.reverse-game-sort,.select-all {
     max-width:100%; padding:4px 7px; color:inherit; font:inherit; font-size:14px;
-    background:#191725cc; border:1px solid #373244; border-radius:0;
+    background:#191725cc; border:1px solid #373244; border-radius:7px;
   }
-  .game-search input { width:100%; padding-left:32px; border-radius:7px; color-scheme:dark }
+  .select-all { color:#ffd276 }
+  .game-search input { width:100%; padding-left:32px; color-scheme:dark }
   .game-search input::placeholder { color:#c8c3d1 }
   .game-search input:focus,.game-sort:focus-visible,.reverse-game-sort:focus-visible { outline:1px solid #ffd276; outline-offset:-1px }
   .no-games { grid-column:1/-1; text-align:center; color:#c8c3d1 }

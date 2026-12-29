@@ -15,6 +15,8 @@
   } = $props()
   let dialog: HTMLDialogElement
   let draft = $state.raw<GameSettings>({})
+  let savedDraft = $state.raw<GameSettings>()
+  let savedCount = $state(0)
   let confirmDiscard = $state(false)
   let keepEditingButton = $state<HTMLButtonElement>()
   let exitButton = $state<HTMLButtonElement>()
@@ -28,10 +30,18 @@
   const hasVariants = $derived(groups.some(group => group.variants.length))
   const difficulties = $derived(game ? primaryDifficulties(game) : [])
   const tierLabels = { easy: 'Easy', normal: 'Normal', hard: 'Hard' }
-  const hasChanges = $derived(!sameGameSettings(games, draft, settings))
+  const changedCount = $derived(games.filter(entry => !sameGameSettings([entry], draft, settings)).length)
+  const hasChanges = $derived(changedCount > 0)
   const differsFromDefaults = $derived(!sameGameSettings(games, draft, {}))
 
+  function saveChanges() {
+    savedCount = changedCount
+    save(draft)
+    savedDraft = draft
+  }
+
   function openSettings() {
+    savedDraft = undefined
     draft = settings
     dialog.showModal()
     if (content) content.scrollTop = 0
@@ -269,14 +279,19 @@
   {:else}
     <div class="catalog" bind:this={grid}>
       {#each games as entry (entry.id)}
-        <GameCard game={entry} compact open={() => openGame(entry)} />
+        <GameCard game={entry} settings={draft} compact open={() => openGame(entry)} />
       {/each}
     </div>
   {/if}
   </div>
   {#if !game}
     <div class="dialog-footer">
-      <button class="menu-button" disabled={!hasChanges} onclick={() => save(draft)}>Save</button>
+      <span class="save-status" role="status">
+        {#if savedDraft === draft && !hasChanges && !storageError}
+          Settings saved for {savedCount} {savedCount === 1 ? 'game' : 'games'}!
+        {/if}
+      </span>
+      <button class="menu-button" disabled={!hasChanges} onclick={saveChanges}>Save</button>
       <button class="menu-button" bind:this={exitButton} onclick={exitSettings}>Exit</button>
     </div>
   {/if}
@@ -307,17 +322,18 @@
   .dialog-content::-webkit-scrollbar { display:none }
   .dialog-footer { display:flex; flex:none; justify-content:flex-end; flex-wrap:wrap; gap:8px; padding:8px 0 4px }
   .dialog-page > .dialog-footer { border-top:1px solid #544669 }
+  .save-status { flex:1; align-self:center; color:#78e4ba; font-size:14px; font-weight:600 }
   dialog::backdrop { background:#0c0d1bc9 }
   h2 { margin:0 }
   .dialog-heading { display:flex; flex:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding-bottom:10px; border-bottom:1px solid #544669 }
   p { margin:8px 0 16px }
-  .catalog { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px }
+  .catalog { isolation:isolate; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px }
   @media(max-width:430px) { .catalog { grid-template-columns:repeat(3,minmax(0,1fr)) } }
   .game-heading-card { width:96px; margin:0 auto 8px }
   .menu-button { padding:5px 9px; background:#1b1b32cc; color:#effaf5; border:1px solid #544669; border-radius:7px; font: .8rem Consolas,monospace }
   .dialog-footer .menu-button { min-height:44px; min-width:96px; padding:10px 20px; font-size:1rem }
   .discard-overlay { position:absolute; inset:0; z-index:1; display:grid; place-items:center; padding:16px; background:#0c0d1b80 }
-  .discard-confirmation { display:grid; width:min(100%, 26rem); gap:8px; padding:16px; border:1px solid #a38acb; border-radius:10px; background:#19182dcc; box-shadow:0 8px 24px #0c0d1bbf }
+  .discard-confirmation { display:grid; width:min(100%, 26rem); gap:8px; padding:16px; border:1px solid #a38acb; border-radius:10px; background:#19182d; box-shadow:0 8px 24px #0c0d1bbf }
   .discard-confirmation h3, .discard-confirmation p { margin:0 }
   .menu-button.discard { color:#ffc0bd; border-color:#a75d68 }
   .menu-button:enabled:hover { border-color:#a38acb; background:#292540cc }

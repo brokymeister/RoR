@@ -2,8 +2,9 @@
   import HowToPlay from './HowToPlay.svelte'
   import GoldIcon from './GoldIcon.svelte'
   import type { Run } from '../engine/run'
-  let { run, play, start, records, stats, settings }: {
+  let { run, play, prepareSetup, start, records, stats, settings }: {
     run: Run | null
+    prepareSetup: () => void
     play: () => void
     start: () => void
     records: () => void
@@ -33,7 +34,8 @@
       </button>
       <p>{active.phase.kind === 'starter' ? 'Starting relic' : 'Stage ' + (active.results.length + Number(active.phase.kind === 'stage')) + ' of ' + active.length} · Ascension {active.ascension}{#if active.strippedMode}{' · Stripped mode'}{:else}{' · '}{active.wallet.gold} <GoldIcon />{/if}</p>
     {/if}
-    <button class:action={!active} onclick={() => active ? replacing = true : start()}>
+    <button class:action={!active} onpointerenter={prepareSetup} onfocus={prepareSetup}
+      onclick={() => active ? replacing = true : start()}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 1 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/></svg>
       New run
     </button>

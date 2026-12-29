@@ -1,0 +1,862 @@
+Original under public,Current under public,Group,Usage by asset role,CSS pixels (box),Original px,Current px,Original bytes,Current bytes,Saved bytes
+assets/games/minecraft/objectives/s1.gif,assets/games/minecraft/objectives/s1.gif,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,160x160,160x160,9732225,9732225,0
+assets/games/leagueoflegends/logo.png,assets/games/leagueoflegends/logo.webp,Logos,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 218x50; settings 167x32; stage 391x91,3331x2160,896x581,6165649,312628,5853021
+assets/rorbg.png,assets/rorbg.webp,Unused,No active UI reference,,3840x2160,3840x2160,4930292,3797138,1133154
+assets/games/lethalcompany/objectives/b1.png,assets/games/lethalcompany/objectives/b1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,1024x1024,224x224,2166621,28848,2137773
+assets/games/lethalcompany/objectives/c1.png,assets/games/lethalcompany/objectives/c1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,1024x1024,224x224,2166621,28848,2137773
+assets/games/minecraft/objectives/ph1.png,assets/games/minecraft/objectives/ph1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,250x432,250x432,2124097,2124097,0
+assets/games/leagueoflegends/bg3.jpg,assets/games/leagueoflegends/bg3.jpg,Backgrounds,Landscape,viewport cover,3840x2549,3840x2549,1826595,1826595,0
+assets/games/minecraft/bg1.png,assets/games/minecraft/bg1.webp,Backgrounds,Landscape,viewport cover,1600x900,1600x900,1707385,1093870,613515
+assets/games/cloverpit/objectives/c4.png,assets/games/cloverpit/objectives/c4.webp,Objectives,Stage modifier via NormalizedIcon,36x36,1417x1110,224x175,1457626,38916,1418710
+assets/games/tinyrogues/bg1.jpg,assets/games/tinyrogues/bg1.jpg,Backgrounds,Landscape,viewport cover,3050x1080,3050x1080,1327014,1327014,0
+assets/games/clashroyale/bg2.jpg,assets/games/clashroyale/bg2.jpg,Backgrounds,Landscape,viewport cover,3179x1401,3179x1401,1240555,1240555,0
+assets/games/slaythespire2/bg2.jpg,assets/games/slaythespire2/bg2.jpg,Backgrounds,Landscape,viewport cover,1438x810,1438x810,1180179,1180179,0
+assets/games/lethalcompany/objectives/c3.png,assets/games/lethalcompany/objectives/c3.webp,Objectives,Stage modifier via NormalizedIcon,36x36,1089x1444,169x224,1078792,20232,1058560
+assets/games/9kings/icon.png,assets/games/9kings/icon.webp,Icons,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 104x80; settings 96x44; stage 187x144,1536x1024,384x256,1036046,45648,990398
+assets/games/cloverpit/objectives/h2.webp,assets/games/cloverpit/objectives/h2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,1174x1339,196x224,1013524,54528,958996
+assets/games/muck/objectives/s2.png,assets/games/muck/objectives/s2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,1219x1290,212x224,914506,21704,892802
+assets/games/geometrydash/icon.png,assets/games/geometrydash/icon.webp,Icons,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 104x80; settings 96x44; stage 187x144,1422x1106,384x299,830208,45576,784632
+assets/games/slaythespire/card.png,assets/games/slaythespire/card.webp,Stats cards,Stats game row,26x26,600x600,80x80,790846,10592,780254
+assets/games/cloverpit/objectives/b1.png,assets/games/cloverpit/objectives/b1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,1254x1254,224x224,741523,30394,711129
+assets/games/minecraft/bg3.png,assets/games/minecraft/bg3.png,Backgrounds,Landscape,viewport cover,1920x1080,1920x1080,737809,737809,0
+assets/games/slaythespire2/bg1.jpg,assets/games/slaythespire2/bg1.jpg,Backgrounds,Landscape,viewport cover,3840x2160,3840x2160,719921,719921,0
+assets/games/enterthegungeon/icon.png,assets/games/enterthegungeon/icon.webp,Icons,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 104x80; settings 96x44; stage 187x144,1434x1097,384x294,678710,37412,641298
+assets/games/cloverpit/objectives/h1.webp,assets/games/cloverpit/objectives/h1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,1415x1111,224x176,626354,27546,598808
+assets/icons/blessing.png,assets/icons/blessing.webp,UI,Modifiers in stage / chest / shop / recap / stats / guide,16-36,1254x1254,128x128,603920,11414,592506
+assets/games/cloverpit/objectives/e5.webp,assets/games/cloverpit/objectives/e5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,1254x1254,224x224,557196,30450,526746
+assets/games/lethalcompany/objectives/c2.png,assets/games/lethalcompany/objectives/c2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,512x512,224x224,543895,56026,487869
+assets/icons/retry-token.png,assets/icons/retry-token.webp,UI,HUD / summary / configuration / shop / recap / guide / stats,font-relative; guide 34,1254x1254,128x128,536355,7970,528385
+assets/games/lethalcompany/objectives/n3.png,assets/games/lethalcompany/objectives/n3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,520314,57302,463012
+assets/icons/chest.png,assets/icons/chest.webp,UI,Reward chest / Stats,164 / 21,1254x1254,576x576,500232,82068,418164
+assets/games/minecraft/bg2.jpg,assets/games/minecraft/bg2.jpg,Backgrounds,Landscape,viewport cover,2560x1440,2560x1440,485273,485273,0
+assets/icons/curse.png,assets/icons/curse.webp,UI,Modifiers in stage / chest / shop / recap / stats / guide,16-36,1254x1254,128x128,483567,8138,475429
+assets/items/holy-water.png,assets/items/holy-water.webp,Consumables,ItemIcon in inventory / shop / gifts / chest / history / stats / guide,18-40,1254x1254,160x160,469608,11090,458518
+assets/items/retry-ticket.png,assets/items/retry-ticket.webp,Consumables,ItemIcon in inventory / shop / gifts / chest / history / stats / guide,18-40,1254x1254,160x160,454743,10078,444665
+assets/games/clashroyale/bg3.jpg,assets/games/clashroyale/bg3.jpg,Backgrounds,Landscape,viewport cover,3360x1869,3360x1869,449884,449884,0
+assets/games/lethalcompany/objectives/n5.png,assets/games/lethalcompany/objectives/n5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,447568,47308,400260
+assets/games/lethalcompany/objectives/c4.png,assets/games/lethalcompany/objectives/c4.webp,Objectives,Stage modifier via NormalizedIcon,36x36,512x512,224x224,444604,48304,396300
+assets/games/tinyrogues/logo.png,assets/games/tinyrogues/logo.webp,Logos,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 156x36; settings 120x23; stage 279x65,3256x2000,896x550,435311,97484,337827
+assets/games/muck/objectives/e4.png,assets/games/muck/objectives/e4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,987x1593,139x224,432185,11060,421125
+assets/items/wildcard.png,assets/items/wildcard.webp,Consumables,ItemIcon in inventory / shop / gifts / chest / history / stats / guide,18-40,1254x1254,160x160,409419,9368,400051
+assets/games/cloverpit/objectives/h4.webp,assets/games/cloverpit/objectives/h4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,1254x1254,224x224,409034,24128,384906
+assets/games/lethalcompany/objectives/n4.png,assets/games/lethalcompany/objectives/n4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,405977,43058,362919
+assets/items/snowball.png,assets/items/snowball.webp,Consumables,ItemIcon in inventory / shop / gifts / chest / history / stats / guide,18-40,1254x1254,160x160,403749,9676,394073
+assets/games/slaythespire2/objectives/h2.png,assets/games/slaythespire2/objectives/h2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,734x916,179x224,396254,29264,366990
+assets/games/clashroyale/bg1.jpg,assets/games/clashroyale/bg1.jpg,Backgrounds,Landscape,viewport cover,1920x912,1920x912,392723,392723,0
+assets/games/slaythespire/card.ico,assets/games/slaythespire/card.ico,Unused,No active UI reference,,256x256,256x256,372526,372526,0
+assets/games/cloverpit/objectives/n5.webp,assets/games/cloverpit/objectives/n5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,1254x1254,224x224,368712,19716,348996
+assets/games/valorant/icon.png,assets/games/valorant/icon.webp,Icons,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 110x85; settings 101x47; stage 198x153,806x1090,284x384,364925,76776,288149
+assets/games/cloverpit/objectives/n3.webp,assets/games/cloverpit/objectives/n3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,1254x1254,224x224,360906,18962,341944
+assets/games/cloverpit/objectives/e1.webp,assets/games/cloverpit/objectives/e1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,1254x1254,224x224,360462,19146,341316
+assets/games/balatro/background.jpeg,assets/games/balatro/background.jpeg,Backgrounds,Landscape,viewport cover,2560x1440,2560x1440,357410,357410,0
+assets/games/clashroyale/card.jpg,assets/games/clashroyale/card.webp,Stats cards,Stats game row,26x26,1300x1300,80x80,353909,11102,342807
+assets/games/cloverpit/objectives/e3.webp,assets/games/cloverpit/objectives/e3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,1254x1254,224x224,353640,17622,336018
+assets/games/stardewvalley/objectives/h3.gif,assets/games/stardewvalley/objectives/h3.gif,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,136x152,136x152,336831,336831,0
+assets/games/cloverpit/card.png,assets/games/cloverpit/card.webp,Stats cards,Stats game row,26x26,512x512,80x80,336137,9554,326583
+assets/games/leagueoflegends/bg1.webp,assets/games/leagueoflegends/bg1.webp,Backgrounds,Landscape,viewport cover,4096x1558,4096x1558,330450,330450,0
+assets/games/cloverpit/objectives/e4.webp,assets/games/cloverpit/objectives/e4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,1254x1254,224x224,324004,19344,304660
+assets/games/balatro/logo.png,assets/games/balatro/logo.webp,Logos,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 156x36; settings 120x23; stage 279x65,1280x512,896x358,321895,123360,198535
+assets/games/leagueoflegends/bg2.jpg,assets/games/leagueoflegends/bg2.jpg,Backgrounds,Landscape,viewport cover,1920x1080,1920x1080,316239,316239,0
+assets/games/riskofrain2/icon.png,assets/games/riskofrain2/icon.webp,Icons,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 156x122; settings 120x72; stage 279x223,594x648,528x576,308180,206438,101742
+assets/games/cloverpit/objectives/n4.webp,assets/games/cloverpit/objectives/n4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,1254x1254,224x224,305674,16808,288866
+assets/games/cloverpit/bg1.webp,assets/games/cloverpit/bg1.webp,Backgrounds,Landscape,viewport cover,1920x1080,1920x1080,295732,295732,0
+assets/games/riskofrain2/bg3.jpg,assets/games/riskofrain2/bg3.jpg,Backgrounds,Landscape,viewport cover,1920x1080,1920x1080,292336,292336,0
+assets/games/minecraft/bg4.jpg,assets/games/minecraft/bg4.jpg,Backgrounds,Landscape,viewport cover,1920x1080,1920x1080,264071,264071,0
+assets/games/cloverpit/objectives/e2.webp,assets/games/cloverpit/objectives/e2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,1536x1024,224x149,256996,12250,244746
+assets/games/stardewvalley/bg2.jpg,assets/games/stardewvalley/bg2.jpg,Backgrounds,Landscape,viewport cover,1920x1080,1920x1080,254081,254081,0
+assets/games/cloverpit/objectives/h3.webp,assets/games/cloverpit/objectives/h3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,1254x1254,224x224,251900,16134,235766
+assets/games/slaythespire/icon.webp,assets/games/slaythespire/icon.webp,Icons,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 120x92; settings 110x51; stage 215x166,751x1158,249x384,246776,45376,201400
+assets/games/plateup/logo.png,assets/games/plateup/logo.webp,Logos,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 234x54; settings 179x35; stage 419x97,1280x720,896x504,239861,95770,144091
+assets/games/luckbealandlord/bg1.jpg,assets/games/luckbealandlord/bg1.jpg,Backgrounds,Landscape,viewport cover,1920x1080,1920x1080,239065,239065,0
+assets/games/luckbealandlord/bg3.jpg,assets/games/luckbealandlord/bg3.jpg,Backgrounds,Landscape,viewport cover,1920x1080,1920x1080,234397,234397,0
+assets/games/dungeons&degenerategamblers/card.ico,assets/games/dungeons&degenerategamblers/card.ico,Stats cards,Stats game row,26x26,256x256,256x256,229571,229571,0
+assets/games/dungeons&degenerategamblers/bg2.jpg,assets/games/dungeons&degenerategamblers/bg2.jpg,Backgrounds,Landscape,viewport cover,1920x1080,1920x1080,229269,229269,0
+assets/games/enterthegungeon/gungeoneers/paradox.gif,assets/games/enterthegungeon/gungeoneers/paradox.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,64x96,64x96,222858,222858,0
+assets/games/9kings/card.png,assets/games/9kings/card.webp,Stats cards,Stats game row,26x26,512x512,80x80,212210,9466,202744
+assets/games/valorant/bg1.jpg,assets/games/valorant/bg1.jpg,Backgrounds,Landscape,viewport cover,1920x1080,1920x1080,205677,205677,0
+assets/games/valorant/bg2.webp,assets/games/valorant/bg2.webp,Backgrounds,Landscape,viewport cover,1680x1050,1680x1050,205032,205032,0
+assets/games/luckbealandlord/bg2.jpg,assets/games/luckbealandlord/bg2.jpg,Backgrounds,Landscape,viewport cover,1920x1080,1920x1080,202949,202949,0
+assets/games/muck/icon.webp,assets/games/muck/icon.webp,Icons,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 104x80; settings 96x44; stage 187x144,1920x1920,384x384,201212,61252,139960
+assets/games/stardewvalley/bg1.png,assets/games/stardewvalley/bg1.webp,Backgrounds,Landscape,viewport cover,1920x1080,1920x1080,190611,166532,24079
+assets/games/minecraft/logo.png,assets/games/minecraft/logo.webp,Logos,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 359x83; settings 275x53; stage 642x149,3840x2160,896x504,189409,52246,137163
+assets/games/geometrydash/bg2.jpg,assets/games/geometrydash/bg2.jpg,Backgrounds,Landscape,viewport cover,3840x2160,3840x2160,189113,189113,0
+assets/games/lethalcompany/objectives/n1.webp,assets/games/lethalcompany/objectives/n1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,1920x1440,224x168,187728,19086,168642
+assets/games/slaythespire/bg2.webp,assets/games/slaythespire/bg2.webp,Backgrounds,Landscape,viewport cover,5160x2160,5160x2160,183850,183850,0
+assets/games/terraria/bg2.png,assets/games/terraria/bg2.webp,Backgrounds,Landscape,viewport cover,1024x838,1024x838,183601,65376,118225
+assets/games/slaythespire/bg3.jpg,assets/games/slaythespire/bg3.jpg,Backgrounds,Landscape,viewport cover,717x375,717x375,176570,176570,0
+assets/games/dungeons&degenerategamblers/bg1.jpg,assets/games/dungeons&degenerategamblers/bg1.jpg,Backgrounds,Landscape,viewport cover,1920x1080,1920x1080,171454,171454,0
+assets/games/dungeons&degenerategamblers/bg3.jpg,assets/games/dungeons&degenerategamblers/bg3.jpg,Backgrounds,Landscape,viewport cover,1920x1080,1920x1080,169785,169785,0
+assets/games/lethalcompany/icon.webp,assets/games/lethalcompany/icon.webp,Icons,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 104x80; settings 96x44; stage 187x144,1440x1920,288x384,169572,43986,125586
+assets/games/clashroyale/objectives/p1.webp,assets/games/clashroyale/objectives/p1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,1200x1675,160x224,166836,31860,134976
+assets/games/terraria/bg4.webp,assets/games/terraria/bg4.webp,Backgrounds,Landscape,viewport cover,1000x818,1000x818,162830,162830,0
+assets/games/slaythespire/logo.png,assets/games/slaythespire/logo.webp,Logos,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 192x44; settings 120x28; stage 279x79,839x700,839x700,161585,134842,26743
+assets/games/muck/objectives/h2.webp,assets/games/muck/objectives/h2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,1000x1000,1000x1000,158112,158112,0
+assets/games/lethalcompany/objectives/e3.png,assets/games/lethalcompany/objectives/e3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,216x623,78x224,157408,17822,139586
+assets/games/lethalcompany/objectives/h4.webp,assets/games/lethalcompany/objectives/h4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,2160x1080,224x112,149904,15828,134076
+assets/games/minecraft/objectives/pn1.webp,assets/games/minecraft/objectives/pn1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,500x303,224x136,145332,31784,113548
+assets/games/tinyrogues/bg2.png,assets/games/tinyrogues/bg2.webp,Backgrounds,Landscape,viewport cover,1920x1080,1920x1080,144512,87714,56798
+assets/games/enterthegungeon/bg1.webp,assets/games/enterthegungeon/bg1.webp,Backgrounds,Landscape,viewport cover,1920x1080,1920x1080,141014,141014,0
+assets/games/9kings/bg5.png,assets/games/9kings/bg5.webp,Backgrounds,Landscape,viewport cover,492x284,492x284,138989,34302,104687
+assets/games/plateup/objectives/c2.png,assets/games/plateup/objectives/c2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,375x483,174x224,137337,26796,110541
+assets/games/plateup/objectives/s2.png,assets/games/plateup/objectives/s2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,375x483,174x224,137337,26796,110541
+assets/games/slaythespire2/characters/defect.webp,assets/games/slaythespire2/characters/defect.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,512x512,224x224,127888,32814,95074
+assets/games/clashroyale/objectives/n2.webp,assets/games/clashroyale/objectives/n2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,1400x1400,224x224,124148,38442,85706
+assets/games/leagueoflegends/icon.png,assets/games/leagueoflegends/icon.webp,Icons,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 104x80; settings 96x44; stage 187x144,270x369,270x369,122327,91752,30575
+assets/games/muck/bg1.jpg,assets/games/muck/bg1.jpg,Backgrounds,Landscape,viewport cover,850x274,850x274,119911,119911,0
+assets/games/plateup/objectives/b4.png,assets/games/plateup/objectives/b4.webp,Objectives,Stage modifier via NormalizedIcon,36x36,256x384,149x224,119565,33484,86081
+assets/games/plateup/difficulties/hard/sandwiches.png,assets/games/plateup/difficulties/hard/sandwiches.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,256x384,149x224,119565,33484,86081
+assets/games/valorant/bg3.webp,assets/games/valorant/bg3.webp,Backgrounds,Landscape,viewport cover,1615x956,1615x956,117202,117202,0
+assets/games/slaythespire2/card.jpg,assets/games/slaythespire2/card.webp,Stats cards,Stats game row,26x26,400x400,80x80,115491,14078,101413
+assets/games/plateup/bg2.jpg,assets/games/plateup/bg2.jpg,Backgrounds,Landscape,viewport cover,1280x720,1280x720,115396,115396,0
+assets/games/muck/bg2.webp,assets/games/muck/bg2.webp,Backgrounds,Landscape,viewport cover,1898x1070,1898x1070,111842,111842,0
+assets/games/slaythespire2/characters/fool.webp,assets/games/slaythespire2/characters/fool.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,370x436,190x224,107866,37194,70672
+assets/games/slaythespire2/characters/ironclad.webp,assets/games/slaythespire2/characters/ironclad.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,512x512,224x224,98888,26308,72580
+assets/games/geometrydash/objectives/e1.png,assets/games/geometrydash/objectives/e1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,398x398,224x224,98660,56012,42648
+assets/games/slaythespire2/characters/necrobinder.webp,assets/games/slaythespire2/characters/necrobinder.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,512x512,224x224,96312,25472,70840
+assets/games/slaythespire/objectives/h1.webp,assets/games/slaythespire/objectives/h1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,613x510,224x186,96108,23162,72946
+assets/games/9kings/bg2.png,assets/games/9kings/bg2.webp,Backgrounds,Landscape,viewport cover,492x284,492x284,94688,23458,71230
+assets/games/slaythespire2/characters/silent sts2.webp,assets/games/slaythespire2/characters/silent sts2.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,512x512,224x224,93148,23824,69324
+assets/games/terraria/bg1.png,assets/games/terraria/bg1.webp,Backgrounds,Landscape,viewport cover,1324x699,1324x699,92262,45756,46506
+assets/games/plateup/bg1.jpg,assets/games/plateup/bg1.jpg,Backgrounds,Landscape,viewport cover,850x274,850x274,89046,89046,0
+assets/games/minecraft/objectives/pn2.webp,assets/games/minecraft/objectives/pn2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,300x564,119x224,87584,24238,63346
+assets/games/9kings/bg7.png,assets/games/9kings/bg7.webp,Backgrounds,Landscape,viewport cover,492x284,492x284,86146,15726,70420
+assets/games/terraria/icon.png,assets/games/terraria/icon.webp,Icons,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 104x80; settings 96x44; stage 187x144,268x512,201x384,84296,50288,34008
+assets/games/slaythespire2/bg3.webp,assets/games/slaythespire2/bg3.webp,Backgrounds,Landscape,viewport cover,391x220,391x220,83718,83718,0
+assets/games/lethalcompany/objectives/n2.webp,assets/games/lethalcompany/objectives/n2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,83426,55882,27544
+assets/games/slaythespire2/characters/regent sts2.webp,assets/games/slaythespire2/characters/regent sts2.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,512x512,224x224,83380,21646,61734
+assets/relics/necronomicon.png,assets/relics/necronomicon.webp,Relics,ItemIcon in starter / inventory / shop / chest / history / stats / guide,18-74,280x280,224x224,82297,41512,40785
+assets/games/riskofrain2/card.jpg,assets/games/riskofrain2/card.webp,Stats cards,Stats game row,26x26,316x316,80x80,81565,10266,71299
+assets/relics/money-tree.png,assets/relics/money-tree.webp,Relics,ItemIcon in starter / inventory / shop / chest / history / stats / guide,18-74,280x280,224x224,81449,43802,37647
+assets/games/riskofrain2/survivors/Operator.png,assets/games/riskofrain2/survivors/Operator.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 91; settings 40; stats 26,256x256,224x224,81366,60620,20746
+assets/games/slaythespire/bg1.jpg,assets/games/slaythespire/bg1.jpg,Backgrounds,Landscape,viewport cover,1000x593,1000x593,80468,80468,0
+assets/games/tinyrogues/card.jpg,assets/games/tinyrogues/card.webp,Stats cards,Stats game row,26x26,400x400,80x80,80059,12556,67503
+assets/games/clashroyale/objectives/h2.webp,assets/games/clashroyale/objectives/h2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,500x600,187x224,79948,56754,23194
+assets/games/plateup/difficulties/hard/spaghetti.png,assets/games/plateup/difficulties/hard/spaghetti.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,512x512,224x224,79176,13404,65772
+assets/games/guildrun/icon.webp,assets/games/guildrun/icon.webp,Icons,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 116x90; settings 107x49; stage 210x161,718x1024,269x384,78496,62058,16438
+assets/games/lethalcompany/difficulties/easy.webp,assets/games/lethalcompany/difficulties/easy.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,1000x750,224x168,78492,27482,51010
+assets/games/9kings/bg1.png,assets/games/9kings/bg1.webp,Backgrounds,Landscape,viewport cover,492x284,492x284,77275,20218,57057
+assets/games/9kings/bg4.png,assets/games/9kings/bg4.webp,Backgrounds,Landscape,viewport cover,492x284,492x284,76071,20016,56055
+assets/games/slaythespire/objectives/n3.webp,assets/games/slaythespire/objectives/n3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,422x428,221x224,75928,28530,47398
+assets/games/plateup/objectives/n1.png,assets/games/plateup/objectives/n1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,75340,14462,60878
+assets/games/valorant/objectives/h2.webp,assets/games/valorant/objectives/h2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x360,224x158,74956,19066,55890
+assets/games/slaythespire2/logo.webp,assets/games/slaythespire2/logo.webp,Logos,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 156x36; settings 120x23; stage 279x56,1024x576,1024x576,74646,74646,0
+assets/games/slaythespire2/objectives/h3.webp,assets/games/slaythespire2/objectives/h3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,292x474,138x224,72022,23030,48992
+assets/relics/stopwatch.png,assets/relics/stopwatch.webp,Unused,No active UI reference,,280x280,224x224,71240,33614,37626
+assets/games/clashroyale/objectives/c3.webp,assets/games/clashroyale/objectives/c3.webp,Objectives,Stage modifier via NormalizedIcon,36x36,598x730,183x224,71198,47868,23330
+assets/games/clashroyale/objectives/c1.webp,assets/games/clashroyale/objectives/c1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,944x909,224x216,70488,37808,32680
+assets/games/plateup/difficulties/easy/cakes.png,assets/games/plateup/difficulties/easy/cakes.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,512x512,224x224,70471,13912,56559
+assets/games/valorant/card.png,assets/games/valorant/card.webp,Stats cards,Stats game row,26x26,735x735,80x80,70361,1372,68989
+assets/games/plateup/difficulties/normal/steak.png,assets/games/plateup/difficulties/normal/steak.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,258x256,224x222,69612,32722,36890
+assets/games/valorant/objectives/c1.webp,assets/games/valorant/objectives/c1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,512x340,224x149,69322,18332,50990
+assets/games/clashroyale/icon.png,assets/games/clashroyale/icon.png,Icons,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 104x80; settings 96x44; stage 187x144,588x512,588x512,69177,69177,0
+assets/games/stardewvalley/logo.png,assets/games/stardewvalley/logo.webp,Logos,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 156x36; settings 120x23; stage 279x65,450x200,450x200,69058,48156,20902
+assets/games/clashroyale/objectives/h1.webp,assets/games/clashroyale/objectives/h1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,500x600,187x224,68330,51658,16672
+assets/relics/textbook.png,assets/relics/textbook.webp,Relics,ItemIcon in starter / inventory / shop / chest / history / stats / guide,18-74,280x280,224x224,67868,35774,32094
+assets/games/clashroyale/logo.webp,assets/games/clashroyale/logo.webp,Logos,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 156x36; settings 120x23; stage 279x65,900x390,900x390,67868,67868,0
+assets/games/cloverpit/icon.png,assets/games/cloverpit/icon.webp,Icons,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 104x80; settings 96x44; stage 187x144,256x256,256x256,67847,51522,16325
+assets/games/balatro/card.png,assets/games/balatro/card.webp,Stats cards,Stats game row,26x26,256x256,80x80,67708,8076,59632
+assets/relics/blessed-pendant.png,assets/relics/blessed-pendant.webp,Relics,ItemIcon in starter / inventory / shop / chest / history / stats / guide,18-74,280x280,224x224,66543,37090,29453
+assets/games/plateup/objectives/e3.png,assets/games/plateup/objectives/e3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,66357,13700,52657
+assets/relics/snowball.png,assets/relics/snowball.webp,Relics,ItemIcon in starter / inventory / shop / chest / history / stats / guide,18-74,280x280,224x224,66287,34574,31713
+assets/relics/blood-money.png,assets/relics/blood-money.webp,Relics,ItemIcon in starter / inventory / shop / chest / history / stats / guide,18-74,280x280,224x224,65556,34788,30768
+assets/games/slaythespire2/bg4.webp,assets/games/slaythespire2/bg4.webp,Backgrounds,Landscape,viewport cover,3840x1800,3840x1800,63760,63760,0
+assets/relics/angels-feather.png,assets/relics/angels-feather.webp,Relics,ItemIcon in starter / inventory / shop / chest / history / stats / guide,18-74,280x280,224x224,63542,32990,30552
+assets/games/plateup/card.jpg,assets/games/plateup/card.webp,Stats cards,Stats game row,26x26,554x554,80x80,63054,12570,50484
+assets/relics/training-wheels.png,assets/relics/training-wheels.webp,Relics,ItemIcon in starter / inventory / shop / chest / history / stats / guide,18-74,280x280,224x224,62338,28624,33714
+assets/games/geometrydash/objectives/c2.webp,assets/games/geometrydash/objectives/c2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,974x821,224x189,61694,22298,39396
+assets/games/slaythespire2/icon.webp,assets/games/slaythespire2/icon.webp,Icons,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 104x80; settings 96x44; stage 187x144,229x309,229x309,61334,61334,0
+assets/relics/checkered-flag.png,assets/relics/checkered-flag.webp,Relics,ItemIcon in starter / inventory / shop / chest / history / stats / guide,18-74,280x280,224x224,61208,28818,32390
+assets/relics/monkeys-paw.png,assets/relics/monkeys-paw.webp,Relics,ItemIcon in starter / inventory / shop / chest / history / stats / guide,18-74,280x280,224x224,60390,31020,29370
+assets/relics/flawless-diamond.png,assets/relics/flawless-diamond.webp,Relics,ItemIcon in starter / inventory / shop / chest / history / stats / guide,18-74,280x280,224x224,60313,32020,28293
+assets/games/valorant/bg4.webp,assets/games/valorant/bg4.webp,Backgrounds,Landscape,viewport cover,1080x617,1080x617,60160,60160,0
+assets/games/plateup/objectives/e2.png,assets/games/plateup/objectives/e2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,59962,11496,48466
+assets/games/lethalcompany/objectives/e1.webp,assets/games/lethalcompany/objectives/e1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,807x814,222x224,59790,25640,34150
+assets/relics/yoga-mat.png,assets/relics/yoga-mat.webp,Relics,ItemIcon in starter / inventory / shop / chest / history / stats / guide,18-74,280x280,224x224,59528,30558,28970
+assets/games/clashroyale/objectives/n3.webp,assets/games/clashroyale/objectives/n3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,460x567,182x224,59124,53894,5230
+assets/games/slaythespire/characters/Watcher.webp,assets/games/slaythespire/characters/Watcher.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,487x384,224x177,59050,18288,40762
+assets/games/9kings/bg8.png,assets/games/9kings/bg8.webp,Backgrounds,Landscape,viewport cover,490x284,490x284,58529,8458,50071
+assets/relics/remote-control.png,assets/relics/remote-control.webp,Relics,ItemIcon in starter / inventory / shop / chest / history / stats / guide,18-74,280x280,224x224,57685,27250,30435
+assets/games/riskofrain2/bg1.webp,assets/games/riskofrain2/bg1.webp,Backgrounds,Landscape,viewport cover,1280x720,1280x720,57274,57274,0
+assets/relics/black-belt.png,assets/relics/black-belt.webp,Relics,ItemIcon in starter / inventory / shop / chest / history / stats / guide,18-74,280x280,224x224,57241,26194,31047
+assets/games/geometrydash/objectives/h1.webp,assets/games/geometrydash/objectives/h1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,1000x1000,224x224,55514,25324,30190
+assets/games/plateup/objectives/b2.png,assets/games/plateup/objectives/b2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,380x207,224x122,55259,21128,34131
+assets/games/plateup/difficulties/normal/burgers.png,assets/games/plateup/difficulties/normal/burgers.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,512x512,224x224,55235,14678,40557
+assets/games/geometrydash/bg3.jpg,assets/games/geometrydash/bg3.jpg,Backgrounds,Landscape,viewport cover,1024x1024,1024x1024,55090,55090,0
+assets/relics/catalogue.webp,assets/relics/catalogue.webp,Relics,ItemIcon in starter / inventory / shop / chest / history / stats / guide,18-74,280x280,224x224,54336,37140,17196
+assets/games/9kings/bg6.png,assets/games/9kings/bg6.webp,Backgrounds,Landscape,viewport cover,492x284,492x284,54043,11940,42103
+assets/relics/loyalty-card.png,assets/relics/loyalty-card.webp,Relics,ItemIcon in starter / inventory / shop / chest / history / stats / guide,18-74,280x280,224x224,53259,28026,25233
+assets/relics/1-up-mushroom.png,assets/relics/1-up-mushroom.webp,Relics,ItemIcon in starter / inventory / shop / chest / history / stats / guide,18-74,280x280,224x224,51971,26192,25779
+assets/games/lethalcompany/difficulties/hard.webp,assets/games/lethalcompany/difficulties/hard.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,1021x1188,193x224,51304,18740,32564
+assets/relics/utility-belt.png,assets/relics/utility-belt.webp,Relics,ItemIcon in starter / inventory / shop / chest / history / stats / guide,18-74,280x280,224x224,51113,25594,25519
+assets/games/riskofrain2/survivors/Huntress.png,assets/games/riskofrain2/survivors/Huntress.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 91; settings 40; stats 26,256x256,256x256,51090,51090,0
+assets/games/guildrun/background.jpg,assets/games/guildrun/background.jpg,Backgrounds,Landscape,viewport cover,596x335,596x335,50108,50108,0
+assets/games/muck/objectives/n5.webp,assets/games/muck/objectives/n5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,1000x1000,224x224,49646,17944,31702
+assets/games/valorant/objectives/h3.webp,assets/games/valorant/objectives/h3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x292,224x128,49534,14362,35172
+assets/games/terraria/bg3.webp,assets/games/terraria/bg3.webp,Backgrounds,Landscape,viewport cover,1000x818,1000x818,49424,49424,0
+assets/games/plateup/difficulties/hard/stir-fry.png,assets/games/plateup/difficulties/hard/stir-fry.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,512x512,224x224,49054,17424,31630
+assets/games/plateup/difficulties/normal/sundaes.png,assets/games/plateup/difficulties/normal/sundaes.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,256x255,224x223,48960,22542,26418
+assets/games/plateup/difficulties/easy/breakfast.png,assets/games/plateup/difficulties/easy/breakfast.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,512x512,224x224,48002,13892,34110
+assets/games/slaythespire2/objectives/c3.webp,assets/games/slaythespire2/objectives/c3.webp,Objectives,Stage modifier via NormalizedIcon,36x36,240x240,224x224,47796,40396,7400
+assets/games/valorant/objectives/h1.webp,assets/games/valorant/objectives/h1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x244,224x107,47578,12628,34950
+assets/games/slaythespire/characters/Defect.webp,assets/games/slaythespire/characters/Defect.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,305x283,224x208,47496,30694,16802
+assets/games/slaythespire/characters/Ironclad.webp,assets/games/slaythespire/characters/Ironclad.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,454x324,224x160,46246,16046,30200
+assets/games/plateup/objectives/e4.png,assets/games/plateup/objectives/e4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,45858,5476,40382
+assets/games/muck/objectives/h1.webp,assets/games/muck/objectives/h1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,1000x1000,224x224,45250,21956,23294
+assets/relics/eraser.png,assets/relics/eraser.webp,Relics,ItemIcon in starter / inventory / shop / chest / history / stats / guide,18-74,280x280,224x224,45230,22162,23068
+assets/games/enterthegungeon/logo.webp,assets/games/enterthegungeon/logo.webp,Logos,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 156x36; settings 120x23; stage 279x65,880x265,880x265,44704,44704,0
+assets/games/riskofrain2/survivors/MUL-T.png,assets/games/riskofrain2/survivors/MUL-T.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 91; settings 40; stats 26,256x256,256x256,44684,44684,0
+assets/relics/spare-parts.webp,assets/relics/spare-parts.webp,Relics,ItemIcon in starter / inventory / shop / chest / history / stats / guide,18-74,280x280,224x224,44636,29842,14794
+assets/games/slaythespire/characters/Silent.webp,assets/games/slaythespire/characters/Silent.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,333x300,224x202,44586,25158,19428
+assets/games/plateup/objectives/h3.png,assets/games/plateup/objectives/h3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,44206,8422,35784
+assets/games/plateup/objectives/n3.png,assets/games/plateup/objectives/n3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,43409,10846,32563
+assets/games/plateup/objectives/e5.png,assets/games/plateup/objectives/e5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,42847,9126,33721
+assets/games/geometrydash/logo.png,assets/games/geometrydash/logo.png,Logos,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 156x36; settings 120x23; stage 279x65,1280x493,1280x493,42576,42576,0
+assets/games/plateup/difficulties/hard/dumplings.png,assets/games/plateup/difficulties/hard/dumplings.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,512x512,224x224,41940,12304,29636
+assets/games/riskofrain2/survivors/Mercenary.png,assets/games/riskofrain2/survivors/Mercenary.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 91; settings 40; stats 26,256x256,256x256,41934,41934,0
+assets/games/9kings/bg3.png,assets/games/9kings/bg3.webp,Backgrounds,Landscape,viewport cover,492x284,492x284,41205,10190,31015
+assets/games/plateup/objectives/n5.png,assets/games/plateup/objectives/n5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,40077,8220,31857
+assets/games/riskofrain2/bg2.webp,assets/games/riskofrain2/bg2.webp,Backgrounds,Landscape,viewport cover,1280x720,1280x720,39522,39522,0
+assets/games/minecraft/objectives/c4.webp,assets/games/minecraft/objectives/c4.webp,Objectives,Stage modifier via NormalizedIcon,36x36,602x800,169x224,39376,29108,10268
+assets/games/slaythespire/objectives/h3.webp,assets/games/slaythespire/objectives/h3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,239x338,158x224,36940,21098,15842
+assets/games/geometrydash/objectives/n3.webp,assets/games/geometrydash/objectives/n3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,250x217,224x194,36526,33184,3342
+assets/games/plateup/difficulties/normal/salad.png,assets/games/plateup/difficulties/normal/salad.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,512x512,224x224,36351,12494,23857
+assets/games/balatro/objectives/n5.png,assets/games/balatro/objectives/n5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,200x200,200x200,35579,25100,10479
+assets/games/clashroyale/objectives/c2.webp,assets/games/clashroyale/objectives/c2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,366x427,366x427,35368,35368,0
+assets/games/riskofrain2/survivors/Commando.png,assets/games/riskofrain2/survivors/Commando.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 91; settings 40; stats 26,256x256,256x256,35332,35332,0
+assets/relics/band-aid.webp,assets/relics/band-aid.webp,Relics,ItemIcon in starter / inventory / shop / chest / history / stats / guide,18-74,280x280,224x224,34932,24220,10712
+assets/games/plateup/difficulties/hard/pies.png,assets/games/plateup/difficulties/hard/pies.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,512x512,224x224,34742,10840,23902
+assets/games/riskofrain2/objectives/s1.webp,assets/games/riskofrain2/objectives/s1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,256x256,256x256,34530,34530,0
+assets/games/plateup/difficulties/easy/pizza.png,assets/games/plateup/difficulties/easy/pizza.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,512x512,224x224,33734,11492,22242
+assets/games/plateup/objectives/h2.png,assets/games/plateup/objectives/h2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,33571,9478,24093
+assets/games/plateup/difficulties/normal/hot-dogs.png,assets/games/plateup/difficulties/normal/hot-dogs.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,512x512,224x224,33097,9530,23567
+assets/games/riskofrain2/objectives/n1.webp,assets/games/riskofrain2/objectives/n1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,256x256,256x256,32694,32694,0
+assets/relics/pillow.webp,assets/relics/pillow.webp,Relics,ItemIcon in starter / inventory / shop / chest / history / stats / guide,18-74,280x280,224x224,32604,23268,9336
+assets/games/slaythespire2/objectives/e5.png,assets/games/slaythespire2/objectives/e5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,200x200,200x200,32545,20986,11559
+assets/games/plateup/objectives/h1.png,assets/games/plateup/objectives/h1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,32118,9568,22550
+assets/games/riskofrain2/survivors/Engineer.png,assets/games/riskofrain2/survivors/Engineer.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 91; settings 40; stats 26,256x256,256x256,32063,32063,0
+assets/games/stardewvalley/card.png,assets/games/stardewvalley/card.webp,Stats cards,Stats game row,26x26,512x512,80x80,31904,6054,25850
+assets/games/clashroyale/objectives/c5.webp,assets/games/clashroyale/objectives/c5.webp,Objectives,Stage modifier via NormalizedIcon,36x36,277x330,277x330,31104,31104,0
+assets/games/plateup/objectives/n2.png,assets/games/plateup/objectives/n2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,30716,7938,22778
+assets/games/muck/objectives/h5.webp,assets/games/muck/objectives/h5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,536x536,224x224,30442,26408,4034
+assets/games/geometrydash/objectives/e4.png,assets/games/geometrydash/objectives/e4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,650x802,182x224,30398,5756,24642
+assets/games/valorant/objectives/n3.webp,assets/games/valorant/objectives/n3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x148,224x65,29886,8718,21168
+assets/games/guildrun/objectives/h5.webp,assets/games/guildrun/objectives/h5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,29836,18002,11834
+assets/games/lethalcompany/objectives/h5.webp,assets/games/lethalcompany/objectives/h5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,29564,23198,6366
+assets/games/valorant/objectives/e4.webp,assets/games/valorant/objectives/e4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,550x143,224x58,29504,6864,22640
+assets/games/clashroyale/objectives/n4.webp,assets/games/clashroyale/objectives/n4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,277x330,277x330,29440,29440,0
+assets/games/plateup/difficulties/normal/fish.png,assets/games/plateup/difficulties/normal/fish.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,512x512,224x224,29368,8610,20758
+assets/games/minecraft/objectives/e2.webp,assets/games/minecraft/objectives/e2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,300x333,202x224,29300,17666,11634
+assets/games/riskofrain2/objectives/h3.webp,assets/games/riskofrain2/objectives/h3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,256x256,256x256,29220,29220,0
+assets/games/minecraft/objectives/c3.webp,assets/games/minecraft/objectives/c3.webp,Objectives,Stage modifier via NormalizedIcon,36x36,300x254,224x190,29060,19694,9366
+assets/games/valorant/objectives/n1.webp,assets/games/valorant/objectives/n1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x184,224x80,28916,8806,20110
+assets/games/terraria/logo.webp,assets/games/terraria/logo.webp,Logos,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 156x36; settings 120x23; stage 279x65,421x140,421x140,28606,28606,0
+assets/games/slaythespire2/objectives/s3.webp,assets/games/slaythespire2/objectives/s3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,240x240,224x224,28266,24418,3848
+assets/games/riskofrain2/survivors/Artificer.png,assets/games/riskofrain2/survivors/Artificer.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 91; settings 40; stats 26,256x256,256x256,28180,28180,0
+assets/games/minecraft/objectives/c5.webp,assets/games/minecraft/objectives/c5.webp,Objectives,Stage modifier via NormalizedIcon,36x36,1920x1920,224x224,28020,5438,22582
+assets/games/geometrydash/objectives/h4.webp,assets/games/geometrydash/objectives/h4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,600x600,224x224,28012,25942,2070
+assets/games/minecraft/objectives/n3.webp,assets/games/minecraft/objectives/n3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,300x327,206x224,27982,19254,8728
+assets/games/valorant/logo.png,assets/games/valorant/logo.webp,Logos,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 172x40; settings 131x25; stage 307x71,956x338,896x317,27794,18288,9506
+assets/games/valorant/objectives/e1.webp,assets/games/valorant/objectives/e1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x152,224x66,27736,7734,20002
+assets/games/slaythespire2/objectives/e4.webp,assets/games/slaythespire2/objectives/e4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,256x256,256x256,27692,27692,0
+assets/games/valorant/objectives/n2.webp,assets/games/valorant/objectives/n2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x176,224x77,27512,8008,19504
+assets/games/guildrun/objectives/s2.webp,assets/games/guildrun/objectives/s2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,26564,15912,10652
+assets/games/valorant/objectives/b1.webp,assets/games/valorant/objectives/b1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,360x360,224x224,26548,16352,10196
+assets/games/geometrydash/objectives/h3.png,assets/games/geometrydash/objectives/h3.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,276x226,276x226,26424,26424,0
+assets/games/leagueoflegends/objectives/p1.webp,assets/games/leagueoflegends/objectives/p1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,160x160,160x160,26242,26242,0
+assets/games/lethalcompany/objectives/h3.webp,assets/games/lethalcompany/objectives/h3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,220x543,91x224,25936,19460,6476
+assets/games/lethalcompany/bg1.webp,assets/games/lethalcompany/bg1.webp,Backgrounds,Landscape,viewport cover,1200x600,1200x600,25834,25834,0
+assets/games/clashroyale/objectives/n5.webp,assets/games/clashroyale/objectives/n5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,277x330,277x330,25562,25562,0
+assets/games/guildrun/objectives/c5.webp,assets/games/guildrun/objectives/c5.webp,Objectives,Stage modifier via NormalizedIcon,36x36,320x319,320x319,25198,25198,0
+assets/games/clashroyale/objectives/e1.webp,assets/games/clashroyale/objectives/e1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,175x214,175x214,25026,25026,0
+assets/games/minecraft/objectives/n4.webp,assets/games/minecraft/objectives/n4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,200x328,137x224,24640,14362,10278
+assets/games/plateup/objectives/b3.png,assets/games/plateup/objectives/b3.webp,Objectives,Stage modifier via NormalizedIcon,36x36,203x146,203x146,24450,17050,7400
+assets/games/dungeons&degenerategamblers/decks/glitched.svg,assets/games/dungeons&degenerategamblers/decks/glitched.svg,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,152x232,152x232,24423,24423,0
+assets/games/dungeons&degenerategamblers/decks/signature glitched.svg,assets/games/dungeons&degenerategamblers/decks/signature glitched.svg,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,152x232,152x232,24423,24423,0
+assets/games/geometrydash/objectives/h2.gif,assets/games/geometrydash/objectives/h2.gif,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,160x160,160x160,23907,23907,0
+assets/games/plateup/difficulties/easy/roasts.png,assets/games/plateup/difficulties/easy/roasts.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,512x512,224x224,23898,8698,15200
+assets/games/geometrydash/objectives/b3.png,assets/games/geometrydash/objectives/b3.webp,Objectives,Stage modifier via NormalizedIcon,36x36,192x192,192x192,23818,14086,9732
+assets/games/plateup/objectives/e1.png,assets/games/plateup/objectives/e1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,23791,5918,17873
+assets/games/valorant/objectives/n4.webp,assets/games/valorant/objectives/n4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x108,224x47,23658,6384,17274
+assets/games/valorant/objectives/e5.webp,assets/games/valorant/objectives/e5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x124,224x54,23622,6374,17248
+assets/games/minecraft/icon.webp,assets/games/minecraft/icon.webp,Icons,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 104x80; settings 96x44; stage 187x144,250x250,250x250,23536,23536,0
+assets/games/guildrun/objectives/b2.webp,assets/games/guildrun/objectives/b2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,512x512,224x224,23408,14236,9172
+assets/games/geometrydash/bg1.jpg,assets/games/geometrydash/bg1.jpg,Backgrounds,Landscape,viewport cover,1212x720,1212x720,23313,23313,0
+assets/games/muck/objectives/c2.webp,assets/games/muck/objectives/c2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,1000x1000,224x224,23268,13454,9814
+assets/games/lethalcompany/objectives/s1.webp,assets/games/lethalcompany/objectives/s1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,23264,17248,6016
+assets/games/valorant/objectives/e2.webp,assets/games/valorant/objectives/e2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x116,224x51,23190,6550,16640
+assets/games/plateup/objectives/c3.png,assets/games/plateup/objectives/c3.webp,Objectives,Stage modifier via NormalizedIcon,36x36,512x512,224x224,22903,4708,18195
+assets/games/slaythespire2/objectives/n5.webp,assets/games/slaythespire2/objectives/n5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,200x200,200x200,22590,22590,0
+assets/games/slaythespire2/objectives/c5.webp,assets/games/slaythespire2/objectives/c5.webp,Objectives,Stage modifier via NormalizedIcon,36x36,240x240,224x224,22322,20430,1892
+assets/games/clashroyale/objectives/h3.webp,assets/games/clashroyale/objectives/h3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,277x330,277x330,21878,21878,0
+assets/games/valorant/objectives/n5.webp,assets/games/valorant/objectives/n5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x100,224x44,21756,6096,15660
+assets/games/clashroyale/objectives/h4.webp,assets/games/clashroyale/objectives/h4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,277x330,277x330,21538,21538,0
+assets/games/clashroyale/objectives/e4.webp,assets/games/clashroyale/objectives/e4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,277x330,277x330,21506,21506,0
+assets/games/guildrun/objectives/n5.webp,assets/games/guildrun/objectives/n5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,21406,13372,8034
+assets/games/riskofrain2/objectives/e3.webp,assets/games/riskofrain2/objectives/e3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,256x256,256x256,21354,21354,0
+assets/games/clashroyale/objectives/c4.webp,assets/games/clashroyale/objectives/c4.webp,Objectives,Stage modifier via NormalizedIcon,36x36,256x360,256x360,21292,21292,0
+assets/games/lethalcompany/objectives/b3.webp,assets/games/lethalcompany/objectives/b3.webp,Objectives,Stage modifier via NormalizedIcon,36x36,288x649,99x224,21112,11234,9878
+assets/games/guildrun/objectives/h3.webp,assets/games/guildrun/objectives/h3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,20986,12858,8128
+assets/games/valorant/objectives/h5.webp,assets/games/valorant/objectives/h5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x96,224x42,20890,6106,14784
+assets/games/enterthegungeon/objectives/b2.gif,assets/games/enterthegungeon/objectives/b2.gif,Objectives,Stage modifier via NormalizedIcon,36x36,304x304,304x304,20711,20711,0
+assets/games/balatro/objectives/h3.webp,assets/games/balatro/objectives/h3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,269x360,269x360,20546,20546,0
+assets/games/guildrun/objectives/n4.webp,assets/games/guildrun/objectives/n4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,20154,12338,7816
+assets/games/clashroyale/objectives/e3.webp,assets/games/clashroyale/objectives/e3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,277x330,277x330,20152,20152,0
+assets/games/guildrun/objectives/e3.webp,assets/games/guildrun/objectives/e3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,19974,11218,8756
+assets/games/slaythespire2/objectives/b2.webp,assets/games/slaythespire2/objectives/b2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,200x200,200x200,19948,19948,0
+assets/games/cloverpit/logo.webp,assets/games/cloverpit/logo.webp,Logos,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 207x48; settings 159x31; stage 371x86,500x500,500x500,19802,19802,0
+assets/games/9kings/objectives/b2.webp,assets/games/9kings/objectives/b2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,770x621,224x181,19788,14200,5588
+assets/games/riskofrain2/survivors/Drifter.png,assets/games/riskofrain2/survivors/Drifter.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 91; settings 40; stats 26,128x128,128x128,19427,14372,5055
+assets/games/balatro/objectives/n1.webp,assets/games/balatro/objectives/n1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,269x360,269x360,19314,19314,0
+assets/games/riskofrain2/survivors/Seeker.png,assets/games/riskofrain2/survivors/Seeker.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 91; settings 40; stats 26,128x128,128x128,19109,13154,5955
+assets/games/balatro/objectives/b2.webp,assets/games/balatro/objectives/b2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,269x360,269x360,19078,19078,0
+assets/games/leagueoflegends/objectives/c1.webp,assets/games/leagueoflegends/objectives/c1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,160x160,160x160,19028,19028,0
+assets/games/geometrydash/objectives/n2.png,assets/games/geometrydash/objectives/n2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,171x180,171x180,18909,11020,7889
+assets/games/clashroyale/objectives/h5.webp,assets/games/clashroyale/objectives/h5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,277x330,277x330,18850,18850,0
+assets/games/valorant/objectives/e3.webp,assets/games/valorant/objectives/e3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x104,224x46,18688,5616,13072
+assets/games/plateup/icon.png,assets/games/plateup/icon.webp,Icons,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 104x80; settings 96x44; stage 187x144,84x131,84x131,18611,10632,7979
+assets/games/clashroyale/objectives/e5.webp,assets/games/clashroyale/objectives/e5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,302x360,302x360,18448,18448,0
+assets/games/riskofrain2/survivors/False_Son.png,assets/games/riskofrain2/survivors/False_Son.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 91; settings 40; stats 26,128x128,128x128,18384,18384,0
+assets/games/slaythespire2/objectives/e2.webp,assets/games/slaythespire2/objectives/e2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,200x200,200x200,18342,18342,0
+assets/games/lethalcompany/objectives/e4.webp,assets/games/lethalcompany/objectives/e4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,512x512,18292,18292,0
+assets/games/riskofrain2/survivors/Void_Fiend.png,assets/games/riskofrain2/survivors/Void_Fiend.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 91; settings 40; stats 26,128x128,128x128,17915,17915,0
+assets/games/plateup/objectives/h5.png,assets/games/plateup/objectives/h5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,127x112,127x112,17589,3934,13655
+assets/games/slaythespire/objectives/b2.webp,assets/games/slaythespire/objectives/b2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,156x156,156x156,17410,17410,0
+assets/games/plateup/objectives/n4.png,assets/games/plateup/objectives/n4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,17182,4254,12928
+assets/games/riskofrain2/objectives/b2.webp,assets/games/riskofrain2/objectives/b2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,128x128,128x128,16812,16812,0
+assets/games/valorant/objectives/h4.webp,assets/games/valorant/objectives/h4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x96,224x42,16574,5076,11498
+assets/games/leagueoflegends/objectives/b1.webp,assets/games/leagueoflegends/objectives/b1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,160x160,160x160,16382,16382,0
+assets/games/plateup/objectives/h4.png,assets/games/plateup/objectives/h4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,127x112,127x112,16159,2634,13525
+assets/games/riskofrain2/survivors/Railgunner.png,assets/games/riskofrain2/survivors/Railgunner.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 91; settings 40; stats 26,128x128,128x128,16008,16008,0
+assets/games/riskofrain2/survivors/Enforcer.png,assets/games/riskofrain2/survivors/Enforcer.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 91; settings 40; stats 26,128x128,128x128,15785,15785,0
+assets/games/balatro/objectives/e1.webp,assets/games/balatro/objectives/e1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,142x190,142x190,15684,15684,0
+assets/games/guildrun/objectives/c4.webp,assets/games/guildrun/objectives/c4.webp,Objectives,Stage modifier via NormalizedIcon,36x36,512x512,224x224,15574,10314,5260
+assets/games/slaythespire/objectives/s1.webp,assets/games/slaythespire/objectives/s1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,156x156,156x156,15568,15568,0
+assets/games/geometrydash/objectives/n1.gif,assets/games/geometrydash/objectives/n1.gif,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,160x160,160x160,15368,15368,0
+assets/games/guildrun/objectives/n2.webp,assets/games/guildrun/objectives/n2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,15264,9726,5538
+assets/games/valorant/objectives/c2.webp,assets/games/valorant/objectives/c2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,512x512,224x224,15114,7842,7272
+assets/games/riskofrain2/survivors/CHEF.png,assets/games/riskofrain2/survivors/CHEF.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 91; settings 40; stats 26,128x128,128x128,15073,15073,0
+assets/games/balatro/decks/magic-deck.webp,assets/games/balatro/decks/magic-deck.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,80x107,80x107,15054,15054,0
+assets/games/leagueoflegends/objectives/c2.webp,assets/games/leagueoflegends/objectives/c2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,160x160,160x160,15002,15002,0
+assets/games/muck/objectives/e3.webp,assets/games/muck/objectives/e3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,256x256,256x256,14712,14712,0
+assets/games/riskofrain2/objectives/h2.webp,assets/games/riskofrain2/objectives/h2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,128x128,128x128,14630,14630,0
+assets/games/riskofrain2/survivors/REX.png,assets/games/riskofrain2/survivors/REX.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 91; settings 40; stats 26,128x128,128x128,14583,14583,0
+assets/games/clashroyale/objectives/b2.webp,assets/games/clashroyale/objectives/b2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,512x512,512x512,14484,14484,0
+assets/games/clashroyale/objectives/e2.webp,assets/games/clashroyale/objectives/e2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,170x210,170x210,14386,14386,0
+assets/games/riskofrain2/survivors/Acolyte.png,assets/games/riskofrain2/survivors/Acolyte.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 91; settings 40; stats 26,128x128,128x128,14338,14338,0
+assets/games/riskofrain2/survivors/Acrid.png,assets/games/riskofrain2/survivors/Acrid.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 91; settings 40; stats 26,128x128,128x128,14277,14277,0
+assets/games/riskofrain2/objectives/t1.webp,assets/games/riskofrain2/objectives/t1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,128x128,128x128,14220,14220,0
+assets/games/riskofrain2/survivors/Bandit.png,assets/games/riskofrain2/survivors/Bandit.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 91; settings 40; stats 26,128x128,128x128,14216,14216,0
+assets/games/guildrun/difficulties/sss.webp,assets/games/guildrun/difficulties/sss.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,192x131,192x131,14136,14136,0
+assets/games/riskofrain2/survivors/Loader.png,assets/games/riskofrain2/survivors/Loader.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 91; settings 40; stats 26,128x128,128x128,13962,12922,1040
+assets/games/guildrun/difficulties/ss.webp,assets/games/guildrun/difficulties/ss.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,192x189,192x189,13956,13956,0
+assets/games/balatro/icon.webp,assets/games/balatro/icon.webp,Icons,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 104x80; settings 96x44; stage 187x144,269x360,269x360,13794,13794,0
+assets/games/balatro/objectives/h2.webp,assets/games/balatro/objectives/h2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,269x360,269x360,13794,13794,0
+assets/games/leagueoflegends/objectives/h1.webp,assets/games/leagueoflegends/objectives/h1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,160x160,160x160,13792,13792,0
+assets/games/guildrun/objectives/e5.webp,assets/games/guildrun/objectives/e5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,512x512,224x224,13732,7768,5964
+assets/games/balatro/decks/abandoned-deck.webp,assets/games/balatro/decks/abandoned-deck.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,80x107,80x107,12538,12538,0
+assets/games/riskofrain2/survivors/Captain.png,assets/games/riskofrain2/survivors/Captain.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 91; settings 40; stats 26,128x128,128x128,12523,10876,1647
+assets/games/minecraft/objectives/t1.gif,assets/games/minecraft/objectives/t1.gif,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,160x160,160x160,12444,12444,0
+assets/games/9kings/logo.png,assets/games/9kings/logo.png,Logos,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 207x48; settings 159x31; stage 371x86,1280x720,1280x720,12432,12432,0
+assets/games/leagueoflegends/card.webp,assets/games/leagueoflegends/card.webp,Stats cards,Stats game row,26x26,250x263,76x80,12420,8234,4186
+assets/games/terraria/objectives/pn2.gif,assets/games/terraria/objectives/pn2.gif,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,166x152,166x152,12171,12171,0
+assets/games/balatro/decks/checkered-deck.webp,assets/games/balatro/decks/checkered-deck.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,80x107,80x107,11972,11972,0
+assets/games/slaythespire2/objectives/c4.webp,assets/games/slaythespire2/objectives/c4.webp,Objectives,Stage modifier via NormalizedIcon,36x36,240x240,240x240,11914,11914,0
+assets/games/clashroyale/objectives/n1.webp,assets/games/clashroyale/objectives/n1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,125x186,125x186,11822,11822,0
+assets/games/plateup/objectives/s1.png,assets/games/plateup/objectives/s1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,256x256,224x224,11646,10212,1434
+assets/games/guildrun/logo.webp,assets/games/guildrun/logo.webp,Logos,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 234x54; settings 179x35; stage 419x97,512x218,512x218,11622,11622,0
+assets/games/slaythespire2/objectives/n3.webp,assets/games/slaythespire2/objectives/n3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,120x120,120x120,11596,11596,0
+assets/games/geometrydash/objectives/e2.webp,assets/games/geometrydash/objectives/e2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,418x418,418x418,11532,11532,0
+assets/games/plateup/difficulties/easy/tacos.png,assets/games/plateup/difficulties/easy/tacos.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,128x128,128x128,11265,7094,4171
+assets/games/riskofrain2/objectives/e1.webp,assets/games/riskofrain2/objectives/e1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,128x128,128x128,11176,11176,0
+assets/games/balatro/decks/painted-deck.webp,assets/games/balatro/decks/painted-deck.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,80x107,80x107,11106,11106,0
+assets/games/balatro/decks/plasma-deck.webp,assets/games/balatro/decks/plasma-deck.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,80x107,80x107,10994,10994,0
+assets/games/balatro/decks/ghost-deck.webp,assets/games/balatro/decks/ghost-deck.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,80x107,80x107,10962,10962,0
+assets/games/balatro/objectives/e5.webp,assets/games/balatro/objectives/e5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,142x190,142x190,10660,10660,0
+assets/games/muck/objectives/n4.webp,assets/games/muck/objectives/n4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,256x256,256x256,10210,10210,0
+assets/games/muck/logo.webp,assets/games/muck/logo.webp,Logos,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 101x23; settings 78x15; stage 181x42,500x135,500x135,10208,10208,0
+assets/games/muck/objectives/e1.webp,assets/games/muck/objectives/e1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,256x256,256x256,10180,10180,0
+assets/games/clashroyale/objectives/s1.webp,assets/games/clashroyale/objectives/s1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,400x300,400x300,10032,10032,0
+assets/games/terraria/objectives/pn1.gif,assets/games/terraria/objectives/pn1.gif,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,128x128,128x128,9674,9674,0
+assets/games/terraria/objectives/ph2.gif,assets/games/terraria/objectives/ph2.gif,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,110x162,110x162,9532,9532,0
+assets/games/balatro/decks/nebula-deck.webp,assets/games/balatro/decks/nebula-deck.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,80x107,80x107,9510,9510,0
+assets/games/balatro/objectives/t1.png,assets/games/balatro/objectives/t1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,1088x1088,1088x1088,9317,9317,0
+assets/games/tinyrogues/objectives/t1.png,assets/games/tinyrogues/objectives/t1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,1088x1088,1088x1088,9317,9317,0
+assets/games/riskofrain2/objectives/e5.webp,assets/games/riskofrain2/objectives/e5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,128x128,128x128,9312,9312,0
+assets/games/muck/objectives/c3.webp,assets/games/muck/objectives/c3.webp,Objectives,Stage modifier via NormalizedIcon,36x36,256x256,256x256,9180,9180,0
+assets/games/slaythespire/objectives/c5.webp,assets/games/slaythespire/objectives/c5.webp,Objectives,Stage modifier via NormalizedIcon,36x36,128x128,128x128,9102,9102,0
+assets/games/geometrydash/card.webp,assets/games/geometrydash/card.webp,Stats cards,Stats game row,26x26,256x256,256x256,9034,9034,0
+assets/games/slaythespire2/objectives/b3.webp,assets/games/slaythespire2/objectives/b3.webp,Objectives,Stage modifier via NormalizedIcon,36x36,120x120,120x120,8992,8992,0
+assets/games/lethalcompany/objectives/e5.webp,assets/games/lethalcompany/objectives/e5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,256x256,256x256,8960,8960,0
+assets/games/guildrun/objectives/c3.webp,assets/games/guildrun/objectives/c3.webp,Objectives,Stage modifier via NormalizedIcon,36x36,512x512,224x224,8906,5154,3752
+assets/games/slaythespire/objectives/c1.webp,assets/games/slaythespire/objectives/c1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,128x128,128x128,8766,8766,0
+assets/games/muck/objectives/h4.webp,assets/games/muck/objectives/h4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,256x256,256x256,8764,8764,0
+assets/games/plateup/objectives/c1.png,assets/games/plateup/objectives/c1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,256x256,224x224,8758,7334,1424
+assets/games/minecraft/objectives/e5.webp,assets/games/minecraft/objectives/e5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,600x900,600x900,8686,8686,0
+assets/games/leagueoflegends/objectives/e3.webp,assets/games/leagueoflegends/objectives/e3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,64x64,64x64,8640,8640,0
+assets/games/9kings/objectives/n5.webp,assets/games/9kings/objectives/n5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,252x196,252x196,8538,8538,0
+assets/games/clashroyale/objectives/b1.webp,assets/games/clashroyale/objectives/b1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,216x216,216x216,8520,8520,0
+assets/games/lethalcompany/objectives/e2.webp,assets/games/lethalcompany/objectives/e2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,256x256,256x256,8450,8450,0
+assets/games/guildrun/objectives/c2.webp,assets/games/guildrun/objectives/c2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,264x264,264x264,8410,8410,0
+assets/games/guildrun/difficulties/a.webp,assets/games/guildrun/difficulties/a.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,192x192,192x192,8314,8314,0
+assets/games/leagueoflegends/objectives/n4.webp,assets/games/leagueoflegends/objectives/n4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,64x64,64x64,8294,8294,0
+assets/games/slaythespire2/objectives/t1.webp,assets/games/slaythespire2/objectives/t1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,88x88,88x88,8266,8266,0
+assets/games/muck/card.webp,assets/games/muck/card.webp,Stats cards,Stats game row,26x26,250x250,80x80,8216,7134,1082
+assets/games/lethalcompany/objectives/h2.webp,assets/games/lethalcompany/objectives/h2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,256x256,256x256,8204,8204,0
+assets/games/lethalcompany/objectives/c5.webp,assets/games/lethalcompany/objectives/c5.webp,Objectives,Stage modifier via NormalizedIcon,36x36,360x360,360x360,8174,8174,0
+assets/games/slaythespire2/objectives/s2.webp,assets/games/slaythespire2/objectives/s2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,88x88,88x88,8066,8066,0
+assets/games/balatro/objectives/c5.webp,assets/games/balatro/objectives/c5.webp,Objectives,Stage modifier via NormalizedIcon,36x36,226x114,226x114,7970,7970,0
+assets/games/riskofrain2/objectives/h4.webp,assets/games/riskofrain2/objectives/h4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,128x128,128x128,7952,7952,0
+assets/games/slaythespire2/objectives/n2.webp,assets/games/slaythespire2/objectives/n2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,88x88,88x88,7948,7948,0
+assets/games/plateup/objectives/b1.png,assets/games/plateup/objectives/b1.png,Objectives,Stage modifier via NormalizedIcon,36x36,256x256,256x256,7664,7664,0
+assets/games/plateup/objectives/c4.png,assets/games/plateup/objectives/c4.png,Objectives,Stage modifier via NormalizedIcon,36x36,256x256,256x256,7664,7664,0
+assets/games/slaythespire2/objectives/h1.webp,assets/games/slaythespire2/objectives/h1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,88x88,88x88,7622,7622,0
+assets/games/guildrun/card.png,assets/games/guildrun/card.png,Stats cards,Stats game row,26x26,447x447,447x447,7606,7606,0
+assets/games/plateup/difficulties/hard/fajitas.png,assets/games/plateup/difficulties/hard/fajitas.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,128x128,128x128,7549,7549,0
+assets/games/guildrun/difficulties/b.webp,assets/games/guildrun/difficulties/b.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,192x192,192x192,7548,7548,0
+assets/games/muck/objectives/b2.webp,assets/games/muck/objectives/b2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,256x256,256x256,7498,7498,0
+assets/games/balatro/decks/zodiac-deck.webp,assets/games/balatro/decks/zodiac-deck.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,80x107,80x107,7446,7446,0
+assets/games/slaythespire2/objectives/s1.webp,assets/games/slaythespire2/objectives/s1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,88x88,88x88,7440,7440,0
+assets/games/plateup/difficulties/easy/black-coffee.png,assets/games/plateup/difficulties/easy/black-coffee.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,512x512,512x512,7426,7426,0
+assets/games/muck/objectives/n2.webp,assets/games/muck/objectives/n2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,256x256,256x256,7218,7218,0
+assets/games/slaythespire2/objectives/b1.webp,assets/games/slaythespire2/objectives/b1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,120x120,120x120,7066,7066,0
+assets/games/balatro/decks/erratic-deck.webp,assets/games/balatro/decks/erratic-deck.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,80x107,80x107,7048,7048,0
+assets/games/guildrun/difficulties/s.webp,assets/games/guildrun/difficulties/s.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,192x192,192x192,7048,7048,0
+assets/games/guildrun/objectives/s1.webp,assets/games/guildrun/objectives/s1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,192x192,192x192,7048,7048,0
+assets/games/guildrun/difficulties/c.webp,assets/games/guildrun/difficulties/c.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,192x192,192x192,6936,6936,0
+assets/games/dungeons&degenerategamblers/objectives/t1.png,assets/games/dungeons&degenerategamblers/objectives/t1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,72x66,72x66,6918,6918,0
+assets/games/slaythespire/objectives/b1.webp,assets/games/slaythespire/objectives/b1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,128x128,128x128,6682,6682,0
+assets/games/slaythespire2/objectives/h4.webp,assets/games/slaythespire2/objectives/h4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,88x88,88x88,6600,6600,0
+assets/games/muck/objectives/e2.webp,assets/games/muck/objectives/e2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,256x256,256x256,6566,6566,0
+assets/games/muck/difficulties/gamer.webp,assets/games/muck/difficulties/gamer.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,256x256,256x256,6540,6540,0
+assets/games/slaythespire2/objectives/c2.webp,assets/games/slaythespire2/objectives/c2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,88x88,88x88,6504,6504,0
+assets/games/slaythespire2/objectives/n1.webp,assets/games/slaythespire2/objectives/n1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,88x88,88x88,6504,6504,0
+assets/games/dungeons&degenerategamblers/objectives/s1.png,assets/games/dungeons&degenerategamblers/objectives/s1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,59x71,59x71,6500,6500,0
+assets/games/lethalcompany/objectives/h1.webp,assets/games/lethalcompany/objectives/h1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,256x256,256x256,6398,6398,0
+assets/games/muck/objectives/n3.webp,assets/games/muck/objectives/n3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,256x256,256x256,6354,6354,0
+assets/games/minecraft/objectives/b2.webp,assets/games/minecraft/objectives/b2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,536x432,536x432,6314,6314,0
+assets/games/slaythespire/objectives/n2.webp,assets/games/slaythespire/objectives/n2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,109x109,109x109,6140,6140,0
+assets/games/riskofrain2/objectives/e2.webp,assets/games/riskofrain2/objectives/e2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,128x128,128x128,6118,6118,0
+assets/games/lethalcompany/difficulties/normal.webp,assets/games/lethalcompany/difficulties/normal.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,100x75,100x75,6104,6104,0
+assets/games/riskofrain2/objectives/n3.webp,assets/games/riskofrain2/objectives/n3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,128x128,128x128,6024,6024,0
+assets/games/slaythespire2/objectives/n4.webp,assets/games/slaythespire2/objectives/n4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,88x88,88x88,5996,5996,0
+assets/games/riskofrain2/objectives/n2.webp,assets/games/riskofrain2/objectives/n2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,128x128,128x128,5994,5994,0
+assets/games/muck/difficulties/normal.webp,assets/games/muck/difficulties/normal.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,256x256,256x256,5966,5966,0
+assets/games/riskofrain2/objectives/e4.webp,assets/games/riskofrain2/objectives/e4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,128x128,128x128,5938,5938,0
+assets/games/riskofrain2/objectives/s2.webp,assets/games/riskofrain2/objectives/s2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,128x128,128x128,5930,5930,0
+assets/games/slaythespire/objectives/n5.webp,assets/games/slaythespire/objectives/n5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,94x82,94x82,5930,5930,0
+assets/games/lethalcompany/card.webp,assets/games/lethalcompany/card.webp,Stats cards,Stats game row,26x26,254x245,254x245,5922,5922,0
+assets/games/slaythespire2/objectives/e1.webp,assets/games/slaythespire2/objectives/e1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,120x120,120x120,5804,5804,0
+assets/games/riskofrain2/difficulties/monsoon.webp,assets/games/riskofrain2/difficulties/monsoon.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 91; settings 40; stats 26,64x64,64x64,5784,5784,0
+assets/games/riskofrain2/objectives/c1.webp,assets/games/riskofrain2/objectives/c1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,64x64,64x64,5784,5784,0
+assets/items/broken-compass.png,assets/items/broken-compass.png,Consumables,ItemIcon in inventory / shop / gifts / chest / history / stats / guide,18-40,64x64,64x64,5622,5622,0
+assets/games/enterthegungeon/gungeoneers/marine.gif,assets/games/enterthegungeon/gungeoneers/marine.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,119x140,119x140,5603,5603,0
+assets/games/slaythespire/objectives/c4.webp,assets/games/slaythespire/objectives/c4.webp,Objectives,Stage modifier via NormalizedIcon,36x36,128x128,128x128,5566,5566,0
+assets/games/dungeons&degenerategamblers/objectives/c2.png,assets/games/dungeons&degenerategamblers/objectives/c2.png,Objectives,Stage modifier via NormalizedIcon,36x36,57x72,57x72,5516,5516,0
+assets/games/balatro/objectives/b3.webp,assets/games/balatro/objectives/b3.webp,Objectives,Stage modifier via NormalizedIcon,36x36,64x64,64x64,5504,5504,0
+assets/games/balatro/objectives/c4.webp,assets/games/balatro/objectives/c4.webp,Objectives,Stage modifier via NormalizedIcon,36x36,64x64,64x64,5504,5504,0
+assets/games/muck/objectives/s1.webp,assets/games/muck/objectives/s1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,256x256,256x256,5498,5498,0
+assets/games/leagueoflegends/objectives/h2.webp,assets/games/leagueoflegends/objectives/h2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,64x64,64x64,5484,5484,0
+assets/games/balatro/decks/green-deck.webp,assets/games/balatro/decks/green-deck.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,80x107,80x107,5462,5462,0
+assets/games/balatro/decks/black-deck.webp,assets/games/balatro/decks/black-deck.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,80x107,80x107,5418,5418,0
+assets/games/balatro/decks/yellow-deck.webp,assets/games/balatro/decks/yellow-deck.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,80x107,80x107,5394,5394,0
+assets/games/minecraft/objectives/b1.webp,assets/games/minecraft/objectives/b1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,360x360,360x360,5382,5382,0
+assets/games/balatro/objectives/e2.webp,assets/games/balatro/objectives/e2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,64x64,64x64,5348,5348,0
+assets/games/slaythespire2/objectives/e3.webp,assets/games/slaythespire2/objectives/e3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,88x88,88x88,5326,5326,0
+assets/games/muck/objectives/b1.webp,assets/games/muck/objectives/b1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,256x256,256x256,5322,5322,0
+assets/games/balatro/decks/blue-deckl.webp,assets/games/balatro/decks/blue-deckl.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,80x107,80x107,5302,5302,0
+assets/games/muck/objectives/e5.webp,assets/games/muck/objectives/e5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,256x256,256x256,5290,5290,0
+assets/items/mystery-box.png,assets/items/mystery-box.png,Consumables,ItemIcon in inventory / shop / gifts / chest / history / stats / guide,18-40,64x64,64x64,5263,5263,0
+assets/games/leagueoflegends/objectives/h4.webp,assets/games/leagueoflegends/objectives/h4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,64x64,64x64,5224,5224,0
+assets/items/devils-contract.png,assets/items/devils-contract.png,Consumables,ItemIcon in inventory / shop / gifts / chest / history / stats / guide,18-40,64x64,64x64,5129,5129,0
+assets/games/leagueoflegends/objectives/e4.webp,assets/games/leagueoflegends/objectives/e4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,64x64,64x64,5030,5030,0
+assets/items/unstable-scroll.png,assets/items/unstable-scroll.png,Consumables,ItemIcon in inventory / shop / gifts / chest / history / stats / guide,18-40,64x64,64x64,5020,5020,0
+assets/games/geometrydash/objectives/b2.png,assets/games/geometrydash/objectives/b2.png,Objectives,Stage modifier via NormalizedIcon,36x36,94x94,94x94,5018,5018,0
+assets/games/guildrun/objectives/e2.webp,assets/games/guildrun/objectives/e2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,166x187,166x187,5018,5018,0
+assets/games/slaythespire/objectives/e5.webp,assets/games/slaythespire/objectives/e5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,109x109,109x109,5010,5010,0
+assets/games/minecraft/objectives/h4.webp,assets/games/minecraft/objectives/h4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,300x300,300x300,4990,4990,0
+assets/games/balatro/decks/red-deck.webp,assets/games/balatro/decks/red-deck.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,80x107,80x107,4970,4970,0
+assets/games/leagueoflegends/objectives/h3.webp,assets/games/leagueoflegends/objectives/h3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,64x64,64x64,4952,4952,0
+assets/items/bounty-contract.png,assets/items/bounty-contract.png,Consumables,ItemIcon in inventory / shop / gifts / chest / history / stats / guide,18-40,64x64,64x64,4848,4848,0
+assets/games/geometrydash/objectives/c1.png,assets/games/geometrydash/objectives/c1.png,Objectives,Stage modifier via NormalizedIcon,36x36,94x94,94x94,4757,4757,0
+assets/items/lucky-clover.png,assets/items/lucky-clover.png,Consumables,ItemIcon in inventory / shop / gifts / chest / history / stats / guide,18-40,64x64,64x64,4750,4750,0
+assets/games/muck/objectives/n1.webp,assets/games/muck/objectives/n1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,256x256,256x256,4746,4746,0
+assets/items/primary-scroll.png,assets/items/primary-scroll.png,Consumables,ItemIcon in inventory / shop / gifts / chest / history / stats / guide,18-40,64x64,64x64,4714,4714,0
+assets/games/muck/objectives/c1.webp,assets/games/muck/objectives/c1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,256x256,256x256,4696,4696,0
+assets/items/golden-dice.png,assets/items/golden-dice.png,Consumables,ItemIcon in inventory / shop / gifts / chest / history / stats / guide,18-40,64x64,64x64,4673,4673,0
+assets/items/secondary-scroll.png,assets/items/secondary-scroll.png,Consumables,ItemIcon in inventory / shop / gifts / chest / history / stats / guide,18-40,64x64,64x64,4671,4671,0
+assets/items/dice.png,assets/items/dice.png,Consumables,ItemIcon in inventory / shop / gifts / chest / history / stats / guide,18-40,64x64,64x64,4627,4627,0
+assets/games/dungeons&degenerategamblers/objectives/s2.png,assets/games/dungeons&degenerategamblers/objectives/s2.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,57x89,57x89,4600,4600,0
+assets/games/minecraft/objectives/s3.png,assets/games/minecraft/objectives/s3.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,300x300,300x300,4519,4519,0
+assets/games/guildrun/objectives/h4.webp,assets/games/guildrun/objectives/h4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,160x226,160x226,4502,4502,0
+assets/items/holy-chalice.png,assets/items/holy-chalice.png,Consumables,ItemIcon in inventory / shop / gifts / chest / history / stats / guide,18-40,64x64,64x64,4479,4479,0
+assets/games/leagueoflegends/objectives/c3.webp,assets/games/leagueoflegends/objectives/c3.webp,Objectives,Stage modifier via NormalizedIcon,36x36,64x64,64x64,4472,4472,0
+assets/games/9kings/objectives/t1.png,assets/games/9kings/objectives/t1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,63x49,63x49,4457,4457,0
+assets/games/minecraft/objectives/c1.webp,assets/games/minecraft/objectives/c1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,800x800,800x800,4402,4402,0
+assets/games/leagueoflegends/objectives/n3.webp,assets/games/leagueoflegends/objectives/n3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,64x64,64x64,4354,4354,0
+assets/games/leagueoflegends/objectives/e1.webp,assets/games/leagueoflegends/objectives/e1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,64x64,64x64,4350,4350,0
+assets/games/leagueoflegends/objectives/e2.webp,assets/games/leagueoflegends/objectives/e2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,64x64,64x64,4318,4318,0
+assets/items/transmutation-stone.png,assets/items/transmutation-stone.png,Consumables,ItemIcon in inventory / shop / gifts / chest / history / stats / guide,18-40,64x64,64x64,4239,4239,0
+assets/games/minecraft/objectives/n5.webp,assets/games/minecraft/objectives/n5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,360x360,360x360,4234,4234,0
+assets/games/muck/objectives/h3.webp,assets/games/muck/objectives/h3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,256x256,256x256,4204,4204,0
+assets/games/dungeons&degenerategamblers/objectives/e5.svg,assets/games/dungeons&degenerategamblers/objectives/e5.svg,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,256x229,256x229,4191,4191,0
+assets/games/riskofrain2/objectives/c4.webp,assets/games/riskofrain2/objectives/c4.webp,Objectives,Stage modifier via NormalizedIcon,36x36,64x64,64x64,4188,4188,0
+assets/icons/gold.png,assets/icons/gold.png,UI,HUD / summary / configuration / shop / recap / guide / stats,font-relative; guide 34,64x64,64x64,4165,4165,0
+assets/games/lethalcompany/objectives/b2.webp,assets/games/lethalcompany/objectives/b2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,225x225,225x225,4146,4146,0
+assets/games/riskofrain2/difficulties/rainstorm.webp,assets/games/riskofrain2/difficulties/rainstorm.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 91; settings 40; stats 26,64x64,64x64,4136,4136,0
+assets/games/9kings/objectives/s3.png,assets/games/9kings/objectives/s3.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,252x196,252x196,4125,4125,0
+assets/games/slaythespire2/objectives/h5.webp,assets/games/slaythespire2/objectives/h5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,80x80,80x80,4092,4092,0
+assets/icons/run length.webp,assets/icons/run length.webp,UI,Run summary / multiplier,height 24 or 18,360x360,360x360,4088,4088,0
+assets/games/guildrun/objectives/e4.webp,assets/games/guildrun/objectives/e4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,172x173,172x173,4080,4080,0
+assets/games/slaythespire/objectives/n4.webp,assets/games/slaythespire/objectives/n4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,109x109,109x109,3982,3982,0
+assets/games/muck/difficulties/easy.webp,assets/games/muck/difficulties/easy.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,256x256,256x256,3860,3860,0
+assets/games/slaythespire/objectives/c2.webp,assets/games/slaythespire/objectives/c2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,128x128,128x128,3826,3826,0
+assets/games/tinyrogues/characters/Dragoon.gif,assets/games/tinyrogues/characters/Dragoon.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,3815,3815,0
+assets/games/guildrun/objectives/n1.webp,assets/games/guildrun/objectives/n1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,96x129,96x129,3760,3760,0
+assets/games/geometrydash/objectives/b1.png,assets/games/geometrydash/objectives/b1.png,Objectives,Stage modifier via NormalizedIcon,36x36,96x94,96x94,3758,3758,0
+assets/games/leagueoflegends/objectives/n1.webp,assets/games/leagueoflegends/objectives/n1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,64x64,64x64,3750,3750,0
+assets/games/slaythespire/objectives/b3.webp,assets/games/slaythespire/objectives/b3.webp,Objectives,Stage modifier via NormalizedIcon,36x36,128x128,128x128,3714,3714,0
+assets/games/cloverpit/objectives/h5.webp,assets/games/cloverpit/objectives/h5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,135x142,135x142,3676,3676,0
+assets/games/cloverpit/objectives/s2.webp,assets/games/cloverpit/objectives/s2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,135x142,135x142,3676,3676,0
+assets/games/tinyrogues/characters/Pirate.gif,assets/games/tinyrogues/characters/Pirate.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,3674,3674,0
+assets/games/enterthegungeon/objectives/h3.webp,assets/games/enterthegungeon/objectives/h3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,277x217,277x217,3666,3666,0
+assets/games/minecraft/card.png,assets/games/minecraft/card.png,Stats cards,Stats game row,26x26,512x512,512x512,3634,3634,0
+assets/games/cloverpit/objectives/s1.webp,assets/games/cloverpit/objectives/s1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,139x135,139x135,3456,3456,0
+assets/games/riskofrain2/objectives/h5.webp,assets/games/riskofrain2/objectives/h5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,64x64,64x64,3442,3442,0
+assets/games/9kings/objectives/h4.webp,assets/games/9kings/objectives/h4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,116x144,116x144,3394,3394,0
+assets/games/slaythespire2/objectives/c6.webp,assets/games/slaythespire2/objectives/c6.webp,Objectives,Stage modifier via NormalizedIcon,36x36,48x48,48x48,3356,3356,0
+assets/games/geometrydash/difficulties/normal.png,assets/games/geometrydash/difficulties/normal.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,96x78,96x78,3299,3299,0
+assets/games/luckbealandlord/icon.webp,assets/games/luckbealandlord/icon.webp,Icons,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 96x74; settings 88x40; stage 172x132,360x360,360x360,3294,3294,0
+assets/games/tinyrogues/characters/Chaos.gif,assets/games/tinyrogues/characters/Chaos.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,3290,3290,0
+assets/games/tinyrogues/characters/Jester.gif,assets/games/tinyrogues/characters/Jester.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,3274,3274,0
+assets/games/slaythespire/objectives/c3.webp,assets/games/slaythespire/objectives/c3.webp,Objectives,Stage modifier via NormalizedIcon,36x36,128x128,128x128,3266,3266,0
+assets/games/slaythespire/objectives/h4.webp,assets/games/slaythespire/objectives/h4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,48x48,48x48,3244,3244,0
+assets/games/riskofrain2/objectives/n5.webp,assets/games/riskofrain2/objectives/n5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,48x48,48x48,3184,3184,0
+assets/games/slaythespire/objectives/s2.webp,assets/games/slaythespire/objectives/s2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,109x109,109x109,3172,3172,0
+assets/games/tinyrogues/characters/Paladin.gif,assets/games/tinyrogues/characters/Paladin.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,3163,3163,0
+assets/games/9kings/objectives/h3.webp,assets/games/9kings/objectives/h3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,116x144,116x144,3162,3162,0
+assets/games/cloverpit/objectives/c2.webp,assets/games/cloverpit/objectives/c2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,206x238,206x238,3158,3158,0
+assets/games/9kings/objectives/h1.png,assets/games/9kings/objectives/h1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,252x196,252x196,3144,3144,0
+assets/games/balatro/stakes/gold-stake.webp,assets/games/balatro/stakes/gold-stake.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,24-34; stats 26,58x58,58x58,3144,3144,0
+assets/games/stardewvalley/icon.png,assets/games/stardewvalley/icon.png,Icons,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 104x80; settings 96x44; stage 187x144,256x256,256x256,3125,3125,0
+assets/games/9kings/kings/nature.png,assets/games/9kings/kings/nature.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,117x173,117x173,3076,3076,0
+assets/games/terraria/objectives/pe3.gif,assets/games/terraria/objectives/pe3.gif,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,128x128,128x128,3067,3067,0
+assets/games/geometrydash/difficulties/easy.png,assets/games/geometrydash/difficulties/easy.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,88x70,88x70,3055,3055,0
+assets/games/riskofrain2/difficulties/drizzle.webp,assets/games/riskofrain2/difficulties/drizzle.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 91; settings 40; stats 26,64x64,64x64,3034,3034,0
+assets/games/riskofrain2/objectives/b1.webp,assets/games/riskofrain2/objectives/b1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,64x64,64x64,3034,3034,0
+assets/games/dungeons&degenerategamblers/decks/fortune teller's.png,assets/games/dungeons&degenerategamblers/decks/fortune teller's.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,57x89,57x89,3030,3030,0
+assets/games/tinyrogues/characters/Soldier.gif,assets/games/tinyrogues/characters/Soldier.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2996,2996,0
+assets/games/tinyrogues/characters/Druid.gif,assets/games/tinyrogues/characters/Druid.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2971,2971,0
+assets/games/tinyrogues/characters/Knight.gif,assets/games/tinyrogues/characters/Knight.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2938,2938,0
+assets/games/tinyrogues/characters/Necromancer.gif,assets/games/tinyrogues/characters/Necromancer.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2932,2932,0
+assets/games/tinyrogues/characters/Ranger.gif,assets/games/tinyrogues/characters/Ranger.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2920,2920,0
+assets/games/tinyrogues/characters/Demon_Hunter.gif,assets/games/tinyrogues/characters/Demon_Hunter.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2901,2901,0
+assets/games/cloverpit/objectives/c3.webp,assets/games/cloverpit/objectives/c3.webp,Objectives,Stage modifier via NormalizedIcon,36x36,138x186,138x186,2882,2882,0
+assets/games/tinyrogues/characters/Wizard.gif,assets/games/tinyrogues/characters/Wizard.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2862,2862,0
+assets/games/dungeons&degenerategamblers/icon.svg,assets/games/dungeons&degenerategamblers/icon.svg,Icons,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 104x80; settings 96x44; stage 187x144,181x181,181x181,2857,2857,0
+assets/games/guildrun/objectives/h1.webp,assets/games/guildrun/objectives/h1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,112x125,112x125,2854,2854,0
+assets/games/tinyrogues/characters/Bandit.gif,assets/games/tinyrogues/characters/Bandit.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2837,2837,0
+assets/games/9kings/objectives/s1.png,assets/games/9kings/objectives/s1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,252x196,252x196,2826,2826,0
+assets/games/dungeons&degenerategamblers/logo.png,assets/games/dungeons&degenerategamblers/logo.png,Logos,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 312x72; settings 239x46; stage 558x130,1280x720,1280x720,2815,2815,0
+assets/games/tinyrogues/characters/Samurai.gif,assets/games/tinyrogues/characters/Samurai.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2812,2812,0
+assets/games/9kings/kings/nothing.png,assets/games/9kings/kings/nothing.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,116x173,116x173,2809,2809,0
+assets/games/tinyrogues/characters/Alchemist.gif,assets/games/tinyrogues/characters/Alchemist.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2802,2802,0
+assets/games/riskofrain2/objectives/h1.webp,assets/games/riskofrain2/objectives/h1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,46x46,46x46,2796,2796,0
+assets/games/tinyrogues/characters/Cyborg.gif,assets/games/tinyrogues/characters/Cyborg.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2790,2790,0
+assets/games/geometrydash/objectives/c4.png,assets/games/geometrydash/objectives/c4.png,Objectives,Stage modifier via NormalizedIcon,36x36,94x89,94x89,2762,2762,0
+assets/games/balatro/decks/anaglyph-deck.webp,assets/games/balatro/decks/anaglyph-deck.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,80x107,80x107,2756,2756,0
+assets/games/balatro/objectives/s3.webp,assets/games/balatro/objectives/s3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,114x186,114x186,2752,2752,0
+assets/games/tinyrogues/characters/Dancer.gif,assets/games/tinyrogues/characters/Dancer.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2752,2752,0
+assets/games/cloverpit/objectives/b2.webp,assets/games/cloverpit/objectives/b2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,141x133,141x133,2748,2748,0
+assets/games/slaythespire/objectives/t1.webp,assets/games/slaythespire/objectives/t1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,44x44,44x44,2738,2738,0
+assets/games/tinyrogues/objectives/b3.gif,assets/games/tinyrogues/objectives/b3.gif,Objectives,Stage modifier via NormalizedIcon,36x36,180x180,180x180,2736,2736,0
+assets/games/tinyrogues/characters/Barbarian.gif,assets/games/tinyrogues/characters/Barbarian.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2705,2705,0
+assets/games/geometrydash/difficulties/hard.png,assets/games/geometrydash/difficulties/hard.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,84x68,84x68,2703,2703,0
+assets/games/9kings/kings/blood.png,assets/games/9kings/kings/blood.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,117x173,117x173,2699,2699,0
+assets/games/geometrydash/objectives/n4.png,assets/games/geometrydash/objectives/n4.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,62x58,62x58,2677,2677,0
+assets/games/slaythespire/objectives/h2.webp,assets/games/slaythespire/objectives/h2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,44x44,44x44,2660,2660,0
+assets/games/tinyrogues/characters/Gunslinger.gif,assets/games/tinyrogues/characters/Gunslinger.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2660,2660,0
+assets/games/9kings/objectives/h2.png,assets/games/9kings/objectives/h2.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,252x196,252x196,2655,2655,0
+assets/games/tinyrogues/characters/Sorcerer.gif,assets/games/tinyrogues/characters/Sorcerer.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2650,2650,0
+assets/games/lethalcompany/logo.webp,assets/games/lethalcompany/logo.webp,Logos,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 156x36; settings 120x23; stage 279x65,530x213,530x213,2636,2636,0
+assets/games/9kings/objectives/e1.png,assets/games/9kings/objectives/e1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,252x196,252x196,2632,2632,0
+assets/games/9kings/kings/greed.png,assets/games/9kings/kings/greed.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,117x173,117x173,2602,2602,0
+assets/games/9kings/kings/spells.png,assets/games/9kings/kings/spells.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,117x173,117x173,2590,2590,0
+assets/games/9kings/objectives/e5.png,assets/games/9kings/objectives/e5.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,252x196,252x196,2580,2580,0
+assets/games/tinyrogues/characters/Super_Hero.gif,assets/games/tinyrogues/characters/Super_Hero.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2578,2578,0
+assets/games/luckbealandlord/logo.png,assets/games/luckbealandlord/logo.png,Logos,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 156x36; settings 120x23; stage 279x65,646x250,646x250,2572,2572,0
+assets/games/dungeons&degenerategamblers/objectives/n2.svg,assets/games/dungeons&degenerategamblers/objectives/n2.svg,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,91x91,91x91,2554,2554,0
+assets/games/tinyrogues/characters/Warrior.gif,assets/games/tinyrogues/characters/Warrior.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2551,2551,0
+assets/games/9kings/kings/nomads.png,assets/games/9kings/kings/nomads.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,117x173,117x173,2541,2541,0
+assets/games/minecraft/objectives/c2.webp,assets/games/minecraft/objectives/c2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,320x600,320x600,2530,2530,0
+assets/games/riskofrain2/objectives/c5.webp,assets/games/riskofrain2/objectives/c5.webp,Objectives,Stage modifier via NormalizedIcon,36x36,64x64,64x64,2530,2530,0
+assets/games/9kings/objectives/e2.png,assets/games/9kings/objectives/e2.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,252x196,252x196,2512,2512,0
+assets/games/tinyrogues/characters/Bard.gif,assets/games/tinyrogues/characters/Bard.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2501,2501,0
+assets/games/minecraft/objectives/pe1.webp,assets/games/minecraft/objectives/pe1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,300x300,300x300,2480,2480,0
+assets/games/tinyrogues/characters/Wanderer.gif,assets/games/tinyrogues/characters/Wanderer.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2466,2466,0
+assets/games/tinyrogues/characters/Monk.gif,assets/games/tinyrogues/characters/Monk.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2461,2461,0
+assets/games/riskofrain2/objectives/n4.webp,assets/games/riskofrain2/objectives/n4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,64x64,64x64,2448,2448,0
+assets/games/dungeons&degenerategamblers/objectives/h2.svg,assets/games/dungeons&degenerategamblers/objectives/h2.svg,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,91x91,91x91,2437,2437,0
+assets/games/9kings/objectives/e3.png,assets/games/9kings/objectives/e3.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,252x196,252x196,2429,2429,0
+assets/games/9kings/kings/progress.png,assets/games/9kings/kings/progress.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,117x173,117x173,2394,2394,0
+assets/games/9kings/objectives/s2.png,assets/games/9kings/objectives/s2.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,252x196,252x196,2391,2391,0
+assets/games/9kings/objectives/n1.png,assets/games/9kings/objectives/n1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,252x196,252x196,2377,2377,0
+assets/games/9kings/kings/stone.png,assets/games/9kings/kings/stone.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,116x173,116x173,2348,2348,0
+assets/games/cloverpit/difficulties/easy.webp,assets/games/cloverpit/difficulties/easy.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,100x36,100x36,2304,2304,0
+assets/games/9kings/kings/time.png,assets/games/9kings/kings/time.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,115x171,115x171,2301,2301,0
+assets/games/tinyrogues/characters/Mystic.gif,assets/games/tinyrogues/characters/Mystic.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2298,2298,0
+assets/games/leagueoflegends/objectives/n2.webp,assets/games/leagueoflegends/objectives/n2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,64x64,64x64,2286,2286,0
+assets/games/guildrun/difficulties/none.webp,assets/games/guildrun/difficulties/none.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,57x93,57x93,2254,2254,0
+assets/games/enterthegungeon/card.webp,assets/games/enterthegungeon/card.webp,Stats cards,Stats game row,26x26,240x240,240x240,2248,2248,0
+assets/games/tinyrogues/characters/Thief.gif,assets/games/tinyrogues/characters/Thief.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2244,2244,0
+assets/games/guildrun/objectives/h2.webp,assets/games/guildrun/objectives/h2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,86x122,86x122,2212,2212,0
+assets/games/tinyrogues/characters/Deprived.gif,assets/games/tinyrogues/characters/Deprived.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2208,2208,0
+assets/games/tinyrogues/characters/The_Hero.gif,assets/games/tinyrogues/characters/The_Hero.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2202,2202,0
+assets/games/9kings/objectives/e4.png,assets/games/9kings/objectives/e4.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,252x196,252x196,2181,2181,0
+assets/games/tinyrogues/characters/Pyromancer.gif,assets/games/tinyrogues/characters/Pyromancer.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2057,2057,0
+assets/games/tinyrogues/characters/Cleric.gif,assets/games/tinyrogues/characters/Cleric.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,2054,2054,0
+assets/games/slaythespire2/objectives/c1.webp,assets/games/slaythespire2/objectives/c1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,48x48,48x48,2050,2050,0
+assets/games/cloverpit/difficulties/normal.webp,assets/games/cloverpit/difficulties/normal.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,100x36,100x36,2022,2022,0
+assets/games/cloverpit/objectives/n2.webp,assets/games/cloverpit/objectives/n2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,26x36,26x36,2014,2014,0
+assets/games/tinyrogues/characters/Ninja.gif,assets/games/tinyrogues/characters/Ninja.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,1991,1991,0
+assets/games/tinyrogues/characters/Doppelganger.gif,assets/games/tinyrogues/characters/Doppelganger.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,1968,1968,0
+assets/games/enterthegungeon/objectives/h2.webp,assets/games/enterthegungeon/objectives/h2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,140x219,140x219,1964,1964,0
+assets/games/terraria/card.webp,assets/games/terraria/card.webp,Stats cards,Stats game row,26x26,144x144,144x144,1954,1954,0
+assets/games/9kings/objectives/n2.png,assets/games/9kings/objectives/n2.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,252x196,252x196,1929,1929,0
+assets/games/cloverpit/objectives/c1.webp,assets/games/cloverpit/objectives/c1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,128x128,128x128,1920,1920,0
+assets/games/dungeons&degenerategamblers/objectives/e1.png,assets/games/dungeons&degenerategamblers/objectives/e1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,57x89,57x89,1918,1918,0
+assets/games/slaythespire/objectives/e3.webp,assets/games/slaythespire/objectives/e3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,64x64,64x64,1894,1894,0
+assets/games/dungeons&degenerategamblers/decks/black.png,assets/games/dungeons&degenerategamblers/decks/black.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,57x89,57x89,1843,1843,0
+assets/games/slaythespire/objectives/e1.webp,assets/games/slaythespire/objectives/e1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,54x43,54x43,1808,1808,0
+assets/games/guildrun/objectives/b1.svg,assets/games/guildrun/objectives/b1.svg,Objectives,Stage modifier via NormalizedIcon,36x36,128x128,128x128,1780,1780,0
+assets/games/slaythespire/objectives/e2.webp,assets/games/slaythespire/objectives/e2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,53x43,53x43,1772,1772,0
+assets/games/cloverpit/difficulties/hard.webp,assets/games/cloverpit/difficulties/hard.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,96x36,96x36,1770,1770,0
+assets/games/9kings/objectives/h5.png,assets/games/9kings/objectives/h5.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,252x196,252x196,1766,1766,0
+assets/games/tinyrogues/characters/Esper.gif,assets/games/tinyrogues/characters/Esper.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,180x180,180x180,1757,1757,0
+assets/games/dungeons&degenerategamblers/objectives/h4.png,assets/games/dungeons&degenerategamblers/objectives/h4.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,57x89,57x89,1732,1732,0
+assets/games/9kings/objectives/n4.png,assets/games/9kings/objectives/n4.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,140x144,140x144,1726,1726,0
+assets/games/stardewvalley/objectives/b1.png,assets/games/stardewvalley/objectives/b1.png,Objectives,Stage modifier via NormalizedIcon,36x36,48x48,48x48,1720,1720,0
+assets/games/dungeons&degenerategamblers/decks/birthday.png,assets/games/dungeons&degenerategamblers/decks/birthday.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,57x89,57x89,1702,1702,0
+assets/games/slaythespire/objectives/n1.webp,assets/games/slaythespire/objectives/n1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,40x57,40x57,1692,1692,0
+assets/games/dungeons&degenerategamblers/objectives/n5.png,assets/games/dungeons&degenerategamblers/objectives/n5.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,57x89,57x89,1672,1672,0
+assets/games/balatro/objectives/c1.webp,assets/games/balatro/objectives/c1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,58x58,58x58,1650,1650,0
+assets/games/dungeons&degenerategamblers/decks/red.png,assets/games/dungeons&degenerategamblers/decks/red.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,57x89,57x89,1622,1622,0
+assets/games/riskofrain2/objectives/b3.webp,assets/games/riskofrain2/objectives/b3.webp,Objectives,Stage modifier via NormalizedIcon,36x36,64x64,64x64,1620,1620,0
+assets/games/stardewvalley/objectives/s1.png,assets/games/stardewvalley/objectives/s1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,36x36,36x36,1616,1616,0
+assets/games/dungeons&degenerategamblers/objectives/c1.png,assets/games/dungeons&degenerategamblers/objectives/c1.png,Objectives,Stage modifier via NormalizedIcon,36x36,84x62,84x62,1609,1609,0
+assets/icons/multiplier.webp,assets/icons/multiplier.webp,UI,Run summary / multiplier,height 24 or 18,128x128,128x128,1580,1580,0
+assets/games/cloverpit/objectives/n1.webp,assets/games/cloverpit/objectives/n1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,128x128,128x128,1580,1580,0
+assets/games/slaythespire/objectives/e4.webp,assets/games/slaythespire/objectives/e4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,54x54,54x54,1566,1566,0
+assets/games/dungeons&degenerategamblers/objectives/e3.png,assets/games/dungeons&degenerategamblers/objectives/e3.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,57x89,57x89,1558,1558,0
+assets/games/geometrydash/objectives/e3.png,assets/games/geometrydash/objectives/e3.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,66x48,66x48,1546,1546,0
+assets/games/geometrydash/objectives/c3.png,assets/games/geometrydash/objectives/c3.png,Objectives,Stage modifier via NormalizedIcon,36x36,46x46,46x46,1544,1544,0
+assets/games/dungeons&degenerategamblers/objectives/n4.png,assets/games/dungeons&degenerategamblers/objectives/n4.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,57x89,57x89,1534,1534,0
+assets/games/dungeons&degenerategamblers/decks/signature spades.png,assets/games/dungeons&degenerategamblers/decks/signature spades.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,57x89,57x89,1527,1527,0
+assets/games/dungeons&degenerategamblers/objectives/h1.png,assets/games/dungeons&degenerategamblers/objectives/h1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,57x89,57x89,1505,1505,0
+assets/games/9kings/objectives/c3.png,assets/games/9kings/objectives/c3.png,Objectives,Stage modifier via NormalizedIcon,36x36,116x144,116x144,1492,1492,0
+assets/games/valorant/objectives/p1.webp,assets/games/valorant/objectives/p1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,250x250,250x250,1492,1492,0
+assets/games/guildrun/objectives/n3.webp,assets/games/guildrun/objectives/n3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,88x121,88x121,1460,1460,0
+assets/games/dungeons&degenerategamblers/objectives/c3.png,assets/games/dungeons&degenerategamblers/objectives/c3.png,Objectives,Stage modifier via NormalizedIcon,36x36,84x62,84x62,1426,1426,0
+assets/games/slaythespire/objectives/h5.webp,assets/games/slaythespire/objectives/h5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,52x52,52x52,1384,1384,0
+assets/games/stardewvalley/objectives/c2.png,assets/games/stardewvalley/objectives/c2.png,Objectives,Stage modifier via NormalizedIcon,36x36,136x62,136x62,1353,1353,0
+assets/games/tinyrogues/objectives/h2.gif,assets/games/tinyrogues/objectives/h2.gif,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,100x100,100x100,1334,1334,0
+assets/games/balatro/objectives/c2.webp,assets/games/balatro/objectives/c2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,38x38,38x38,1322,1322,0
+assets/games/guildrun/objectives/e1.webp,assets/games/guildrun/objectives/e1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,85x85,85x85,1314,1314,0
+assets/games/dungeons&degenerategamblers/objectives/h5.png,assets/games/dungeons&degenerategamblers/objectives/h5.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,47x64,47x64,1281,1281,0
+assets/games/dungeons&degenerategamblers/difficulties/all-in.png,assets/games/dungeons&degenerategamblers/difficulties/all-in.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,47x61,47x61,1277,1277,0
+assets/icons/ascension.webp,assets/icons/ascension.webp,UI,Run summary / multiplier,height 24 or 18,44x44,44x44,1252,1252,0
+assets/games/riskofrain2/objectives/c2.webp,assets/games/riskofrain2/objectives/c2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,64x64,64x64,1242,1242,0
+assets/games/tinyrogues/objectives/c4.gif,assets/games/tinyrogues/objectives/c4.gif,Objectives,Stage modifier via NormalizedIcon,36x36,100x100,100x100,1241,1241,0
+assets/games/dungeons&degenerategamblers/difficulties/quadruple-down.png,assets/games/dungeons&degenerategamblers/difficulties/quadruple-down.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,47x55,47x55,1221,1221,0
+assets/games/balatro/objectives/s1.webp,assets/games/balatro/objectives/s1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,38x38,38x38,1182,1182,0
+assets/games/guildrun/objectives/c1.webp,assets/games/guildrun/objectives/c1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,128x128,128x128,1180,1180,0
+assets/games/balatro/objectives/h5.webp,assets/games/balatro/objectives/h5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,142x190,142x190,1170,1170,0
+assets/games/9kings/objectives/c2.png,assets/games/9kings/objectives/c2.png,Objectives,Stage modifier via NormalizedIcon,36x36,116x144,116x144,1151,1151,0
+assets/games/stardewvalley/objectives/c1.png,assets/games/stardewvalley/objectives/c1.png,Objectives,Stage modifier via NormalizedIcon,36x36,64x128,64x128,1148,1148,0
+assets/games/riskofrain2/objectives/c3.webp,assets/games/riskofrain2/objectives/c3.webp,Objectives,Stage modifier via NormalizedIcon,36x36,64x64,64x64,1140,1140,0
+assets/games/balatro/objectives/h4.webp,assets/games/balatro/objectives/h4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,142x190,142x190,1126,1126,0
+assets/games/balatro/objectives/e3.webp,assets/games/balatro/objectives/e3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,142x190,142x190,1114,1114,0
+assets/games/tinyrogues/objectives/n1.gif,assets/games/tinyrogues/objectives/n1.gif,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,100x94,100x94,1112,1112,0
+assets/games/9kings/objectives/b3.png,assets/games/9kings/objectives/b3.png,Objectives,Stage modifier via NormalizedIcon,36x36,116x120,116x120,1093,1093,0
+assets/games/9kings/objectives/n3.png,assets/games/9kings/objectives/n3.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,116x120,116x120,1092,1092,0
+assets/games/dungeons&degenerategamblers/difficulties/triple-down.png,assets/games/dungeons&degenerategamblers/difficulties/triple-down.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,47x50,47x50,1089,1089,0
+assets/games/dungeons&degenerategamblers/objectives/h3.png,assets/games/dungeons&degenerategamblers/objectives/h3.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,47x64,47x64,1062,1062,0
+assets/games/dungeons&degenerategamblers/decks/signature diamonds.png,assets/games/dungeons&degenerategamblers/decks/signature diamonds.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,57x89,57x89,1040,1040,0
+assets/games/dungeons&degenerategamblers/objectives/b3.png,assets/games/dungeons&degenerategamblers/objectives/b3.png,Objectives,Stage modifier via NormalizedIcon,36x36,84x62,84x62,1025,1025,0
+assets/games/tinyrogues/icon.png,assets/games/tinyrogues/icon.png,Icons,GameCard in selection / settings / stage / recap / guide; Stats fallback,setup 104x80; settings 96x44; stage 187x144,145x170,145x170,1019,1019,0
+assets/games/9kings/objectives/c4.png,assets/games/9kings/objectives/c4.png,Objectives,Stage modifier via NormalizedIcon,36x36,116x120,116x120,1019,1019,0
+assets/games/enterthegungeon/objectives/e1.webp,assets/games/enterthegungeon/objectives/e1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,209x184,209x184,998,998,0
+assets/games/dungeons&degenerategamblers/decks/full.png,assets/games/dungeons&degenerategamblers/decks/full.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,57x89,57x89,954,954,0
+assets/games/dungeons&degenerategamblers/difficulties/double-down.png,assets/games/dungeons&degenerategamblers/difficulties/double-down.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,46x45,46x45,948,948,0
+assets/games/9kings/objectives/c1.png,assets/games/9kings/objectives/c1.png,Objectives,Stage modifier via NormalizedIcon,36x36,116x120,116x120,946,946,0
+assets/games/balatro/objectives/c3.webp,assets/games/balatro/objectives/c3.webp,Objectives,Stage modifier via NormalizedIcon,36x36,64x64,64x64,942,942,0
+assets/games/balatro/objectives/s2.webp,assets/games/balatro/objectives/s2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,142x190,142x190,940,940,0
+assets/games/tinyrogues/objectives/e1.png,assets/games/tinyrogues/objectives/e1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,165x135,165x135,927,927,0
+assets/games/dungeons&degenerategamblers/difficulties/play-it-safe.png,assets/games/dungeons&degenerategamblers/difficulties/play-it-safe.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,45x40,45x40,878,878,0
+assets/games/balatro/objectives/h1.webp,assets/games/balatro/objectives/h1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,142x190,142x190,824,824,0
+assets/icons/x1.2.png,assets/icons/x1.2.png,UI,Run summary / multiplier,height 24 or 18,296x152,296x152,822,822,0
+assets/games/terraria/objectives/e2.png,assets/games/terraria/objectives/e2.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,64x192,64x192,821,821,0
+assets/icons/x1.3.png,assets/icons/x1.3.png,UI,Run summary / multiplier,height 24 or 18,296x152,296x152,820,820,0
+assets/icons/x1.5.png,assets/icons/x1.5.png,UI,Run summary / multiplier,height 24 or 18,296x152,296x152,820,820,0
+assets/games/dungeons&degenerategamblers/decks/signature hearts.png,assets/games/dungeons&degenerategamblers/decks/signature hearts.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,57x89,57x89,820,820,0
+assets/games/balatro/objectives/e4.webp,assets/games/balatro/objectives/e4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,142x190,142x190,812,812,0
+assets/games/enterthegungeon/objectives/n2.webp,assets/games/enterthegungeon/objectives/n2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,62x71,62x71,802,802,0
+assets/icons/x2.png,assets/icons/x2.png,UI,Run summary / multiplier,height 24 or 18,296x152,296x152,799,799,0
+assets/games/balatro/objectives/n2.webp,assets/games/balatro/objectives/n2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,142x190,142x190,786,786,0
+assets/icons/x1.1.png,assets/icons/x1.1.png,UI,Run summary / multiplier,height 24 or 18,296x152,296x152,783,783,0
+assets/games/balatro/objectives/n4.webp,assets/games/balatro/objectives/n4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,142x190,142x190,782,782,0
+assets/icons/x1.png,assets/icons/x1.png,UI,Run summary / multiplier,height 24 or 18,296x152,296x152,764,764,0
+assets/games/enterthegungeon/gungeoneers/hunter.gif,assets/games/enterthegungeon/gungeoneers/hunter.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,14x22,14x22,751,751,0
+assets/games/balatro/objectives/n3.webp,assets/games/balatro/objectives/n3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,142x190,142x190,742,742,0
+assets/games/dungeons&degenerategamblers/objectives/n3.png,assets/games/dungeons&degenerategamblers/objectives/n3.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,57x89,57x89,739,739,0
+assets/games/enterthegungeon/objectives/c4.webp,assets/games/enterthegungeon/objectives/c4.webp,Objectives,Stage modifier via NormalizedIcon,36x36,52x77,52x77,724,724,0
+assets/games/enterthegungeon/gungeoneers/pilot.gif,assets/games/enterthegungeon/gungeoneers/pilot.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,14x21,14x21,704,704,0
+assets/games/enterthegungeon/gungeoneers/convict.gif,assets/games/enterthegungeon/gungeoneers/convict.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,16x20,16x20,703,703,0
+assets/games/dungeons&degenerategamblers/objectives/b2.png,assets/games/dungeons&degenerategamblers/objectives/b2.png,Objectives,Stage modifier via NormalizedIcon,36x36,57x89,57x89,698,698,0
+assets/games/dungeons&degenerategamblers/decks/random.png,assets/games/dungeons&degenerategamblers/decks/random.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,57x89,57x89,695,695,0
+assets/games/luckbealandlord/unnamed.webp,assets/games/luckbealandlord/unnamed.webp,Unused,No active UI reference,,240x240,240x240,694,694,0
+assets/games/dungeons&degenerategamblers/objectives/b1.png,assets/games/dungeons&degenerategamblers/objectives/b1.png,Objectives,Stage modifier via NormalizedIcon,36x36,84x62,84x62,681,681,0
+assets/games/dungeons&degenerategamblers/decks/wizard's.png,assets/games/dungeons&degenerategamblers/decks/wizard's.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,57x89,57x89,679,679,0
+assets/games/dungeons&degenerategamblers/objectives/e4.png,assets/games/dungeons&degenerategamblers/objectives/e4.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,57x89,57x89,656,656,0
+assets/games/tinyrogues/objectives/n4.png,assets/games/tinyrogues/objectives/n4.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,100x100,100x100,655,655,0
+assets/games/terraria/objectives/s2.webp,assets/games/terraria/objectives/s2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,64x64,64x64,642,642,0
+assets/games/terraria/objectives/e1.png,assets/games/terraria/objectives/e1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,120x112,120x112,616,616,0
+assets/icons/stripped.png,assets/icons/stripped.png,UI,Run summary / multiplier,height 24 or 18,100x100,100x100,599,599,0
+assets/games/tinyrogues/objectives/h1.png,assets/games/tinyrogues/objectives/h1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,100x100,100x100,588,588,0
+assets/games/dungeons&degenerategamblers/decks/diamonds.png,assets/games/dungeons&degenerategamblers/decks/diamonds.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,57x89,57x89,575,575,0
+assets/games/enterthegungeon/gungeoneers/bullet.gif,assets/games/enterthegungeon/gungeoneers/bullet.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,14x23,14x23,569,569,0
+assets/games/dungeons&degenerategamblers/objectives/n1.png,assets/games/dungeons&degenerategamblers/objectives/n1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,57x89,57x89,567,567,0
+assets/games/tinyrogues/objectives/h5.png,assets/games/tinyrogues/objectives/h5.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,100x100,100x100,567,567,0
+assets/games/dungeons&degenerategamblers/decks/clubs.png,assets/games/dungeons&degenerategamblers/decks/clubs.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,57x89,57x89,566,566,0
+assets/games/dungeons&degenerategamblers/decks/spades.png,assets/games/dungeons&degenerategamblers/decks/spades.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,57x89,57x89,560,560,0
+assets/games/dungeons&degenerategamblers/decks/hearts.png,assets/games/dungeons&degenerategamblers/decks/hearts.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,57x89,57x89,553,553,0
+assets/games/enterthegungeon/gungeoneers/robot.gif,assets/games/enterthegungeon/gungeoneers/robot.gif,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,17x19,17x19,552,552,0
+assets/games/dungeons&degenerategamblers/decks/signature clubs.png,assets/games/dungeons&degenerategamblers/decks/signature clubs.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,57x89,57x89,550,550,0
+assets/games/tinyrogues/objectives/n2.png,assets/games/tinyrogues/objectives/n2.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,100x100,100x100,549,549,0
+assets/games/dungeons&degenerategamblers/objectives/e2.png,assets/games/dungeons&degenerategamblers/objectives/e2.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,57x89,57x89,543,543,0
+assets/games/luckbealandlord/objectives/b2.webp,assets/games/luckbealandlord/objectives/b2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,96x96,96x96,528,528,0
+assets/games/terraria/objectives/h3.webp,assets/games/terraria/objectives/h3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,68x68,68x68,492,492,0
+assets/games/dungeons&degenerategamblers/decks/nothings.png,assets/games/dungeons&degenerategamblers/decks/nothings.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,57x89,57x89,486,486,0
+assets/games/tinyrogues/objectives/e5.png,assets/games/tinyrogues/objectives/e5.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,100x100,100x100,486,486,0
+assets/games/tinyrogues/objectives/e3.png,assets/games/tinyrogues/objectives/e3.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,100x100,100x100,484,484,0
+assets/games/stardewvalley/objectives/n1.png,assets/games/stardewvalley/objectives/n1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,48x48,48x48,482,482,0
+assets/games/tinyrogues/objectives/e2.png,assets/games/tinyrogues/objectives/e2.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,100x100,100x100,482,482,0
+assets/games/tinyrogues/objectives/n3.png,assets/games/tinyrogues/objectives/n3.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,100x100,100x100,448,448,0
+assets/games/tinyrogues/objectives/b2.png,assets/games/tinyrogues/objectives/b2.png,Objectives,Stage modifier via NormalizedIcon,36x36,100x100,100x100,447,447,0
+assets/games/tinyrogues/objectives/h3.png,assets/games/tinyrogues/objectives/h3.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,100x100,100x100,444,444,0
+assets/games/tinyrogues/objectives/s1.png,assets/games/tinyrogues/objectives/s1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,100x100,100x100,441,441,0
+assets/games/tinyrogues/objectives/e4.png,assets/games/tinyrogues/objectives/e4.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,100x100,100x100,437,437,0
+assets/games/stardewvalley/objectives/pn1.png,assets/games/stardewvalley/objectives/pn1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,48x48,48x48,435,435,0
+assets/games/stardewvalley/objectives/e1.png,assets/games/stardewvalley/objectives/e1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,48x48,48x48,427,427,0
+assets/games/tinyrogues/objectives/n5.png,assets/games/tinyrogues/objectives/n5.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,100x100,100x100,427,427,0
+assets/games/tinyrogues/objectives/s2.png,assets/games/tinyrogues/objectives/s2.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,100x100,100x100,424,424,0
+assets/games/tinyrogues/objectives/b1.png,assets/games/tinyrogues/objectives/b1.png,Objectives,Stage modifier via NormalizedIcon,36x36,100x100,100x100,423,423,0
+assets/games/stardewvalley/objectives/n3.png,assets/games/stardewvalley/objectives/n3.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,48x48,48x48,406,406,0
+assets/games/tinyrogues/objectives/h4.png,assets/games/tinyrogues/objectives/h4.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,44x36,44x36,406,406,0
+assets/games/stardewvalley/objectives/pe1.png,assets/games/stardewvalley/objectives/pe1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,48x48,48x48,402,402,0
+assets/games/terraria/objectives/h2.webp,assets/games/terraria/objectives/h2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,112x112,112x112,396,396,0
+assets/games/stardewvalley/objectives/pe3.png,assets/games/stardewvalley/objectives/pe3.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,48x48,48x48,374,374,0
+assets/games/terraria/objectives/n3.webp,assets/games/terraria/objectives/n3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,128x192,128x192,374,374,0
+assets/games/enterthegungeon/objectives/c1.webp,assets/games/enterthegungeon/objectives/c1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,400x288,400x288,368,368,0
+assets/games/luckbealandlord/objectives/c2.webp,assets/games/luckbealandlord/objectives/c2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,96x96,96x96,368,368,0
+assets/games/tinyrogues/objectives/c1.png,assets/games/tinyrogues/objectives/c1.png,Objectives,Stage modifier via NormalizedIcon,36x36,78x78,78x78,367,367,0
+assets/games/stardewvalley/objectives/e2.png,assets/games/stardewvalley/objectives/e2.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,48x48,48x48,366,366,0
+assets/games/terraria/objectives/n4.webp,assets/games/terraria/objectives/n4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,128x112,128x112,364,364,0
+assets/games/stardewvalley/objectives/ph1.png,assets/games/stardewvalley/objectives/ph1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,48x48,48x48,361,361,0
+assets/games/stardewvalley/objectives/h2.png,assets/games/stardewvalley/objectives/h2.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,48x48,48x48,355,355,0
+assets/games/dungeons&degenerategamblers/decks/giant rat's.png,assets/games/dungeons&degenerategamblers/decks/giant rat's.png,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,57x89,57x89,352,352,0
+assets/games/stardewvalley/objectives/c3.png,assets/games/stardewvalley/objectives/c3.png,Objectives,Stage modifier via NormalizedIcon,36x36,54x60,54x60,352,352,0
+assets/games/terraria/objectives/c1.webp,assets/games/terraria/objectives/c1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,112x136,112x136,346,346,0
+assets/games/tinyrogues/objectives/c3.png,assets/games/tinyrogues/objectives/c3.png,Objectives,Stage modifier via NormalizedIcon,36x36,62x36,62x36,342,342,0
+assets/games/stardewvalley/objectives/pn3.png,assets/games/stardewvalley/objectives/pn3.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,48x48,48x48,333,333,0
+assets/games/terraria/objectives/pe2.webp,assets/games/terraria/objectives/pe2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,112x112,112x112,330,330,0
+assets/games/stardewvalley/objectives/n2.png,assets/games/stardewvalley/objectives/n2.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,48x48,48x48,320,320,0
+assets/games/terraria/objectives/s1.webp,assets/games/terraria/objectives/s1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,136x136,136x136,314,314,0
+assets/games/enterthegungeon/objectives/t1.webp,assets/games/enterthegungeon/objectives/t1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,352x352,352x352,312,312,0
+assets/games/minecraft/objectives/e3.webp,assets/games/minecraft/objectives/e3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,160x160,160x160,312,312,0
+assets/games/terraria/objectives/t1.webp,assets/games/terraria/objectives/t1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,112x128,112x128,312,312,0
+assets/games/terraria/objectives/ph3.webp,assets/games/terraria/objectives/ph3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,128x128,128x128,310,310,0
+assets/games/minecraft/objectives/n1.png,assets/games/minecraft/objectives/n1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,160x160,160x160,309,309,0
+assets/games/balatro/stakes/red-stake.webp,assets/games/balatro/stakes/red-stake.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,24-34; stats 26,54x54,54x54,302,302,0
+assets/games/terraria/objectives/ph1.webp,assets/games/terraria/objectives/ph1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,88x144,88x144,302,302,0
+assets/games/balatro/stakes/blue-stake.webp,assets/games/balatro/stakes/blue-stake.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,24-34; stats 26,54x54,54x54,300,300,0
+assets/games/balatro/stakes/green-stake.webp,assets/games/balatro/stakes/green-stake.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,24-34; stats 26,54x54,54x54,298,298,0
+assets/games/balatro/stakes/orange-stake.webp,assets/games/balatro/stakes/orange-stake.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,24-34; stats 26,54x54,54x54,298,298,0
+assets/games/balatro/stakes/purple-stake.webp,assets/games/balatro/stakes/purple-stake.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,24-34; stats 26,54x54,54x54,298,298,0
+assets/games/enterthegungeon/objectives/h4.webp,assets/games/enterthegungeon/objectives/h4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,320x320,320x320,298,298,0
+assets/games/stardewvalley/objectives/ph3.png,assets/games/stardewvalley/objectives/ph3.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,48x48,48x48,298,298,0
+assets/games/balatro/stakes/black-stake.webp,assets/games/balatro/stakes/black-stake.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,24-34; stats 26,54x54,54x54,296,296,0
+assets/games/minecraft/objectives/ph2.png,assets/games/minecraft/objectives/ph2.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,160x160,160x160,294,294,0
+assets/games/terraria/objectives/pe1.webp,assets/games/terraria/objectives/pe1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,136x112,136x112,294,294,0
+assets/games/minecraft/objectives/h2.png,assets/games/minecraft/objectives/h2.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,160x160,160x160,291,291,0
+assets/games/tinyrogues/objectives/c2.png,assets/games/tinyrogues/objectives/c2.png,Objectives,Stage modifier via NormalizedIcon,36x36,56x56,56x56,279,279,0
+assets/games/enterthegungeon/objectives/e5.webp,assets/games/enterthegungeon/objectives/e5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,416x336,416x336,278,278,0
+assets/games/minecraft/objectives/s2.webp,assets/games/minecraft/objectives/s2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,160x160,160x160,274,274,0
+assets/games/stardewvalley/objectives/ph2.png,assets/games/stardewvalley/objectives/ph2.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,48x48,48x48,273,273,0
+assets/games/minecraft/objectives/e4.webp,assets/games/minecraft/objectives/e4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,160x160,160x160,272,272,0
+assets/games/terraria/objectives/b1.webp,assets/games/terraria/objectives/b1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,112x104,112x104,268,268,0
+assets/games/terraria/objectives/n5.webp,assets/games/terraria/objectives/n5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,80x120,80x120,268,268,0
+assets/games/balatro/objectives/b1.webp,assets/games/balatro/objectives/b1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,54x54,54x54,266,266,0
+assets/games/balatro/stakes/white-stake.webp,assets/games/balatro/stakes/white-stake.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,24-34; stats 26,54x54,54x54,266,266,0
+assets/games/minecraft/objectives/h1.png,assets/games/minecraft/objectives/h1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,160x160,160x160,260,260,0
+assets/games/terraria/objectives/n1.webp,assets/games/terraria/objectives/n1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,136x104,136x104,258,258,0
+assets/games/stardewvalley/objectives/pn2.png,assets/games/stardewvalley/objectives/pn2.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,48x48,48x48,254,254,0
+assets/games/balatro/objectives/b4.webp,assets/games/balatro/objectives/b4.webp,Objectives,Stage modifier via NormalizedIcon,36x36,68x68,68x68,252,252,0
+assets/games/terraria/objectives/h4.webp,assets/games/terraria/objectives/h4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,176x96,176x96,252,252,0
+assets/games/balatro/objectives/c6.webp,assets/games/balatro/objectives/c6.webp,Objectives,Stage modifier via NormalizedIcon,36x36,68x68,68x68,244,244,0
+assets/games/stardewvalley/objectives/e3.png,assets/games/stardewvalley/objectives/e3.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,48x48,48x48,244,244,0
+assets/games/terraria/objectives/h5.webp,assets/games/terraria/objectives/h5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,64x112,64x112,244,244,0
+assets/games/stardewvalley/objectives/pe2.png,assets/games/stardewvalley/objectives/pe2.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,48x48,48x48,241,241,0
+assets/games/minecraft/objectives/h3.webp,assets/games/minecraft/objectives/h3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,160x160,160x160,240,240,0
+assets/games/minecraft/objectives/pe2.webp,assets/games/minecraft/objectives/pe2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,160x160,160x160,240,240,0
+assets/games/stardewvalley/objectives/h1.png,assets/games/stardewvalley/objectives/h1.png,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,48x48,48x48,239,239,0
+assets/games/terraria/objectives/c2.webp,assets/games/terraria/objectives/c2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,72x104,72x104,238,238,0
+assets/games/terraria/objectives/e5.webp,assets/games/terraria/objectives/e5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,136x136,136x136,238,238,0
+assets/games/luckbealandlord/objectives/c1.webp,assets/games/luckbealandlord/objectives/c1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,220x220,220x220,236,236,0
+assets/games/enterthegungeon/objectives/c2.webp,assets/games/enterthegungeon/objectives/c2.webp,Objectives,Stage modifier via NormalizedIcon,36x36,256x288,256x288,234,234,0
+assets/icons/standard.webp,assets/icons/standard.webp,UI,Run summary / multiplier,height 24 or 18,32x28,32x28,232,232,0
+assets/games/terraria/objectives/h1.webp,assets/games/terraria/objectives/h1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,88x96,88x96,232,232,0
+assets/games/terraria/objectives/s3.webp,assets/games/terraria/objectives/s3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,104x88,104x88,228,228,0
+assets/games/tinyrogues/objectives/c5.png,assets/games/tinyrogues/objectives/c5.png,Objectives,Stage modifier via NormalizedIcon,36x36,44x52,44x52,226,226,0
+assets/games/minecraft/objectives/e1.webp,assets/games/minecraft/objectives/e1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,160x160,160x160,222,222,0
+assets/games/minecraft/objectives/c6.webp,assets/games/minecraft/objectives/c6.webp,Objectives,Stage modifier via NormalizedIcon,36x36,160x160,160x160,220,220,0
+assets/games/minecraft/objectives/n2.webp,assets/games/minecraft/objectives/n2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,160x160,160x160,220,220,0
+assets/games/terraria/objectives/n2.webp,assets/games/terraria/objectives/n2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,96x120,96x120,220,220,0
+assets/games/terraria/objectives/e3.webp,assets/games/terraria/objectives/e3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,128x128,128x128,216,216,0
+assets/games/terraria/objectives/e4.webp,assets/games/terraria/objectives/e4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,112x104,112x104,216,216,0
+assets/games/minecraft/objectives/h5.webp,assets/games/minecraft/objectives/h5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,160x160,160x160,212,212,0
+assets/games/enterthegungeon/objectives/c3.webp,assets/games/enterthegungeon/objectives/c3.webp,Objectives,Stage modifier via NormalizedIcon,36x36,256x224,256x224,208,208,0
+assets/games/luckbealandlord/objectives/b1.webp,assets/games/luckbealandlord/objectives/b1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,220x220,220x220,206,206,0
+assets/games/enterthegungeon/objectives/e4.webp,assets/games/enterthegungeon/objectives/e4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,320x176,320x176,196,196,0
+assets/games/enterthegungeon/objectives/n3.webp,assets/games/enterthegungeon/objectives/n3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,240x208,240x208,188,188,0
+assets/games/enterthegungeon/objectives/s1.webp,assets/games/enterthegungeon/objectives/s1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,192x416,192x416,188,188,0
+assets/games/luckbealandlord/objectives/h2.webp,assets/games/luckbealandlord/objectives/h2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,220x220,220x220,184,184,0
+assets/games/enterthegungeon/objectives/n1.webp,assets/games/enterthegungeon/objectives/n1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,192x192,192x192,182,182,0
+assets/games/luckbealandlord/objectives/h3.webp,assets/games/luckbealandlord/objectives/h3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,220x220,220x220,178,178,0
+assets/games/terraria/objectives/pn3.webp,assets/games/terraria/objectives/pn3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,72x64,72x64,174,174,0
+assets/games/enterthegungeon/objectives/s3.webp,assets/games/enterthegungeon/objectives/s3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,192x192,192x192,172,172,0
+assets/games/enterthegungeon/objectives/e3.webp,assets/games/enterthegungeon/objectives/e3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,192x208,192x208,162,162,0
+assets/games/luckbealandlord/objectives/n3.webp,assets/games/luckbealandlord/objectives/n3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,120x120,120x120,160,160,0
+assets/games/enterthegungeon/objectives/n5.webp,assets/games/enterthegungeon/objectives/n5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,224x224,224x224,158,158,0
+assets/games/enterthegungeon/objectives/h5.webp,assets/games/enterthegungeon/objectives/h5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,192x160,192x160,154,154,0
+assets/games/luckbealandlord/objectives/c3.webp,assets/games/luckbealandlord/objectives/c3.webp,Objectives,Stage modifier via NormalizedIcon,36x36,120x120,120x120,146,146,0
+assets/games/luckbealandlord/objectives/e4.webp,assets/games/luckbealandlord/objectives/e4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,120x120,120x120,146,146,0
+assets/games/luckbealandlord/objectives/e2.webp,assets/games/luckbealandlord/objectives/e2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,120x120,120x120,144,144,0
+assets/games/luckbealandlord/objectives/n2.webp,assets/games/luckbealandlord/objectives/n2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,120x120,120x120,136,136,0
+assets/games/enterthegungeon/objectives/h1.webp,assets/games/enterthegungeon/objectives/h1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,176x224,176x224,134,134,0
+assets/games/luckbealandlord/objectives/s2.webp,assets/games/luckbealandlord/objectives/s2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,120x120,120x120,132,132,0
+assets/games/enterthegungeon/objectives/e2.webp,assets/games/enterthegungeon/objectives/e2.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,176x336,176x336,128,128,0
+assets/games/enterthegungeon/objectives/n4.webp,assets/games/enterthegungeon/objectives/n4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,208x176,208x176,128,128,0
+assets/games/luckbealandlord/objectives/e3.webp,assets/games/luckbealandlord/objectives/e3.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,120x120,120x120,128,128,0
+assets/games/luckbealandlord/objectives/e5.webp,assets/games/luckbealandlord/objectives/e5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,120x120,120x120,120,120,0
+assets/games/luckbealandlord/difficulties/easy.webp,assets/games/luckbealandlord/difficulties/easy.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,120x120,120x120,116,116,0
+assets/games/luckbealandlord/difficulties/hard.webp,assets/games/luckbealandlord/difficulties/hard.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,120x120,120x120,116,116,0
+assets/games/luckbealandlord/objectives/n5.webp,assets/games/luckbealandlord/objectives/n5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,120x120,120x120,116,116,0
+assets/games/luckbealandlord/objectives/e1.webp,assets/games/luckbealandlord/objectives/e1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,120x120,120x120,114,114,0
+assets/games/luckbealandlord/objectives/n4.webp,assets/games/luckbealandlord/objectives/n4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,120x120,120x120,114,114,0
+assets/games/luckbealandlord/difficulties/normal.webp,assets/games/luckbealandlord/difficulties/normal.webp,Variants,Primary artwork in stage / guide / Stats / settings where selectable,up to 84; settings 40; stats 26,120x120,120x120,110,110,0
+assets/games/luckbealandlord/objectives/h5.webp,assets/games/luckbealandlord/objectives/h5.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,120x120,120x120,106,106,0
+assets/games/luckbealandlord/objectives/h4.webp,assets/games/luckbealandlord/objectives/h4.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,120x120,120x120,102,102,0
+assets/games/luckbealandlord/objectives/h1.webp,assets/games/luckbealandlord/objectives/h1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,120x120,120x120,100,100,0
+assets/games/luckbealandlord/objectives/n1.webp,assets/games/luckbealandlord/objectives/n1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,120x120,120x120,98,98,0
+assets/games/luckbealandlord/objectives/s1.webp,assets/games/luckbealandlord/objectives/s1.webp,Objectives,ObjectiveCard in stage / guide; Stats,52-84; guide 60; stats 26,120x120,120x120,96,96,0
+assets/games/enterthegungeon/objectives/b1.webp,assets/games/enterthegungeon/objectives/b1.webp,Objectives,Stage modifier via NormalizedIcon,36x36,176x208,176x208,74,74,0

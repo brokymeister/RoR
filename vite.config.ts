@@ -6,13 +6,13 @@ import { defineConfig, normalizePath, type Plugin } from 'vite'
 function publicGameAssets(): Plugin {
   const moduleId = 'virtual:public-game-assets'
   const resolvedId = '\0' + moduleId
-  const artwork = /^[^/]+\/(?:(?:logo|icon|card|background|bg\d+)|(?:decks|difficulties|objectives|kings)\/[^/]+)\.(?:webp|png|jpe?g|avif|gif|svg|ico)$/i
+  const artwork = /\.(?:webp|png|jpe?g|avif|gif|svg|ico)$/i
   let directory: string
 
   return {
     name: 'public-game-assets',
     configResolved(config) {
-      directory = resolve(config.publicDir, 'assets/games')
+      directory = resolve(config.publicDir, 'assets')
     },
     resolveId(id) {
       if (id === moduleId) return resolvedId
@@ -24,7 +24,7 @@ function publicGameAssets(): Plugin {
         .map(entry => normalizePath(relative(directory, resolve(entry.parentPath, entry.name))))
         .filter(path => artwork.test(path))
         .sort()
-      return `export default ${JSON.stringify(files.map(path => `/assets/games/${path}`))}`
+      return `export default ${JSON.stringify(files.map(path => `/assets/${path}`))}`
     },
     configureServer(server) {
       server.watcher.add(directory)

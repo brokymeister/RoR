@@ -2,7 +2,7 @@
   import { onMount } from 'svelte'
   import { centerTooltip } from './centerTooltip'
   import { games } from '../data/games'
-  import { feedbackMessageLimit } from '../data/feedback'
+  import { feedbackMessageLimit, sendFeedback } from '../data/feedback'
 
   const catalogue = [...games].sort((a, b) => a.name.localeCompare(b.name))
   const endpoint = import.meta.env.VITE_FEEDBACK_ENDPOINT || '/api/feedback'
@@ -65,18 +65,15 @@
         submissionId = crypto.randomUUID()
         lastBody = body
       }
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'omit',
-        body: JSON.stringify({ ...feedback, id: submissionId }),
-        signal: AbortSignal.timeout(15_000),
-      })
+      const selected = catalogue.find(option => option.id === feedback.game)
+      const response = await sendFeedback(endpoint, submissionId, feedback.message, selected)
       if (response.status === 204) {
         setCooldown(60)
         success = true
         message = ''
         lastBody = ''
+      } else if (response.status === 400 && selected) {
+        error = 'Feedback was rejected. Try selecting “No game selected” and including the game name in your message.'
       } else if (response.status === 429) {
         const seconds = Number(response.headers.get('Retry-After'))
         setCooldown(Number.isFinite(seconds) && seconds > 0 ? seconds : 60)

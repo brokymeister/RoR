@@ -1,4 +1,5 @@
 import assetPaths from 'virtual:public-game-assets'
+import { resolveArtwork } from '../assetUrl.ts'
 import type { Game, Objective, ObjectiveDifficulty } from '../types/run'
 
 // Vite discovers files on disk. The app indexes them by their public URL paths.
@@ -37,16 +38,12 @@ export function difficultyIcon(gameId: string, difficulty: ObjectiveDifficulty) 
   return artwork.get(`${gameDirectory(gameId)}/difficulties/${difficulty}`)
 }
 
-export function objectiveArtwork(game: Game) {
-  const directory = gameDirectory(game.id)
-  const paths = [...artwork].flatMap(([key, path]) =>
-    key.startsWith(directory + '/objectives/') || key.startsWith(directory + '/difficulties/') ? [path] : [])
-  return [...paths, ...Object.values(primaryArtworkFor(game) ?? {})]
-}
-
 export function primaryArtworkFor(game: Game) {
   const decks = game.id === 'dungeons-and-degenerate-gamblers'
-  if (!decks && game.id !== '9kings') return game.primaryArtwork
+  if (!decks && game.id !== '9kings') {
+    if (!game.primaryArtwork) return
+    return Object.fromEntries(Object.entries(game.primaryArtwork).map(([key, path]) => [key, resolveArtwork(path)]))
+  }
   const variants = new Set(game.objectives.flatMap(objective =>
     objective.category === 'primary' && objective.variant ? [objective.variant] : []))
   const folder = decks ? 'decks' : 'kings'

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { assetUrl } from '../assetUrl'
   import { spriteBounds, spriteExportSize } from '../data/spriteBounds'
 
   let { path, size = '1em', alt = '' }: { path: string; size?: string; alt?: string } = $props()
@@ -15,7 +16,7 @@
 </script>
 
 <span class="sprite" style:width={size} style:height={size}>
-  <img src={import.meta.env.BASE_URL + 'assets/' + path} {alt} draggable="false" style:transform={bounds && fitArtwork(bounds)} />
+  <img src={assetUrl('/assets/' + path)} {alt} draggable="false" style:transform={bounds && fitArtwork(bounds)} />
 </span>
 
 <style>

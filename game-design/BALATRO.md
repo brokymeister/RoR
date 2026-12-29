@@ -26,27 +26,27 @@ Normal:
     n4: Play a Straight Flush at least once.
     n5: Score at least 1,000,000 Chips in a single hand.
 Hard:
-    h1 — Play a secret poker hand at least once. (Five of a Kind, Flush Five, or Flush House)
-    h2 — Never acquire a Joker with "Joker" in its name.
-    h3 — Completely remove at least 1 suit present in your starting deck.
-    h4 — Destroy at least 3 glass cards through scoring.
-    h5 — Play no more than 2 different poker hand types throughout the run.
+    h1: Play a secret poker hand at least once. (Five of a Kind, Flush Five, or Flush House)
+    h2: Beat Ante 8 without ever using a Joker with "Joker" in its name.
+    h3: Completely remove at least 1 suit present in your starting deck.
+    h4: Destroy at least 3 glass cards through scoring.
+    h5: Play no more than 2 different poker hand types throughout the run.
 Stretch:
-    s1 — Have at least $X at any point during the run. ($50, $75, $100, $125)
-    s2 — Have at least X enhanced cards in your deck. (8, 12, 16, 20)
-    s3 — Add at least X cards to your deck. (6, 10, 14, 18)
+    s1: Have at least $X at any point during the run. ($50, $75, $100, $125)
+    s2: Have at least X enhanced cards in your deck. (8, 12, 16, 20)
+    s3: Add at least X cards to your deck. (6, 10, 14, 18)
 Curses:
-    c1 — Increase the primary objective’s Ante requirement by 1 Ante.
-    c2 — You must purchase the first affordable Joker you encounter. You may not sell it before reaching Ante 6.
-    c3 — You must keep at least 1 Joker slot empty until reaching Ante 7.
-    c4 — Increase the primary objective’s Stake requirement by 1 level.
-    c5 — You must spend as much money as possible in every shop before reaching Ante 3.
-    c6 — You must skip at least 1 Blind during each Ante.
+    c1: Increase the primary objective’s Ante requirement by 1 Ante.
+    c2: You must purchase the first affordable Joker you encounter. You may not sell it until Ante 6.
+    c3: You must keep at least 1 Joker slot empty until Ante 6.
+    c4: Increase the primary objective’s Stake requirement by 1 level.
+    c5: You must spend as much money as possible in every shop before reaching Ante 3.
+    c6: You must skip at least 1 Blind during each Ante.
 Blessings:
-    b1 — Decrease the primary objective’s Ante requirement by 1 Ante.
-    b2 — You may choose to play with any starting deck.
-    b3 — Decrease the primary objective’s Stake requirement by 1 level.
-    b4 — You may restart the run once for free during Ante 1.
+    b1: Decrease the primary objective’s Ante requirement by 1 Ante.
+    b2: You may choose to play with any starting deck.
+    b3: Decrease the primary objective’s Stake requirement by 1 level.
+    b4: You may restart the run once for free during Ante 1.
 Notes and Compatibility Rules:
     Prevent
     e3 + h5
