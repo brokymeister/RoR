@@ -17,20 +17,20 @@ Easy:
     e1: Defeat at least 1 boss without taking damage.
     e2: Bomb at least 6 chests or Shrines in total.
     e3: Have at least 4 Potion buffs active simultaneously.
-    e4: Win the run with a complete equipment set equipped.
+    e4: Replace at least 1 Trait using Obsidian Dice. 
     e5: Have every equipment slot occupied and at least 1 active companion.
 Normal:
     n1: Complete at least 1 floor without dashing.
     n2: Have at least 4 points in both Good and Evil alignment.
     n3: Win the run with 1 of your core stats below 5 points.
     n4: Clear at least 1 floor with each weapon type. (Melee, Ranged, Magic)
-    n5: Replace at least 1 Trait using Obsidian Dice.
+    n5: Upgrade a weapon to level 4.
 Hard:
 	h1: Fully upgrade the Broken Hero Sword.
 	h2: Complete at least 4 floors without taking damage.
 	h3: Have all 6 Traits in the same category.
-	h4: Win the run without entering any armories.
-	h5: Win the run having 100% chance for any 1 hit type. (Ruthless, Lethal, Sneaky, Critical, Lucky, Cursed, Crushing)
+	h4: Reach Floor 10 without entering any armories.
+	h5: Beat the Floor 12 Boss while having 100% chance for any 1 hit type. (Ruthless, Lethal, Sneaky, Critical, Lucky, Cursed, Crushing)
 Stretch:
 	s1: Hold at least X gold at any point during the run. (100, 125, 150, 175)
 	s2: Have at least X points in a single core attribute. (30, 35, 40, 45)

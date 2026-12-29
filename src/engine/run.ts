@@ -258,7 +258,7 @@ export function review(run: Run, { includeUnmarked = false } = {}) {
         modifiers, streak, stageBonuses }
     : null
   return { stage, objectives, result, score, streak, objectiveScores, curseBonus, secondaryPenalty, primaryPassed, defaultPrimaryResult: options?.at(-1)?.label, subtotal, stageBonuses,
-    canRetry: run.retries + run.ticketRetries > 0 }
+    canRetry: remainingRetries(run) > 0 }
 }
 
 export function retry(run: Run): Run {
@@ -308,10 +308,11 @@ export function finalize(run: Run, random = Math.random): Run {
     attempt: { number: 1, marks: {} } }
 }
 
+export const remainingRetries = (run: Run) => run.retries + run.ticketRetries
 export const retryValue = (run: Run) => owns(run.wallet, '1-Up Mushroom') ? 20 : 10
 export function totals(run: Run) {
   const stages = run.results.reduce((sum, result) => sum + result.score, 0)
-  const bonus = run.results.length === run.stages.length ? run.retries * retryValue(run) : 0
+  const bonus = run.results.length === run.stages.length ? remainingRetries(run) * retryValue(run) : 0
   const subtotal = stages + bonus
   const total = run.phase.kind === 'finished'
     ? Math.round(subtotal * rules(run.ascension).scorePercent / 100) : stages

@@ -85,7 +85,7 @@ test('reroll clears stacked boosts from the replacement', () => {
   assert.equal(review(run).score, 200)
 })
 
-test('tickets spend first and never increase the end bonus', () => {
+test('ticket tokens are spent first and unused ones increase the end bonus', () => {
   let run = setup('Retry Ticket', 'Retry Ticket')
   assert.ok(useItem(run, 0, '', '', () => 0.5))
   assert.ok(useItem(run, 0, '', '', () => 0.5))
@@ -102,7 +102,7 @@ test('tickets spend first and never increase the end bonus', () => {
       leaveShop(run)
     }
   }
-  assert.deepEqual(totals(run), { stages: 600, bonus: 10, total: 610 })
+  assert.deepEqual(totals(run), { stages: 600, bonus: 20, total: 620 })
 })
 
 test('a ticket restores retry eligibility after all starting retries are spent', () => {

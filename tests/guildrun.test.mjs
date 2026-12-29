@@ -10,10 +10,10 @@ import { startRun } from '../src/engine/run.ts'
 
 const guildrun = games.find(game => game.id === 'guildrun')
 
-test('Guildrun normal secondary rolls keep their stretch odds with Stopwatch', () => {
+test('Guildrun normal secondary rolls double their stretch odds with Yoga Mat', () => {
   const pool = guildrun.objectives.filter(o => o.category === 'secondary' && o.difficulty === 'normal')
   assert.ok(guildrun.objectives.every(o => o.kind !== 'timed'))
-  for (const bias of [{}, { timed: true }, { timed: true, stretch: true }]) {
+  for (const bias of [{}, { stretch: true }]) {
     const boundary = bias.stretch ? 0.2 : 0.1
     const roll = value => drawWithinDifficulty(pool, () => value, guildrun.normalObjectiveChances, bias)
     assert.equal(roll(0).kind, 'stretch')

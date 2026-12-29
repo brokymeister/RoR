@@ -27,15 +27,13 @@ The goal is to create a roguelike of roguelikes: performance in earlier games pr
 9. After each non-final stage, open the mandatory reward chest, then visit a shop.
 10. Proceed to the next stage, or calculate final score and save the run to the personal leaderboard.
 
-The **Default** sort places games in this order from first to last. Balatro, Slay the Spire 2, Slay the Spire, Guildrun, Tiny Rogues, Risk of Rain 2, 9Kings, Luck be a Landlord, CloverPit, Dungeons & Degenerate Gamblers, Minecraft, Stardew Valley, Terraria, Muck, League of Legends, Valorant, Enter the Gungeon, Geometry Dash, Clash Royale, Lethal Company, and PlateUp!
-
 Select at least one game. When the selection is smaller than the run length, games can repeat after each selected game has appeared or been rerolled out of. Each stage rolls its own objectives. Use Reveal game upon entering each stage to show the game, objectives, blessings, and curses together. Each stage starts with one primary and two secondary objectives before item effects. An objective added by Bounty Contract appears immediately.
 
 Search filters the sorted catalog as you type, ignoring case, spaces, and punctuation. Hidden games keep their selection state and count toward the selected total. Starting a run clears the search.
 
 The Select all checkbox selects every game when checked and clears the selection when unchecked. It shows a mixed state when only some games are selected.
 
-The sort dropdown lists Default, Alphabetical, Most played, and Highest winrate. The adjacent arrow reverses the current order. A fresh setup starts in Alphabetical order. The sort and direction are saved with the setup when a run begins.
+The sort dropdown lists Alphabetical, Most played, and Highest winrate. The adjacent arrow reverses the current order. A fresh setup starts in Alphabetical order with no games selected. A saved Default sort falls back to Alphabetical A–Z without changing selected games. The sort and direction are saved with the setup when a run begins.
 
 Game Settings lists the game catalog and lets players enable or disable starting choices. The selection heading and reset button use each game’s own term for decks, characters, classes, survivors, Kings, or Gungeoneers. Keep at least one choice enabled per game. Settings persist in the browser and apply when starting a run. Disabled choices are excluded from primary objective rolls, replacements, and blessings that let players choose a starting variant.
 
@@ -140,8 +138,8 @@ Check adjustments against the primary requirement after applying the modifiers t
 - Finalized stages cannot be revisited.
 - Ending a stage keeps marked results. Unmarked objectives count as failures except for the Valorant, League of Legends, and Clash Royale primaries, which record their lowest result and count as completed.
 - Running out of retry tokens does not end the run.
-- Unused score-eligible tokens award 10 points each at the end of the run, before any applicable bonuses.
-- Retry Tickets grant extra tokens that do not contribute to the unused-token score bonus.
+- Unused retry tokens award 10 points each at the end of the run, before any applicable bonuses.
+- Each Retry Ticket grants one retry token that counts toward the unused-token bonus.
 
 Suggested implementation rules, pending confirmation: preserve modifiers during retries, award stage rewards only once when finalized, and spend purchased non-scoring tokens first.
 
@@ -182,7 +180,7 @@ Consumables are single-use items. Base inventory capacity depends on Ascension. 
 | Bounty Contract | 50 gold | Generate an additional secondary objective, it gives 2x score |
 | Dice | 75 gold | Increase score reward of a secondary objective by 50% |
 | Golden Dice | 100 gold | Add a +100% score bonus to a secondary objective |
-| Retry ticket | 100 gold | Gives an extra retry token, does not contribute to extra score at the end of the run |
+| Retry ticket | 100 gold | Gain 1 Retry Token. |
 | Mystery box | 50 gold | Receive a random consumable |
 
 ### Confirmed item rules
@@ -197,7 +195,7 @@ Changed objectives require fresh marks. With multiple selected games, Compass ch
 
 The Phase 5B prototype keeps active modifiers distinct. Rerolls preserve modifier type and reset Devil’s Contract curses to the standard reward. Game swaps preserve modifier type and point value. Removing or converting a curse forfeits its points. Warn about the lost Devil’s Contract bonus before rerolling or converting its curse. Lucky Clover immediately generates a random eligible blessing for the current stage, including the final stage. If a modifier changes the primary objective’s displayed requirement, clear its mark.
 
-Dice and Golden Dice preserve marks and can stack with each other and with Bounty Contract on a secondary objective. Percentage increases add together. Two Dice give +100%, and two Dice with Bounty Contract give +200% in total. Show repeated modifiers with their count and combined change, such as Dice (x2) +100%. A bounty draws an unused secondary and needs its own result. Transmutation keeps boosts. Rerolling an objective removes its boosts, and Broken Compass resets extra objectives and boosts. Retry Tickets are spent before scoring tokens. Mystery Box replaces itself in the same slot with a random non-box consumable, even at capacity.
+Dice and Golden Dice preserve marks and can stack with each other and with Bounty Contract on a secondary objective. Percentage increases add together. Two Dice give +100%, and two Dice with Bounty Contract give +200% in total. Show repeated modifiers with their count and combined change, such as Dice (x2) +100%. A bounty draws an unused secondary and needs its own result. Transmutation keeps boosts. Rerolling an objective removes its boosts, and Broken Compass resets extra objectives and boosts. Tokens from Retry Tickets are spent first. Mystery Box replaces itself in the same slot with a random non-box consumable, even at capacity.
 
 ### Proposed item interaction rules (not finalized)
 - Unstable Scroll preserves modifier type (blessing to blessing, curse to curse).
@@ -311,7 +309,7 @@ Score is the main measure of run performance. Gold is a separate spendable resou
 - Stretch objectives award 20, 40, 60, or 80 base points for the highest completed milestone. The buttons show only the milestones. Earned points appear in the Stage Overview.
 - Timed objectives use standard difficulty scoring. Players report completion against the time limit in the objective text.
 - Each curse adds 50 base points to the completed primary objective after applying its own curse bonuses.
-- Unused eligible retry tokens: 10 points each at run end.
+- Unused retry tokens: 10 points each at run end.
 - Consumables and relics modify scores as specified in their tables.
 - Ascension applies its multiplier to the final score.
 - A failed primary reduces secondary objective scores by 50% at Ascensions 0–2 and 75% at Ascensions 3–5 after other objective bonuses. Band-Aid adds 5 points per failure afterward. Spare Parts gives secondary objectives full score at every Ascension. Failure does not terminate the run.
@@ -333,17 +331,19 @@ Display a score breakdown that identifies flat bonuses, grouped percentage bonus
 
 Record completed runs locally, including score, run length, run type, ascension, games, objective results, relics, item use, and retries. Best scores filters by Run length, Run type, and Ascension, in that order, and highlights the top matching run in yellow. All runs can be filtered by Run type. Run type offers All, Stripped, and Standard. All filters default to All each time Run History opens, and older records without a run type count as Standard. Settings offers a confirmed action to delete completed history while preserving the active run.
 
-Per-game stats are derived from completed local run history. Each recorded stage counts as one play for its final game. Repeated stages count separately, and retries within a stage add no extra plays. The final primary objective determines the win or loss. For primaries with ranked outcomes, the worst result counts as a loss, including Loss in League of Legends and 10th–12th in Valorant. Win rate is wins divided by wins plus losses. Games without a decided result appear after games with a win rate in the normal Highest winrate order. These stats drive sorting. The Stats screen has Overview, Games, Objectives, and Items views. Overview includes score history for up to 20 matching runs.
+Per-game stats are derived from completed local run history. Each recorded stage counts as one play for its final game. Repeated stages count separately, and retries within a stage add no extra plays. The final primary objective determines the win or loss. For primaries with ranked outcomes, the worst result counts as a loss, including Loss in League of Legends and 10th–12th in Valorant. Win rate is wins divided by wins plus losses. Games without a decided result appear after games with a win rate in the normal Highest winrate order. These stats drive sorting. The visible Stats tabs are Overview, Games, and Objectives. Overview labels its game filter Runs Featuring. Games ignores that selection, and Objectives labels its filter Game. Overview includes score history for up to 20 matching runs.
 
 The run recap uses colored objective result marks and item and relic icons with descriptions on hover or focus. Each stage lists items and relics discarded during that stage or in the chest and shop before it. It shows unused retry tokens, remaining gold, and the final score equation. Collapsed sections between stages show collected chest rewards, shop purchases at their paid prices, and the number of shop rerolls. Blessing and curse icons appear alongside chest loot, and the modifier name appears in the stage where it applies.
 
 Stats Overview reports Objective Completion Rate and the highest Ascension completed. A perfect stage clears every objective in that stage. A perfect run clears every objective in every stage. Both metrics have tooltips that appear on hover and keyboard focus. Selecting a game limits run metrics to runs featuring that game and stage metrics to stages played in that game.
 
-The Games view uses square `card` artwork from each game's asset folder, with the existing icon or game initial as a fallback. The Objectives view shows completion rates by difficulty and by objective type. Timed and stretch objectives count toward Normal difficulty and are grouped with other secondary objectives for the type breakdown. The Items view includes all run modes and can be filtered by run length and Ascension.
+The Games view uses square `card` artwork from each game's asset folder, with the existing icon or game initial as a fallback. The Objectives view shows completion rates by difficulty and by objective type. Timed and stretch objectives count toward Normal difficulty and are grouped with other secondary objectives for the type breakdown. The Items view is hidden. Keep its implementation and data collection available for later use.
 
 Classifying victories based on primary objective completion remains a proposal.
 
-Save active runs automatically so players may close the application between games. Preserve randomized results on reload rather than generating new rewards. Local save export/import and seeded replay are desirable later features, not required for the first prototype.
+Save active runs automatically so players may close the application between games. Preserve randomized results on reload rather than generating new rewards. Preserve recorded results and scores across updates. Follow the [save compatibility guidelines](AGENTS.md#save-compatibility) for ongoing runs and older backups. Seeded replay remains a future feature.
+
+Settings exports completed history as one versioned JSON file. Stats are derived from these records. Import validates the file locally and previews the run count before replacing history. Reject malformed, unsupported, empty or oversized backups (over 10 MiB). Preserve existing records on cancellation, validation failure, storage failure or detected changes in another tab. Import and deletion preserve active progress and preferences.
 
 Reloading resumes the saved run with its assigned objectives, modifiers, items, and shop stock. Completed records use the score breakdown captured when the run ended.
 
@@ -363,11 +363,15 @@ The app should look like a roguelike interface while behaving as a standard appl
 | Shop | Display three consumables and two relics, prices, descriptions and purchase interactions. |
 | Final results | Score calculation with a highlighted final total, a collapsed Run overview, a Main menu button, and view-only relic and item bars. A first or strictly higher score for that game count earns the personal record indicator. |
 | Leaderboard | Personal best scores and run history, filtered by run length and other relevant settings. |
-| Settings | Toggle reduced motion and dim scenery, or clear completed history with confirmation. |
+| Settings | Display has compact Reduce Motion and Dim Scenery controls. Run Data & Stats offers Export Data, Import Data, and Delete All Data. Confirm replacement or deletion. |
 
 The main menu links to Run History, Stats, and Settings. Other screens share a header with Run History, Stats, Settings, and Menu. Back returns to the previous screen when these views are opened during play.
 
-Place How to Play directly below New Run on the main menu only. Use a scrollable dialog sized like Game Settings, with Done and Escape to close.
+Place How to Play directly below New Run on the main menu only. The four pages are Welcome, Objectives, Mechanics, and Ready to Play. Opening the guide or choosing Randomize Example draws three games. The example text and practice objectives follow that lineup. Practice uses normal scoring in an isolated run and shows points per marked objective. Mechanics shows six descriptions upfront. The final page has five steps, four expandable questions and a button to choose games or continue an existing run. Close with × or Escape.
+
+Place Upcoming Games between Choose your games and Run Configuration. Hover or keyboard focus reveals the planned games. Clicking does not pin the list. Run summary tooltips start directly below the bar and stay within its horizontal edges. Ascension lists all levels and highlights active effects. Mode describes the selected mode.
+
+The bottom-right Discord link sits to the right of Send Feedback and opens the community invite in a new tab.
 
 Use 80% opacity for purple panel and card backgrounds throughout the run, including starting relics, chests, rewards, and shops. Use fully opaque backgrounds for tooltips and action popovers.
 
@@ -375,7 +379,7 @@ Main menu and header navigation buttons use Consolas. The game selection heading
 
 On Reveal Game, the question mark and label fade out over 200 ms and the box stays visible as the game card fades in. Its border transitions from yellow to the game’s accent over 650 ms. The title, rules button, objectives, and modifiers fade in over 300 ms as the objective covers fade away. The background fills the viewport with a centered crop and fades in over 650 ms after decoding. Stage artwork displays at 24% opacity. The game’s accent tint peaks at 12% near the upper right, and the dark overlay increases from 20% opacity at the top to 80% at the bottom. The chest screen and revealed rewards use a 300 ms fade. These animations respect the app and system reduced-motion settings.
 
-The centered run overview groups Ascension, score, retry tokens, and gold in equal-width cells with subtle dividers. Hover over or focus Ascension to see a left-aligned bulleted list with a yellow score multiplier and cumulative modifier descriptions from Run Configuration. Items and Relics sit beneath the overview. The title shrinks to keep the Game Rules button on the same line. Hovering over or focusing the button displays the Game Rules text from the catalog. At viewport widths of 650px or less, stage progress moves below the heading. On starting relic, chest, rewards, and shop screens, stage progress is centered below the inventory divider. Completed stage markers and their outgoing connectors are green.
+The centered run overview groups Ascension, score, retry tokens, and gold in equal-width cells with subtle dividers. Hover over or focus Ascension to see a left-aligned bulleted list with a yellow score multiplier and cumulative modifier descriptions from Run Configuration. Items and Relics sit beneath the overview. The title shrinks to keep the Game Rules button on the same line. Hovering over or focusing the button displays the Game Rules text from the catalog. Edits to the Game Rules line change only this tooltip. Gameplay changes require an explicit request. At viewport widths of 650px or less, stage progress moves below the heading. On starting relic, chest, rewards, and shop screens, stage progress is centered below the inventory divider. Completed stage markers and their outgoing connectors are green.
 
 Objective cards name applied consumables, such as Dice and Transmutation Stone. Stage Overview shows the corresponding point breakdown. The Retry button shows the retry token icon alongside its label. Abandon Run sits to the left of the header menu buttons and asks “Are you sure?” before discarding a run.
 
@@ -421,7 +425,7 @@ public/
     sounds/
 ```
 
-Use a central run state and explicit phases to prevent opening chests twice, scoring a stage twice or buying an item twice. Model attempts separately from finalized stage results. Keep score-eligible and purchased retry tokens distinguishable. Use event-based relic effects or equivalent centralized handlers (acquisition, stage start/end, chest roll, curse acquisition, shop pricing, score calculation, run end). Ensure actions and their random outcomes persist consistently. Test scoring, item combinations, inventory limits, retries and reward idempotency.
+Use a central run state and explicit phases to prevent opening chests twice, scoring a stage twice or buying an item twice. Model attempts separately from finalized stage results. Track tokens from Retry Tickets separately for spending order. Use event-based relic effects or equivalent centralized handlers (acquisition, stage start/end, chest roll, curse acquisition, shop pricing, score calculation, run end). Ensure actions and their random outcomes persist consistently. Test scoring, item combinations, inventory limits, retries and reward idempotency.
 
 ## 15. Implementation roadmap
 

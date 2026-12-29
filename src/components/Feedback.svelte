@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
+  import { centerTooltip } from './centerTooltip'
   import { games } from '../data/games'
   import { feedbackMessageLimit } from '../data/feedback'
 
@@ -94,15 +95,26 @@
 </script>
 
 <div class="launcher">
-  <button type="button" aria-label="Send Feedback" aria-haspopup="dialog"
-    aria-describedby="feedback-tooltip" onclick={() => { readCooldown(); dialog.showModal() }}>
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
-      <path d="M8 9h8m-8 4h5" />
-    </svg>
-  </button>
-  <span id="feedback-tooltip" role="tooltip">Send Feedback</span>
+  <div>
+    <button type="button" aria-label="Send Feedback" aria-haspopup="dialog"
+      aria-describedby="feedback-tooltip" onclick={() => { readCooldown(); dialog.showModal() }}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
+        <path d="M8 9h8m-8 4h5" />
+      </svg>
+    </button>
+    <span id="feedback-tooltip" role="tooltip" use:centerTooltip>Send Feedback</span>
+  </div>
+  <div>
+    <a href="https://discord.gg/rUPZ7NPsrd" target="_blank" rel="noopener noreferrer"
+      aria-label="Join the RoR Discord (opens in a new tab)">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M20.32 4.37A19.8 19.8 0 0 0 15.44 2.86c-.21.38-.45.89-.61 1.29a18.4 18.4 0 0 0-5.65 0c-.17-.4-.41-.91-.62-1.29a19.7 19.7 0 0 0-4.88 1.52C.59 8.99-.25 13.48.17 17.91a19.8 19.8 0 0 0 5.99 3.03c.49-.66.92-1.36 1.29-2.1a12.6 12.6 0 0 1-2.03-.98l.5-.39a14.1 14.1 0 0 0 12.16 0l.5.39c-.64.38-1.32.71-2.03.98.37.74.8 1.44 1.29 2.1a19.8 19.8 0 0 0 5.99-3.03c.51-5.14-.87-9.59-3.51-13.54ZM8.02 15.18c-1.17 0-2.12-1.07-2.12-2.38s.93-2.38 2.12-2.38 2.14 1.08 2.12 2.38c0 1.31-.93 2.38-2.12 2.38Zm7.96 0c-1.17 0-2.12-1.07-2.12-2.38s.93-2.38 2.12-2.38 2.14 1.08 2.12 2.38c0 1.31-.93 2.38-2.12 2.38Z" fill-rule="evenodd" />
+      </svg>
+    </a>
+    <span role="tooltip" use:centerTooltip>Join Discord</span>
+  </div>
 </div>
 
 <dialog bind:this={dialog} aria-labelledby="feedback-title">
@@ -139,13 +151,20 @@
 
 <style>
   .launcher { position:fixed; z-index:10; right:max(8px, env(safe-area-inset-right)); bottom:max(8px, env(safe-area-inset-bottom)); }
-  .launcher button { display:grid; place-items:center; width:44px; height:44px; border:1px solid #9576bc; border-radius:50%; background:#19182dcc; color:#cfb6ff; box-shadow:0 3px 12px #090815aa; }
+  .launcher { display:flex; gap:8px }
+  .launcher :is(button,a) { display:grid; place-items:center; width:44px; height:44px; border:1px solid #9576bc; border-radius:50%; background:#19182dcc; color:#cfb6ff; box-shadow:0 3px 12px #090815aa; }
+  .launcher a:is(:hover,:focus-visible) { background:#5865f2; color:white }
   .launcher button:enabled { transform:none; }
-  [role=tooltip] { visibility:hidden; position:absolute; right:0; bottom:calc(100% + 6px); white-space:nowrap; background:#19182d; border:1px solid #9576bc; border-radius:6px; padding:4px 8px; pointer-events:none; }
-  .launcher button:is(:hover,:focus-visible) + span { visibility:visible; }
-  @media (max-width:1110px) {
+  [role=tooltip] { visibility:hidden; position:absolute; left:50%; bottom:calc(100% + 6px); width:max-content; max-width:calc(100vw - 24px);
+    translate:clamp(calc(-1 * var(--space-left, 50%)), -50%, calc(var(--space-right, 50%) - 100%));
+    background:#19182d; border:1px solid #9576bc; border-radius:6px; padding:4px 8px; pointer-events:none; }
+  .launcher > div { position:relative }
+  .launcher :is(button,a):is(:hover,:focus-visible) + span { visibility:visible; }
+  @media (max-width:1210px) {
     :global(#app > main:not(.game-setup)) { margin-bottom:calc(52px + env(safe-area-inset-bottom)); }
-    :global(#app > main.game-setup) { padding-bottom:calc(54px + env(safe-area-inset-bottom)); }
+    :global(main.game-setup .game-selection > button.action:last-child) {
+      margin-right:max(0px, calc(112px - (100vw - 100%) / 2 + env(safe-area-inset-right)));
+    }
   }
   dialog { width:min(36rem, calc(100% - 2rem)); max-height:calc(100dvh - 2rem); padding:20px; border:1px solid #a38acb; border-radius:12px; background:#19182dcc; color:#effaf5; }
   dialog::backdrop { background:#0c0d1baf; }

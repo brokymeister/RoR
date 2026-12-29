@@ -1,61 +1,73 @@
-﻿# RoR
+# RoR
 
-RoR generates roguelike-inspired challenges across 21 video games. Runs span 3, 4, or 5 games. The app tracks objectives, relics, consumables, rewards, and personal records.
+**Your favorite games. One run. Endless challenges.**
 
-Choose **How to Play** below **New Run** on the main menu for a guide to objectives, rewards, retries, and scoring.
+RoR is a free, browser-based challenge generator that combines your favorite video games into a single roguelike experience. Complete randomized objectives, collect powerful relics, overcome curses, and compete against your personal best.
 
-Open **Run Configuration** on the game selection screen to choose the run length, Ascension, and mode. The Ascension box shows all modifiers through the selected level. Standard runs include relics, items, chests, and shops. Stripped runs skip the economy and still support Ascensions 0–5.
+Whether you're looking for a new way to enjoy familiar games or just can't decide what to play, RoR gives you a reason to revisit your library.
 
-Use **Search games** to filter by name without losing your selections or sort order. **Select all** applies to the entire catalog, including games hidden by the search.
+[**Play Now**](https://brokymeister.github.io/RoR/)
 
-Sort the game catalog by **Default**, **Alphabetical**, **Most played**, or **Highest winrate**. Use the arrow beside the dropdown to reverse the order. Play counts and win rates come from stage results in completed local runs.
+## How It Works
 
-Use **Game Settings** to configure starting choices and primary difficulty where supported. **Run History** lists recent runs and personal best scores. **Stats** shows score trends, objective completion rates, perfect clears, and breakdowns for games and items.
+1. **Choose your games.** Select the games you want to include in your run.
+2. **Configure your run.** Choose your run length, difficulty, and game mode.
+3. **Complete challenges.** Each stage randomly selects a game and generates objectives for you to complete.
+4. **Collect rewards.** Open chests, purchase items, and collect relics between stages.
+5. **Beat your high score.** Earn as many points as possible across all stages!
 
-After revealing a stage, hover over **Game Rules** or focus it with the keyboard to see the rules for that game.
+RoR works alongside your games. Simply launch each game yourself, complete your objectives, and return to RoR to record your results.
 
-Seven games support timed objectives. When one appears, track the time yourself and report whether you met the deadline. Timed objectives score like other Normal objectives.
+## Features
 
-On standard stages, hover over an item card, focus it with the keyboard, or tap it to see its description and actions. Move onto the panel to choose a target or use the item. Move the pointer away, press **Esc**, or tap outside to close it. To discard an item or relic, open its slot in the inventory bar.
+- **21 Supported Games** — From traditional roguelikes to sandbox games and competitive multiplayer titles.
+- **Randomized Objectives** — Take on primary, secondary, timed, and stretch objectives.
+- **Relics & Items** — Collect passive bonuses and single-use items to shape your run.
+- **Blessings & Curses** — Encounter game-specific advantages and restrictions.
+- **6 Ascension Levels** — Increase the difficulty for a higher score multiplier.
+- **Customizable Games** — Adjust difficulty, character selections, and other game-specific settings.
+- **Run History & Stats** — Track your performance, discover your strengths, and beat your personal records.
 
-**Remote Control** appears alongside consumables and grants one free objective reroll per stage. Its card shows **Used** after the reroll. Only consumables count toward the displayed item capacity.
+## Game Modes
 
-## Local development
+**Standard Mode**\
+The full RoR experience, complete with relics, items, shops, blessings, and curses.
 
-Use Node.js 22.12 or later in the Node.js 22 release line. Clone the repository or download and unzip it from GitHub, then run these commands from the project root in PowerShell.
+**Stripped Mode**\
+A simpler experience focused entirely on completing objectives and maximizing your score.
 
-```powershell
-npm.cmd ci
-npm.cmd run dev
-```
+## Supported Games
 
-Open the local URL printed by Vite. RoR uses Svelte, TypeScript, and Vite. Saves and display preferences are stored in the browser. A fresh browser or origin starts with an empty save.
+- 9Kings
+- Balatro
+- Clash Royale
+- CloverPit
+- Dungeons & Degenerate Gamblers
+- Enter the Gungeon
+- Geometry Dash
+- Guildrun
+- League of Legends
+- Lethal Company
+- Luck be a Landlord
+- Minecraft
+- Muck
+- PlateUp!
+- Risk of Rain 2
+- Slay the Spire
+- Slay the Spire 2
+- Stardew Valley
+- Terraria
+- Tiny Rogues
+- Valorant
 
-## Adding a game
+More games are planned for future updates!
 
-Create a Markdown file in [game-design](game-design/) using the uppercase game ID without hyphens. The Vite dev server fills in missing catalog flags at startup and when a file is added. Review the defaults, then put the rules on one line beginning with `Game Rules:`. The tooltip reads that line directly.
+## Feedback & Suggestions
 
-Define objectives and modifiers in `src/data/` and register the game in [games.ts](src/data/games.ts). Keep the TypeScript settings in sync with the catalog flags. The flags document the game and do not configure rolls.
+Have a game you'd like to see added? Found a bug or have an idea for a new objective? Use the **Send Feedback** button in the bottom-right corner of the website.
 
-Place sprites in `public/assets/games/<game-folder>/objectives/`. Match the filename to the icon ID, such as `e2.webp` or `b1.png`. Vite discovers these files automatically. See [the design guide](GAME_DESIGN.md) for folder aliases and primary artwork.
+All feedback is anonymous and greatly appreciated!
 
-## Project handoff
+## Disclaimer
 
-- [AGENTS.md](AGENTS.md) contains project and development instructions.
-- [GAME_DESIGN.md](GAME_DESIGN.md) contains confirmed rules and open design questions.
-- [Geometry Dash](game-design/GEOMETRYDASH.md) lists rated level targets, attempt limits, secondary objectives, and modifiers.
-- [Lethal Company](game-design/LETHALCOMPANY.md) covers quotas, scrap sales targets, stretch milestones, and incompatible objectives and curses.
-- [PlateUp!](game-design/PLATEUP.md) covers restaurant days, recipe choices, coin and reroll milestones, and modifier restrictions.
-- [Enter the Gungeon](game-design/ENTERTHEGUNGEON.md) lists the seven Gungeoneers, Chamber targets, secondary objectives, and modifiers.
-- [Balatro](game-design/BALATRO.md) contains its objective and modifier catalog, compatibility rules, and artwork IDs.
-- [Slay the Spire](game-design/SLAYTHESPIRE.md) and [Slay the Spire 2](game-design/SLAYTHESPIRE2.md) list their objectives, modifiers, and compatibility rules.
-- [Luck be a Landlord](game-design/LUCKBEALANDLORD.md) and [CloverPit](game-design/CLOVERPIT.md) document their objective and modifier catalogs.
-- [Dungeons & Degenerate Gamblers](game-design/DUNGEONSANDDEGENERATEGAMBLERS.md) documents starting decks, difficulty sliders, objectives, and modifiers.
-- [League of Legends](game-design/LEAGUEOFLEGENDS.md) and [Valorant](game-design/VALORANT.md) document match results and placement scoring.
-- [PROGRESS.md](PROGRESS.md) describes what is implemented, how to verify it, and where to resume.
-
-## Anonymous feedback
-
-Choose **Send Feedback** in the bottom-right corner of any screen, including during a run. Select a game if relevant and enter a message of up to 2,000 characters. If sending fails, the form keeps your draft on the page for another attempt. Successful submissions start a 60-second cooldown.
-
-See [feedback deployment](feedback-worker/README.md) to connect RoR’s feedback form to a private Discord channel.
+RoR is an unofficial, non-commercial fan project and is not affiliated with or endorsed by any of the featured games or their developers. All game titles, logos, and assets belong to their respective owners.

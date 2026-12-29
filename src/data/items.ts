@@ -19,7 +19,7 @@ export const items: Item[] = [
   { name: 'Bounty Contract', kind: 'consumable', price: 50, description: "Generate an additional secondary objective that gives 2× its score reward." },
   { name: 'Dice', kind: 'consumable', price: 75, description: "Increase the score reward of a secondary objective by 50%." },
   { name: 'Golden Dice', kind: 'consumable', price: 100, description: "Double the score reward of a secondary objective." },
-  { name: 'Retry Ticket', kind: 'consumable', price: 100, description: "Gain an extra retry token that does not contribute to the unused-token score bonus." },
+  { name: 'Retry Ticket', kind: 'consumable', price: 100, description: "Gain 1 Retry Token." },
   { name: 'Mystery Box', kind: 'consumable', price: 50, description: "Receive a random consumable." },
   { name: 'Loyalty Card', kind: 'relic', price: 150, description: 'Gain a 20% discount in shops.' },
   { name: 'Utility Belt', kind: 'relic', price: 150, description: '+2 item slots.' },

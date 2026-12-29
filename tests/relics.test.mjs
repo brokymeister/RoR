@@ -119,7 +119,7 @@ for (const length of [3, 4, 5]) {
       assert.equal(run.wallet.gold, 150 + i * 125)
       if (i < length - 1) advance(run)
     }
-    assert.equal(totals(run).total, run.retries * 20)
+    assert.equal(totals(run).total, (run.retries + run.ticketRetries) * 20)
   })
 }
 
@@ -262,8 +262,6 @@ test('objective odds and score bonuses apply to the intended difficulty or type'
   for (const [bias, expected] of [
     [{}, { normal: 85, stretch: 10, timed: 5 }],
     [{ stretch: true }, { normal: 75, stretch: 20, timed: 5 }],
-    [{ timed: true }, { normal: 75, stretch: 10, timed: 15 }],
-    [{ stretch: true, timed: true }, { normal: 65, stretch: 20, timed: 15 }],
   ]) {
     const counts = { normal: 0, stretch: 0, timed: 0 }
     for (let i = 0; i < 100; i++) {
@@ -272,12 +270,12 @@ test('objective odds and score bonuses apply to the intended difficulty or type'
     assert.deepEqual(counts, expected)
   }
   const hardPool = normalPool.map(o => ({ ...o, difficulty: 'hard' }))
-  assert.equal(drawWithinDifficulty(hardPool, () => 0.1, undefined, { timed: true, stretch: true }), hardPool[0])
-  assert.equal(drawWithinDifficulty([standard, stretch], () => 0.1, undefined, { timed: true }), standard)
-  const wallet = { relics: ['Yoga Mat', 'Stopwatch', 'Textbook', 'Black Belt'].map(item) }
+  assert.equal(drawWithinDifficulty(hardPool, () => 0.1, undefined, { stretch: true }), hardPool[0])
+  assert.equal(drawWithinDifficulty([standard, stretch], () => 0.1, { timed: 0, stretch: 10 }), standard)
+  const wallet = { relics: ['Yoga Mat', 'Textbook', 'Black Belt'].map(item) }
   assert.equal(points(standard, wallet), 55)
   assert.equal(points(stretch, wallet, 0, 1), 30)
-  assert.equal(points(timed, wallet), 60)
+  assert.equal(points(timed, wallet), 55)
   assert.equal(points({ ...standard, originalDifficulty: 'hard', preservedPoints: 75 }, wallet), 85)
 })
 

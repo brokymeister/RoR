@@ -3,7 +3,7 @@ Stretch objectives: Yes
 Primary objective can fail: Yes
 Primary objective difficulties: Peasant, Squire, Knight, Lord, Baron, Count, Duke, Prince, King, King II, King III, King IV, King V, King VI, King VII, King VIII, King IX, King IX II, King IX III, King IX IV, King IX V, King IX VI, King IX VII, King IX VIII, King IX IX
 
-Game Rules: The run ends when you complete the primary objective or lose all your lives.
+Game Rules: The run ends when you complete the primary objective or lose all your lives. You may continue in Endless Mode if a secondary objective requires it.
 
 Kings: Nothing, Spells, Greed, Blood, Nature, Nomads, Stone, Progress, Time
 

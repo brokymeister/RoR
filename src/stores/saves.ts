@@ -127,8 +127,8 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
     data,
     write(save: Save) {
       const next = JSON.stringify(save)
-      if (next === previous) return
       if (storage.getItem(key) !== previous) throw new Error('Save changed in another tab')
+      if (next === previous) return
       storage.setItem(key, next)
       previous = next
     }

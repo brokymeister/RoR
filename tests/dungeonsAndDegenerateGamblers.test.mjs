@@ -2,14 +2,13 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { games } from '../src/data/games.ts'
 import { choosePrimaryVariant, presentedPrimary, primaryVariants } from '../src/engine/blessings.ts'
-import { drawWithinDifficulty, generateStage, replacements, unusedObjectives } from '../src/engine/generation.ts'
+import { generateStage } from '../src/engine/generation.ts'
 import { addModifier, remaining } from '../src/engine/modifierDraw.ts'
 import { modifierStacks } from '../src/engine/modifiers.ts'
 import { review, startRun } from '../src/engine/run.ts'
 import { applyGameSettings, clampPrimaryLevel, primaryLevelLabel, readGameSettings } from '../src/stores/gameSettings.ts'
 
 const game = games.find(game => game.id === 'dungeons-and-degenerate-gamblers')
-const objective = iconId => game.objectives.find(o => o.iconId === iconId)
 
 test('D&DG sliders use five ordered difficulties and the blessing lowers a custom requirement', () => {
   const scale = game.primaryDifficultyScale
@@ -53,30 +52,6 @@ test('D&DG rolls every enabled deck in each tier and applies deck choice and dif
   assert.equal(presentedPrimary(stage).difficulty, 'normal')
   run.attempt.marks[stage.primary.id] = true
   assert.equal(review(run).score, 150)
-})
-
-test('D&DG excludes the no-health-loss pair and scores its stretch and timed objectives by standard rules', () => {
-  const stage = generateStage(game, () => 0.5)
-  for (const [active, excluded] of [['n2', 'h2'], ['h2', 'n2']]) {
-    stage.secondary = [objective(active), objective('n1')]
-    assert.ok(!unusedObjectives(stage, 'secondary').includes(objective(excluded)))
-    assert.ok(!replacements(stage, objective('n1').id).includes(objective(excluded)))
-    assert.ok(replacements(stage, objective(active).id).includes(objective(excluded)))
-  }
-  const normal = game.objectives.filter(o => o.category === 'secondary' && o.difficulty === 'normal')
-  for (const [roll, kind] of [[0.049, 'timed'], [0.05, 'stretch'], [0.149, 'stretch'], [0.15, 'normal']]) {
-    assert.equal(drawWithinDifficulty(normal, () => roll, game.normalObjectiveChances).kind, kind)
-  }
-  const stretch = objective('s1')
-  const timed = objective('t1')
-  assert.deepEqual(stretch.thresholds, [15, 20, 25, 30])
-  assert.deepEqual(objective('s2').thresholds, [500, 1000, 1500, 2000])
-  stage.secondary = [stretch, timed]
-  const run = startRun([stage, generateStage(game), generateStage(game)])
-  run.attempt.marks = { [stretch.id]: 3, [timed.id]: true }
-  assert.equal(review(run).score, 55)
-  run.attempt.marks[stage.primary.id] = true
-  assert.deepEqual(review(run).objectiveScores.map(o => o.earned), [100, 60, 50])
 })
 
 test('D&DG repeats and pluralizes defaults after exhausting unique modifiers', () => {

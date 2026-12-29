@@ -14,16 +14,17 @@ Primary Objectives:
 
 Secondary Objectives:
 Easy:
-    e1 — Purchase at least 5 Vouchers.
-    e2 — Defeat a Boss Blind using only 1 hand.
-    e3 — Play at least 7 different poker hand types.
-    e4 — Have at least 1 Steel Card, 1 Gold Card, and 1 Glass Card in your deck simultaneously.
+    e1: Purchase at least 5 Vouchers.
+    e2: Defeat a Boss Blind using only 1 hand.
+    e3: Play at least 7 different poker hand types.
+    e4: Have at least 1 Steel, Gold, and Glass Card in your deck.
+    e5: Have at least 2 Jokers that have an Edition.
 Normal:
-    n1 — Fully consume a food Joker.
-    n2 — Level up at least 2 different poker hand types to level 5.
-    n3 — Have at least 3 Jokers with an Edition.
-    n4 — Play a Straight Flush at least once.
-    n5 — Score at least 1,000,000 Chips in a single hand.
+    n1: Fully consume a food Joker.
+    n2: Reach level 5 with at least 2 different poker hand types.
+    n3: Have at least 1 Purple, Blue, and Red Seal in your deck.
+    n4: Play a Straight Flush at least once.
+    n5: Score at least 1,000,000 Chips in a single hand.
 Hard:
     h1 — Play a secret poker hand at least once. (Five of a Kind, Flush Five, or Flush House)
     h2 — Never acquire a Joker with "Joker" in its name.

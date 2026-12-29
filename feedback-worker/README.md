@@ -3,7 +3,7 @@
 RoR builds as a static Svelte/Vite site. The feedback endpoint runs separately on Cloudflare Workers Free. A single Durable Object uses its built-in storage to coordinate rate limits. It needs no separate database setup or player accounts.
 
 1. In Discord, create a private text channel and restrict viewing to feedback reviewers. Open the channel’s **Edit Channel → Integrations → Webhooks**, create a webhook for the channel, and copy its URL. Treat the URL as a credential. [Discord webhook guide](https://support.discord.com/hc/en-us/articles/228383668-Intro-to-Webhooks)
-2. In [wrangler.toml](wrangler.toml), set `FEEDBACK_ORIGINS` to the exact origin of the RoR site, such as `https://example.com`, without a path or trailing slash. Separate multiple origins with commas. Keep `FEEDBACK_ENABLED` set to `"false"` for the initial deployment.
+2. In [wrangler.toml](wrangler.toml), set `FEEDBACK_ORIGINS` to the exact origin of the RoR site, such as `https://example.com`, without a path or trailing slash. Separate multiple origins with commas. The checked-in configuration allows only `https://brokymeister.github.io`. Localhost is excluded. For a first deployment, change `FEEDBACK_ENABLED` from `"true"` to `"false"` until both secrets are configured.
 3. From the repository root, deploy on a Cloudflare account using Workers Free. Wrangler runs via `npx` and is separate from the app’s dependencies.
 
    ```sh
@@ -18,6 +18,8 @@ RoR builds as a static Svelte/Vite site. The feedback endpoint runs separately o
 4. Set `FEEDBACK_ENABLED = "true"` and redeploy the Worker. To stop delivery, set it back to `"false"` and redeploy.
 5. Set `VITE_FEEDBACK_ENDPOINT=https://ror-feedback.<account-subdomain>.workers.dev/api/feedback` in the frontend build environment and run `npm run build`. Publish `dist/` to your usual static host. If the Worker is routed to `/api/feedback` on the RoR domain, the frontend uses that path by default.
 6. Send a test from the deployed site and verify the private channel receives one embed, including the selected game, package version, and server timestamp. Redeploy the Worker when the catalogue or package version changes so its validation and version match the frontend release.
+
+Changes to Worker origins, limits, or code require a separate Worker deployment. The GitHub Pages workflow only publishes the frontend.
 
 ## Troubleshooting delivery
 

@@ -3,7 +3,7 @@ import type { Game } from '../types/run'
 import { primaryResultOptions } from './run.ts'
 
 export type GameStats = { played: number; wins: number; losses: number }
-export const gameSorts = ['alphabetical', 'catalog', 'most-played', 'highest-winrate'] as const
+export const gameSorts = ['alphabetical', 'most-played', 'highest-winrate'] as const
 export type GameSort = typeof gameSorts[number]
 
 export function summarizeGameStats(games: readonly Game[], history: readonly Entry[]) {
@@ -37,20 +37,18 @@ export function winRate(stats?: GameStats) {
 
 export function sortGames(games: readonly Game[], stats: ReadonlyMap<string, GameStats>, sort: GameSort, reversed: boolean) {
   const sorted = [...games]
-  if (sort !== 'catalog') {
-    sorted.sort((a, b) => {
-      const aStats = stats.get(a.id)
-      const bStats = stats.get(b.id)
-      if (sort === 'most-played') {
-        const difference = (bStats?.played ?? 0) - (aStats?.played ?? 0)
-        if (difference) return difference
-      }
-      if (sort === 'highest-winrate') {
-        const difference = (winRate(bStats) ?? -1) - (winRate(aStats) ?? -1)
-        if (difference) return difference
-      }
-      return a.name.localeCompare(b.name)
-    })
-  }
+  sorted.sort((a, b) => {
+    const aStats = stats.get(a.id)
+    const bStats = stats.get(b.id)
+    if (sort === 'most-played') {
+      const difference = (bStats?.played ?? 0) - (aStats?.played ?? 0)
+      if (difference) return difference
+    }
+    if (sort === 'highest-winrate') {
+      const difference = (winRate(bStats) ?? -1) - (winRate(aStats) ?? -1)
+      if (difference) return difference
+    }
+    return a.name.localeCompare(b.name)
+  })
   return reversed ? sorted.reverse() : sorted
 }

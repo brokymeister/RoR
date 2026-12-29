@@ -1,6 +1,6 @@
 # RoR development handoff
 
-Last updated December 27, 2026
+Last updated December 28, 2026
 
 Start with [AGENTS.md](AGENTS.md), then read [GAME_DESIGN.md](GAME_DESIGN.md) for confirmed rules and the relevant [game catalog](game-design/) for objectives and modifiers.
 
@@ -12,9 +12,13 @@ Stopwatch was retired. Loading an active save removes it from inventory and pend
 
 Game Settings persists enabled starting choices and supported difficulty overrides per game. Configurable objective counts, score comparability, and leaderboard grouping for future custom rules remain open.
 
-The Stats screen shows score history, objective completion rates, and perfect stage and run counts from completed local runs. The Games view uses square card artwork where available. The Objectives view groups timed and stretch objectives with other Normal secondary objectives. The Items view includes all run modes. Game catalog sorting uses per-game results from completed runs.
+The Stats screen shows score history, objective completion rates, and perfect stage and run counts from completed local runs. The Games view uses square card artwork where available. The Objectives view groups timed and stretch objectives with other Normal secondary objectives. The Items tab is hidden via `showItemsTab` in `Stats.svelte`. Overview uses Runs Featuring, Games ignores that filter, and Objectives uses Game. Game catalog sorting uses per-game results from completed runs.
 
 Balatro objective definitions still reference /favicon.svg as placeholder artwork, but that file is absent in the current working tree. The objective cards use the separately resolved game artwork, so review the placeholder reference if a future view uses it.
+
+Settings exports completed records in the version 1 `ror.history` format. Stats rebuild from those records. Keep validation in `src/stores/historyBackup.ts` compatible with older exports. Test previous saves and backups when changing persisted data. See [save compatibility](AGENTS.md#save-compatibility).
+
+The community Discord invite is separate from the feedback webhook. The Worker configuration now excludes localhost. Redeploy the Worker separately to apply the change and verify the live configuration.
 
 The current feedback form sends a required message and optional game. Deploy the Worker before publishing the category-free form so older server validation cannot reject it. Confirm live Discord delivery after deployment. See the [deployment guide](feedback-worker/README.md).
 
@@ -22,8 +26,9 @@ The current feedback form sends a required message and optional game. Deploy the
 
 | Area | Current behavior |
 | --- | --- |
+| How to Play | Four pages with a randomized example, isolated practice scoring, six mechanic cards and a first-run checklist with FAQs. The final button respects an active run. |
 | Setup | Run Configuration sets run length, Ascension 0–5, and Stripped mode. The info bar summarizes the choices with icons, and only the game card grid scrolls. Game Settings and Start Run stay in the sticky footer. Select at least one game or use Select all to toggle the catalog. A short pool repeats after all selected games have appeared or been rerolled out of. |
-| Game stats and sorting | Default follows catalog order. Alphabetical, Most played, and Highest winrate are also available, with a reverse button for all four sorts. Each stage in a completed run counts as one play. The primary objective determines the result, with the worst ranked result counting as a loss. |
+| Game stats and sorting | New players start with no selections and Alphabetical sorting. Most played and Highest winrate are also available. All three orders can be reversed. The retired Default option falls back to Alphabetical. Each stage in a completed run counts as one play. The primary objective determines the result, with the worst ranked result counting as a loss. |
 | Content | All 21 selectable games have objective and modifier catalogs and a Game Rules tooltip. Seven include timed objectives. Super Auto Pets is temporarily unavailable in new runs. |
 | Generation | Each stage starts with one primary and two secondary objectives. Standard Easy/Normal/Hard weights are 30/50/20 at A0–1, 15/65/20 at A2–3, and 15/45/40 at A4–5. Stripped mode uses 33/34/33 at A0–1 and the standard weights at A2–5. Objective draws prioritize eligible objectives unseen that stage before allowing repeats. |
 | Reporting | Reveal each stage, then report objective results. Stretch objectives use the highest milestone selected. Timed objectives are self-reported and use standard difficulty scoring. Primary success unlocks secondary points and adds curse points to the primary objective. The Stage Overview shows curse bonuses by amount and Stretch buttons show milestones only. |
@@ -101,7 +106,15 @@ The [catalog](game-design/ENTERTHEGUNGEON.md) includes 21 primary combinations, 
 - src/engine/run.ts owns scoring, retries, stage finalization, and totals. src/engine/objectives.ts handles objective consumables and Wildcard offers. src/engine/rewards.ts and src/engine/shop.ts handle the between-stage economy.
 - src/App.svelte owns the screen and run state. ObjectiveCard.svelte, PrimaryVariantButtons.svelte, NormalizedIcon.svelte, GameCard.svelte, and Landscape.svelte render the game-specific UI.
 
-## Verification
+## Adding a game
+
+1. Create a file in [game-design](game-design/) using the uppercase game ID without hyphens and the `.md` extension. Follow the existing catalog structure. Vite fills in missing catalog flags at dev server startup and when a file is added. Review those defaults and keep the stage tooltip on one line beginning with `Game Rules:`.
+2. Define objectives and modifiers in `src/data/` and register the game in [games.ts](src/data/games.ts). Keep the TypeScript settings in sync with the catalog flags. The flags document the game but do not configure rolls.
+3. Put sprites in `public/assets/games/<game-folder>/objectives/`. Match filenames to icon IDs, such as `e2.webp` or `b1.png`. Vite discovers these files automatically. See [GAME_DESIGN.md](GAME_DESIGN.md) for folder aliases and primary artwork.
+
+## Local development and verification
+
+Use Node.js 22.12 or later in the Node.js 22 release line. Open the URL printed by Vite after starting the dev server. Use a second terminal for checks while the server runs. Saves and preferences are local to the browser profile and origin. Local development and GitHub Pages have separate saves.
 
 Run these commands from the project root in PowerShell. Verification used Node.js 22.19.0.
 
@@ -109,8 +122,8 @@ Run these commands from the project root in PowerShell. Verification used Node.j
 npm.cmd ci
 npm.cmd run dev
 npm.cmd run check
-node --test tests/*.test.mjs
-npm.cmd run build
+node --experimental-strip-types --test tests/*.test.mjs
+npm.cmd run build -- --base=/RoR/
 ```
 
-The automated suite has 122 tests. A Chrome smoke test covered the empty inventory, duplicate items, and Wildcard selection. Verify the updated hover panels on desktop and touch screens, including moving from a card onto its actions, using Remote Control with an empty inventory, and selecting a Wildcard replacement. Check How to Play below New Run and the 80% panel backgrounds on starting relic, reward, and shop screens.
+All 133 automated tests passed. A Chrome smoke test covered the empty inventory, duplicate items, and Wildcard selection. Verify the updated hover panels on desktop and touch screens, including moving from a card onto its actions, using Remote Control with an empty inventory, and selecting a Wildcard replacement. Check Upcoming Games on hover and keyboard focus, summary tooltip alignment at narrow widths, and the 80% panel backgrounds on starting relic, reward, and shop screens.

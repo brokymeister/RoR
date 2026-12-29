@@ -1,6 +1,7 @@
 <script lang="ts">
   import { centerTooltip } from './components/centerTooltip'
   import Feedback from './components/Feedback.svelte'
+  import UpcomingGames from './components/UpcomingGames.svelte'
 
   function fitGameTitle(title: HTMLHeadingElement) {
     const container = title.parentElement!
@@ -43,6 +44,7 @@
   import MainMenu from './components/MainMenu.svelte'
   import Records from './components/Records.svelte'
   import Stats from './components/Stats.svelte'
+  import HistorySettings from './components/HistorySettings.svelte'
   import RunRecap from './components/RunRecap.svelte'
   import { openSave, record, revealStage, type Entry } from './stores/saves'
   import RelicCard from './components/RelicCard.svelte'
@@ -59,7 +61,7 @@
   import { games } from './data/games'
   import Consumables from './components/Consumables.svelte'
   import type { Game, RunLength } from './types/run'
-  import { createRun, retryValue, finalize, retry, review, roundPointsUp, startingGold, totals, type Run, snowballPercent } from './engine/run'
+  import { createRun, remainingRetries, retryValue, finalize, retry, review, roundPointsUp, startingGold, totals, type Run, snowballPercent } from './engine/run'
 
   let pool = $state.raw<typeof games>([])
   let gameSearch = $state('')
@@ -88,6 +90,7 @@
   } catch {
     warning = 'Local storage is unavailable or unreadable. Playing without saving. Existing data will be left untouched.'
   }
+  const canImport = !!save
   let run = $state<Run | null>(save?.data.active ?? null)
   let history = $state.raw<Entry[]>(save?.data.history ?? [])
   const gameStats = $derived(summarizeGameStats(games, history))
@@ -128,8 +131,10 @@
       if (lengths.includes(setup.length)) length = setup.length
       strippedMode = setup.strippedMode === true
       if (levels.includes(setup.ascension)) ascension = setup.ascension
-      if (gameSorts.includes(setup.sort)) gameSort = setup.sort
-      reverseGameSort = setup.reverseSort === true
+      if (gameSorts.includes(setup.sort)) {
+        gameSort = setup.sort
+        reverseGameSort = setup.reverseSort === true
+      }
       if (Array.isArray(setup.gameIds)) {
         pool = [...new Set<unknown>(setup.gameIds)].flatMap(id => games.find(game => game.id === id) ?? [])
       }
@@ -162,21 +167,12 @@
     }
     screen = next
     confirmAbandon = false
-    confirmDeleteHistory = false
   }
 
-  let confirmDeleteHistory = $state(false)
-  let historyStatus = $state('')
-
-  function deleteHistory() {
-    try {
-      save?.write({ active: run?.phase.kind === 'finished' ? null : run, history: [], backgroundCycles })
-      history = []
-      historyStatus = 'Run history deleted.'
-    } catch {
-      historyStatus = 'Could not delete run history. Your records are still available.'
-    }
-    confirmDeleteHistory = false
+  function replaceHistory(entries: Entry[]) {
+    if (!save && entries.length) throw new Error('Storage unavailable')
+    save?.write({ active: run?.phase.kind === 'finished' ? null : run, history: entries, backgroundCycles })
+    history = entries
   }
 
   function toggleSetting(name: 'reduced' | 'quiet') {
@@ -289,7 +285,7 @@
                 {/each}
               </ul>
             </div>
-            <div><small>Retry tokens</small><strong class="hud-amount">{run.retries + run.ticketRetries}<span class="hud-coin"><RetryToken /></span></strong>
+            <div><small>Retry tokens</small><strong class="hud-amount">{remainingRetries(run)}<span class="hud-coin"><RetryToken /></span></strong>
             </div>
             {#if !run.strippedMode}
               <div><small>Gold</small><strong class="hud-amount">{run.wallet.gold}<span class="hud-coin"><GoldIcon /></span></strong></div>
@@ -342,25 +338,19 @@
     <MainMenu {run} play={() => navigate('play')} start={() => { run = null; navigate('play') }}
       records={() => navigate('records')} stats={() => navigate('stats')} settings={() => navigate('settings')} />
   {:else if screen === 'settings'}
-    <small>Display</small>
     <h1>Settings</h1>
-    <section class="results">
-      <button class="setting" aria-pressed={reduced} onclick={() => toggleSetting('reduced')}>Reduce motion <strong>{reduced ? 'On' : 'Off'}</strong></button>
-      <button class="setting" aria-pressed={quiet} onclick={() => toggleSetting('quiet')}>Dim scenery <strong>{quiet ? 'On' : 'Off'}</strong></button>
-      {#if confirmDeleteHistory}
-        <div class="history-confirmation">
-          <p>Delete all completed runs from your history? Your active run will be kept.</p>
-          <div class="abandon-actions">
-            <button class="retry" onclick={() => confirmDeleteHistory = false}>Cancel</button>
-            <button class="retry" onclick={deleteHistory}>Delete all history</button>
-          </div>
-        </div>
-      {:else}
-        <button class="setting" disabled={!history.length} onclick={() => { historyStatus = ''; confirmDeleteHistory = true }}>Delete all history</button>
-      {/if}
-      {#if historyStatus}<p role="status">{historyStatus}</p>{/if}
+    <section class="results settings-section" aria-labelledby="display-heading">
+      <h2 id="display-heading">Display</h2>
+      <div class="display-controls">
+        <button class="setting" aria-pressed={reduced} onclick={() => toggleSetting('reduced')}>Reduce motion <strong>{reduced ? 'On' : 'Off'}</strong></button>
+        <button class="setting" aria-pressed={quiet} onclick={() => toggleSetting('quiet')}>Dim scenery <strong>{quiet ? 'On' : 'Off'}</strong></button>
+      </div>
+      {#if preferenceError}<p role="alert">Preferences are temporary in this browser.</p>{/if}
     </section>
-    <p>{preferenceError ? 'Preferences are temporary in this browser.' : 'Preferences are saved in this browser.'} System reduced motion is always respected.</p>
+    <section class="results settings-section" aria-labelledby="data-heading">
+      <h2 id="data-heading">Run Data &amp; Stats</h2>
+      <HistorySettings {history} {replaceHistory} {canImport} />
+    </section>
   {:else if screen === 'records'}
     <Records {history} />
   {:else if screen === 'stats'}
@@ -648,7 +638,7 @@
           </li>
         {/snippet}
         {@render scoreRow('Stage scores', `${score.stages} pts`, run.results.map(result => `${roundPointsUp(result.score)} pts`).join(' + '))}
-        {@render scoreRow('Unused retry tokens', `+${score.bonus} pts`, `${run.retries} × ${retryValue(run)} pts${owns(run.wallet, '1-Up Mushroom') ? ' · 1-Up Mushroom doubles token value' : ''}`)}
+        {@render scoreRow('Unused retry tokens', `+${score.bonus} pts`, `${remainingRetries(run)} × ${retryValue(run)} pts${owns(run.wallet, '1-Up Mushroom') ? ' · 1-Up Mushroom doubles token value' : ''}`)}
         {@render scoreRow(`Ascension ${run.ascension}`, `×${multiplier}`, `${subtotal} pts before multiplier`)}
         {@render scoreRow('Final score', `${score.total} pts`, 'Rounded to the nearest point')}
       </ul>
@@ -671,32 +661,48 @@
         </button>
       </div>
 
-      <dl class="run-summary" aria-label="Run summary">
-        {#snippet summaryLabel(label: string, icon: string)}
-          <dt>
-            <span aria-hidden="true">
-              {#key icon}<NormalizedIcon src={icon} matchHeight />{/key}
-            </span>
-            {label}
-          </dt>
+      <div class="run-summary" role="group" aria-label="Run summary">
+        {#snippet summary(label: string, icon: string, value: string, description: string)}
+          {@const id = 'summary-' + label.replace(' ', '-')}
+          <!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard access to summary tooltips.) -->
+          <div role="group" tabindex="0" aria-describedby={id} aria-label={label + ' ' + value}>
+            <div class="summary-content">
+              <div class="summary-label">
+                <span aria-hidden="true">
+                  {#key icon}<NormalizedIcon src={icon} matchHeight />{/key}
+                </span>
+                {label}
+              </div>
+              <div class="summary-value" class:score-value={label === 'Multiplier'}>
+                {#if label === 'Multiplier'}
+                  {#key settings.scorePercent}
+                    <NormalizedIcon src={multiplierIcon(settings.scorePercent)} matchHeight />
+                  {/key}
+                {:else}
+                  {value}
+                {/if}
+              </div>
+            </div>
+            <div class="summary-tip" {id} role="tooltip">
+              {description}
+              {#if label === 'Ascension'}
+                <ul>
+                  {#each ascensionDescriptions as effect, level}
+                    <li class:applied={level === 0 ? ascension === 0 : level <= ascension}>
+                      <strong>Level {level}</strong> · {effect}
+                    </li>
+                  {/each}
+                </ul>
+              {/if}
+            </div>
+          </div>
         {/snippet}
-        <div>{@render summaryLabel('Run length', setupIcons.length)}<dd>{length} Stages</dd></div>
-        <div>{@render summaryLabel('Ascension', setupIcons.ascension)}<dd>Level {ascension}</dd></div>
-        <div>
-          {@render summaryLabel('Multiplier', setupIcons.multiplier)}
-          <dd class="score-value">
-            <span role="img" aria-label={`×${settings.scorePercent / 100} Score`}>
-              {#key settings.scorePercent}
-                <NormalizedIcon src={multiplierIcon(settings.scorePercent)} matchHeight />
-              {/key}
-            </span>
-          </dd>
-        </div>
-        <div>
-          {@render summaryLabel('Mode', strippedMode ? setupIcons.stripped : setupIcons.standard)}
-          <dd>{strippedMode ? 'Stripped' : 'Standard'}</dd>
-        </div>
-      </dl>
+        {@render summary('Run length', setupIcons.length, length + ' Stages', "How many games you'll play this run.")}
+        {@render summary('Ascension', setupIcons.ascension, 'Level ' + ascension, 'The difficulty modifiers applied to your run.')}
+        {@render summary('Multiplier', setupIcons.multiplier, '×' + settings.scorePercent / 100, 'What your final score will be multiplied by.')}
+        {@render summary('Mode', strippedMode ? setupIcons.stripped : setupIcons.standard, strippedMode ? 'Stripped' : 'Standard',
+          strippedMode ? 'No relics or items, just play games and complete objectives.' : 'The standard RoR experience.')}
+      </div>
 
       <div class="game-list-controls">
         <label class="game-search">
@@ -708,7 +714,6 @@
         </label>
         <div class="game-sort-controls">
           <select class="game-sort" aria-label="Sort games" bind:value={gameSort}>
-            <option value="catalog">Default</option>
             <option value="alphabetical">Alphabetical</option>
             <option value="most-played">Most played</option>
             <option value="highest-winrate">Highest winrate</option>
@@ -750,6 +755,7 @@
       </div>
       <footer class="game-selection">
         <GameSettings {games} settings={gameSettings} save={saveGameSettings} storageError={gameSettingsError} />
+        <UpcomingGames />
         <button class="action" disabled={!pool.length} onclick={startSelectedRun}>Start Run →</button>
       </footer>
     </div>
@@ -798,7 +804,7 @@
       <form method="dialog"><button class="action">Done</button></form>
     </dialog>
   {/if}
-  {#if screen === 'play' && run && run.phase.kind === 'stage' && !confirmAbandon}
+  {#if import.meta.env.VITE_SHOW_DEBUG_BUTTONS === 'true' && screen === 'play' && run && run.phase.kind === 'stage' && !confirmAbandon}
     <InventoryTestButtons {run} />
   {/if}
 </main>
@@ -834,9 +840,6 @@
   .treasure,.loot,.reward-actions { animation:chest-fade-in .3s ease-out }
   @keyframes chest-fade-in { from { opacity:0 } to { opacity:1 } }
   .abandon { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-right:16px }
-  .abandon-actions { display:flex; flex-wrap:wrap; gap:8px }
-  .abandon-actions button { margin:0 }
-  .history-confirmation { display:grid; gap:8px; padding:12px; border:1px solid #544669; border-radius:8px }
   .attempt-breakdown { padding:8px 16px; margin-bottom:8px }
   .stage-overview-divider { border:0; border-top:1px solid #544669; margin:10px 0 8px }
   .attempt-breakdown h2 { margin:0 0 2px; font-size:18px }
@@ -956,7 +959,11 @@
     display:flex; flex:1; flex-direction:column; min-height:0;
   }
   .game-selection-heading { display:flex; align-items:center; justify-content:space-between; gap:8px 12px; flex-wrap:wrap }
-  .game-selection-heading h1 { margin:0; font-size:clamp(22px, 3.2vw, 30px) }
+  .game-selection-heading h1 { margin:0; font-size:clamp(21px, 3vw, 27px) }
+  @media(max-width:720px) {
+    .game-selection-heading h1 { width:100% }
+    .game-selection-heading .run-config-button { font-size:clamp(11px,3.4vw,14px); gap:5px; padding:8px 6px }
+  }
   .run-config-button,.run-summary { font-family:Consolas,monospace }
   .run-config-button {
     display:inline-flex; align-items:center; gap:10px;
@@ -971,19 +978,34 @@
   }
   .config-icon i:last-child::after { left:20% }
   .run-summary {
+    position:relative;
     display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px;
     margin:var(--selection-gap) 0; padding:5px 16px; background:#211e2ecc; border:1px solid #3d384c; border-radius:14px;
     text-align:center; line-height:1.3;
   }
-  .run-summary > div {
+  .run-summary > div:nth-child(1) { --anchor:12.5% }
+  .run-summary > div:nth-child(2) { --anchor:37.5% }
+  .run-summary > div:nth-child(3) { --anchor:62.5% }
+  .run-summary > div:nth-child(4) { --anchor:87.5% }
+  .summary-content {
     position:relative; width:fit-content; max-width:100%; margin-inline:auto; padding-left:38px;
   }
-  .run-summary dt { color:#c8c3d1; font-size:16px; font-weight:700 }
-  .run-summary dt > span {
+  .summary-label { color:#c8c3d1; font-size:16px; font-weight:700 }
+  .summary-label > span {
     --normalized-icon-height:24px;
     position:absolute; top:50%; right:calc(100% - 28px); transform:translateY(-50%);
   }
-  .run-summary dd { margin:0; font-weight:700; font-size:17px; color:#f4edf5 }
+  .summary-value { font-weight:700; font-size:17px; color:#f4edf5 }
+  .summary-tip {
+    visibility:hidden; position:absolute; top:calc(100% + 1px); z-index:8;
+    width:min(320px,100%); left:clamp(0px,calc(var(--anchor) - 160px),100% - 320px);
+    padding:12px 16px; background:#17152b; color:#fff6df; border:1px solid #9576bc;
+    border-radius:8px; font:14px/1.4 "Segoe UI",system-ui,sans-serif; box-shadow:0 8px 24px #090815aa;
+  }
+  .run-summary > div:is(:hover,:focus-visible) .summary-tip { visibility:visible }
+  .summary-tip ul { list-style:none; text-align:left; padding:0; margin:8px 0 0; color:#c8c3d1 }
+  .summary-tip li + li { margin-top:5px }
+  .summary-tip .applied { color:#ffd276 }
   .run-summary .score-value {
     --normalized-icon-height:18px;
     display:grid; place-items:center; min-height:1.3em;
@@ -1023,6 +1045,8 @@
     .game-search { flex-basis:100%; max-width:none }
     .game-search input { font-size:16px }
     .run-summary { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .run-summary > div:nth-child(odd) { --anchor:25% }
+    .run-summary > div:nth-child(even) { --anchor:75% }
     .game-selection-status { flex-basis:100%; text-align:left }
   }
   nav button[aria-current="page"] { border-color:#ffd276 }
@@ -1048,7 +1072,9 @@
   .hud div:last-child strong { color:#ffda86 }
   .hud-amount { display:inline-flex; align-items:center; gap:6px }
   .hud-coin { display:inline-grid; place-items:center; width:20px; height:20px; font-size:19px; line-height:1 }
-  .setting { display:flex; justify-content:space-between; padding:20px }
+  .settings-section h2 { margin:0; font:700 24px Georgia,serif }
+  .display-controls { display:flex; flex-wrap:wrap; gap:10px }
+  .setting { display:flex; align-items:center; justify-content:space-between; gap:16px; width:min(210px,100%); padding:12px 16px }
   .setting strong { color:#d2b5ff }
   .setting[aria-pressed=true] strong { color:#78e4ba }
   @media(max-width:560px) {
@@ -1084,8 +1110,8 @@
   .length button { padding:9px 14px; font-weight:700; border-radius:6px }
   .length [aria-pressed=true] { background:#ffd276; color:#291d23 }
   .grid { margin:18px 0 }
-  .game-setup { display:flex; flex-direction:column; height:100svh; overflow:clip;
-    padding-block:clamp(3px, .5svh, 6px) }
+  main.game-setup { display:flex; flex-direction:column; height:100svh; overflow:clip;
+    padding-bottom:max(clamp(3px, .5svh, 6px), env(safe-area-inset-bottom)) }
   .game-setup > header { flex:none; margin-bottom:8px }
   .game-selection-heading,.run-summary,.game-list-controls,.game-selection { flex:none }
   .game-grid {

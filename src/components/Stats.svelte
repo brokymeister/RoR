@@ -16,6 +16,8 @@
 
   let { history }: { history: Entry[] } = $props()
   const tabs = ['Overview', 'Games', 'Objectives', 'Items'] as const
+  const showItemsTab = false
+  const visibleTabs = tabs.filter(name => showItemsTab || name !== 'Items')
   let tab = $state<typeof tabs[number]>('Overview')
   let length = $state(0)
   let level = $state(-1)
@@ -61,7 +63,7 @@
   ] as const
   let sort = $state<typeof columns[number]['key']>('played')
   let descending = $state(true)
-  let gameRows = $derived(summarizeGames(catalog, stages).filter(row => !gameId || row.game.id === gameId)
+  let gameRows = $derived(summarizeGames(catalog, filters.flatMap(run => run.results))
     .sort((a, b) => {
       const x = a[sort]
       const y = b[sort]
@@ -156,7 +158,7 @@
 <section class="stats" aria-labelledby="stats-title">
   <h1 id="stats-title">Stats</h1>
   <nav aria-label="Stats views" class="views">
-    {#each tabs as name}
+    {#each visibleTabs as name}
       <button aria-pressed={tab === name} onclick={() => tab = name}>{name}</button>
     {/each}
   </nav>
@@ -181,19 +183,20 @@
           <option value="stripped">Stripped</option>
         </select>
       </label>
-      <label>Game
-        <select bind:value={gameId}>
-          <option value="">All games</option>
-          {#each catalog as game (game.id)}<option value={game.id}>{game.name}</option>{/each}
-        </select>
-      </label>
+      {#if tab !== 'Games'}
+        <label>{tab === 'Objectives' ? 'Game' : 'Runs Featuring'}
+          <select bind:value={gameId}>
+            <option value="">Any Game</option>
+            {#each catalog as game (game.id)}<option value={game.id}>{game.name}</option>{/each}
+          </select>
+        </label>
+      {/if}
     {/if}
     <button type="button" class="reset-filters" onclick={resetFilters}
-      disabled={length === 0 && level === -1 && mode === 'all' && !gameId}>Reset filters</button>
+      disabled={length === 0 && level === -1 && mode === 'all' && (tab === 'Games' || !gameId)}>Reset filters</button>
   </div>
 
   {#if tab === 'Overview'}
-    {#if selectedGame}<p class="note">Showing only runs featuring {selectedGame.name}.</p>{/if}
     {@render cards(overviewCards)}
     <ScoreHistory runs={overview.recent} />
   {:else if tab === 'Games'}
@@ -301,7 +304,7 @@
   .views { display:flex; flex-wrap:wrap; gap:4px; border-bottom:1px solid #54446b }
   .views button { padding:9px clamp(8px, 3vw, 22px); border-radius:6px 6px 0 0; color:#d9cbe8; font-weight:650 }
   .views button[aria-pressed=true] { background:#30254fcc; color:#ffd276; box-shadow:inset 0 -2px #ffd276 }
-  .filters { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 155px), 1fr)); gap:10px }
+  .filters { display:grid; grid-template-columns:repeat(auto-fill, minmax(clamp(min(100%, 155px), 20% - 8px, 100%), 1fr)); gap:10px }
   .filters .reset-filters { align-self:end; width:fit-content; padding-inline:14px }
   label { display:grid; gap:5px; color:#d9cbe8; font-size:.84rem }
   select, .reset-filters { box-sizing:border-box; width:100%; min-width:0; height:calc(1.25em + 18px); font:inherit; font-size:.84rem; color:#fff6df; background:#29213dcc; border:1px solid #54446b; border-radius:6px; padding:8px }

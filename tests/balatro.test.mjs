@@ -67,9 +67,9 @@ test('Balatro falls back to b1 and c1 only after exhausting distinct eligible mo
   assert.match(presentedPrimary(stage).description, /^Beat Ante 7 /)
 })
 
-test('Balatro Normal rolls reserve 5% for timed and 10% for stretch objectives', () => {
+test('Balatro Normal rolls reserve 10% for stretch objectives and none for timed objectives', () => {
   const pool = balatro.objectives.filter(o => o.category === 'secondary')
-  for (const [roll, kind] of [[0.049, 'timed'], [0.05, 'stretch'], [0.149, 'stretch'], [0.15, 'normal']]) {
+  for (const [roll, kind] of [[0, 'stretch'], [0.099, 'stretch'], [0.1, 'normal']]) {
     const rolls = [0.5, roll, 0.99]
     const goal = drawObjective(pool, 4, () => rolls.shift(), balatro.normalObjectiveChances)
     assert.equal(goal.difficulty, 'normal')
@@ -165,9 +165,10 @@ test('Balatro Ante adjustments stack in either order and both appear on the prim
   }
 })
 
-test('Balatro timed objectives accept a completion mark and award the standard Normal score', () => {
+test('Balatro Edition Jokers are Easy and the three seals award the standard Normal score', () => {
   const { stage, run } = setup()
-  stage.secondary[0] = objective('finish-within-thirty-minutes')
+  assert.equal(objective('two-edition-jokers').difficulty, 'easy')
+  stage.secondary[0] = objective('purple-blue-and-red-seals')
   for (const goal of review(run).objectives) run.attempt.marks[goal.id] = true
   assert.equal(review(run).result.outcomes[1].earned, 50)
 })
