@@ -1,6 +1,17 @@
-﻿* { box-sizing:border-box }
+* { box-sizing:border-box }
 body { margin:0; color:#fff6df; font:16px/1.5 "Segoe UI",system-ui,sans-serif; min-height:100svh; background:#0c0d1b; color-scheme:dark }
 html { scrollbar-width:none }
+dialog:is(.run-configuration,.game-settings,.variant-picker) { background:#1b172b; color:#effaf5; border:1px solid #504267; border-radius:6px }
+dialog:is(.run-configuration,.game-settings,.variant-picker)::backdrop { background:#0c0d1bc9 }
+dialog:is(.run-configuration,.variant-picker) form { display:flex; justify-content:flex-end; margin-top:16px }
+.hover-text { position:fixed; inset:auto; margin:0; max-width:min(320px,100vw - 16px); pointer-events:none }
+[role=tooltip],.hover-panel {
+  padding:9px 10px; border:1px solid #79678f; border-radius:5px;
+  background:#151324fa; color:#fff6df; box-shadow:0 5px 16px #07061199; font-size:14px;
+}
+.flat-panel { background:#242039b8; border:0; border-radius:4px }
+.reward-content { margin-block:16px }
+.reward-panel { background:#242039cc; border:1px solid #68547f; border-radius:8px }
 html::-webkit-scrollbar { display:none }
 main { width:min(990px,92%); margin:auto; padding:5svh 0; isolation:isolate; overflow-wrap:anywhere }
 main.quiet > div:first-child { opacity:.38 }
@@ -8,7 +19,7 @@ main.quiet > div:first-child { opacity:.38 }
 h1,.results,.stage,.stock,.grid { animation:arrive .28s ease-out }
 header,footer { display:flex; align-items:center; justify-content:space-between; gap:16px }
 header { border-bottom:1px solid #403953; padding-bottom:14px; margin-bottom:clamp(24px,5vh,60px) }
-small { font:bold 13px/1.5 Consolas,monospace; text-transform:uppercase; letter-spacing:2px; color:#cfb6ff }
+small { font:bold 13px/1.5 Consolas,"Segoe UI",system-ui,sans-serif; text-transform:uppercase; letter-spacing:2px; color:#cfb6ff }
 h1 { font:700 clamp(32px,5vw,52px)/1.15 Georgia,serif; letter-spacing:-.035em; text-shadow:0 3px #2e2046; margin:4px 0 }
 p { color:#bdb7d1; margin:5px 0 }
 .grid,.stage { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin:32px 0 }
@@ -26,8 +37,42 @@ button { font:inherit; color:inherit; cursor:pointer; background:none; border:no
   :where(main:not(.reduced)) button:enabled:active { transform:translateY(1px) }
 }
 :focus-visible { outline:1px solid white; outline-offset:1px }
-.action { padding:14px 24px; background:linear-gradient(#ffde90,#ffbc5f); border:1px solid #ffe5af; color:#291d23; font-weight:800; border-radius:8px; box-shadow:0 4px #99542c }
+
+:is(.action,.standard-button,.settings-trigger,.reset-filters,.menu-button):where(:not(.danger,.discard)) {
+  background:#ffd27612; color:#ffd276; border:1px solid #79603f; border-radius:4px; box-shadow:none;
+  font-family:Consolas,"Segoe UI",system-ui,sans-serif; font-weight:700;
+}
+:is(.action,.standard-button,.settings-trigger,.reset-filters,.menu-button):where(:not(.danger,.discard)):enabled:is(:hover,:focus-visible) {
+  background:#ffd27624; border-color:#ffd276; transform:none;
+}
+:is(.action,.standard-button,.settings-trigger,.reset-filters,.menu-button):enabled:active { transform:none }
+.action { min-height:44px; min-width:96px; padding:10px 20px }
+.action.filled { background:#ffd276; color:#201727; border-color:#ffd276 }
+.action.filled:enabled:is(:hover,:focus-visible) { background:#ffe2a0 }
+.action.compact { min-height:36px; min-width:76px; padding:6px 12px; font-size:14px }
+.settings-trigger { min-height:44px; padding:7px 10px; font-size:clamp(12px,2vw,14px) }
+
+dialog :is(.action,.standard-button,.menu-button):not(.discard,.danger),
+:is([popover],.variant-picker,.blessing-choices) button {
+  background:#1b1b32cc; color:#effaf5; border:1px solid #544669; border-radius:7px;
+}
+dialog :is(.action,.standard-button,.menu-button):not(.discard,.danger):enabled:is(:hover,:focus-visible),
+:is([popover],.variant-picker,.blessing-choices) button:enabled:is(:hover,:focus-visible) {
+  background:#292540cc; border-color:#a38acb; transform:none;
+}
 button:disabled { opacity:.45; cursor:default }
+.reset-filters { padding:4px 14px; font-size:.84rem }
+.subnav { display:flex; flex-wrap:wrap; border-bottom:1px solid #403953 }
+.subnav button {
+  min-height:44px; padding:6px clamp(6px,2vw,22px); color:#d9cbe8;
+  font:clamp(12px,3.4vw,15px) Consolas,"Segoe UI",system-ui,sans-serif;
+  transition:background-color .16s,box-shadow .16s,color .16s;
+}
+.subnav button[aria-pressed=true] { color:#ffd276; background:#ffd2760d }
+.subnav button:enabled:is(:hover,:focus-visible) {
+  transform:none; filter:none; color:#ffe3a5; background-color:#ffd27620;
+  box-shadow:inset 0 0 22px #ffd27621,0 0 16px #ffc96812; outline-offset:-3px;
+}
 @media(max-width:650px){
   header { margin-bottom:24px }
   .grid,.stage { grid-template-columns:1fr; gap:12px; margin:20px 0 }

@@ -2,7 +2,8 @@
   import { assetUrl } from '../assetUrl'
   import { tick } from 'svelte'
   import { games } from '../data/games'
-  import { levels } from '../data/ascensions'
+  import { lengthOptions, levelOptions, modeOptions } from '../data/runFilters'
+  import { objectiveCountsByAscension } from '../engine/gameStats'
   import { gameAssets, objectiveStatsIcon, primaryArtworkFor } from '../data/gameAssets'
   import { items } from '../data/items'
   import type { Entry } from '../stores/saves'
@@ -11,7 +12,7 @@
     summarizeObjectives, summarizeOverview,
   } from '../engine/statistics'
   import ItemIcon from './ItemIcon.svelte'
-  import PixelSprite from './PixelSprite.svelte'
+  import StatsFilter from './StatsFilter.svelte'
   import ScoreHistory from './ScoreHistory.svelte'
 
   let { history }: { history: Entry[] } = $props()
@@ -19,34 +20,39 @@
   const showItemsTab = false
   const visibleTabs = tabs.filter(name => showItemsTab || name !== 'Items')
   let tab = $state<typeof tabs[number]>('Overview')
-  let length = $state(0)
-  let level = $state(-1)
-  let mode = $state('all')
-  let gameId = $state('')
+  let lengths = $state<string[]>([])
+  let ascensions = $state<string[]>([])
+  let modes = $state<string[]>([])
+  let gameIds = $state<string[]>([])
 
   function resetFilters() {
-    length = 0
-    level = -1
-    mode = 'all'
-    gameId = ''
+    lengths = []
+    ascensions = []
+    modes = []
+    gameIds = []
   }
 
-  let objectiveHeading = $state<HTMLHeadingElement>()
-  let filters = $derived(history.filter(run => (!length || run.length === length) &&
-    (level === -1 || run.ascension === level) && (tab === 'Items' || mode === 'all' || !!run.strippedMode === (mode === 'stripped'))))
-  let matchingRuns = $derived(gameId
-    ? filters.filter(run => run.results.some(stage => stageGameId(stage, games) === gameId))
+  function matchesGame(id?: string) {
+    return !gameIds.length || (id !== undefined && gameIds.includes(id))
+  }
+
+  let objectiveResults = $state<HTMLElement>()
+  let filters = $derived(history.filter(run =>
+    (!lengths.length || lengths.includes(String(run.length))) &&
+    (!ascensions.length || ascensions.includes(String(run.ascension))) &&
+    (tab === 'Items' || !modes.length || modes.includes(run.strippedMode ? 'stripped' : 'standard'))))
+  let matchingRuns = $derived(gameIds.length
+    ? filters.filter(run => run.results.some(stage => matchesGame(stageGameId(stage, games))))
     : filters)
   let stages = $derived(matchingRuns.flatMap(run => run.results)
-    .filter(stage => !gameId || stageGameId(stage, games) === gameId))
+    .filter(stage => matchesGame(stageGameId(stage, games))))
   let overview = $derived(summarizeOverview(matchingRuns, stages))
-  let objectives = $derived(summarizeObjectives(filters, gameId))
+  let objectives = $derived(summarizeObjectives(filters, '').filter(row => matchesGame(row.objective.gameId)))
   let inventory = $derived(summarizeItems(filters))
-  let objectiveRuns = $derived(gameId ? filters.filter(run =>
-    run.results.some(stage => stageGameId(stage, games) === gameId) ||
-    run.stats?.objectiveEvents.some(event => event.objective.gameId === gameId)) : filters)
+  let objectiveRuns = $derived(gameIds.length ? filters.filter(run =>
+    run.results.some(stage => matchesGame(stageGameId(stage, games))) ||
+    run.stats?.objectiveEvents.some(event => matchesGame(event.objective.gameId))) : filters)
   let tracked = $derived(objectiveRuns.filter(run => run.stats).length)
-  let selectedGame = $derived(games.find(game => game.id === gameId))
   const catalog = games.map(game => {
     const { icon, card } = gameAssets(game.id)
     return { ...game, icon, card, primaryArtwork: primaryArtworkFor(game) }
@@ -54,12 +60,34 @@
   const gameById = new Map(catalog.map(game => [game.id, game]))
   const itemByName = new Map(items.map(item => [item.name, item]))
 
+  const objectiveColumns = [
+    { key: 'description', label: 'Objective' },
+    { key: 'attempted', label: 'Attempted' },
+    { key: 'completed', label: 'Completed' },
+    { key: 'failed', label: 'Failed' },
+    { key: 'rerolled', label: 'Rerolled' },
+  ] as const
+  let objectiveSort = $state<typeof objectiveColumns[number]['key']>('attempted')
+  let objectiveDescending = $state(true)
+  const objectiveRows = $derived(objectives.map(row => {
+    const game = gameById.get(row.objective.gameId)
+    const entry = game?.objectives.find(o => o.id === row.objective.id)
+    const description = entry?.description ?? row.objective.description
+    return { ...row, game, entry, description, failed: row.attempted - row.completed }
+  }))
+  const sortedObjectives = $derived([...objectiveRows].sort((a, b) => {
+    const difference = objectiveSort === 'description'
+      ? a.description.localeCompare(b.description)
+      : a[objectiveSort] - b[objectiveSort]
+    return (objectiveDescending ? -difference : difference) || a.description.localeCompare(b.description)
+  }))
+
   const columns = [
     { key: 'played', label: 'Times played' },
     { key: 'primary', label: 'Primary rate' },
     { key: 'secondary', label: 'Secondary rate' },
-    { key: 'average', label: 'Avg. stage score' },
-    { key: 'highest', label: 'High stage score' },
+    { key: 'average', label: 'Average Score' },
+    { key: 'highest', label: 'Highest Score' },
   ] as const
   let sort = $state<typeof columns[number]['key']>('played')
   let descending = $state(true)
@@ -77,66 +105,81 @@
   const rate = (value?: number) => value === undefined ? '—' : percent.format(value)
   const label = (value: string) => value[0]!.toUpperCase() + value.slice(1)
 
+  function barsFor(field: 'difficulty' | 'category', groups: [string, string][]) {
+    return groups.map(([name, color]) => {
+      const count = groupCompletion(objectives.filter(row => row.objective[field] === name))
+      return completionBar(label(name), color, count)
+    })
+  }
+
+  function completionBar(name: string, color: string, count: ReturnType<typeof groupCompletion>) {
+    const value = completion(count)
+    const description = count.attempted
+      ? rate(value) + ', ' + count.completed + ' of ' + count.attempted + ' completed'
+      : 'No attempts'
+    return { name, color, value, display: rate(value), description }
+  }
+  const difficultyBars = $derived(barsFor('difficulty', [['easy', '#42b780'], ['normal', '#edb84e'], ['hard', '#e46560']]))
+  const typeBars = $derived(barsFor('category', [['primary', '#a486e5'], ['secondary', '#529bd4']]))
+  const chartMax = $derived(Math.max(...[...difficultyBars, ...typeBars].map(bar => bar.value ?? 0)) || 1)
+  const ascensionColors = ['#62c8aa', '#67b2de', '#a486e5', '#d27bb4', '#ed9959', '#e46560']
+  const ascensionBars = $derived(objectiveCountsByAscension(matchingRuns, stage => matchesGame(stageGameId(stage, games)))
+    .map((count, level) => completionBar(String(level), ascensionColors[level]!, count)))
+
   let overviewCards = $derived([
-    { label: 'Runs played', value: number(matchingRuns.length), icon: 'run length.webp' },
-    { label: 'Highest run score', value: number(overview.scores.highest), icon: 'multiplier.webp' },
-    { label: 'Average run score', value: number(overview.scores.average) },
-    { label: 'Stages played', value: number(stages.length) },
-    { label: 'Objective Completion Rate', value: rate(overview.completion) },
-    { label: 'Perfect stages', value: number(overview.perfectStages), help: 'Clear every objective in a stage.' },
-    { label: 'Perfect runs', value: number(overview.perfectRuns), help: 'Clear every objective in every stage of a run.' },
-    { label: 'Highest Ascension completed', value: number(overview.highestLevel), icon: 'ascension.webp' },
+    { label: 'Runs', value: number(matchingRuns.length) },
+    { label: 'Highest Score', value: number(overview.scores.highest) },
+    { label: 'Average Score', value: number(overview.scores.average) },
+    { label: 'Highest Ascension', value: number(overview.highestLevel) },
+    { label: 'Stages', value: number(stages.length) },
+    { label: 'Objective Winrate', value: rate(overview.completion) },
+    { label: 'Perfect Stages', value: number(overview.perfectStages) },
+    { label: 'Perfect Runs', value: number(overview.perfectRuns) },
   ])
   let itemCards = $derived([
-    { label: 'Gold earned', value: number(inventory.earned), icon: 'gold.png' },
-    { label: 'Gold spent', value: number(inventory.spent), icon: 'gold.png' },
-    { label: 'Chests opened', value: number(inventory.chests), icon: 'chest.png' },
-    { label: 'Blessings received', value: number(inventory.blessings), icon: 'blessing.png' },
-    { label: 'Curses received', value: number(inventory.curses), icon: 'curse.png' },
-    { label: 'Retry tokens consumed', value: number(inventory.retries), icon: 'retry-token.png' },
+    { label: 'Gold earned', value: number(inventory.earned) },
+    { label: 'Gold spent', value: number(inventory.spent) },
+    { label: 'Stage rewards received', value: number(inventory.chests) },
+    { label: 'Blessings received', value: number(inventory.blessings) },
+    { label: 'Curses received', value: number(inventory.curses) },
+    { label: 'Retries used', value: number(inventory.retries) },
     { label: 'Objective rerolls', value: number(inventory.rerolls) },
   ])
 
   async function inspect(id: string) {
-    gameId = id
+    gameIds = [id]
     tab = 'Objectives'
     await tick()
-    objectiveHeading?.focus()
+    objectiveResults?.focus()
   }
 </script>
 
-{#snippet cards(entries: { label: string; value: string; icon?: string; help?: string }[])}
+{#snippet cards(entries: { label: string; value: string }[])}
   <dl class="cards">
     {#each entries as entry (entry.label)}
       <div>
-        <dt>
-          {entry.label}
-          {#if entry.help}
-            <button class="help" aria-label={entry.help} data-tip={entry.help}>
-              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.4" />
-                <circle cx="8" cy="5" r="1" fill="currentColor" />
-                <path d="M8 7v4.5" stroke="currentColor" stroke-width="1.5" />
-              </svg>
-            </button>
-          {/if}
-        </dt>
-        <dd>
-          {#if entry.icon}<PixelSprite path={'icons/' + entry.icon} size="21px" />{/if}
-          {entry.value}
-        </dd>
+        <dt>{entry.label}</dt>
+        <dd>{entry.value}</dd>
       </div>
     {/each}
   </dl>
 {/snippet}
 
-{#snippet bar(name: string, count: ReturnType<typeof groupCompletion>, color: string)}
-  <div class="bar">
-    <span>{name}</span><strong>{rate(completion(count))}</strong>
-    <progress aria-label={name + ' objective completion'} max={count.attempted || 1} value={count.completed}
-      aria-valuetext={count.attempted ? count.completed + ' of ' + count.attempted + ' completed' : 'No attempts'}
-      style:--bar-color={color}></progress>
-  </div>
+{#snippet chart(title: string, bars: ReturnType<typeof barsFor>, maximum: number)}
+  <section class="panel">
+    <h2>{title}</h2>
+    <div class="plot">
+      {#each bars as { name, color, value, display, description }}
+        <div class="column" role="img"
+          aria-label={name + ': ' + description}>
+          <div class="bar" style:height={(value ?? 0) / maximum * 100 + '%'} style:background={color}>
+            <strong>{display}</strong>
+          </div>
+          <div class="category">{name}</div>
+        </div>
+      {/each}
+    </div>
+  </section>
 {/snippet}
 
 {#snippet ranking(title: string, rows: [string, number][], empty: string)}
@@ -155,50 +198,31 @@
   </section>
 {/snippet}
 
-<section class="stats" aria-labelledby="stats-title">
-  <h1 id="stats-title">Stats</h1>
-  <nav aria-label="Stats views" class="views">
+<section class="stats" aria-label="Stats">
+  <nav aria-label="Stats views" class="subnav">
     {#each visibleTabs as name}
       <button aria-pressed={tab === name} onclick={() => tab = name}>{name}</button>
     {/each}
   </nav>
   <div class="filters" aria-label="Stats filters" role="group">
-    <label>Run length
-      <select bind:value={length}>
-        <option value={0}>All lengths</option>
-        {#each [3, 4, 5] as n}<option value={n}>{n} games</option>{/each}
-      </select>
-    </label>
-    <label>Ascension
-      <select bind:value={level}>
-        <option value={-1}>All levels</option>
-        {#each levels as n}<option value={n}>{n}</option>{/each}
-      </select>
-    </label>
+    <StatsFilter label="Run length" all="All lengths" options={lengthOptions} bind:selected={lengths} />
+    <StatsFilter label="Ascension" all="All ascensions" options={levelOptions} bind:selected={ascensions} />
     {#if tab !== 'Items'}
-      <label>Run mode
-        <select bind:value={mode}>
-          <option value="all">All modes</option>
-          <option value="standard">Standard</option>
-          <option value="stripped">Stripped</option>
-        </select>
-      </label>
+      <StatsFilter label="Run mode" all="All modes" options={modeOptions} bind:selected={modes} />
       {#if tab !== 'Games'}
-        <label>{tab === 'Objectives' ? 'Game' : 'Runs Featuring'}
-          <select bind:value={gameId}>
-            <option value="">Any Game</option>
-            {#each catalog as game (game.id)}<option value={game.id}>{game.name}</option>{/each}
-          </select>
-        </label>
+        <StatsFilter wide label="Games" all="All games" options={catalog} bind:selected={gameIds} />
       {/if}
     {/if}
     <button type="button" class="reset-filters" onclick={resetFilters}
-      disabled={length === 0 && level === -1 && mode === 'all' && (tab === 'Games' || !gameId)}>Reset filters</button>
+      disabled={!lengths.length && !ascensions.length && !modes.length && (tab === 'Games' || !gameIds.length)}>Reset filters</button>
   </div>
 
   {#if tab === 'Overview'}
     {@render cards(overviewCards)}
-    <ScoreHistory runs={overview.recent} />
+    <div class="overview-charts">
+      <ScoreHistory runs={overview.recent} />
+      {@render chart('Objective winrate by ascension', ascensionBars, 1)}
+    </div>
   {:else if tab === 'Games'}
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard access to horizontal scrolling) -->
     <div class="table-scroll panel" role="region" aria-label="Sortable game statistics" tabindex="0">
@@ -210,7 +234,7 @@
               <button onclick={() => {
                 descending = sort === column.key ? !descending : true
                 sort = column.key
-              }}>{column.label}{#if sort === column.key}<span class="arrow" aria-hidden="true">{descending ? ' ↓' : ' ↑'}</span>{/if}</button>
+              }}>{column.label}<span class="arrow" aria-hidden="true">{descending ? '↓' : '↑'}</span></button>
             </th>
           {/each}
         </tr></thead>
@@ -236,46 +260,37 @@
     </div>
   {:else if tab === 'Objectives'}
     <div class="pair breakdown">
-      <section class="panel">
-        <h2>Completion rate by difficulty</h2>
-        {#each [['easy', '#8cd3a4'], ['normal', '#ffd276'], ['hard', '#ff9c9d']] as [difficulty, color]}
-          {@render bar(label(difficulty!), groupCompletion(objectives.filter(row => row.objective.difficulty === difficulty)), color!)}
-        {/each}
-      </section>
-      <section class="panel">
-        <h2>Completion rate by objective type</h2>
-        {#each ['primary', 'secondary'] as type}
-          {@render bar(label(type), groupCompletion(objectives.filter(row => row.objective.category === type)), '#c3a6ff')}
-        {/each}
-      </section>
+      {@render chart('Winrate by difficulty', difficultyBars, chartMax)}
+      {@render chart('Winrate by objective type', typeBars, chartMax)}
     </div>
-    <h2 bind:this={objectiveHeading} tabindex="-1">{selectedGame ? selectedGame.name + ' objectives' : 'Objective details'}</h2>
     {#if objectives.length}
-      {#if tracked < objectiveRuns.length}
-        <p class="note">Older runs contribute finalized results. Rerolls and marked retry results are tracked for {tracked} of {objectiveRuns.length} matching runs.</p>
-      {/if}
       <!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard access to horizontal scrolling) -->
-      <div class="table-scroll panel" role="region" aria-label="Individual objective statistics" tabindex="0">
-        <table>
+      <div bind:this={objectiveResults} class="table-scroll panel" role="region" aria-label="Individual objective statistics" tabindex="0">
+        <table class="objectives">
           <thead><tr>
-            <th scope="col">Objective</th><th scope="col">Attempted</th><th scope="col">Completed</th>
-            <th scope="col">Failed</th><th scope="col">Rerolled</th>
+            {#each objectiveColumns as column}
+              {@const active = objectiveSort === column.key}
+              <th scope="col" aria-sort={active ? objectiveDescending ? 'descending' : 'ascending' : undefined}>
+                <button onclick={() => {
+                  objectiveDescending = active ? !objectiveDescending : column.key !== 'description'
+                  objectiveSort = column.key
+                }}>{column.label}<span class="arrow" aria-hidden="true">{objectiveDescending ? '↓' : '↑'}</span></button>
+              </th>
+            {/each}
           </tr></thead>
           <tbody>
-            {#each objectives as { objective, attempted, completed, rerolled }}
-              {@const game = gameById.get(objective.gameId)}
-              {@const entry = game?.objectives.find(o => o.id === objective.id)}
+            {#each sortedObjectives as { objective, attempted, completed, failed, rerolled, game, entry, description }}
               {@const icon = objectiveStatsIcon(objective, game?.primaryArtwork, entry) ?? game?.icon}
               <tr>
                 <th scope="row">
                   <span class="objective-name">
                     {#if icon}<img src={assetUrl(icon)} alt="" loading="lazy" draggable="false" />{/if}
-                    <span>{entry?.description ?? objective.description}
+                    <span>{description}
                       <small>{game?.name ?? objective.gameId} · {label(objective.difficulty)} · {label(objectiveType(objective))}</small>
                     </span>
                   </span>
                 </th>
-                <td>{number(attempted)}</td><td>{number(completed)}</td><td>{number(attempted - completed)}</td>
+                <td>{number(attempted)}</td><td>{number(completed)}</td><td>{number(failed)}</td>
                 <td>{tracked ? number(rerolled) : '—'}</td>
               </tr>
             {/each}
@@ -283,7 +298,7 @@
         </table>
       </div>
     {:else}
-      <p>No objective activity matches these filters.</p>
+      <p bind:this={objectiveResults} tabindex="-1">No objective activity matches these filters.</p>
     {/if}
   {:else}
     {@render cards(itemCards)}
@@ -299,46 +314,51 @@
 </section>
 
 <style>
-  .stats { gap:16px; font-variant-numeric:tabular-nums }
-  h1 { font-size:clamp(30px, 5vw, 42px); color:#ffe3a9 }
-  h2 { font:700 18px Consolas,monospace; color:#ffe3a9; margin:0 }
-  .views { display:flex; flex-wrap:wrap; gap:4px; border-bottom:1px solid #54446b }
-  .views button { padding:9px clamp(8px, 3vw, 22px); border-radius:6px 6px 0 0; color:#d9cbe8; font-weight:650 }
-  .views button[aria-pressed=true] { background:#30254fcc; color:#ffd276; box-shadow:inset 0 -2px #ffd276 }
-  .filters { display:grid; grid-template-columns:repeat(auto-fill, minmax(clamp(min(100%, 155px), 20% - 8px, 100%), 1fr)); gap:10px }
-  .filters .reset-filters { align-self:end; width:fit-content; padding-inline:14px }
-  label { display:grid; gap:5px; color:#d9cbe8; font-size:.84rem }
-  select, .reset-filters { box-sizing:border-box; width:100%; min-width:0; height:calc(1.25em + 18px); font:inherit; font-size:.84rem; color:#fff6df; background:#29213dcc; border:1px solid #54446b; border-radius:6px; padding:8px }
+  .stats { gap:16px; text-align:left; font-variant-numeric:tabular-nums }
+  h2 { font:700 18px Consolas,"Segoe UI",system-ui,sans-serif; color:#ffe3a9; margin:0 }
+  .filters { display:flex; flex-wrap:wrap; gap:10px }
   .cards { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin:0 }
-  .cards div,.panel { background:#1b172bcc; border-radius:9px; padding:13px }
+  .cards div,.panel { background:#1b172b; border-radius:9px; padding:13px }
   dt { font-size:.82rem; color:#d9cbe8 }
-  dt:has(.help) { display:flex; align-items:center; gap:6px; color:#eeeef2 }
-  .help { position:relative; display:grid; place-items:center; padding:3px; margin:-3px; color:inherit; font:inherit; cursor:help; text-transform:none }
-  .help:enabled:is(:hover,:focus,:active) { transform:none; filter:none; z-index:2 }
-  .help:is(:hover,:focus)::after { content:attr(data-tip); position:absolute; bottom:calc(100% - 1px); right:-8px; width:min(165px,40vw); padding:9px; border:1px solid #796699; border-radius:6px; background:#29213d; line-height:1.4; text-align:left; cursor:default }
-  .cards div:nth-child(odd) .help::after { left:-8px; right:auto }
+  .cards div { display:flex; flex-direction:column; gap:4px }
   .pair.breakdown { grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr)) }
   .breakdown .panel { container-type:inline-size }
   .breakdown h2 { font-size:min(18px,5.35cqi); white-space:nowrap }
-  dd { display:flex; align-items:center; gap:8px; margin:4px 0 0; font:700 clamp(19px, 4vw, 26px) Consolas,monospace; color:#ffd276 }
+  dd { order:-1; margin:0; font:700 clamp(19px, 4vw, 26px) Consolas,"Segoe UI",system-ui,sans-serif; color:#ffd276 }
   .pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start }
-  .bar { display:grid; grid-template-columns:1fr auto; gap:4px; color:#e0d5ec; font-size:.86rem }
-  progress { grid-column:1 / -1; appearance:none; width:100%; height:6px; border:0; border-radius:4px; background:#382e4bcc; accent-color:var(--bar-color) }
-  progress::-webkit-progress-bar { background:#382e4bcc; border-radius:4px }
-  progress::-webkit-progress-value { background:var(--bar-color); border-radius:4px }
-  progress::-moz-progress-bar { background:var(--bar-color); border-radius:4px }
+  .overview-charts { display:grid; grid-template-columns:minmax(0,1fr); gap:10px }
+  .overview-charts .panel { container-type:inline-size; align-content:start }
+  .overview-charts .plot { gap:0; height:140px; font-size:clamp(10px,2.9cqi,14px) }
+  .overview-charts .column { width:16.6667% }
+  .overview-charts .bar { width:68%; margin-inline:auto }
+  .plot { display:flex; justify-content:center; gap:7%; height:100px; margin:24px 0 28px; font-size:14px; color:#d4cce2 }
+  .column { position:relative; width:min(22%,76px); display:flex; align-items:end; text-align:center }
+  .bar { position:relative; width:100%; border-radius:7px 7px 0 0 }
+  .bar strong,.category { position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap }
+  .bar strong { bottom:calc(100% + 4px); font-weight:500 }
+  .category { top:calc(100% + 5px) }
   .table-scroll { overflow:auto; padding:4px 12px }
   table { border-collapse:collapse; width:100%; min-width:540px; font-size:.87rem }
-  th,td { padding:7px 8px; text-align:right }
+  th,td { padding:7px 8px; text-align:center }
+  th:first-child { text-align:left }
+  .objectives { table-layout:fixed; min-width:780px }
+  .objectives thead th:not(:first-child) { padding-inline:3px; font-size:13px }
+  .objectives thead th:nth-child(2),.objectives thead th:nth-child(3) { width:90px }
+  .objectives thead th:nth-child(4) { width:60px }
+  .objectives thead th:nth-child(5) { width:76px }
+  .objectives th:first-child { padding-right:20px }
+  .objective-name > span { min-width:0; line-height:1.55; text-wrap:pretty }
+  .objective-name small { margin-top:3px }
   thead th { color:#dbcaef; font-weight:600; white-space:nowrap }
   thead button { font:inherit; text-transform:none; padding:4px 0 }
-  .arrow { color:#ffd276 }
-  th:first-child { text-align:left }
+  thead button:enabled:is(:hover,:active) { transform:none }
+  .arrow { display:inline-block; width:1em; text-align:right; color:#ffd276 }
+  th:not([aria-sort]) .arrow { visibility:hidden }
   tbody tr { border-top:1px solid #382e4b }
   .game-name,.objective-name { display:flex; align-items:center; gap:9px }
   .game-name { text-align:left; text-transform:none; padding:4px 0; font-weight:650 }
   .game-name img,.fallback,.objective-name img { width:26px; height:26px; flex:none; object-fit:contain; image-rendering:pixelated }
-  .game-name img,.fallback { background:color-mix(in srgb, var(--accent) 24%, #201a30cc); border-bottom:2px solid var(--accent); border-radius:4px }
+  .game-name img,.fallback { background:color-mix(in srgb, var(--accent) 24%, #201a30); border-bottom:2px solid var(--accent); border-radius:4px }
   .game-name img { object-fit:cover; image-rendering:auto; border-bottom:0 }
   .fallback { display:grid; place-items:center }
   .objective-name small { display:block; font-size:.73rem; text-transform:none; letter-spacing:0; font-weight:400 }

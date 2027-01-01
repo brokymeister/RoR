@@ -72,21 +72,21 @@ test('Guildrun modifier draws repeat the eligible defaults after all distinct ch
     assert.deepEqual(remaining(stage, kind).map(modifier => modifier.iconId), [iconId])
     const original = stage.modifiers[0]
     const run = startRun([stage, generateStage(guildrun), generateStage(guildrun)])
-    assert.ok(applyModifierItem(run, 'Unstable Scroll', original.name, () => 0))
+    assert.ok(applyModifierItem(run, 'Cursed Scroll', original.name, () => 0))
     assert.equal(stage.modifiers.length, count)
     assert.equal(stage.modifiers.at(-1).iconId, iconId)
     assert.equal(stage.modifiers.at(-1).points, original.points)
   }
 })
 
-test('Unstable Scroll prefers curses that have not appeared, then revisits eligible curses', () => {
+test('Cursed Scroll prefers curses that have not appeared, then revisits eligible curses', () => {
   const stages = Array.from({ length: 3 }, () => generateStage(guildrun, () => 0.5))
   const [stage] = stages
   const run = startRun(stages)
   assert.ok(addModifier(stage, 'curse', () => 0))
   const seen = [stage.modifiers[0].iconId]
   for (let i = 0; i < 5; i++) {
-    assert.ok(applyModifierItem(run, 'Unstable Scroll', stage.modifiers[0].name, () => 0))
+    assert.ok(applyModifierItem(run, 'Cursed Scroll', stage.modifiers[0].name, () => 0))
     seen.push(stage.modifiers[0].iconId)
   }
   assert.deepEqual(seen, ['c1', 'c2', 'c3', 'c4', 'c5', 'c1'])

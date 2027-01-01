@@ -55,7 +55,7 @@
           <div class="example">
             <div class="example-bar">
               <small>Example run</small>
-              <button class="shuffle" onclick={() => practice = createExample()}>
+              <button class="shuffle standard-button" onclick={() => practice = createExample()}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg>
                 Randomize example
               </button>
@@ -91,7 +91,7 @@
           <div class="practice-panel">
             <div class="score">
               <span aria-live="polite" aria-atomic="true">Practice score <strong>{stage.score} pts</strong></span>
-              <button onclick={() => practice.attempt.marks = {}}>Reset</button>
+              <button class="standard-button" onclick={() => practice.attempt.marks = {}}>Reset</button>
             </div>
             <div class="breakdown" aria-live="polite">
               {#each stage.objectiveScores as goal, i}
@@ -102,8 +102,8 @@
             </div>
           </div>
           <div class="objectives">
-            {#each stage.objectives as objective (objective.id)}
-              <ObjectiveCard {objective} wallet={practice.wallet} primaryArtwork={artwork}
+            {#each stage.objectiveScores as { objective, cardPoints, stretchRange } (objective.id)}
+              <ObjectiveCard {objective} {cardPoints} {stretchRange} wallet={practice.wallet} primaryArtwork={artwork}
                 objectiveIcon={gameIcon(objective.gameId, objective.iconId) ??
                   (objective.category === 'primary' && !artwork ? difficultyIcon(objective.gameId, objective.difficulty) : undefined)}
                 bind:mark={practice.attempt.marks[objective.id]} />
@@ -112,7 +112,7 @@
         {:else if page === 2}
           <h3 tabindex="-1" bind:this={heading}>Run Mechanics</h3>
           <p>In Standard Mode, you'll collect items and relics that give you an advantage and make every run unique.</p>
-          <p>Start your run by choosing 1 of 3 relics. Between stages, open chests to collect rewards and visit the Shop to purchase items. You may also encounter blessings and curses along the way!</p>
+          <p>Start your run by choosing 1 of 3 relics. Between stages, receive rewards automatically and visit the Shop to purchase items. You may also encounter blessings and curses along the way!</p>
           <p>Learn about each mechanic specifically below.</p>
           <div class="rewards">
             {#each rewardGuide as reward}
@@ -157,7 +157,7 @@
     {/key}
   </div>
   <footer>
-    <button class="back" onclick={() => page ? goTo(page - 1) : dialog.close()}>{page ? '← Back' : 'Close'}</button>
+    <button class="back standard-button" onclick={() => page ? goTo(page - 1) : dialog.close()}>{page ? '← Back' : 'Close'}</button>
     <div class="progress" aria-hidden="true">
       {#each pages as _, i}<i class:current={i === page} class:past={i < page}></i>{/each}
     </div>
@@ -204,7 +204,7 @@
   tbody th { font-weight:600 }
   tbody tr + tr > * { border-top:1px solid #403953 }
   .example { background:#0f0e208c; border:1px solid #4b3c63; border-radius:12px; padding:12px 18px 18px }
-  .shuffle, .back, .score button { border:1px solid #796393; border-radius:7px; padding:8px 14px; background:#2b2542; font-weight:600 }
+  .shuffle, .back, .score button { padding:8px 14px }
   .shuffle { display:flex; align-items:center; gap:8px; font-size:14px }
   svg { width:18px; stroke:#e6ccff; stroke-width:2; fill:none; stroke-linecap:round; stroke-linejoin:round }
   ol { list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:0; margin:16px 0 0 }
@@ -251,7 +251,7 @@
     .rewards { grid-template-columns:1fr; gap:8px }
 
     .objectives :global(.objective-artwork) { display:none }
-    .objectives :global(.with-artwork) { grid-template-columns:minmax(0,1fr); column-gap:0 }
+    .objectives :global(.with-artwork) { grid-template-columns:0 minmax(0,1fr) auto; column-gap:4px }
     footer { gap:6px; padding-block:10px 14px; font-size:14px }
     .back, .action { padding:10px }
     .progress { gap:7px }

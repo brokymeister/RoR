@@ -1,12 +1,12 @@
 ﻿import test from 'node:test'
 import assert from 'node:assert/strict'
 import { games } from '../src/data/games.ts'
-import { openChest, collect, leaveShop, takeChestItem } from '../src/engine/rewards.ts'
+import { grantPendingRewards, collect, leaveShop, takeRewardItem } from '../src/engine/rewards.ts'
 import { discardInventoryItem } from '../src/engine/objectives.ts'
 
 function advance(run) {
   const rolls = [0.9, 0]
-  openChest(run, () => rolls.shift() ?? 0.9)
+  grantPendingRewards(run, () => rolls.shift() ?? 0.9)
   collect(run)
   leaveShop(run)
 }
@@ -102,8 +102,8 @@ test('mandatory chest after failures, one payout per stage, none after the final
     assert.equal(review(run), null)
     assert.equal(finalize(run), run)
     const before = run.wallet.gold
-    openChest(run, () => roll)
-    openChest(run, () => assert.fail('duplicate roll'))
+    grantPendingRewards(run, () => roll)
+    grantPendingRewards(run, () => assert.fail('duplicate roll'))
     assert.equal(run.wallet.gold, before + (roll === 0 ? 75 : 100))
     assert.equal(run.wallet.relics.length, run.results.length)
     assert.equal(run.wallet.inventory.length, 1)
@@ -126,17 +126,17 @@ test('a chest item stays pending until explicitly taken after making space', () 
     const run = finalize(mark(start(), true, true, true))
     const filler = { name: 'Test item', kind: 'consumable' }
     run.wallet.inventory = [filler, filler, filler]
-    openChest(run, () => 0)
+    grantPendingRewards(run, () => 0)
     assert.equal(run.phase.overflow, true)
     const reward = run.phase.consumable
-    assert.equal(takeChestItem(run), false)
+    assert.equal(takeRewardItem(run), false)
     assert.deepEqual(run.wallet.inventory, [filler, filler, filler])
     discardInventoryItem(run, 1)
     assert.deepEqual(run.wallet.inventory, [filler, filler])
     if (takeItem) {
-      assert.ok(takeChestItem(run))
+      assert.ok(takeRewardItem(run))
       assert.equal(run.phase.kind, 'loot')
-      assert.equal(takeChestItem(run), false)
+      assert.equal(takeRewardItem(run), false)
     }
     collect(run)
     assert.equal(run.phase.kind, 'shop')
@@ -150,7 +150,7 @@ test('independent chest rolls allow all four combinations at the 20% boundary', 
     for (const curse of [0.199, 0.2]) {
       const run = finalize(mark(start(), true, true, true))
       const rolls = [0, 0, 0.8, blessing, curse]
-      openChest(run, () => rolls.shift() ?? 0)
+      grantPendingRewards(run, () => rolls.shift() ?? 0)
       collect(run)
       leaveShop(run)
       const stage = review(run).stage

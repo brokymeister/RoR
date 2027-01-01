@@ -2,11 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { games } from '../src/data/games.ts'
 import { items } from '../src/data/items.ts'
-import { createRun, finalize, retry, review } from '../src/engine/run.ts'
+import { createRun, retry, review } from '../src/engine/run.ts'
 import { chooseStarter, discardRelic } from '../src/engine/relics.ts'
 import { useItem } from '../src/engine/objectives.ts'
 import { addStageModifier, applyModifierItem } from '../src/engine/modifiers.ts'
-import { collect, leaveShop, openChest } from '../src/engine/rewards.ts'
+import { collect, leaveShop, completeStage } from '../src/engine/rewards.ts'
 import { rerollShop, shopRerollPrice } from '../src/engine/shop.ts'
 import { openSave, record } from '../src/stores/saves.ts'
 import { summarizeItems, summarizeObjectives, summarizeOverview } from '../src/engine/statistics.ts'
@@ -27,7 +27,7 @@ test('Stats preserves gameplay events through reload and reports coverage for le
   run.wallet.inventory.push(items.find(item => item.name === 'Secondary Scroll'))
   assert.equal(useItem(run, 0, replaced.id, '', random), true)
   assert.equal(addStageModifier(run, 'curse', random), true)
-  assert.equal(applyModifierItem(run, 'Holy Water', stage.modifiers[0].name, random), true)
+  assert.equal(applyModifierItem(run, 'Purification Powder', stage.modifiers[0].name, random), true)
 
   let saved = null
   const storage = { getItem: () => saved, setItem: (_, value) => { saved = value } }
@@ -39,9 +39,8 @@ test('Stats preserves gameplay events through reload and reports coverage for le
     for (const objective of review(run).objectives) {
       run.attempt.marks[objective.id] = objective.kind === 'stretch' ? 1 : true
     }
-    run = finalize(run)
-    if (run.phase.kind === 'chest') {
-      openChest(run, () => 0.95)
+    run = completeStage(run, () => 0.95)
+    if (run.phase.kind === 'loot') {
       collect(run, random)
       expectedSpent += shopRerollPrice(run.wallet)
       assert.equal(rerollShop(run, random), true)

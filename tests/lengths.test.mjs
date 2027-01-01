@@ -5,7 +5,7 @@ import { games } from '../src/data/games.ts'
 import { items } from '../src/data/items.ts'
 import { useItem } from '../src/engine/objectives.ts'
 import { createRun, finalize, review, totals } from '../src/engine/run.ts'
-import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
+import { grantPendingRewards, collect, leaveShop } from '../src/engine/rewards.ts'
 
 for (const [length, retries, shops] of [[3, 1, [1, 2]], [4, 2, [1, 2, 3]], [5, 2, [1, 2, 3, 4]]]) {
   test(`one selected game fills all ${length} stages with separate objective rolls`, () => {
@@ -22,8 +22,8 @@ for (const [length, retries, shops] of [[3, 1, [1, 2]], [4, 2, [1, 2, 3]], [5, 2
   test(length + ' games follow the correct chest, shop and scoring schedule', () => {
     const selected = games.slice(-length)
     let run = createRun(selected, length, () => 0.5)
-    run.phase.choices[0] = items.find(item => item.name === 'Remote Control')
-    chooseStarter(run, 'Remote Control')
+    run.phase.choices[0] = items.find(item => item.name === 'Gambling Chip')
+    chooseStarter(run, 'Gambling Chip')
     assert.equal(run.retries, retries)
     assert.equal(run.stages.length, length)
     assert.deepEqual(new Set(run.stages.map(s => s.game)), new Set(selected))
@@ -37,9 +37,9 @@ for (const [length, retries, shops] of [[3, 1, [1, 2]], [4, 2, [1, 2, 3]], [5, 2
       assert.equal(run.phase.kind, 'chest')
       // Keep this baseline free of score modifiers.
       const pool = items.filter(item => item.kind === 'relic' && canOfferRelic(run, item) && !run.wallet.relics.includes(item))
-      const name = ['Utility Belt', 'Money Tree', 'Eraser', 'Necronomicon'][i - 1]
+      const name = ['Utility Belt', 'Ghor’s Tome', 'Grindstone', 'Darkstone Periapt'][i - 1]
       const rolls = [0.9, (pool.findIndex(item => item.name === name) + 0.5) / pool.length]
-      openChest(run, () => rolls.shift() ?? 0.9)
+      grantPendingRewards(run, () => rolls.shift() ?? 0.9)
       collect(run)
       if (run.phase.kind === 'shop') {
         actualShops.push(i)
@@ -63,7 +63,7 @@ for (const [length, retries, shops] of [[3, 1, [1, 2]], [4, 2, [1, 2, 3]], [5, 2
     const pool = games.slice(-(length + 1))
     const run = createRun(pool, length, () => 0.99)
     chooseStarter(run, run.phase.choices[0].name)
-    run.wallet.inventory.push(items.find(i => i.name === 'Broken Compass'))
+    run.wallet.inventory.push(items.find(i => i.name === 'Chorus Fruit'))
     assert.ok(useItem(run, 0))
     assert.equal(new Set(run.stages.map(s => s.game.id)).size, length)
     assert.ok(run.stages.every(s => pool.includes(s.game)))
@@ -74,7 +74,7 @@ test('Compass uses unseen games first and remembers every game rerolled out of',
   const pool = games.slice(-4)
   const run = createRun(pool, 3, () => 0)
   chooseStarter(run, run.phase.choices[0].name)
-  const compass = items.find(item => item.name === 'Broken Compass')
+  const compass = items.find(item => item.name === 'Chorus Fruit')
   run.wallet.inventory = [compass, compass, compass, compass]
   const appeared = [run.stages[0].game.id]
   for (let i = 0; i < 3; i++) {

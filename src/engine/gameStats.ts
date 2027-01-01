@@ -1,10 +1,34 @@
 import type { Entry } from '../stores/saves'
 import type { Game } from '../types/run'
 import { primaryResultOptions } from './run.ts'
+import { levels } from '../data/ascensions.ts'
 
 export type GameStats = { played: number; wins: number; losses: number }
 export const gameSorts = ['alphabetical', 'most-played', 'highest-winrate'] as const
 export type GameSort = typeof gameSorts[number]
+
+type StageResult = Entry['results'][number]
+
+function primaryWon(primary: StageResult['outcomes'][number]) {
+  const options = primaryResultOptions(primary.objective)
+  return primary.passed && (!options ||
+    (primary.milestone !== undefined && primary.milestone < options.length))
+}
+
+export function objectiveCountsByAscension(history: readonly Entry[], include: (stage: StageResult) => boolean) {
+  const groups = levels.map(() => ({ completed: 0, attempted: 0 }))
+  for (const run of history) {
+    const group = groups[run.ascension]!
+    for (const stage of run.results) {
+      if (!include(stage)) continue
+      for (const outcome of stage.outcomes) {
+        group.attempted++
+        if (outcome.passed) group.completed++
+      }
+    }
+  }
+  return groups
+}
 
 export function summarizeGameStats(games: readonly Game[], history: readonly Entry[]) {
   const idsByName = new Map(games.map(game => [game.name, game.id]))
@@ -20,10 +44,7 @@ export function summarizeGameStats(games: readonly Game[], history: readonly Ent
       totals.played++
       if (!primary) continue
 
-      const options = primaryResultOptions(primary.objective)
-      const won = primary.passed && (!options ||
-        (primary.milestone !== undefined && primary.milestone < options.length))
-      if (won) totals.wins++
+      if (primaryWon(primary)) totals.wins++
       else totals.losses++
     }
   }

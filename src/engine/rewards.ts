@@ -3,10 +3,17 @@ import { enterStage, acquire, capacity, owns, canOfferRelic, ensureEasyObjective
 import { queueStageModifiers } from './modifierDraw.ts'
 import { items } from '../data/items.ts'
 import { hasShop, stockForRun } from './shop.ts'
-import { stageInterlude, type Run } from './run.ts'
+import { finalize, stageInterlude, type Run } from './run.ts'
 import { recordModifiers } from './runStats.ts'
 
-export function openChest(run: Run, random = Math.random) {
+export function completeStage(run: Run, random = Math.random) {
+  const next = finalize(run, random)
+  grantPendingRewards(next, random)
+  return next
+}
+
+// Older saves can still be waiting for the reward roll. Already rolled loot is never rerolled.
+export function grantPendingRewards(run: Run, random = Math.random) {
   if (run.phase.kind !== 'chest') return
   const { wallet } = run
   const gold = 75 + Math.floor(random() * 26)
@@ -21,11 +28,11 @@ export function openChest(run: Run, random = Math.random) {
   const next = run.stages[run.results.length]!
   if (run.guaranteedEasyObjective) ensureEasyObjective(next, random)
   const settings = rules(run.ascension)
-  const pawBonus = owns(wallet, 'Monkey’s Paw') ? 20 : 0
-  const chance = settings.blessingPercent + (owns(wallet, 'Angel’s Feather') ? 15 : 0) + pawBonus
+  const pawBonus = owns(wallet, 'Sixth Chamber') ? 20 : 0
+  const chance = settings.blessingPercent + (owns(wallet, 'Guardian Angel') ? 15 : 0) + pawBonus
   const blessing = blessingRoll < Math.min(chance, 100) / 100 || run.guaranteedBlessing
   const failures = run.results.at(-1)?.outcomes.filter(outcome => !outcome.passed).length ?? 0
-  const curseChance = settings.cursePercent + pawBonus - (owns(wallet, 'Blessed Pendant') ? 15 : 0) + failures * settings.cursePercentPerFailure
+  const curseChance = settings.cursePercent + pawBonus - (owns(wallet, 'Omamori') ? 15 : 0) + failures * settings.cursePercentPerFailure
   const curse = curseRoll < Math.max(0, Math.min(curseChance, 100)) / 100
   const previousModifiers = next.modifiers.length
   queueStageModifiers(next, !!blessing, curse, random)
@@ -36,7 +43,7 @@ export function openChest(run: Run, random = Math.random) {
   run.phase = { kind: 'loot', gold, relic, consumable, overflow }
 }
 
-export function takeChestItem(run: Run) {
+export function takeRewardItem(run: Run) {
   const loot = run.phase
   if (run.pendingGift || loot.kind !== 'loot' || !loot.overflow || !loot.consumable ||
       run.wallet.inventory.length >= capacity(run.wallet)) return false

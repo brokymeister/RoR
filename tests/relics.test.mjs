@@ -5,7 +5,7 @@ import { items } from '../src/data/items.ts'
 import { createRun, finalize, review, retry, totals, points } from '../src/engine/run.ts'
 import { acquire, capacity, chooseStarter, curseValue, discardRelic, relicDiscardReason } from '../src/engine/relics.ts'
 import { purchase, rerollShop, shopRerollPrice } from '../src/engine/shop.ts'
-import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
+import { grantPendingRewards, collect, leaveShop } from '../src/engine/rewards.ts'
 import { useItem, useRemoteReroll } from '../src/engine/objectives.ts'
 import { drawObjective, drawWithinDifficulty } from '../src/engine/generation.ts'
 import { revealStage } from '../src/stores/saves.ts'
@@ -35,7 +35,7 @@ function give(run, ...names) {
 
 function advance(run) {
   const rolls = [0, 0]
-  openChest(run, () => rolls.shift() ?? 0.9)
+  grantPendingRewards(run, () => rolls.shift() ?? 0.9)
   collect(run)
   leaveShop(run)
 }
@@ -44,9 +44,13 @@ test('Failing the primary halves secondary completion points while Band-Aid pays
   let run = mark(start('Band-Aid'), false, true, false)
   give(run, 'Textbook')
   const { stage } = review(run)
-  const secondary = { ...stage.secondary[0], boosts: ['Dice'] }
+  const secondary = { ...stage.secondary[0], boosts: ['Small Dice'] }
   stage.secondary = [secondary, ...stage.secondary.slice(1)]
   const fullScore = points(secondary, run.wallet)
+  const [failed, boosted] = review(run).objectiveScores
+  assert.deepEqual(failed.breakdown.flat, [{ name: 'Band-Aid', label: '+5 pts' }])
+  assert.equal(boosted.breakdown.penalty, 50)
+  assert.deepEqual(boosted.breakdown.percentages, [{ name: 'Small Dice', label: '+50%' }])
   assert.deepEqual(review(run).objectiveScores.map(row => row.earned), [5, fullScore / 2, 5])
   const failedSecondary = review(run).objectives[2]
   delete run.attempt.marks[failedSecondary.id]
@@ -56,17 +60,17 @@ test('Failing the primary halves secondary completion points while Band-Aid pays
   assert.deepEqual(penalized[2].bonuses, [
     { name: 'Band-Aid', label: '+5 pts' },
   ])
-  give(run, 'Spare Parts')
+  give(run, 'Valuable Junk')
   assert.deepEqual(review(run).objectiveScores.map(row => row.earned), [5, fullScore, 0])
   run = finalize(run)
   assert.deepEqual(run.results[0].outcomes.map(outcome => outcome.earned), [5, fullScore, 5])
 })
 
-test('Pillow counts primary failures on retried attempts and secondary failures when finalizing', () => {
+test('Regal Pillow counts primary failures on retried attempts and secondary failures when finalizing', () => {
   for (const game of games) {
     let run = createRun([game], 3, normal, 3)
-    run.phase.choices[0] = item('Pillow')
-    chooseStarter(run, 'Pillow', normal)
+    run.phase.choices[0] = item('Regal Pillow')
+    chooseStarter(run, 'Regal Pillow', normal)
     const { primary } = review(run).stage
     run = retry(primary.placements || primary.matchResults ? mark(run, true, false) : mark(run, false))
     run = finalize(mark(run))
@@ -75,7 +79,7 @@ test('Pillow counts primary failures on retried attempts and secondary failures 
     assert.ok(review(run).objectives.some(objective => objective.difficulty === 'easy'), game.id)
     assert.equal(run.guaranteedEasyObjective, undefined)
     run = finalize(mark(run, true, false))
-    openChest(run, () => 0.9)
+    grantPendingRewards(run, () => 0.9)
     collect(run, normal)
     leaveShop(run)
     const difficulties = review(run).objectives.map(objective => objective.difficulty)
@@ -84,9 +88,9 @@ test('Pillow counts primary failures on retried attempts and secondary failures 
   }
 })
 
-test('Catalogue makes the first reroll free in each shop and starts paid rerolls at 10 gold', () => {
-  let run = finalize(mark(start('Catalogue')))
-  openChest(run, () => 0.9)
+test('Reroll Voucher makes the first reroll free in each shop and starts paid rerolls at 10 gold', () => {
+  let run = finalize(mark(start('Reroll Voucher')))
+  grantPendingRewards(run, () => 0.9)
   collect(run, normal)
   run.wallet.gold = 0
   assert.equal(shopRerollPrice(run.wallet, run.phase.rerolls), 0)
@@ -101,31 +105,32 @@ test('Catalogue makes the first reroll free in each shop and starts paid rerolls
   assert.equal(shopRerollPrice(run.wallet, run.phase.rerolls, run.phase.freeRerollUsed), 16)
   leaveShop(run)
   run = finalize(mark(run))
-  openChest(run, () => 0.9)
+  grantPendingRewards(run, () => 0.9)
   collect(run, normal)
   assert.equal(shopRerollPrice(run.wallet, run.phase.rerolls), 0)
 })
 
 for (const length of [3, 4, 5]) {
-  test(length + ' stages pay Money Tree once each and apply end bonuses once', () => {
-    let run = start('Money Tree', length)
-    assert.equal(run.wallet.gold, 100)
-    give(run, 'Money Tree', '1-Up Mushroom', '1-Up Mushroom')
+  test(length + ' stages pay Ghor’s Tome for completed objectives and apply end bonuses once', () => {
+    let run = start('Ghor’s Tome', length)
+    assert.equal(run.wallet.gold, 50)
+    give(run, 'Ghor’s Tome', 'Dio’s Best Friend', 'Dio’s Best Friend')
     assert.equal(run.retries, length === 3 ? 2 : 3)
     run.ticketRetries = 2
     for (let i = 0; i < length; i++) {
-      run = finalize(mark(run, false, false, false))
+      const gold = run.wallet.gold
+      run = finalize(mark(run, false, i > 0, false))
       assert.equal(finalize(run), run)
-      assert.equal(run.wallet.gold, 150 + i * 125)
+      assert.equal(run.wallet.gold, gold + (i > 0 ? 20 : 0))
       if (i < length - 1) advance(run)
     }
-    assert.equal(totals(run).total, (run.retries + run.ticketRetries) * 20)
+    assert.equal(totals(run).total, totals(run).stages + (run.retries + run.ticketRetries) * 20)
   })
 }
 
 test('Loyalty Card discounts live stock and Utility Belt adds two slots', () => {
   const run = finalize(mark(start('Loyalty Card')))
-  openChest(run, () => 0.99)
+  grantPendingRewards(run, () => 0.99)
   collect(run)
   const belt = { item: item('Utility Belt'), sold: false }
   run.phase.stock = [belt]
@@ -140,7 +145,7 @@ test('Loyalty Card discounts live stock and Utility Belt adds two slots', () => 
 test('discarding Utility Belt preserves items and restores base capacity once they fit', () => {
   const run = start('Utility Belt')
   const { wallet } = run
-  wallet.inventory = Array(5).fill(item('Dice'))
+  wallet.inventory = Array(5).fill(item('Small Dice'))
   assert.ok(relicDiscardReason(wallet, 0))
   discardRelic(run, 0)
   assert.equal(capacity(wallet), 5)
@@ -154,14 +159,14 @@ test('discarding Utility Belt preserves items and restores base capacity once th
   assert.deepEqual(run.discardedItems, [{ stage: 1, phase: 'stage', attempt: 1, name: 'Utility Belt' }])
 })
 
-test('chest odds stack independently and Eraser works once without another Blood Money payout', () => {
-  const feather = 'Angel\u2019s Feather'
-  const paw = 'Monkey\u2019s Paw'
+test('chest odds stack independently and Grindstone works once without another Bribery payout', () => {
+  const feather = 'Guardian Angel'
+  const paw = 'Sixth Chamber'
   for (const [blessing, curse] of [[0.549, 0.249], [0.55, 0.25]]) {
     const run = finalize(mark(start()))
-    give(run, feather, paw, 'Blessed Pendant', 'Blood Money', 'Necronomicon', 'Eraser')
+    give(run, feather, paw, 'Omamori', 'Bribery', 'Darkstone Periapt', 'Grindstone')
     const rolls = [0, 0, 0.9, blessing, curse]
-    openChest(run, () => rolls.shift() ?? 0)
+    grantPendingRewards(run, () => rolls.shift() ?? 0)
     collect(run)
     leaveShop(run)
     assert.equal(review(run).stage.modifiers.length, blessing < 0.55 ? 2 : 0)
@@ -171,7 +176,7 @@ test('chest odds stack independently and Eraser works once without another Blood
     revealStage(review(run).stage, cycles, run.wallet)
     revealStage(review(run).stage, cycles, run.wallet)
     assert.equal(run.wallet.gold, chestGold)
-    run.wallet.inventory = ['Devil\u2019s Contract', 'Unstable Scroll', 'Unstable Scroll'].map(item)
+    run.wallet.inventory = ['Calling Bell', 'Cursed Scroll', 'Cursed Scroll'].map(item)
     assert.ok(useItem(run, 0, '', '', normal))
     const gold = run.wallet.gold
     assert.equal(gold, chestGold + 100)
@@ -182,27 +187,58 @@ test('chest odds stack independently and Eraser works once without another Blood
   }
 })
 
+test('stretch cards show boosted endpoints before the primary penalty, including after failure', () => {
+  const run = start('Snowball')
+  give(run, 'Yoga Mat', 'Band-Aid')
+  const stage = run.stages[0]
+  const stretch = { ...stage.secondary[0], kind: 'stretch', thresholds: [1, 2, 3, 4], boosts: ['Small Dice'] }
+  stage.secondary[0] = stretch
+  const row = () => review(run).objectiveScores[1]
+  for (const primary of [false, true]) {
+    run.attempt.marks[stage.primary.id] = primary
+    delete run.attempt.marks[stretch.id]
+    const range = row().stretchRange
+    for (const [i, level] of [1, 4].entries()) {
+      run.attempt.marks[stretch.id] = level
+      assert.equal(row().stretchRange, undefined)
+      assert.equal(row().cardPoints, range[i])
+      if (primary) assert.equal(row().earned, range[i])
+      else assert.ok(row().earned < range[i])
+    }
+    run.attempt.marks[stretch.id] = false
+    assert.deepEqual(row().stretchRange, range)
+    assert.equal(row().earned, 5)
+  }
+})
+
 test('primary flat relic and curse points are included before the Snowball percentage', () => {
   const run = mark(start('Snowball'))
-  give(run, 'Textbook', 'Necronomicon', 'Eraser')
+  give(run, 'Textbook', 'Darkstone Periapt', 'Grindstone')
   const stage = run.stages[0]
   stage.modifiers.push({ kind: 'curse', name: 'Test curse', points: 100, rerolled: true })
   const scoring = review(run)
   const primary = scoring.objectiveScores[0]
+  assert.deepEqual(primary.breakdown.flat, [{ name: 'Textbook', label: '+5 pts' }])
+  assert.deepEqual(primary.breakdown.percentages, [{ name: 'Snowball', label: '+3%' }])
+  const [curse] = primary.breakdown.curses
+  assert.equal(curse.base, 50)
+  assert.deepEqual(curse.additions, [{ name: 'Darkstone Periapt', points: 10 }, { name: 'Grindstone', points: 10 }])
+  assert.equal(curse.multiplier, 2)
+  assert.equal(curse.total, 140)
   assert.deepEqual(primary.bonuses, ['Textbook +5 pts', 'Curse +140 pts', 'Snowball +3%'])
   assert.equal(primary.earned, 252.35)
   assert.deepEqual(scoring.result.outcomes[0].bonuses, [
     { name: 'Textbook', label: '+5 pts' },
     { name: 'Snowball', label: '+3%' },
-    { name: 'Necronomicon', label: '+10 curse pts' },
-    { name: 'Eraser', label: '+10 curse pts' },
-    { name: 'Devil’s Contract', label: '×2 curse pts' },
+    { name: 'Darkstone Periapt', label: '+10 curse pts' },
+    { name: 'Grindstone', label: '+10 curse pts' },
+    { name: 'Calling Bell', label: '×2 curse pts' },
   ])
 })
 
 test('Snowball ignores discarded marks and stage multipliers add on a perfect finale', () => {
   let run = start()
-  give(run, 'Snowball', 'Flawless Diamond', 'Checkered Flag')
+  give(run, 'Snowball', 'Master Round', 'Silver Bullet')
   run = retry(mark(run, true, false))
   assert.equal(review(mark(run)).result.streak, 3)
   assert.equal(review(run).score, 242)
@@ -211,17 +247,21 @@ test('Snowball ignores discarded marks and stage multipliers add on a perfect fi
   assert.equal(review(mark(run, true, true, false)).result.streak, 0)
   run = finalize(run)
   advance(run)
-  const finale = review(mark(run)).result
+  const summary = review(mark(run))
+  const finale = summary.result
+  assert.equal(summary.subtotal, 210.5)
+  assert.deepEqual(summary.stageBonusRows.map(bonus => bonus.points), [31.58, 21.05])
+  assert.equal(summary.bonusPoints, 52.63)
   assert.equal(finale.score, 263)
   assert.deepEqual(finale.stageBonuses, [
-    { name: 'Flawless Diamond', percent: 15 },
-    { name: 'Checkered Flag', percent: 10 },
+    { name: 'Master Round', percent: 15 },
+    { name: 'Silver Bullet', percent: 10 },
   ])
 })
 
-test('Remote Control clears the selected mark, survives retry and resets on the next stage', () => {
-  let run = mark(start('Remote Control'), true, false, true)
-  give(run, 'Eraser')
+test('Gambling Chip clears the selected mark, survives retry and resets on the next stage', () => {
+  let run = mark(start('Gambling Chip'), true, false, true)
+  give(run, 'Grindstone')
   const stage = review(run).stage
   const target = stage.secondary[0]
   assert.equal(useRemoteReroll(run, 'invalid'), false)
@@ -280,14 +320,14 @@ test('objective odds and score bonuses apply to the intended difficulty or type'
 })
 
 test('chest relics and shop stock exclude the four relics starting at the final chest', () => {
-  const restricted = ['Angel’s Feather', 'Blessed Pendant', 'Monkey’s Paw', 'Blood Money']
+  const restricted = ['Guardian Angel', 'Omamori', 'Sixth Chamber', 'Bribery']
   for (const length of [3, 4, 5]) {
     for (const name of restricted) {
       const early = finalize(mark(start('Loyalty Card', length)))
       const pool = items.filter(item => item.kind === 'relic' && item.name !== 'Loyalty Card')
       const roll = (pool.findIndex(item => item.name === name) + 0.5) / pool.length
       const rolls = [0, roll]
-      openChest(early, () => rolls.shift() ?? 0.9)
+      grantPendingRewards(early, () => rolls.shift() ?? 0.9)
       assert.equal(early.phase.relic.name, name)
 
       let last = start('Loyalty Card', length)
@@ -297,7 +337,7 @@ test('chest relics and shop stock exclude the four relics starting at the final 
       }
       last = finalize(mark(last))
       const finalRolls = [0, roll]
-      openChest(last, () => finalRolls.shift() ?? 0.9)
+      grantPendingRewards(last, () => finalRolls.shift() ?? 0.9)
       assert.ok(!restricted.includes(last.phase.relic.name))
       collect(last, () => roll)
       assert.equal(last.phase.stock.filter(offer => offer.item.kind === 'relic').length, 2)

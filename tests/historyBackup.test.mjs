@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { games } from '../src/data/games.ts'
-import { createRun, finalize, retry } from '../src/engine/run.ts'
+import { createRun, retry } from '../src/engine/run.ts'
 import { chooseStarter } from '../src/engine/relics.ts'
-import { collect, leaveShop, openChest } from '../src/engine/rewards.ts'
+import { collect, leaveShop, completeStage } from '../src/engine/rewards.ts'
 import { summarizeItems, summarizeObjectives, summarizeOverview } from '../src/engine/statistics.ts'
 import { openSave, record } from '../src/stores/saves.ts'
 import { createHistoryBackup, readHistoryBackup } from '../src/stores/historyBackup.ts'
@@ -15,9 +15,9 @@ function completed(game = games[0], length = 3, stripped = false) {
   run.attempt.marks[run.stages[0].primary.id] = false
   run = retry(run)
   for (let i = 0; i < length; i++) {
-    run = finalize(run, () => 0.05)
+    run = completeStage(run, stripped ? () => 0.05 : random)
     if (!stripped && i < length - 1) {
-      openChest(run, random)
+      assert.equal(run.phase.kind, 'loot')
       collect(run, random)
       leaveShop(run)
     }
@@ -28,8 +28,10 @@ function completed(game = games[0], length = 3, stripped = false) {
 test('a single backup preserves standard, stripped and older records and all derived stats', async () => {
   const legacy = completed()
   delete legacy.stats
+  delete legacy.leftoverItems
   delete legacy.interludes
   const history = [completed(games[0], 5), completed(games[1], 4, true), legacy]
+  history[0].leftoverItems = ['Primary Scroll', 'Primary Scroll']
   const file = createHistoryBackup(history)
   const restored = await readHistoryBackup(file)
   assert.deepEqual(restored, JSON.parse(JSON.stringify(history)))
@@ -79,6 +81,7 @@ test('invalid, unsupported, incomplete and oversized files are rejected before r
     data => { data.history[0].results.pop() },
     data => { data.history[0].finished = 9e15 },
     data => { data.history[0].score.total = '42' },
+    data => { data.history[0].leftoverItems = [null] },
     data => { data.history[0].stats.objectiveEvents[0].objective.description = {} },
     data => { data.history[0].interludes[1].chest.modifiers = [{ kind: '../other' }] },
     data => { data.history[0].results[0].modifiers = [{ kind: 'curse', points: 50, name: 'X', stackedName: {} }] },

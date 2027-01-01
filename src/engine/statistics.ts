@@ -23,6 +23,8 @@ export function outcomeCounts(outcomes: readonly Outcome[]) {
 const perfectStage = (stage: StageResult) =>
   stage.outcomes.length > 0 && stage.outcomes.every(o => o.passed)
 
+export const perfectRun = (run: Entry) => run.results.every(perfectStage)
+
 function scoreSummary(scores: number[]) {
   return {
     average: scores.length ? scores.reduce((sum, score) => sum + score, 0) / scores.length : undefined,
@@ -36,7 +38,7 @@ export function summarizeOverview(runs: Entry[], stages: StageResult[]) {
     highestLevel: scoreSummary(runs.map(run => run.ascension)).highest,
     completion: completion(outcomeCounts(stages.flatMap(stage => stage.outcomes))),
     perfectStages: stages.filter(perfectStage).length,
-    perfectRuns: runs.filter(run => run.results.every(perfectStage)).length,
+    perfectRuns: runs.filter(perfectRun).length,
     recent: [...runs].sort((a, b) => a.finished - b.finished).slice(-20),
   }
 }

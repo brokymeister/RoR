@@ -30,14 +30,21 @@
   <button disabled={run.strippedMode} onclick={addItem}>+ Item</button>
   <button disabled={!stage || !remaining(stage, 'curse').length} onclick={() => addStageModifier(run, 'curse')}>+ Curse</button>
   <button disabled={!stage || !remaining(stage, 'blessing').length} onclick={() => addStageModifier(run, 'blessing')}>+ Blessing</button>
-  <button class="reroll" onclick={() => rerollAllObjectives(run)}>Reroll all objectives</button>
+  <button onclick={() => rerollAllObjectives(run)}>Reroll all objectives</button>
 </div>
 
 <style>
-  div { display:grid; grid-template-columns:repeat(2, auto); gap:8px; margin-right:auto }
-  .reroll { grid-column:1 / -1 }
-  @media (min-width:1320px) {
-    div { position:fixed; right:calc(50% + 510px); top:50%; transform:translateY(-50%); grid-template-columns:auto }
+  div {
+    position:fixed; left:0; top:50%; transform:translateY(-50%);
+    width:calc((100% - min(var(--run-width), var(--run-max-width))) / 2);
+    container-type:inline-size; display:grid; justify-items:center; gap:8px;
+    max-height:100dvh; overflow:auto; scrollbar-width:none; padding-block:4px;
   }
-  button { white-space:nowrap; padding:3px 8px; border:1px dashed #9576bc; border-radius:6px; font-size:13px }
+  button {
+    width:min(168px, 90cqi); padding:3px 4px; border:1px dashed #9576bc;
+    border-radius:6px; font-size:13px;
+  }
+  @container (width < 96px) {
+    button { writing-mode:vertical-rl; width:20px; padding:5px 0; line-height:18px; white-space:nowrap }
+  }
 </style>

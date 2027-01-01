@@ -17,11 +17,14 @@ export function record(run: Run, finished = Date.now()) {
     ...(run.stats && { stats: run.stats }),
     score: totals(run), gold: wallet.gold,
     relics: wallet.relics.map(item => item.name),
+    leftoverItems: wallet.inventory.map(item => item.name),
     objectives: results.reduce((n, stage) => n + stage.outcomes.length, 0)
   }
 }
 
-export type Entry = ReturnType<typeof record>
+type RecordedRun = ReturnType<typeof record>
+// Older completed runs did not snapshot the final inventory.
+export type Entry = Omit<RecordedRun, 'leftoverItems'> & { leftoverItems?: string[] }
 export type Save = { active: Run | null; history: Entry[]; backgroundCycles?: Record<string, number> }
 
 export function revealStage(stage: Stage, backgroundCycles: NonNullable<Save['backgroundCycles']>, wallet?: Wallet) {
@@ -113,15 +116,30 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
         value.milestoneUnit?.suffix === ' Crown Towers') {
       value.milestoneUnit.suffix = ' Towers'
     }
-    if (value?.name === 'Spare Parts' && value.kind === 'relic') {
+    if ((value?.kind === 'relic' && (value.name === 'Valuable Junk' || value.name === 'Dio’s Best Friend')) ||
+        (value?.kind === 'consumable' && value.name === 'Fairy in a Bottle')) {
       value.description = items.find(item => item.name === value.name)!.description
     }
     return value
   })
   if ((data.active !== null && !validActive(data.active)) || !Array.isArray(data.history) ||
       !data.history.every(r => validResults(r) && r.results.length === r.length &&
-        Number.isFinite(r.score.total) && Array.isArray(r.relics))) throw new Error('Invalid save')
+        Number.isFinite(r.score.total) && Array.isArray(r.relics) &&
+        (r.leftoverItems === undefined || (Array.isArray(r.leftoverItems) &&
+          r.leftoverItems.every(name => typeof name === 'string' && name.length > 0))))) throw new Error('Invalid save')
   if (data.active) retireStopwatch(data.active)
+  // Extend only unfinalized rolls and their reroll pools. Existing mark indices stay valid.
+  if (data.active) {
+    const run = data.active
+    const pending = run.stages.slice(run.results.length)
+    const pools = [...run.selectedGames, ...pending.map(stage => stage.game)]
+    for (const objective of [...pending.flatMap(stage => stage.secondary), ...pools.flatMap(game => game.objectives ?? [])]) {
+      if (objective?.id === 'stardew-valley-s1' && objective.category === 'secondary' &&
+          objective.kind === 'stretch' && objective.thresholds.join() === '1000,1500,2000') {
+        objective.thresholds.push(2500)
+      }
+    }
+  }
   for (const result of data.active?.results ?? []) result.score = Math.round(result.score)
   return {
     data,

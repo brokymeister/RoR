@@ -1,6 +1,7 @@
 <script lang="ts">
   import { assetUrl } from '../assetUrl'
-  let { bright, stage, tint, background }: { bright: boolean; stage: boolean; tint?: string; background?: string } = $props()
+  import MenuBackground from './MenuBackground.svelte'
+  let { bright, stage, background }: { bright: boolean; stage: boolean; background?: string } = $props()
   // Fixed scenery keeps the sky stable across navigation and independent of game rolls.
   const stars = Array.from({ length: 105 }, (_, i) => ({
     x: (i * 179 + 23) % 480, y: (i * i * 13 + 29 * i + 7) % 142
@@ -19,7 +20,7 @@
   }
 </script>
 
-<div class:bright class:stageBackground={stage} style:--tint={tint ?? '#8360be'} aria-hidden="true">
+<div class:bright class:stageBackground={stage} aria-hidden="true">
   <svg viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
     <defs>
       <linearGradient id="sky" x2="0" y2="1">
@@ -79,7 +80,9 @@
     {/each}
     <path fill="#0c0e21" d="M0 195h137v9h85v9h57v12h26v16h-27v15h-35v14H0ZM480 194h-44v16h-36v16h-13v10h28v17h34v17h31Z"/>
   </svg>
-  {#if background}
+  {#if !stage}
+    <MenuBackground />
+  {:else if background}
     {#key background}
       <img src={assetUrl(background)} alt="" draggable="false" decoding="async" onload={showBackground} />
     {/key}
@@ -94,13 +97,16 @@
   img:global(.loaded) { opacity:.24; animation:background-reveal var(--game-reveal-duration) ease-out }
   div:has(img:global(.loaded)) svg { opacity:0; transition-duration:var(--game-reveal-duration); transition-timing-function:ease-out }
   @keyframes background-reveal { from { opacity:0 } to { opacity:.24 } }
-  div::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 75% 0%,color-mix(in srgb,var(--tint) var(--tint-strength, 22%),transparent),transparent 65%),linear-gradient(#0c0d1b33,#0c0d1bcc) }
-  .stageBackground { --tint-strength:12% }
-  .bright svg { opacity:1 }
-  .bright::after { background:linear-gradient(90deg,#090c20ed 0%,#11142aba 34%,transparent 67%) }
-  @media(max-aspect-ratio: 6/5) {
-    .bright svg { position:absolute; width:max(180vw,116vh); left:50%; transform:translateX(-72.5%); height:65%; mask-image:linear-gradient(black 60%,transparent) }
-    .bright::after { background:linear-gradient(transparent 12%,#0c0d1b 62%) }
+  div::after { content:''; position:absolute; inset:0; background:linear-gradient(#0c0d1b33,#0c0d1bcc) }
+  div:not(.stageBackground) svg { display:none }
+  div:not(.stageBackground)::before {
+    content:''; position:absolute; inset:0; z-index:1;
+    background:rgb(15 12 24 / 96%); transition:opacity .25s ease-in-out;
   }
-  @media(min-aspect-ratio: 21/9) { .bright svg { height:135%; position:absolute; top:-15% } }
+  div:not(.stageBackground)::after {
+    background:radial-gradient(ellipse at center,#090c2099, #090c2026 75%);
+    opacity:0; transition:opacity .25s ease-in-out;
+  }
+  div.bright::before { opacity:0 }
+  div.bright::after { opacity:1 }
 </style>

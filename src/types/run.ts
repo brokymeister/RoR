@@ -6,7 +6,7 @@ export type PrimaryDifficultyScale = {
   defaults: Record<ObjectiveDifficulty, string | number>
 } & ({ options: readonly string[] } | { label: string; min: number; max?: number; input?: 'number' })
 export type ObjectiveMark = boolean | number | undefined
-export type ObjectiveBoost = 'Dice' | 'Golden Dice' | 'Bounty Contract'
+export type ObjectiveBoost = 'Small Dice' | 'Large Dice' | 'Double Tag'
 type ResultOption = { label: string; points: number; tone?: 'win' | 'lose' }
 type Compatibility = {
   excludesObjectives?: string[]

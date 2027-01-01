@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { games } from '../src/data/games.ts'
-import { sortGames, summarizeGameStats, winRate } from '../src/engine/gameStats.ts'
+import { sortGames, summarizeGameStats, winRate, objectiveCountsByAscension } from '../src/engine/gameStats.ts'
 import { createRun, finalize } from '../src/engine/run.ts'
 import { record } from '../src/stores/saves.ts'
 
@@ -31,6 +31,20 @@ test('game stats count each recorded stage and classify the worst ranked result 
   assert.equal(winRate(stats.get(minecraft.id)), undefined)
   assert.deepEqual(sortGames(available, stats, 'most-played', false), [valorant, league, minecraft])
   assert.deepEqual(sortGames(available, stats, 'highest-winrate', true), [minecraft, league, valorant])
+})
+
+test('ascension completion counts individual final objectives from matching stages', () => {
+  const stage = (...marks) => ({ outcomes: marks.map(passed => ({ passed })) })
+  const excluded = stage(true, true)
+  const history = [
+    { ascension: 0, results: [stage(true, false, true), excluded] },
+    { ascension: 5, results: [stage(false)] },
+    { ascension: 0, results: [stage(true)] },
+  ]
+  const counts = objectiveCountsByAscension(history, result => result !== excluded)
+  assert.deepEqual(counts[0], { completed: 3, attempted: 4 })
+  assert.deepEqual(counts[2], { completed: 0, attempted: 0 })
+  assert.deepEqual(counts[5], { completed: 0, attempted: 1 })
 })
 
 test('game stats use the primary objective pass or fail for ordinary games', () => {

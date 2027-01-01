@@ -154,16 +154,16 @@
   .launcher button:enabled { transform:none; }
   [role=tooltip] { visibility:hidden; position:absolute; left:50%; bottom:calc(100% + 6px); width:max-content; max-width:calc(100vw - 24px);
     translate:clamp(calc(-1 * var(--space-left, 50%)), -50%, calc(var(--space-right, 50%) - 100%));
-    background:#19182d; border:1px solid #9576bc; border-radius:6px; padding:4px 8px; pointer-events:none; }
+    pointer-events:none; }
   .launcher > div { position:relative }
   .launcher :is(button,a):is(:hover,:focus-visible) + span { visibility:visible; }
   @media (max-width:1210px) {
     :global(#app > main:not(.game-setup)) { margin-bottom:calc(52px + env(safe-area-inset-bottom)); }
     :global(main.game-setup .game-selection > button.action:last-child) {
-      margin-right:max(0px, calc(112px - (100vw - 100%) / 2 + env(safe-area-inset-right)));
+      margin-right:max(0px, calc(112px - (100vw - min(990px,92vw)) / 2 + env(safe-area-inset-right)));
     }
   }
-  dialog { width:min(36rem, calc(100% - 2rem)); max-height:calc(100dvh - 2rem); padding:20px; border:1px solid #a38acb; border-radius:12px; background:#19182dcc; color:#effaf5; }
+  dialog { width:min(36rem, calc(100% - 2rem)); max-height:calc(100dvh - 2rem); padding:20px; border:1px solid #a38acb; border-radius:12px; background:#19182d; color:#effaf5; }
   dialog::backdrop { background:#0c0d1baf; }
   .heading, .controls { display:flex; align-items:center; justify-content:space-between; gap:8px; }
   .heading { border-bottom:1px solid #544669; }

@@ -52,7 +52,7 @@ const blessings: NonNullable<Game['modifiers']>['blessing'] = [
 ]
 
 const modifiers = {
-  blessing: blessings.map(definition => ({ ...definition, artwork: '/assets/icons/blessing.png' })),
+  blessing: blessings.map(definition => ({ ...definition, artwork: '/assets/icons/blessing.gif' })),
   curse: ([
     {
       id: 'balatro-ante-ten-primary',
@@ -64,9 +64,9 @@ const modifiers = {
     {
       id: 'balatro-buy-and-keep-first-joker',
       iconId: 'c2',
-      name: 'You must purchase the first affordable Joker you encounter. You may not sell it before reaching Ante 6.',
+      name: 'You must purchase the first affordable Joker you encounter. You may not sell it until Ante 6.',
     },
-    { id: 'balatro-empty-joker-slot', iconId: 'c3', name: 'You must keep at least 1 Joker slot empty until reaching Ante 7.' },
+    { id: 'balatro-empty-joker-slot', iconId: 'c3', name: 'You must keep at least 1 Joker slot empty until Ante 6.' },
     {
       id: 'balatro-increase-stake',
       iconId: 'c4',
@@ -76,7 +76,7 @@ const modifiers = {
     },
     { id: 'balatro-maximize-early-shop-spending', iconId: 'c5', name: 'You must spend as much money as possible in every shop before reaching Ante 3.' },
     { id: 'balatro-skip-blind-each-ante', iconId: 'c6', name: 'You must skip at least 1 Blind during each Ante.' },
-  ] satisfies NonNullable<Game['modifiers']>['curse']).map(definition => ({ ...definition, artwork: '/assets/icons/curse.png' })),
+  ] satisfies NonNullable<Game['modifiers']>['curse']).map(definition => ({ ...definition, artwork: '/assets/icons/curse.gif' })),
 } satisfies NonNullable<Game['modifiers']>
 
 export const balatro: Game = {
@@ -127,7 +127,7 @@ export const balatro: Game = {
     secondary('n4', 'play-straight-flush', 'normal', 'Play a Straight Flush at least once.'),
     secondary('n5', 'million-chip-hand', 'normal', 'Score at least 1,000,000 Chips in a single hand.'),
     secondary('h1', 'play-secret-poker-hand', 'hard', 'Play a secret poker hand at least once. (Five of a Kind, Flush Five, or Flush House)'),
-    secondary('h2', 'avoid-jokers-named-joker', 'hard', 'Never acquire a Joker with "Joker" in its name.'),
+    secondary('h2', 'avoid-jokers-named-joker', 'hard', 'Win the run without ever using a Joker with "Joker" in its name.'),
     secondary('h3', 'remove-a-starting-suit', 'hard', 'Completely remove at least 1 suit present in your starting deck.', {
       excludesPrimaryVariant: ['Checkered'],
     }),

@@ -2,12 +2,12 @@ import { items } from './items'
 import { itemSprite } from './runArtwork'
 
 const relic = items.find(item => item.name === 'Black Belt')!
-const consumable = items.find(item => item.name === 'Dice')!
+const consumable = items.find(item => item.name === 'Small Dice')!
 
 export const rewardGuide = [
   {
-    name: 'Gold', icon: 'icons/gold.png',
-    description: 'Earned from chests and can be spent in the Shop between stages.',
+    name: 'Gold', icon: 'icons/gold.webp',
+    description: 'Awarded after non-final stages and can be spent in the Shop between stages.',
   },
   {
     name: 'Relics', icon: itemSprite(relic),
@@ -18,15 +18,15 @@ export const rewardGuide = [
     description: 'Consumables that can reroll objectives, remove curses, and more.',
   },
   {
-    name: 'Retry Tokens', icon: 'icons/retry-token.png',
+    name: 'Retries', icon: 'icons/retry.webp',
     description: 'Restart a stage to try and complete more objectives.',
   },
   {
-    name: 'Blessings', icon: 'icons/blessing.png',
+    name: 'Blessings', icon: 'icons/blessing.gif',
     description: 'Gain game-specific advantages that make your next stage easier.',
   },
   {
-    name: 'Curses', icon: 'icons/curse.png',
+    name: 'Curses', icon: 'icons/curse.gif',
     description: 'Face game-specific restrictions that make your next stage harder.',
   },
 ]

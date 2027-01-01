@@ -1,48 +1,67 @@
 # RoR development handoff
 
-Last updated December 28, 2026
+Last updated January 1, 2027
 
 Start with [AGENTS.md](AGENTS.md), then read [GAME_DESIGN.md](GAME_DESIGN.md) for confirmed rules and the relevant [game catalog](game-design/) for objectives and modifiers.
 
 ## Where to resume
 
-The catalog has 21 games and 22 relics. Balatro, Dungeons & Degenerate Gamblers, and Terraria no longer roll timed objectives. The seven remaining timed games use a 5% base chance within Normal secondary rolls and standard Normal scoring.
+The catalog has 21 games, 15 consumables and 22 relics. Balatro, Dungeons & Degenerate Gamblers, and Terraria no longer roll timed objectives. The seven remaining timed games use a 5% base chance within Normal secondary rolls and standard Normal scoring.
 
 Stopwatch was retired. Loading an active save removes it from inventory and pending loot. Starter choices and unsold shop offers receive an eligible replacement when available. Completed runs keep their original scores and history.
 
 Game Settings persists enabled starting choices and supported difficulty overrides per game. Configurable objective counts, score comparability, and leaderboard grouping for future custom rules remain open.
 
-The Stats screen shows score history, objective completion rates, and perfect stage and run counts from completed local runs. The Games view uses square card artwork where available. The Objectives view groups timed and stretch objectives with other Normal secondary objectives. The Items tab is hidden via `showItemsTab` in `Stats.svelte`. Overview uses Runs Featuring, Games ignores that filter, and Objectives uses Game. Game catalog sorting uses per-game results from completed runs.
+Run History and Stats share the checkbox menus in `StatsFilter.svelte` and options in `src/data/runFilters.ts`. `Records.svelte` handles row expansion and column sorting. `src/engine/historyRows.ts` filters and sorts a copy of the recorded results. Reset filters keeps the sort order. Stats Overview uses `objectiveCountsByAscension` to count final objective outcomes across matching stages. The Items tab stays hidden via `showItemsTab`. See [section 12](GAME_DESIGN.md#12-run-history-stats-and-saving).
+
+The item and relic refresh did not include a general rename migration. Older active runs may contain unrecognized names or changed effects. In particular, old Holy Water removed a curse, while the current item converts one. Before release, check active inventories, shop offers, recap icons and older backups against the previous catalog. Preserve recorded scores. If an active run cannot resume safely, give players a way to finish it before updating or explicitly abandon it.
 
 Balatro objective definitions still reference /favicon.svg as placeholder artwork, but that file is absent in the current working tree. The objective cards use the separately resolved game artwork, so review the placeholder reference if a future view uses it.
 
-Settings exports completed records in the version 1 `ror.history` format. Stats rebuild from those records. Keep validation in `src/stores/historyBackup.ts` compatible with older exports. Test previous saves and backups when changing persisted data. See [save compatibility](AGENTS.md#save-compatibility).
+Settings exports completed records in version 1 of `ror.history`. New records store the final inventory as an optional `leftoverItems` array of names, preserving duplicates. Missing means unrecorded and an empty array means none remained. Older saves and exports still load. Older builds with strict backup validation may reject exports containing the new field. Keep recorded scores intact and derive stats from the restored records. See [save compatibility](AGENTS.md#save-compatibility).
 
-The community Discord invite is separate from the feedback webhook. The Worker configuration now excludes localhost. Redeploy the Worker separately to apply the change and verify the live configuration.
+The community Discord invite is separate from the feedback webhook. The checked-in Worker configuration allows only the GitHub Pages origin. Localhost testing mode has been removed.
 
-The current feedback form sends a required message and optional game. Deploy the Worker before publishing the category-free form so older server validation cannot reject it. Confirm live Discord delivery after deployment. See the [deployment guide](feedback-worker/README.md).
+The current feedback form sends a required message and optional game. If an older Worker rejects a game ID, the form can retry once with the game name in the message. Deploy the Worker separately when the catalog changes and verify live Discord delivery. See the [deployment guide](feedback-worker/README.md).
 
 ## Playable today
 
 | Area | Current behavior |
 | --- | --- |
 | How to Play | Four pages with a randomized example, isolated practice scoring, six mechanic cards and a first-run checklist with FAQs. The final button respects an active run. |
-| Setup | Run Configuration sets run length, Ascension 0–5, and Stripped mode. The info bar summarizes the choices with icons, and only the game card grid scrolls. Game Settings and Start Run stay in the sticky footer. Select at least one game or use Select all to toggle the catalog. A short pool repeats after all selected games have appeared or been rerolled out of. |
+| Setup | Run settings controls length, Ascension 0–5, and the Standard or Stripped mode choice. The text summary stays above the scrollable game grid. Both settings buttons, Upcoming Games, and Start Run stay in the footer. Select at least one game or use Select all to toggle the catalog. A short pool repeats after all selected games have appeared or been rerolled out of. |
 | Game stats and sorting | New players start with no selections and Alphabetical sorting. Most played and Highest winrate are also available. All three orders can be reversed. The retired Default option falls back to Alphabetical. Each stage in a completed run counts as one play. The primary objective determines the result, with the worst ranked result counting as a loss. |
 | Content | All 21 selectable games have objective and modifier catalogs and a Game Rules tooltip. Seven include timed objectives. Super Auto Pets is temporarily unavailable in new runs. |
 | Generation | Each stage starts with one primary and two secondary objectives. Standard Easy/Normal/Hard weights are 30/50/20 at A0–1, 15/65/20 at A2–3, and 15/45/40 at A4–5. Stripped mode uses 33/34/33 at A0–1 and the standard weights at A2–5. Objective draws prioritize eligible objectives unseen that stage before allowing repeats. |
-| Reporting | Reveal each stage, then report objective results. Stretch objectives use the highest milestone selected. Timed objectives are self-reported and use standard difficulty scoring. Primary success unlocks secondary points and adds curse points to the primary objective. The Stage Overview shows curse bonuses by amount and Stretch buttons show milestones only. |
-| Retries and economy | Any attempt can be retried with a token. Retries clear attempt marks while preserving the assigned stage, modifiers, and spent items. Each non-final standard stage has a chest that grants 75–100 gold and a relic. When an item reward exceeds capacity, discard an item from the Items bar to enable Take item in the reward row. Stripped mode skips starting relics, items, gold, chests, and shops. Its non-final stages automatically roll independent blessing and curse chances for the next stage using the selected Ascension. Shop rerolls cost 10 gold plus 10 per previous reroll in that shop, with Loyalty Card applying its discount. |
-| Items and relics | Hover or focus a slot to discard an item or relic. Utility Belt adds two item slots and can be removed once the remaining items fit. The [relic table](GAME_DESIGN.md#8-relics) lists the current values. Wildcard saves its shortlist across reloads. Transmutation Stone preserves existing boosts, and the Stage Overview shows its preserved points separately once the replacement is marked and eligible to score. Broken Compass prioritizes unseen selected games. In single-game runs it rerolls that game’s objectives and active modifiers. |
-| Stage UI | The centered overview shows Ascension, score, retry tokens, and gold. Long game titles shrink to fit on one line beside stage progress. Progress moves below the inventory divider on starting relic and between-stage screens. Hover, focus, or tap an item card to reveal actions. Remote Control shares this layout, including when it is the only card. The capacity count covers consumables only. |
-| Scoring | Dice and Golden Dice stack with each other and Bounty Contract. After a primary failure, completed secondaries earn 50% at Ascensions 0–2 or 25% at Ascensions 3–5. Spare Parts restores full secondary score, and Band-Aid adds 5 points per failure after the penalty. Objective scores and stage bonuses round up to two decimals. Stage totals round to whole points, and the final run score rounds again after the Ascension multiplier. Unmarked objectives count as failures, with Valorant and League of Legends primaries defaulting to 10th–12th and Loss, respectively. |
-| Results and records | The finish screen highlights the final score, shows a personal record for a new high at that game count, and links back to the main menu. Its collapsed Run overview uses the same recap as Run History, with unused retry tokens, item and relic tooltips, colored outcome marks, and collapsible chest and shop details. Older runs lack chest and shop history. Best scores has Run length, Run type, and Ascension filters. Run History shares Run type. All filters start at All when Run History opens. |
+| Reporting | Stages open immediately with all objectives visible. End stage and Finish run ask for a second click when any result is unmarked. Timed objectives are self-reported. Stretch buttons show numeric milestones. Stretch cards show the potential range or selected value before any primary penalty. Stage Overview shows the score after penalties. Choosing ✕ restores the range. |
+| Retries and economy | Retry appears after all objectives are marked. It spends one retry and is disabled when none remain. Retries clear attempt marks while preserving the assigned stage, modifiers, and spent items. Each non-final standard stage goes straight to Rewards, which grants 75–100 gold and a relic. When an item reward exceeds capacity, discard an item from the Items bar to enable Take item in the reward row. Stripped mode skips starting relics, items, gold, rewards, and shops. Its non-final stages automatically roll independent blessing and curse chances for the next stage using the selected Ascension. Shop rerolls cost 10 gold plus 10 per previous reroll in that shop, with Loyalty Card applying its discount. |
+| Items and relics | Hover or focus a slot to discard an item or relic. Utility Belt adds two item slots and can be removed once the remaining items fit. Pandora’s Box costs 125 gold and fills its own slot and all empty slots with random consumables, excluding itself. Reroll Voucher makes the first reroll in each shop free. The [relic table](GAME_DESIGN.md#8-relics) lists the current values. Arcana Pack saves its shortlist across reloads. Staircase preserves existing boosts, and the Stage Overview shows its preserved points separately once the replacement is marked and eligible to score. Chorus Fruit prioritizes unseen selected games. In single-game runs it rerolls that game’s objectives and active modifiers. |
+| Stage UI | The top bar contains RoR, inline run values, item slots and Menu. Relics appear below as left-aligned icons. Game Rules sits beside the title and nonzero modifier counts. Objectives use left-aligned artwork and right-aligned controls. Curses precede blessings below the objectives. Choose opens the variant picker and the committed choice replaces the button. See [interface details](GAME_DESIGN.md#13-interface-and-visual-direction). |
+| Scoring | Small Dice and Large Dice stack with each other and Double Tag. After a primary failure, completed secondaries earn 50% at Ascensions 0–2 or 25% at Ascensions 3–5. Valuable Junk restores full secondary score, and Band-Aid adds 5 points per failure after the penalty. Objective scores and stage bonuses round up to two decimals. Stage totals round to whole points, and the final run score rounds again after the Ascension multiplier. Unmarked objectives count as failures, with Valorant and League of Legends primaries defaulting to 10th–12th and Loss, respectively. |
+| Results and records | The finish screen highlights the final score and personal records by run length. Run History has five sortable columns and expandable rows. Both views share stage bars in `Breakdown.svelte`. Each stage shows its final objectives, used items and any recorded rewards and shop details. Discards stay in the save but are hidden in recaps. |
+| Settings | `SettingRow.svelte` shares alignment and spacing across Display and Run Data. Off and On persist to `ror.reduced` and `ror.quiet`. `HistorySettings.svelte` handles export, import preview and confirmed replacement or deletion of completed history. Active progress and preferences are preserved. |
+
+## Menu and interface artwork
+
+`MenuBackground.svelte` cycles the six menu backgrounds with a one-second fade and five-second hold. `Landscape.svelte` dims the slideshow on setup, secondary pages and starter selection. The retry icon is `/assets/icons/retry.webp`.
+
+`src/data/runArtwork.ts` resolves item and relic filenames. Match case, spaces, punctuation and extensions exactly. `PixelSprite.svelte` uses `spriteBounds.ts` for small replacements up to 64 px. Larger replacements use their native framing and browser smoothing. Measure animated icons across all frames.
 
 ## Game cards and stage artwork
 
 Game Selection, Game Settings, and the stage screen share `GameCard.svelte`. The card uses per-game sizing and positioning for icons and logos. Risk of Rain 2 uses one combined image. The Slay the Spire logo sits above its icon where they overlap.
 
-The stage background uses a centered cover crop. Keep its CSS class separate from the global `.stage` layout, whose vertical margins create bars above and below the artwork.
+Keep the square corners, uniform gray deselected cards, and 9px grid gap scoped to game selection. Game settings uses square cards with an 8px gap. `PrimaryVariantButtons.svelte` shares the 5px choice button corners between settings and in-run picks. Dialog colors and backdrop are shared in `src/app.css`.
+
+The setup UI changes keep existing settings and save formats, run progress, recorded scores, stats, and backups unchanged. Browser checks remain for edge tooltips, narrow footer layouts, and committing number fields with Enter before saving.
+
+The stage background uses a centered cover crop without a game accent tint. Keep its CSS class separate from the global `.stage` layout. In `App.svelte`, the pre-render effect calls `revealStage` immediately for an unrevealed stage, including older saves. Keep that initialization for background cycling and pending Bribery payouts. `src/lib/backgroundStage.ts` reuses the completed stage’s saved image sequence during Rewards, Shop and final results.
+
+The run width and maximum width are defined in `App.svelte`. Run History, Stats and Settings share the wide header but keep their original 990px or 92% body width. `InventoryTestButtons.svelte` derives the debug button area from the left margin. Game selection keeps its own layout. The Ascension list has a separate CSS class from stage modifier descriptions.
+
+`InventoryBar.svelte` anchors the popover to the slot. `Consumables.svelte` handles instant use, targeting, warnings, Arcana Pack and Gambling Chip inside it. Check focus when controls change. Choosing a target must keep the popover open until the action finishes. Discard remains available between stages.
+
+`ObjectiveCard.svelte` prefers variant artwork over difficulty badges. `review()` in `src/engine/run.ts` derives the stretch preview before a failure resets Snowball. The stage and practice guide use `stretchRange` and `cardPoints` for display. Both include boosts and applicable relics. Use `earned` for scored results. Keep preview data out of recorded outcomes.
 
 ### Optimizing new artwork
 
@@ -61,7 +80,7 @@ The longest-edge limits in `scripts/optimize-images.mjs` account for the enlarge
 
 [Image audit](image-audit.csv) compares the 861 images at `c9e07b4` with the optimized set. Sizes are bytes. Branding boxes were measured in Edge at 1440 × 1000 in selection, Game Settings and a stage for every game. Other sizes describe CSS ranges or limits by component, before trimming transparent margins. ICO dimensions use the largest frame. Usage lists describe each asset role. The audit is a snapshot and stays outside the production build.
 
-On a cold local Vite production preview at `/RoR/`, Edge reported 15,702,281 transferred bytes before optimization and 135,456 after on the main menu. Opening game selection brought the cumulative total to 2,385,262 bytes. The menu warms card artwork on New Run pointer entry or focus. Item sprites load when displayed. Stage preloading covers the current and upcoming rolls and skips speculative downloads of all possible rerolls.
+Before the menu slideshow was introduced, on a cold local Vite production preview at `/RoR/`, Edge reported 15,702,281 transferred bytes before optimization and 135,456 after on the main menu. Opening game selection brought the cumulative total to 2,385,262 bytes. The menu warms card artwork on New Run pointer entry or focus. Item sprites load when displayed. Stage preloading covers the current and upcoming rolls and skips speculative downloads of all possible rerolls.
 
 ## Objective updates
 
@@ -96,6 +115,8 @@ The [catalog](game-design/ENTERTHEGUNGEON.md) includes 21 primary combinations, 
 
 ## Balatro implementation
 
+The h2 objective requires winning the run without using a Joker with the word Joker in its name. Both c2 and c3 apply until Ante 6. Existing rolls retain their saved text.
+
 - Normal secondary rolls use the [shared objective odds and relic rules](GAME_DESIGN.md#10-ascensions). Stretch milestones pay 20, 40, 60, or 80 base points for the highest milestone reached.
 - The assigned deck rolls from all 15 decks. The deck blessing opens a picker, and the chosen deck stays fixed for that stage. The primary card and item previews reflect it. The optional Ante 1 restart is used in Balatro itself.
 - The Ante blessing and curse apply relative adjustments of −1 and +2. Stake modifiers move one level in opposite directions. Both kinds of change appear on the primary card.
@@ -119,10 +140,13 @@ The [catalog](game-design/ENTERTHEGUNGEON.md) includes 21 primary combinations, 
 [Luck be a Landlord](game-design/LUCKBEALANDLORD.md) and [CloverPit](game-design/CLOVERPIT.md) show Easy, Normal, and Hard artwork from their `difficulties` folders. Their Floor and Deadline modifiers update the displayed target while the sprite follows the objective’s scoring tier. CloverPit’s Game Settings sliders cap at Deadline 20, and curses can raise targets above 20.
 
 - src/stores/saves.ts handles the browser’s ror.save.v1 snapshot, targeted save migrations, completed records, and ranking filters. Saved runs keep their assigned objectives and catalog snapshots unless a migration explicitly updates them.
+- In `src/engine/rewards.ts`, `completeStage()` finalizes the stage and grants pending rewards once. Continue calls `grantPendingRewards()` for older runs paused in `chest`. A saved `loot` phase already has its rewards. Preserve the `chest` field in recorded interludes and backups even though the UI says Rewards.
+- The Stardew Valley gold objective adds 2500g as its fourth milestone. `openSave()` extends matching three-milestone rolls and reroll pools in unfinished stages only. Existing marks keep their indices.
+- `StageOverview.svelte` renders live scoring from `review()`. Its column widths and mobile overrides control table spacing. `Breakdown.svelte` reads recorded results for recaps and Run History. Keep those scores intact.
 - src/data/games.ts registers the selectable catalogs. src/data/gameAssets.ts discovers game artwork. src/stores/gameSettings.ts handles saved starting choices and primary difficulty overrides.
 - [src/engine/gameStats.ts](src/engine/gameStats.ts) summarizes per-game plays, wins, losses, and win rates from completed runs and sorts the game catalog.
 - src/engine/generation.ts and src/engine/compatibility.ts handle objective draws and eligibility. src/engine/blessings.ts handles displayed primary requirements and deck changes. src/engine/modifierDraw.ts and src/engine/modifiers.ts handle modifier draws and item interactions.
-- src/engine/run.ts owns scoring, retries, stage finalization, and totals. src/engine/objectives.ts handles objective consumables and Wildcard offers. src/engine/rewards.ts and src/engine/shop.ts handle the between-stage economy.
+- src/engine/run.ts owns scoring, retries, stage finalization, and totals. src/engine/objectives.ts handles objective consumables and Arcana Pack offers. src/engine/rewards.ts and src/engine/shop.ts handle the between-stage economy.
 - src/App.svelte owns the screen and run state. ObjectiveCard.svelte, PrimaryVariantButtons.svelte, NormalizedIcon.svelte, GameCard.svelte, and Landscape.svelte render the game-specific UI.
 
 ## Adding a game
@@ -131,9 +155,17 @@ The [catalog](game-design/ENTERTHEGUNGEON.md) includes 21 primary combinations, 
 2. Define objectives and modifiers in `src/data/` and register the game in [games.ts](src/data/games.ts). Keep the TypeScript settings in sync with the catalog flags. The flags document the game but do not configure rolls.
 3. Put sprites in `public/assets/games/<game-folder>/objectives/`. Match filenames to icon IDs, such as `e2.webp` or `b1.png`. Vite discovers these files automatically. See [GAME_DESIGN.md](GAME_DESIGN.md) for folder aliases and primary artwork.
 
+## GitHub Pages and social previews
+
+The [Pages workflow](.github/workflows/deploy.yml) builds with `--base=/RoR/` on pushes to `main`. Keep the title, description, canonical link, Open Graph tags and Twitter large-image card in [index.html](index.html) so crawlers can read them before JavaScript runs. The main menu title in `src/App.svelte` matches the static title. Other screens retain their contextual browser titles.
+
+The canonical and Open Graph URLs point to https://brokymeister.github.io/RoR/. The Open Graph and Twitter tags still reference `/RoR/assets/rorbg.webp`, but `public/assets/rorbg.webp` is missing. Restore the image or update the tags before release. If the site moves or the image changes, update both sets of tags, including the image dimensions and alt text. Verify the built HTML with JavaScript disabled and check the image URL after deployment.
+
 ## Local development and verification
 
 Use Node.js 22.12 or later in the Node.js 22 release line. Open the URL printed by Vite after starting the dev server. Use a second terminal for checks while the server runs. Saves and preferences are local to the browser profile and origin. Local development and GitHub Pages have separate saves.
+
+Set `VITE_SHOW_DEBUG_BUTTONS=true` in the ignored `.env.development.local` file for local stage testing. Restart Vite after changes. Leave this flag unset in production.
 
 Run these commands from the project root in PowerShell. Verification used Node.js 22.19.0.
 
@@ -145,4 +177,6 @@ node --experimental-strip-types --test tests/*.test.mjs
 npm.cmd run build -- --base=/RoR/
 ```
 
-All 133 automated tests passed. A Chrome smoke test covered the empty inventory, duplicate items, and Wildcard selection. Verify the updated hover panels on desktop and touch screens, including moving from a card onto its actions, using Remote Control with an empty inventory, and selecting a Wildcard replacement. Check Upcoming Games on hover and keyboard focus, summary tooltip alignment at narrow widths, and the 80% panel backgrounds on starting relic, reward, and shop screens.
+The last full check found no Svelte or TypeScript errors or warnings. Of 151 automated tests, 150 passed. The artwork audit in `tests/objectiveStatsIcons.test.mjs` stopped at missing `/assets/icons/x1.png`. Check the legacy asset references and rerun the audit. The earlier production build passed with the `/RoR/` base path. Recheck the build before release.
+
+Chrome checks covered direct entry to Rewards, resuming older pending rewards, reload without duplicate payouts, Stage Overview expansion, Retry, responsive header alignment, stage entry and reload, item targeting and discard, modifier counts, variant selection, primary artwork and stretch score previews. Regression tests cover background continuity through saved rewards and shops, plus stretch score endpoints before and after failure. The latest desktop column spacing changes have not been browser-verified. Still check touch interactions on a physical device, keyboard navigation through long choice lists, and menu transitions with Reduced Motion on and off.

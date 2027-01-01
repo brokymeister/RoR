@@ -6,7 +6,7 @@ import { items } from '../src/data/items.ts'
 import { generateStage } from '../src/engine/generation.ts'
 import { useItem } from '../src/engine/objectives.ts'
 import { startRun, retry, finalize, review, totals, points } from '../src/engine/run.ts'
-import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
+import { grantPendingRewards, collect, leaveShop } from '../src/engine/rewards.ts'
 
 function setup(...names) {
   const gameIds = ['luck-be-a-landlord', 'dungeons-and-degenerate-gamblers']
@@ -21,8 +21,8 @@ function markAll(run) {
   for (const o of review(run).objectives) run.attempt.marks[o.id] = true
 }
 
-test('Dice and Golden Dice stack, preserve marks and leave the catalog unchanged', () => {
-  const run = setup('Dice', 'Golden Dice', 'Transmutation Stone')
+test('Small Dice and Large Dice stack, preserve marks and leave the catalog unchanged', () => {
+  const run = setup('Small Dice', 'Large Dice', 'Staircase')
   const stage = run.stages[0]
   const [first, second] = stage.secondary
   assert.equal(useItem(run, 0, stage.primary.id), false)
@@ -45,18 +45,18 @@ test('Dice and Golden Dice stack, preserve marks and leave the catalog unchanged
   assert.equal(finalize(next).results[0].score, 275)
 })
 
-test('bounties require new marks, stack with multiple Dice and stop at pool exhaustion', () => {
-  const run = setup('Bounty Contract', 'Dice', 'Bounty Contract')
+test('bounties require new marks, stack with multiple Small Dice and stop at pool exhaustion', () => {
+  const run = setup('Double Tag', 'Small Dice', 'Double Tag')
   const stage = run.stages[0]
   assert.ok(useItem(run, 0, '', '', () => 0.5))
   const bounty = stage.secondary[2]
   assert.equal(finalize(run).results[0].outcomes.find(outcome => outcome.objective.id === bounty.id).passed, false)
   assert.ok(useItem(run, 0, bounty.id))
-  run.wallet.inventory.push(items.find(i => i.name === 'Dice'))
+  run.wallet.inventory.push(items.find(i => i.name === 'Small Dice'))
   assert.ok(useItem(run, 1, bounty.id))
   assert.ok(useItem(run, 0, '', '', () => 0.5))
   assert.equal(new Set(stage.secondary.map(o => o.id)).size, 4)
-  run.wallet.inventory.push(items.find(i => i.name === 'Bounty Contract'))
+  run.wallet.inventory.push(items.find(i => i.name === 'Double Tag'))
   assert.equal(useItem(run, 0, '', '', () => 0.5), false)
   assert.equal(run.wallet.inventory.length, 1)
   markAll(run)
@@ -64,7 +64,7 @@ test('bounties require new marks, stack with multiple Dice and stop at pool exha
   run.wallet.relics.push(items.find(i => i.name === 'Textbook'))
   const scoredBounty = review(run).objectiveScores.find(row => row.objective.id === bounty.id)
   assert.equal(scoredBounty.earned, 165)
-  assert.deepEqual(scoredBounty.bonuses, ['Textbook +5 pts', 'Bounty Contract +100%', 'Dice (x2) +100%'])
+  assert.deepEqual(scoredBounty.bonuses, ['Textbook +5 pts', 'Double Tag +100%', 'Small Dice (x2) +100%'])
   run.attempt.marks[bounty.id] = false
   assert.ok(review(run).canRetry)
   const next = retry(run)
@@ -73,7 +73,7 @@ test('bounties require new marks, stack with multiple Dice and stop at pool exha
 })
 
 test('reroll clears stacked boosts from the replacement', () => {
-  const run = setup('Golden Dice', 'Dice', 'Secondary Scroll')
+  const run = setup('Large Dice', 'Small Dice', 'Secondary Scroll')
   const stage = run.stages[0]
   const id = stage.secondary[0].id
   assert.ok(useItem(run, 0, id))
@@ -86,7 +86,7 @@ test('reroll clears stacked boosts from the replacement', () => {
 })
 
 test('ticket tokens are spent first and unused ones increase the end bonus', () => {
-  let run = setup('Retry Ticket', 'Retry Ticket')
+  let run = setup('Fairy in a Bottle', 'Fairy in a Bottle')
   assert.ok(useItem(run, 0, '', '', () => 0.5))
   assert.ok(useItem(run, 0, '', '', () => 0.5))
   run = retry(run)
@@ -97,7 +97,7 @@ test('ticket tokens are spent first and unused ones increase the end bonus', () 
     run = finalize(run)
     if (i < 2) {
       const rolls = [0.9, 0]
-      openChest(run, () => rolls.shift() ?? 0.9)
+      grantPendingRewards(run, () => rolls.shift() ?? 0.9)
       collect(run)
       leaveShop(run)
     }
@@ -106,7 +106,7 @@ test('ticket tokens are spent first and unused ones increase the end bonus', () 
 })
 
 test('a ticket restores retry eligibility after all starting retries are spent', () => {
-  const run = setup('Retry Ticket')
+  const run = setup('Fairy in a Bottle')
   run.retries = 0
   run.attempt.marks[run.stages[0].primary.id] = false
   assert.equal(review(run).canRetry, false)
@@ -117,10 +117,21 @@ test('a ticket restores retry eligibility after all starting retries are spent',
   assert.equal(next.retries, 0)
 })
 
-test('Mystery Box replaces its slot at capacity and draws every other consumable', () => {
-  const pool = items.filter(i => i.kind === 'consumable' && i.name !== 'Mystery Box')
+test("Pandora's Box fills open slots including Utility Belt and keeps other items", () => {
+  const run = setup('Holy Water', "Pandora's Box")
+  run.wallet.baseSlots = 3
+  run.wallet.relics.push(items.find(i => i.name === 'Utility Belt'))
+  const rolls = [0, 0.1, 0.2, 0.99]
+  assert.ok(useItem(run, 1, '', '', () => rolls.shift()))
+  assert.deepEqual(run.wallet.inventory.map(i => i.name),
+    ['Holy Water', 'Primary Scroll', 'Secondary Scroll', 'Cursed Scroll', 'Fairy in a Bottle'])
+  assert.equal(run.usedItems.length, 1)
+})
+
+test("Pandora's Box replaces its slot at capacity and draws every other consumable", () => {
+  const pool = items.filter(i => i.kind === 'consumable' && i.name !== "Pandora's Box")
   for (const [index, prize] of pool.entries()) {
-    const run = setup('Dice', 'Mystery Box', 'Retry Ticket')
+    const run = setup('Small Dice', "Pandora's Box", 'Fairy in a Bottle')
     const [left, , right] = run.wallet.inventory
     assert.ok(useItem(run, 1, '', '', () => (index + 0.5) / pool.length))
     assert.deepEqual(run.wallet.inventory, [left, prize, right])

@@ -1,5 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { openSave } from '../src/stores/saves.ts'
 import { balatro } from '../src/data/balatro.ts'
 import { drawObjective, generateStage, replacements } from '../src/engine/generation.ts'
 import { addModifier, remaining } from '../src/engine/modifierDraw.ts'
@@ -9,6 +11,29 @@ import { applyModifierItem, modifierMenu } from '../src/engine/modifiers.ts'
 
 const objective = key => balatro.objectives.find(o => o.id === `balatro-${key}`)
 const includes = (pool, key) => pool.some(entry => entry.id === `balatro-${key}`)
+
+test('Balatro standard secondaries and modifiers match the game catalog', () => {
+  const catalog = readFileSync(new URL('../game-design/BALATRO.md', import.meta.url), 'utf8')
+  const lines = new Map([...catalog.matchAll(/^ +([enhcb]\d+): (.+)$/gm)].map(([, id, text]) => [id, text]))
+  for (const goal of balatro.objectives.filter(o => o.category === 'secondary' && o.kind === 'normal')) {
+    assert.equal(goal.description, lines.get(goal.iconId), goal.id)
+  }
+  for (const modifier of [...balatro.modifiers.blessing, ...balatro.modifiers.curse]) {
+    assert.equal(modifier.name, lines.get(modifier.iconId), modifier.id)
+  }
+})
+
+test('resuming Balatro preserves the Joker requirement and mark rolled before the wording change', () => {
+  const stages = Array.from({ length: 3 }, () => generateStage(balatro, () => 0))
+  const old = { ...objective('avoid-jokers-named-joker'), description: 'Never acquire a Joker with "Joker" in its name.' }
+  stages[0].secondary[0] = old
+  const active = startRun(stages)
+  active.attempt.marks[old.id] = true
+  const saved = JSON.stringify({ active, history: [] })
+  const resumed = openSave({ getItem: () => saved }).data.active
+  assert.equal(review(resumed).objectives[1].description, old.description)
+  assert.equal(resumed.attempt.marks[old.id], true)
+})
 
 test('Balatro rolls a starting deck and excludes suit removal for Checkered Deck', () => {
   const rolls = [0, 0.61, 0.99, 0.99, 0.99, 0.99]
@@ -60,9 +85,9 @@ test('Balatro falls back to b1 and c1 only after exhausting distinct eligible mo
     assert.equal(stage.modifiers.at(-1).iconId, iconId)
   }
   assert.match(presentedPrimary(stage).description, /^Beat Ante 8 /)
-  const [first, second] = modifierMenu(run, 'Holy Water').actions.filter(action => action.label.includes('Ante requirement'))
+  const [first, second] = modifierMenu(run, 'Purification Powder').actions.filter(action => action.label.includes('Ante requirement'))
   assert.notEqual(first.target, second.target)
-  assert.ok(applyModifierItem(run, 'Holy Water', second.target))
+  assert.ok(applyModifierItem(run, 'Purification Powder', second.target))
   assert.deepEqual(stage.modifiers.filter(m => m.iconId === 'c1').map(m => m.points), [50])
   assert.match(presentedPrimary(stage).description, /^Beat Ante 7 /)
 })
@@ -118,7 +143,7 @@ test('Balatro deck choice keeps an existing suit challenge and combines with pri
   run.attempt.marks[stage.primary.id] = true
   assert.ok(choosePrimaryVariant(run, deck, 'Checkered'))
   assert.equal(choosePrimaryVariant(run, deck, 'Red'), false)
-  assert.ok(!modifierMenu(run, 'Unstable Scroll').actions.some(action => action.target === deck.name))
+  assert.ok(!modifierMenu(run, 'Cursed Scroll').actions.some(action => action.target === deck.name))
   assert.equal(presentedPrimary(stage).description, 'Beat Ante 7 on Green Stake using the Checkered Deck.')
   assert.equal(stage.secondary[0].id, 'balatro-remove-a-starting-suit')
   assert.equal(run.attempt.marks[stage.primary.id], undefined)

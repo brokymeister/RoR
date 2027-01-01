@@ -33,7 +33,7 @@ Hard:
     h2: Donate 7 items to the Museum.
     h3: Sell at least 20 unique items in one day.
 Stretched:
-    s1: Earn at least X gold. (1000g, 1500g, 2000g)
+    s1: Earn at least X gold. (1000g, 1500g, 2000g, 2500g)
 Curses:
     c1: You must go to bed before 12:00 AM.
     c2: You must check all 8 trash cans every day.

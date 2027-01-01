@@ -2,8 +2,8 @@
   import { assetUrl } from '../assetUrl'
   import { characterArtworkStyle, objectiveAnimationTransform } from '../data/spriteBounds'
 
-  let { src, title, compact = false, animationTransform, matchHeight = false }: {
-    src: string; title?: string; compact?: boolean; animationTransform?: string; matchHeight?: boolean
+  let { src, compact = false, animationTransform, matchHeight = false }: {
+    src: string; compact?: boolean; animationTransform?: string; matchHeight?: boolean
   } = $props()
   let canvas = $state<HTMLCanvasElement>()
   let normalized = $state(false)
@@ -55,7 +55,7 @@
 
 <span class="icon" class:compact class:animated={!!transform} class:match-height={matchHeight}
   style:--character-scale={artworkStyle?.scale} style:--character-offset-x={artworkStyle?.offsetX}
-  style:--artwork-ratio={matchHeight ? artworkRatio : undefined} {title}>
+  style:--artwork-ratio={matchHeight ? artworkRatio : undefined}>
   {#if transform}
     <img src={assetUrl(src)} alt="" draggable="false" style:transform />
   {:else}

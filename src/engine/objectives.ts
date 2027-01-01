@@ -1,4 +1,4 @@
-import { owns, objectiveBias } from './relics.ts'
+import { capacity, owns, objectiveBias } from './relics.ts'
 import type { Modifier, Objective, Stage } from '../types/run'
 import { draw, drawObjective, generateStage, preferUnseenObjectives, replaceObjective, replacements, strippedWeights, unusedObjectives } from './generation.ts'
 import { basePoints, objectiveBoosts, recordDiscard, review, type Run } from './run.ts'
@@ -10,7 +10,7 @@ import { recordModifiers, recordObjectiveReroll } from './runStats.ts'
 export function temporaryObjectiveBonuses(objective: Objective) {
   const bonuses: string[] = [...new Set(objectiveBoosts(objective))]
   if (objective.preservedPoints !== undefined) {
-    bonuses.push(objective.category === 'secondary' && objective.blessing ? objective.blessing : 'Transmutation Stone')
+    bonuses.push(objective.category === 'secondary' && objective.blessing ? objective.blessing : 'Staircase')
   }
   return bonuses
 }
@@ -25,21 +25,23 @@ export function objectiveChoices(stage: Stage, item: string, targetId: string): 
       return target.category === 'primary' ? replacements(stage, targetId) : []
     case 'Secondary Scroll':
       return target.category === 'secondary' ? replacements(stage, targetId) : []
-    case 'Wildcard':
+    case 'Arcana Pack':
       return replacements(stage, targetId)
-    case 'Transmutation Stone': {
+    case 'Staircase': {
       if (target.difficulty === 'easy') return []
       const difficulty = target.difficulty === 'hard' ? 'normal' : 'easy'
-      return replacements(stage, targetId, true).filter(o => o.difficulty === difficulty).map(easier => ({
+      return replacements(stage, targetId, true).filter(o =>
+        o.difficulty === difficulty && !(o.category === 'secondary' && o.kind === 'stretch')
+      ).map(easier => ({
         ...easier, boosts: objectiveBoosts(target), rerolled: target.rerolled,
         originalDifficulty: target.originalDifficulty ?? target.difficulty,
         preservedPoints: basePoints(target),
         transmutations: (target.transmutations ??
-          Number(temporaryObjectiveBonuses(target).includes('Transmutation Stone'))) + 1,
+          Number(temporaryObjectiveBonuses(target).includes('Staircase'))) + 1,
       }))
     }
-    case 'Dice':
-    case 'Golden Dice':
+    case 'Small Dice':
+    case 'Large Dice':
       return target.category === 'secondary' ? [{ ...target, boosts: [...objectiveBoosts(target), item] }] : []
     default:
       return []
@@ -49,16 +51,16 @@ export function objectiveChoices(stage: Stage, item: string, targetId: string): 
 export function wildcardChoices(run: Run, stage: Stage, slot: number) {
   const offer = run.wildcardOffers?.find(o => o.slot === slot)
   if (!offer) return undefined
-  const eligible = objectiveChoices(stage, 'Wildcard', offer.targetId)
+  const eligible = objectiveChoices(stage, 'Arcana Pack', offer.targetId)
   const options = offer.choices.flatMap(id => eligible.filter(o => o.id === id))
   if (options.length) return { targetId: offer.targetId, options }
 }
 
 export function rollWildcard(run: Run, slot: number, targetId: string, random = Math.random) {
   const stage = run.stages[run.results.length]
-  if (run.phase.kind !== 'stage' || !stage || run.wallet.inventory[slot]?.name !== 'Wildcard' ||
+  if (run.phase.kind !== 'stage' || !stage || run.wallet.inventory[slot]?.name !== 'Arcana Pack' ||
       wildcardChoices(run, stage, slot)) return false
-  const pool = preferUnseenObjectives(stage, objectiveChoices(stage, 'Wildcard', targetId))
+  const pool = preferUnseenObjectives(stage, objectiveChoices(stage, 'Arcana Pack', targetId))
   if (!pool.length) return false
   const choices: string[] = []
   for (let i = 0; i < Math.min(3, pool.length); i++) {
@@ -138,47 +140,54 @@ function swapGame(run: Run, stage: Stage, random: () => number) {
   return false
 }
 
+export function usableAnytime(name: string) {
+  return name === "Pandora's Box" || name === 'Fairy in a Bottle'
+}
+
 export function useItem(run: Run, slot: number, targetId = '', choiceId = '', random = Math.random) {
-  const current = review(run)
   const item = run.wallet.inventory[slot]
-  if (!current || item?.kind !== 'consumable') return false
+  const stage = run.stages[run.results.length]
+  if (!stage || run.phase.kind === 'finished' || item?.kind !== 'consumable') return false
+  if (run.phase.kind !== 'stage' && !usableAnytime(item.name)) return false
   const log = { stage: run.results.length + 1, attempt: run.attempt.number, name: item.name }
-  const { stage } = current
-  if (item.name === 'Mystery Box') {
+  if (item.name === "Pandora's Box") {
     const pool = items.filter(i => i.kind === 'consumable' && i.name !== item.name)
     const prize = pool[Math.floor(random() * pool.length)]
     if (!prize) return false
     run.usedItems.push(log)
     run.wallet.inventory[slot] = prize
+    while (run.wallet.inventory.length < capacity(run.wallet)) {
+      run.wallet.inventory.push(pool[Math.floor(random() * pool.length)])
+    }
     return true
-  } else if (item.name === 'Retry Ticket') {
+  } else if (item.name === 'Fairy in a Bottle') {
     run.ticketRetries++
-  } else if (item.name === 'Bounty Contract') {
+  } else if (item.name === 'Double Tag') {
     const pool = preferUnseenObjectives(stage, unusedObjectives(stage, 'secondary'))
     if (!pool.length) return false
     const extra = drawRunObjective(run, stage, pool, random)
-    stage.secondary.push({ ...extra, boosts: ['Bounty Contract'] })
-  } else if (item.name === 'Broken Compass') {
+    stage.secondary.push({ ...extra, boosts: ['Double Tag'] })
+  } else if (item.name === 'Chorus Fruit') {
     if (!swapGame(run, stage, random)) return false
   } else if (modifierMenu(run, item.name)) {
     if (!applyModifierItem(run, item.name, targetId, random)) return false
   } else {
     const options = preferUnseenObjectives(stage, objectiveChoices(stage, item.name, targetId))
     if (!options.length) return false
-    const offer = item.name === 'Wildcard' ? wildcardChoices(run, stage, slot) : undefined
-    let replacement = item.name === 'Wildcard'
+    const offer = item.name === 'Arcana Pack' ? wildcardChoices(run, stage, slot) : undefined
+    let replacement = item.name === 'Arcana Pack'
       ? (offer?.targetId === targetId ? offer.options.find(o => o.id === choiceId) : undefined)
       : options.length === 1 ? options[0]
-      : item.name === 'Transmutation Stone' ? draw(options, 1, random)[0]
+      : item.name === 'Staircase' ? draw(options, 1, random)[0]
       : drawRunObjective(run, stage, options, random)
     if (!replacement) return false
-    if (item.name.endsWith(' Scroll') || item.name === 'Wildcard') replacement = { ...replacement, rerolled: true }
-    if (item.name === 'Dice' || item.name === 'Golden Dice') {
+    if (item.name.endsWith(' Scroll') || item.name === 'Arcana Pack') replacement = { ...replacement, rerolled: true }
+    if (item.name === 'Small Dice' || item.name === 'Large Dice') {
       stage.secondary = stage.secondary.map(objective => objective.id === targetId ? replacement : objective)
     } else {
       const target = [stage.primary, ...stage.secondary].find(objective => objective.id === targetId)!
       replaceObjective(stage, target, replacement)
-      if (item.name !== 'Transmutation Stone') recordObjectiveReroll(run, target)
+      if (item.name !== 'Staircase') recordObjectiveReroll(run, target)
       delete run.attempt.marks[targetId]
     }
   }
@@ -188,7 +197,7 @@ export function useItem(run: Run, slot: number, targetId = '', choiceId = '', ra
 }
 
 export function remoteRerollTargets(run: Run, stage: Stage) {
-  if (!owns(run.wallet, 'Remote Control') || run.remoteRerollUsed || run.phase.kind !== 'stage') return []
+  if (!owns(run.wallet, 'Gambling Chip') || run.remoteRerollUsed || run.phase.kind !== 'stage') return []
   return [stage.primary, ...stage.secondary].filter(objective => replacements(stage, objective.id).length)
 }
 

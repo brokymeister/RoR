@@ -4,4 +4,4 @@
   let { size }: { size?: number } = $props()
 </script>
 
-<PixelSprite path="icons/gold.png" size={size ? size + 'px' : undefined} alt="gold" />
+<PixelSprite path="icons/gold.webp" size={size ? size + 'px' : undefined} alt="gold" />

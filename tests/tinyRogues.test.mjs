@@ -71,5 +71,5 @@ test('Cinder and Ascension adjustments respect the effective bounds and the modi
   assert.ok(addModifier(stage, 'blessing', () => 0))
   assert.ok(addModifier(stage, 'curse', () => 0))
   const run = startRun([stage, generateStage(tinyRogues), generateStage(tinyRogues)])
-  assert.equal(modifierMenu(run, 'Holy Chalice').actions.length, 1)
+  assert.equal(modifierMenu(run, 'Holy Water').actions.length, 1)
 })

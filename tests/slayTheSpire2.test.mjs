@@ -73,7 +73,7 @@ test('Slay the Spire 2 stacks Ascension modifiers with character choice and tran
   assert.ok(addModifier(stage, 'blessing', () => 0))
   assert.ok(choosePrimaryVariant(run, stage.modifiers[2], 'The Fool'))
   assert.equal(presentedPrimary(stage).description, 'Beat Act 3 as The Fool on Ascension 8.')
-  const [primary] = objectiveChoices(stage, 'Transmutation Stone', stage.primary.id)
+  const [primary] = objectiveChoices(stage, 'Staircase', stage.primary.id)
   assert.equal(presentedPrimary({ ...stage, primary }).description, 'Beat Act 3 as The Fool on Ascension 5.')
 })
 

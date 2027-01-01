@@ -27,7 +27,7 @@ Normal:
     n5: Score at least 1,000,000 Chips in a single hand.
 Hard:
     h1: Play a secret poker hand at least once. (Five of a Kind, Flush Five, or Flush House)
-    h2: Beat Ante 8 without ever using a Joker with "Joker" in its name.
+    h2: Win the run without ever using a Joker with "Joker" in its name.
     h3: Completely remove at least 1 suit present in your starting deck.
     h4: Destroy at least 3 glass cards through scoring.
     h5: Play no more than 2 different poker hand types throughout the run.

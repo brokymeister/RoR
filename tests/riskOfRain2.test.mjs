@@ -63,7 +63,7 @@ test('Risk of Rain 2 defaults respect the Drizzle and Monsoon bounds when drawn 
     assert.equal(target.iconId, iconId)
     assert.equal(presentedPrimary(stage).description, before)
 
-    assert.ok(applyModifierItem(run, 'Unstable Scroll', target.name, () => 0))
+    assert.ok(applyModifierItem(run, 'Cursed Scroll', target.name, () => 0))
     assert.equal(stage.modifiers.at(-1).iconId, iconId)
     assert.equal(stage.modifiers.at(-1).points, target.points)
     assert.equal(presentedPrimary(stage).description, before)

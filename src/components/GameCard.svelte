@@ -27,10 +27,7 @@
 
 {#snippet face()}
   {#if customized}
-    <svg class="settings-cog" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
-      <title>Custom game settings</title>
-      <path fill-rule="evenodd" d="M10 1h4l.6 3 2 .9 2.6-1.7 2.8 3-1.8 2.5.8 2 3 .6v3.4l-3 .6-.8 2 1.8 2.5-2.8 3-2.6-1.7-2 .9-.6 3h-4l-.6-3-2-.9-2.6 1.7-2.8-3 1.8-2.5-.8-2-3-.6v-3.4l3-.6.8-2L2 6.2l2.8-3 2.6 1.7 2-.9zM12 9a4 4 0 1 0 0 8 4 4 0 1 0 0-8" transform="translate(0 -1)"/>
-    </svg>
+    <small class="custom-settings">Custom</small>
   {/if}
   {#if game.id === 'risk-of-rain-2' && assets.icon}
     <img class="combined-brand" src={assetUrl(assets.icon)} alt={game.name} draggable="false" />
@@ -107,8 +104,7 @@
 {/snippet}
 
 {#if toggle}
-  <button class="card" class:pointerFocus {...focusHandlers} style:--accent={game.color} aria-pressed={selected} aria-label={label} onclick={toggle}>
-    <span aria-hidden="true">{selected ? '✓' : ''}</span>
+  <button class="card" class:pointerFocus {...focusHandlers} style:--accent={selected ? game.color : "#777"} aria-pressed={selected} aria-label={label} onclick={toggle}>
     {@render face()}
   </button>
 {:else if open}
@@ -143,12 +139,13 @@
   .minecraft-logo { transform:translateY(12%) scale(2.3) }
   .muck-logo { transform:translateY(8%) scale(.65) }
   .combined-brand { display:block; width:min(156px,100%); height:122px; object-fit:contain; filter:drop-shadow(0 6px 0 #100f2080) }
-  .stage-card { --brand-scale:1.8; transition:border-color var(--game-reveal-duration) ease-out }
-  .stage-card .game-icon { width:min(calc(104px * var(--brand-scale)), 90%); height:calc(80px * var(--brand-scale)) }
-  .stage-card .game-logo { width:min(calc(var(--logo-width, 156px) * var(--brand-scale)), 90%); height:calc(var(--logo-height, 36px) * var(--brand-scale)) }
-  .stage-card .combined-brand { width:min(calc(156px * var(--brand-scale)), 90%); height:calc(116px * var(--brand-scale) + 14px) }
+  .stage-card { --brand-scale:2.2; grid-template-columns:minmax(0,1fr); overflow-x:clip; border:0; background:none; box-shadow:none }
+  .stage-card .game-icon { width:min(calc(104px * var(--brand-scale)), 96%); height:calc(80px * var(--brand-scale)) }
+  .stage-card .game-logo { width:min(calc(var(--logo-width, 156px) * var(--brand-scale)), 100%); height:calc(var(--logo-height, 36px) * var(--brand-scale)) }
+  .stage-card .combined-brand { width:min(calc(156px * var(--brand-scale)), 100%); height:calc(116px * var(--brand-scale) + 14px) }
+  .stage-card svg { width:min(160px,100%) }
   .cropped-brand { --normalized-icon-size:100%; display:block }
-  .stage-card .game-logo.cropped-brand { height:56px }
+  .stage-card .game-logo.cropped-brand { height:68px }
   strong { color:#fff7e5; font-size:19px }
   .compact { aspect-ratio:3/4; gap:4px; padding:5px 3px; text-align:center }
   .compact svg,.compact .game-icon { width:80%; height:clamp(20px,5vw,44px) }
@@ -157,15 +154,14 @@
   .compact .spire-logo { height:clamp(15px,3.6vw,28px) }
   .compact .combined-brand { width:100%; height:clamp(36px,8vw,72px) }
   .compact strong { font-size:clamp(9px,2.2vw,13px); line-height:1.1; overflow-wrap:anywhere }
-  button > span { position:absolute; right:12px; top:12px; width:21px; height:21px; border:1px solid var(--accent); border-radius:5px; background:var(--accent); color:#141422; font-weight:bold }
-  [aria-pressed=false] { filter:grayscale(1); opacity:.6 }
-  [aria-pressed=false] span { background:none }
+  button.card[aria-pressed=false] { filter:grayscale(1); background:#303030 }
+  [aria-pressed=false] :is(img,svg,strong) { opacity:.55 }
   @media(min-width:651px){ button.card:not(.compact) { padding:15px 6px; gap:6px } button:not(.compact) svg { width:102px } }
   @media(max-width:650px){ button.card:not(.compact) { grid-template-columns:68px auto; justify-content:start; padding:8px 42px 8px 8px; gap:6px } button:not(.compact) svg { width:74px } strong { font-size:16px } }
   @media(max-width:650px){ button:not(.compact) .game-icon { width:64px; height:54px } button:not(.compact) .game-logo { max-width:124px } button:not(.compact) .combined-brand { grid-column:1/-1; height:94px } }
   @media(max-width:650px){ button:not(.compact) .spire-logo { max-width:152px } }
-  .card svg.settings-cog {
-    position:absolute; bottom:4px; right:4px; z-index:2; width:20px; height:20px;
-    padding:3px; border-radius:50%; background:#171421; color:#ffd276; filter:none;
+  .custom-settings {
+    position:absolute; bottom:3px; right:4px; z-index:2;
+    padding:1px 4px; background:#171421; color:#ffd276; font-size:10px;
   }
 </style>

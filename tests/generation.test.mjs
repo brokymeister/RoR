@@ -43,7 +43,7 @@ test('repeats begin after each distinct selected game has appeared', () => {
 import { objectiveChoices } from '../src/engine/objectives.ts'
 import { points } from '../src/engine/run.ts'
 
-test('scroll and Wildcard previews respect objective category across difficulties', () => {
+test('scroll and Arcana Pack previews respect objective category across difficulties', () => {
   for (const stage of generateStages(games, 3, () => 0.5)) {
     for (const target of [stage.primary, ...stage.secondary]) {
       const expected = replacements(stage, target.id)
@@ -51,9 +51,9 @@ test('scroll and Wildcard previews respect objective category across difficultie
         assert.deepEqual(objectiveChoices(stage, category + ' Scroll', target.id),
           target.category === category.toLowerCase() ? expected : [])
       }
-      assert.deepEqual(objectiveChoices(stage, 'Wildcard', target.id), expected)
+      assert.deepEqual(objectiveChoices(stage, 'Arcana Pack', target.id), expected)
     }
-    assert.deepEqual(objectiveChoices(stage, 'Transmutation Stone', 'missing'), [])
+    assert.deepEqual(objectiveChoices(stage, 'Staircase', 'missing'), [])
   }
 })
 
@@ -61,13 +61,13 @@ test('easier previews preserve points and leave the catalog intact', () => {
   const snapshot = structuredClone(games)
   for (const stage of generateStages(games, 3, () => 0.5)) {
     for (const target of [stage.primary, ...stage.secondary]) {
-      const [easy] = objectiveChoices(stage, 'Transmutation Stone', target.id)
+      const [easy] = objectiveChoices(stage, 'Staircase', target.id)
       assert.equal(easy.difficulty, 'easy')
       assert.notEqual(easy.description, target.description)
       assert.equal(points(easy), points(target))
       const preview = target === stage.primary ? { ...stage, primary: easy } :
         { ...stage, secondary: stage.secondary.map(o => o === target ? easy : o) }
-      assert.deepEqual(objectiveChoices(preview, 'Transmutation Stone', easy.id), [])
+      assert.deepEqual(objectiveChoices(preview, 'Staircase', easy.id), [])
     }
   }
   assert.deepEqual(games, snapshot)

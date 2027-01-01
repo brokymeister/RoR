@@ -56,7 +56,7 @@ export const stardewValley: Game = {
     {
       id: 'stardew-valley-s1', iconId: 's1', gameId, category: 'secondary', kind: 'stretch',
       difficulty: 'normal', description: 'Earn at least X gold.',
-      thresholds: [1000, 1500, 2000], milestoneUnit: { suffix: 'g' },
+      thresholds: [1000, 1500, 2000, 2500], milestoneUnit: { suffix: 'g' },
     },
   ],
 }

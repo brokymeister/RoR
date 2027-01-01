@@ -2,4 +2,4 @@
   import PixelSprite from './PixelSprite.svelte'
 </script>
 
-<PixelSprite path="icons/retry-token.png" />
+<PixelSprite path="icons/retry.webp" />

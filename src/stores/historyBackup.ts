@@ -38,7 +38,7 @@ const objectiveFields = fields({
   iconId: optional(name), artwork: optional(artwork), variant: optional(text), compatibility: optional(compatibility),
   blessing: optional(text), curse: optional(text), easier: optional(text), easiest: optional(text),
   family: optional(text), originalDifficulty: optional(difficulty), preservedPoints: optional(amount),
-  boosts: optional(list(oneOf('Dice', 'Golden Dice', 'Bounty Contract'))), transmutations: optional(count),
+  boosts: optional(list(oneOf('Dice', 'Golden Dice', 'Bounty Contract', 'Small Dice', 'Large Dice', 'Double Tag'))), transmutations: optional(count),
   rerolled: optional(flag), placements: optional(options), matchResults: optional(options),
   kind: optional(oneOf('normal', 'timed', 'stretch')), thresholds: optional(list(numeric)),
   milestoneUnit: optional(fields({ prefix: optional(text), suffix: optional(text) })),
@@ -80,7 +80,7 @@ const entryFields = fields({
   finished: value => typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 8.64e15,
   length: oneOf(3, 4, 5), ascension: oneOf(...levels), strippedMode: optional(flag),
   score: fields({ stages: amount, bonus: amount, total: amount }), objectives: count, results: list(result, 5),
-  retries: count, ticketRetries: count, gold: count, relics: list(name),
+  retries: count, ticketRetries: count, gold: count, relics: list(name), leftoverItems: optional(list(name)),
   usedItems: list(fields({ name, stage: count, attempt: count })),
   discardedItems: optional(list(fields({ name, stage: count, attempt: optional(count), phase: oneOf('stage', 'chest', 'shop') }))),
   interludes: optional(value => object(value) && Object.entries(value).every(([stage, data]) =>

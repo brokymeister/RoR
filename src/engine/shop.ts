@@ -39,7 +39,7 @@ export function stockForRun(run: Run, random = Math.random) {
 }
 
 export function shopRerollPrice(wallet: Wallet, rerolls = 0, freeRerollUsed = false) {
-  if (rerolls === 0 && owns(wallet, 'Catalogue')) return 0
+  if (rerolls === 0 && owns(wallet, 'Reroll Voucher')) return 0
   return discountedPrice(wallet, (rerolls + (freeRerollUsed ? 0 : 1)) * 10)
 }
 

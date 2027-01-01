@@ -8,8 +8,7 @@ import { compatible } from './compatibility.ts'
 import { primaryAdjustmentsFit } from './primaryAdjustments.ts'
 
 export const owns = (wallet: Wallet, name: string) => wallet.relics.some(r => r.name === name)
-export const moneyTreeGold = 50
-const earlyRelics = new Set(['Angel’s Feather', 'Blessed Pendant', 'Monkey’s Paw', 'Blood Money'])
+const earlyRelics = new Set(['Guardian Angel', 'Omamori', 'Sixth Chamber', 'Bribery'])
 
 export function canOfferRelic(run: Pick<Run, 'length' | 'results' | 'selectedGames'>, item: Item) {
   if (item.kind !== 'relic') return true
@@ -17,7 +16,7 @@ export function canOfferRelic(run: Pick<Run, 'length' | 'results' | 'selectedGam
   if (item.name === 'Yoga Mat') {
     return games.filter(game => game.hasStretchObjectives).length * 2 > games.length
   }
-  if (item.name === 'Band-Aid' || item.name === 'Pillow' || item.name === 'Spare Parts') {
+  if (item.name === 'Band-Aid' || item.name === 'Regal Pillow' || item.name === 'Valuable Junk') {
     return games.filter(game => game.nonFailablePrimary).length * 2 < games.length
   }
   return !earlyRelics.has(item.name) || run.results.length < run.length - 1
@@ -71,7 +70,7 @@ export function ensureEasyObjective(stage: Run['stages'][number], random: () => 
 
 export function objectiveBias(wallet: Wallet): ObjectiveBias {
   return {
-    easy: owns(wallet, 'Training Wheels'),
+    easy: owns(wallet, 'White Flag'),
     stretch: owns(wallet, 'Yoga Mat'),
   }
 }
@@ -81,9 +80,8 @@ export function acquire(run: Run, relic: Item, random = Math.random) {
   if (relic.kind !== 'relic' || owns(wallet, relic.name)) return
   wallet.relics.push(relic)
   run.stats?.relics.push(relic.name)
-  if (relic.name === 'Money Tree') wallet.gold += moneyTreeGold
-  if (relic.name === '1-Up Mushroom') run.retries++
-  if (['Training Wheels', 'Yoga Mat'].includes(relic.name)) {
+  if (relic.name === 'Dio’s Best Friend') run.retries++
+  if (['White Flag', 'Yoga Mat'].includes(relic.name)) {
     const bias = objectiveBias(wallet)
     for (let index = run.results.length; index < run.stages.length; index++) {
       const old = run.stages[index]!
@@ -112,7 +110,7 @@ export function resolveGift(run: Run, slot?: number) {
 }
 
 export function curseRevealed(wallet: Wallet) {
-  if (owns(wallet, 'Blood Money')) wallet.gold += 100
+  if (owns(wallet, 'Bribery')) wallet.gold += 100
 }
 
 export const eraserPoints = 10
@@ -122,13 +120,17 @@ export function curseValue(wallet: Wallet, m: Modifier) {
 }
 
 export function curseScore(wallet: Wallet, m: Modifier) {
-  const flat = owns(wallet, 'Necronomicon') ? 10 : 0
-  const rerollBonus = m.rerolled && owns(wallet, 'Eraser') ? eraserPoints : 0
-  const subtotal = 50 + flat + rerollBonus
-  const total = subtotal * m.points / 50
-  return { total, bonuses: [
-    ...(flat ? [{ name: 'Necronomicon', label: '+' + flat + ' curse pts' }] : []),
-    ...(rerollBonus ? [{ name: 'Eraser', label: '+' + rerollBonus + ' curse pts' }] : []),
-    ...(m.points === 100 ? [{ name: 'Devil’s Contract', label: '×2 curse pts' }] : []),
+  const flat = owns(wallet, 'Darkstone Periapt') ? 10 : 0
+  const rerollBonus = m.rerolled && owns(wallet, 'Grindstone') ? eraserPoints : 0
+  const base = 50
+  const additions = [
+    ...(flat ? [{ name: 'Darkstone Periapt', points: flat }] : []),
+    ...(rerollBonus ? [{ name: 'Grindstone', points: rerollBonus }] : []),
+  ]
+  const subtotal = base + flat + rerollBonus
+  const total = subtotal * m.points / base
+  return { total, base, additions, multiplier: m.points / base, bonuses: [
+    ...additions.map(({ name, points }) => ({ name, label: '+' + points + ' curse pts' })),
+    ...(m.points === 100 ? [{ name: 'Calling Bell', label: '×2 curse pts' }] : []),
   ] }
 }

@@ -44,11 +44,10 @@ export function createArtworkPreloader(games: readonly Game[]) {
       for (const path of paths) request(path, index === 0 ? 'auto' : 'low')
     }
     if (stages.length) {
-      request('/assets/icons/blessing.png', 'low')
-      request('/assets/icons/curse.png', 'low')
-      if (!strippedMode) request('/assets/icons/chest.png', 'low')
+      request('/assets/icons/blessing.gif', 'low')
+      request('/assets/icons/curse.gif', 'low')
     }
-    // Stripped runs roll modifiers as the next stage opens, with no chest interlude.
+    // Stripped runs roll modifiers as the next stage opens, with no rewards screen.
     const next = stages[1]?.game
     if (strippedMode && next?.modifiers) {
       for (const modifier of [...next.modifiers.blessing, ...next.modifiers.curse]) {

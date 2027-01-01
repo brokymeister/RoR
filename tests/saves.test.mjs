@@ -6,16 +6,86 @@ import { items } from '../src/data/items.ts'
 import { createRun, review, finalize, retry, totals } from '../src/engine/run.ts'
 import { chooseStarter, discardRelic } from '../src/engine/relics.ts'
 import { discardInventoryItem, useItem } from '../src/engine/objectives.ts'
-import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
+import { grantPendingRewards, collect, leaveShop } from '../src/engine/rewards.ts'
 import { price, purchase, rerollShop } from '../src/engine/shop.ts'
 import { applyGameSettings } from '../src/stores/gameSettings.ts'
 import { openSave, record, rankings, revealStage } from '../src/stores/saves.ts'
 import { legacyGame } from './fixtures/legacyGame.mjs'
+import { backgroundStage } from '../src/lib/backgroundStage.ts'
 
 function memory(value = null) {
   return { getItem: () => value, setItem: (_, next) => { value = next } }
 }
 const normal = () => 0.5
+
+test('unfinished Stardew gold rolls gain 2500g on reload and retain the primary penalty', () => {
+  const run = createRun(games, 3, normal)
+  run.ascension = 3
+  chooseStarter(run, run.phase.choices[0].name, normal)
+  run.wallet.relics = []
+  const game = games.find(g => g.id === 'stardew-valley')
+  const gold = game.objectives.find(o => o.id === 'stardew-valley-s1')
+  assert.deepEqual(gold.thresholds, [1000, 1500, 2000, 2500])
+  const primary = game.objectives.find(o => o.category === 'primary')
+  Object.assign(run.stages[0], { game, primary, secondary: [{ ...gold, thresholds: gold.thresholds.slice(0, 3) }] })
+  const storage = memory(JSON.stringify({ active: run, history: [] }))
+  const save = openSave(storage)
+  const active = save.data.active
+  assert.deepEqual(active.stages[0].secondary[0].thresholds, gold.thresholds)
+  assert.deepEqual(review(active).objectiveScores[1].stretchRange, [20, 80])
+  active.attempt.marks[primary.id] = false
+  for (const level of [1, 2, 3, 4]) {
+    active.attempt.marks[gold.id] = level
+    const stage = review(active)
+    assert.equal(stage.objectiveScores[1].cardPoints, level * 20)
+    assert.equal(stage.objectiveScores[1].earned, level * 5)
+    assert.equal(stage.score, level * 5)
+  }
+  delete active.attempt.marks[gold.id]
+  active.attempt.marks[primary.id] = true
+  assert.deepEqual(review(active).objectiveScores[1].stretchRange, [20, 80])
+  active.attempt.marks[gold.id] = 4
+  save.write(save.data)
+  assert.equal(review(openSave(storage).data.active).objectiveScores[1].earned, 80)
+})
+
+test('rewards and shop retain the revealed background through reload until the next stage', () => {
+  let run = createRun(games, 3, normal)
+  assert.equal(backgroundStage(run), undefined)
+  chooseStarter(run, run.phase.choices[0].name)
+  const id = run.stages[0].game.id
+  const backgroundCycles = { [id]: 3 }
+  revealStage(run.stages[0], backgroundCycles, run.wallet)
+  assert.equal(backgroundStage(run).backgroundSequence, 3)
+  run = finalize(run)
+  for (const phase of ['chest', 'loot', 'shop']) {
+    assert.equal(run.phase.kind, phase)
+    const storage = memory()
+    openSave(storage).write({ active: run, history: [], backgroundCycles })
+    run = openSave(storage).data.active
+    assert.equal(backgroundStage(run), run.stages[0])
+    assert.equal(backgroundStage(run).backgroundSequence, 3)
+    if (phase === 'chest') grantPendingRewards(run, () => 0.95)
+    if (phase === 'loot') collect(run, normal)
+  }
+  leaveShop(run)
+  assert.equal(backgroundStage(run), undefined)
+  revealStage(run.stages[1], backgroundCycles, run.wallet)
+  assert.equal(backgroundStage(run), run.stages[1])
+})
+
+test('resuming refreshes retry wording without changing inventory or retries', () => {
+  const active = createRun(games, 3, normal)
+  const oldItem = name => ({ ...items.find(item => item.name === name), description: 'Gain 1 Retry Token.' })
+  active.wallet.inventory = [oldItem('Fairy in a Bottle')]
+  active.wallet.relics = [oldItem('Dio’s Best Friend')]
+  const resumed = openSave(memory(JSON.stringify({ active, history: [] }))).data.active
+  assert.equal(resumed.retries, active.retries)
+  for (const item of [...resumed.wallet.inventory, ...resumed.wallet.relics]) {
+    assert.deepEqual(item, items.find(current => current.name === item.name))
+    assert.doesNotMatch(item.description, /token/i)
+  }
+})
 
 test('Super Auto Pets is absent from the catalog and can still resume from a legacy save', () => {
   assert.ok(!games.some(game => game.id === legacyGame.id))
@@ -62,7 +132,7 @@ test('Stripped mode skips the economy, keeps retries and persists into completed
 
     for (let i = 0; i < length; i++) {
       assert.equal(run.phase.kind, 'stage')
-      openChest(run, () => assert.fail('Stripped mode has no chest'))
+      grantPendingRewards(run, () => assert.fail('Stripped mode has no chest'))
       assert.deepEqual(run.stages[i].modifiers, [])
       for (const objective of review(run).objectives) {
         run.attempt.marks[objective.id] = objective.kind === 'stretch' ? 1 : true
@@ -107,7 +177,7 @@ test('the first discard of an unrevealed stage is saved from Svelte state and re
     for (const objective of review(run).objectives) run.attempt.marks[objective.id] = true
     run = finalize(run)
     if (run.phase.kind === 'chest') {
-      openChest(run, () => 0.95)
+      grantPendingRewards(run, () => 0.95)
       collect(run, normal)
       leaveShop(run)
     }
@@ -168,7 +238,7 @@ test('reload every phase without regenerating choices, payouts, items, marks or 
   chooseStarter(run, run.phase.choices[0].name)
   const id = review(run).stage.primary.id
   run.attempt.marks[id] = false
-  run.wallet.inventory.push(items.find(i => i.name === 'Mystery Box'))
+  run.wallet.inventory.push(items.find(i => i.name === "Pandora's Box"))
   assert.ok(useItem(run, 0, '', '', normal))
   assert.equal(run.discardedItems, undefined)
   const discardedName = run.wallet.inventory[0].name
@@ -189,11 +259,11 @@ test('reload every phase without regenerating choices, payouts, items, marks or 
     if (i === 2) break
     run = reload(run)
     const rolls = [0.95, 0.95, 0.95, i === 0 ? 0 : 0.95, 0.95]
-    openChest(run, () => rolls.shift() ?? 0)
+    grantPendingRewards(run, () => rolls.shift() ?? 0)
     expectedChests.push({ gold: run.phase.gold, relic: run.phase.relic.name,
       modifiers: i === 0 ? [{ kind: 'blessing' }] : [] })
     run = reload(run)
-    openChest(run, () => assert.fail('rerolled loot'))
+    grantPendingRewards(run, () => assert.fail('rerolled loot'))
     collect(run, normal)
     if (i === 1) {
       const offer = run.phase.stock[3]
@@ -218,7 +288,8 @@ test('reload every phase without regenerating choices, payouts, items, marks or 
   assert.equal(active, null)
   assert.equal(history.length, 1)
   assert.deepEqual(history[0].score, totals(run))
-  assert.equal(history[0].usedItems[0].name, 'Mystery Box')
+  assert.equal(history[0].usedItems[0].name, "Pandora's Box")
+  assert.deepEqual(history[0].leftoverItems, run.wallet.inventory.map(item => item.name))
   assert.equal(history[0].results[0].attempts, 2)
   assert.deepEqual(history[0].discardedItems, [
     { stage: 1, phase: 'stage', attempt: 1, name: discardedName },

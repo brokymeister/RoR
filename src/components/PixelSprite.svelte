@@ -16,7 +16,7 @@
 </script>
 
 <span class="sprite" style:width={size} style:height={size}>
-  <img src={assetUrl('/assets/' + path)} {alt} draggable="false" style:transform={bounds && fitArtwork(bounds)} />
+  <img src={assetUrl('/assets/' + path)} {alt} draggable="false" class:pixelated={!!bounds} style:transform={bounds && fitArtwork(bounds)} />
 </span>
 
 <style>
@@ -32,6 +32,9 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
+  }
+
+  .pixelated {
     image-rendering: pixelated;
   }
 </style>

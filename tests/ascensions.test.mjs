@@ -6,7 +6,7 @@ import { levels } from '../src/data/ascensions.ts'
 import { generateStage } from '../src/engine/generation.ts'
 import { createRun, finalize, review, retry, totals, points } from '../src/engine/run.ts'
 import { acquire, capacity, chooseStarter } from '../src/engine/relics.ts'
-import { openChest, collect, leaveShop } from '../src/engine/rewards.ts'
+import { grantPendingRewards, collect, leaveShop } from '../src/engine/rewards.ts'
 import { useItem } from '../src/engine/objectives.ts'
 import { unavailable } from '../src/engine/shop.ts'
 
@@ -14,8 +14,8 @@ const normal = () => 0.5
 const item = name => items.find(i => i.name === name)
 function start(level, length = 3) {
   const run = createRun(games, length, normal, level)
-  run.phase.choices[0] = item('Remote Control')
-  chooseStarter(run, 'Remote Control', normal)
+  run.phase.choices[0] = item('Gambling Chip')
+  chooseStarter(run, 'Gambling Chip', normal)
   return run
 }
 function spend(run, name, target = '', roll = 0.5) {
@@ -64,9 +64,9 @@ test('all lengths and levels apply cumulative restrictions and one final multipl
         assert.equal(totals(run).total, totals(run).stages)
         const owned = run.wallet.relics
         const pool = items.filter(o => o.kind === 'relic' && !owned.includes(o))
-        const reward = item(['Money Tree', 'Utility Belt', 'Blood Money', 'Eraser'][i])
+        const reward = item(['Ghor’s Tome', 'Utility Belt', 'Bribery', 'Grindstone'][i])
         const rolls = [0, (pool.indexOf(reward) + 0.5) / pool.length]
-        openChest(run, () => rolls.shift() ?? 0.9)
+        grantPendingRewards(run, () => rolls.shift() ?? 0.9)
         collect(run)
         leaveShop(run)
       }
@@ -80,10 +80,10 @@ test('blessing chance halves before Feather', () => {
   for (const [feather, chance] of [[false, 0.1], [true, 0.25]]) {
     for (const roll of [chance - 0.001, chance]) {
       let run = start(1)
-      if (feather) acquire(run, item('Angel’s Feather'))
+      if (feather) acquire(run, item('Guardian Angel'))
       run = finalize(mark(run, false))
       const rolls = [0, 0.99, 0.9, roll, 0.99]
-      openChest(run, () => rolls.shift() ?? 0)
+      grantPendingRewards(run, () => rolls.shift() ?? 0)
       assert.equal(run.stages[1].modifiers.length, Number(roll < chance))
     }
   }
@@ -91,16 +91,16 @@ test('blessing chance halves before Feather', () => {
 
 test('Utility Belt expands three slots to five and shop respects the new limit', () => {
   const run = start(3)
-  const offer = { item: item('Dice'), sold: false }
+  const offer = { item: item('Small Dice'), sold: false }
   run.wallet.gold = 200
-  run.wallet.inventory.push(item('Holy Water'), item('Dice'), item('Primary Scroll'))
+  run.wallet.inventory.push(item('Purification Powder'), item('Small Dice'), item('Primary Scroll'))
   assert.equal(unavailable(run.wallet, offer), 'Inventory full')
   acquire(run, item('Utility Belt'))
   assert.equal(capacity(run.wallet), 5)
   assert.equal(unavailable(run.wallet, offer), '')
-  run.wallet.inventory.push(item('Holy Water'))
+  run.wallet.inventory.push(item('Purification Powder'))
   assert.equal(unavailable(run.wallet, offer), '')
-  run.wallet.inventory.push(item('Dice'))
+  run.wallet.inventory.push(item('Small Dice'))
   assert.equal(unavailable(run.wallet, offer), 'Inventory full')
 })
 
@@ -111,13 +111,13 @@ test('Ascension 4 weights cover scrolls, Compass and bounty with two-step transm
   spend(run, 'Primary Scroll', stage.primary.id, 0.6)
   assert.equal(stage.primary.difficulty, 'hard')
   for (const tier of ['normal', 'easy']) {
-    spend(run, 'Transmutation Stone', stage.primary.id)
+    spend(run, 'Staircase', stage.primary.id)
     assert.equal(stage.primary.difficulty, tier)
     assert.equal(points(stage.primary, run.wallet), 160)
   }
-  assert.ok(review(run).objectiveScores[0].bonuses.includes('Transmutation Stone (x2) +100 pts'))
-  spend(run, 'Broken Compass', '', 0.6)
-  spend(run, 'Bounty Contract', '', 0.6)
+  assert.ok(review(run).objectiveScores[0].bonuses.includes('Staircase (x2) +100 pts'))
+  spend(run, 'Chorus Fruit', '', 0.6)
+  spend(run, 'Double Tag', '', 0.6)
   const goals = review(run).objectives
   assert.equal(new Set(goals.map(o => o.family ?? o.id)).size, 4)
   assert.ok(goals.every(o => o.difficulty === 'hard'))
@@ -132,7 +132,7 @@ test('Ascension 3 and above quarter secondary completion points while preserving
     const outcomes = finalize(run).results[0].outcomes
     assert.equal(outcomes[1].passed, true)
     assert.deepEqual(outcomes.map(o => o.earned), [5, points(completed) / (level >= 3 ? 4 : 2), 5])
-    acquire(run, item('Spare Parts'), normal)
+    acquire(run, item('Valuable Junk'), normal)
     assert.deepEqual(review(run).objectiveScores.map(o => o.earned), [5, points(completed), 5])
   }
 })
@@ -141,11 +141,11 @@ test('final-stage Compass uses ordinary tier rolls at Ascension 3', () => {
   let run = start(3)
   while (run.results.length < run.length - 1) {
     run = finalize(mark(run, true))
-    openChest(run, () => 0.99)
+    grantPendingRewards(run, () => 0.99)
     collect(run)
     leaveShop(run)
   }
-  spend(run, 'Broken Compass')
+  spend(run, 'Chorus Fruit')
   assert.ok(review(run).objectives.every(o => o.difficulty !== 'hard'))
 })
 
@@ -156,18 +156,18 @@ test('Ascension 5 adds 25 points per finalized failure to one chest', () => {
   ]) {
     for (const roll of [chance - 0.001, Math.min(chance, 0.999)]) {
       let run = retry(mark(start(5), false))
-      if (paw) acquire(run, item('Monkey’s Paw'))
+      if (paw) acquire(run, item('Sixth Chamber'))
       const objectives = review(mark(run, true)).objectives
       for (const index of failedTargets) run.attempt.marks[objectives[index].id] = false
       run = finalize(run)
       const rolls = [0, 0.99, 0.9, 0.9, roll]
-      openChest(run, () => rolls.shift() ?? 0)
+      grantPendingRewards(run, () => rolls.shift() ?? 0)
       assert.equal(run.stages[1].modifiers.some(m => m.kind === 'curse'), roll < chance)
       collect(run)
       leaveShop(run)
       run = finalize(mark(run, true))
       const nextRolls = [0, 0.99, 0.9, 0.9, 0.4]
-      openChest(run, () => nextRolls.shift() ?? 0)
+      grantPendingRewards(run, () => nextRolls.shift() ?? 0)
       assert.equal(run.stages[2].modifiers.length, 0)
     }
   }

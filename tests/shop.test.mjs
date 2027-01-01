@@ -45,7 +45,7 @@ test('shop rerolls replace stock, persist their price and reset at the next shop
 })
 
 test('shop stock, gold, capacity and sold slots', () => {
-  const wallet = { baseSlots: 3, gold: 150, inventory: [], relics: [items.find(i => i.name === 'Money Tree')] }
+  const wallet = { baseSlots: 3, gold: 150, inventory: [], relics: [items.find(i => i.name === 'Ghor’s Tome')] }
   const stock = stockShop(items, wallet.relics, () => 0)
   const run = { length: 3, wallet, results: [], selectedGames: [balatro], phase: { kind: 'shop', stock } }
   assert.equal(new Set(stock.map(o => o.item.name)).size, 5)

@@ -123,16 +123,10 @@
   </div>
 {/snippet}
 
-<button class="action game-settings-trigger" onclick={openSettings}>
-  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" stroke-width="2" stroke-linejoin="round">
-    <circle cx="12" cy="12" r="3" />
-    <circle cx="12" cy="12" r="7" />
-    <path stroke-width="3.5" d="M12 1v4m0 14v4M1 12h4m14 0h4M4.2 4.2 7 7m10 10 2.8 2.8M4.2 19.8 7 17M17 7l2.8-2.8" />
-  </svg>
+<button class="settings-trigger" onclick={openSettings}>
   Game settings
 </button>
-<dialog bind:this={dialog} aria-label="Game settings" oncancel={handleCancel}
+<dialog class="game-settings" bind:this={dialog} aria-label="Game settings" oncancel={handleCancel}
   onclose={() => { game = undefined; confirmDiscard = false }}>
   <div class="dialog-page" inert={confirmDiscard}>
   <div class="dialog-heading">
@@ -157,6 +151,11 @@
       {@const max = clampPrimaryLevel(bounds, levels, tier, Number.MAX_SAFE_INTEGER)}
       <input class="level-number" type="number" aria-label="{tierLabels[tier]} {label}" disabled={disabled.includes(tier)}
         {min} {max} step="1" required {value}
+        onkeydown={event => {
+          if (event.key !== 'Enter' || event.isComposing) return
+          event.preventDefault()
+          event.currentTarget.blur()
+        }}
         onblur={event => {
           const input = event.currentTarget
           const next = Number.isSafeInteger(input.valueAsNumber)
@@ -231,7 +230,10 @@
             {@const value = primaryLevel(scale, preference?.primaryLevels, tier)}
             {@const preview = primaryLevelLabel(scale, previewLevels[tier] ?? value)}
             <div class="slider" class:inactive={disabled.includes(tier)}>
-              <span><label class="difficulty">{@render tierToggle(tier)}</label> <b>{preview}</b></span>
+              <div class="slider-heading">
+                <label class="difficulty">{@render tierToggle(tier)}</label>
+                <span>{preview}</span>
+              </div>
               <input type="range" disabled={disabled.includes(tier)}
                 aria-label="{tierLabels[tier]} requirement" {min} {max} {value} aria-valuetext={preview}
                 oninput={event => {
@@ -256,9 +258,10 @@
               onclick={() => attempts = { ...defaults }}>Reset attempts</button>
           </div>
           {#each difficulties as tier}
-            <label class="attempt" class:inactive={disabled.includes(tier)}>{tierLabels[tier]}
+            <div class="attempt" class:inactive={disabled.includes(tier)}>
+              <span>{tierLabels[tier]}</span>
               {@render numberField(attemptScale(defaults, tier), attempts, tier, 'total attempts', next => attempts[tier] = next)}
-            </label>
+            </div>
           {/each}
         </div>
       {/if}
@@ -312,42 +315,42 @@
 </dialog>
 
 <style>
-  .game-settings-trigger { display:inline-flex; align-items:center; justify-content:center; gap:8px;
-    background:#291d23; color:#ffd276; border-color:currentColor; box-shadow:none }
-  .game-settings-trigger:enabled:hover { background:#392b2b }
-  dialog { width:min(36rem, calc(100% - 2rem)); max-height:calc(100dvh - 2rem); overflow:hidden; padding:20px; border:1px solid #a38acb; border-radius:12px; background:#19182dcc; color:#effaf5 }
+  dialog { --bar-padding:12px; width:min(36rem, calc(100% - 2rem)); max-height:calc(100dvh - 2rem); overflow:hidden; padding:var(--bar-padding) 20px }
   dialog[open] { display:flex; flex-direction:column }
   .dialog-page { display:flex; flex-direction:column; min-height:0 }
   .dialog-content { min-height:0; overflow-y:auto; scrollbar-width:none; padding:7px; margin-inline:-7px }
   .dialog-content::-webkit-scrollbar { display:none }
   .dialog-footer { display:flex; flex:none; justify-content:flex-end; flex-wrap:wrap; gap:8px; padding:8px 0 4px }
-  .dialog-page > .dialog-footer { border-top:1px solid #544669 }
+  .dialog-page > .dialog-footer { padding:var(--bar-padding) 0 0; border-top:1px solid #544669 }
   .save-status { flex:1; align-self:center; color:#78e4ba; font-size:14px; font-weight:600 }
-  dialog::backdrop { background:#0c0d1bc9 }
   h2 { margin:0 }
-  .dialog-heading { display:flex; flex:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding-bottom:10px; border-bottom:1px solid #544669 }
+  .dialog-heading { display:flex; flex:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding-bottom:var(--bar-padding); border-bottom:1px solid #544669 }
   p { margin:8px 0 16px }
   .catalog { isolation:isolate; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px }
   @media(max-width:430px) { .catalog { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+  .catalog :global(.card.compact), .game-heading-card :global(.card.compact) { aspect-ratio:1 }
   .game-heading-card { width:96px; margin:0 auto 8px }
-  .menu-button { padding:5px 9px; background:#1b1b32cc; color:#effaf5; border:1px solid #544669; border-radius:7px; font: .8rem Consolas,monospace }
+  .menu-button { padding:5px 9px; font-size:.8rem }
   .dialog-footer .menu-button { min-height:44px; min-width:96px; padding:10px 20px; font-size:1rem }
   .discard-overlay { position:absolute; inset:0; z-index:1; display:grid; place-items:center; padding:16px; background:#0c0d1b80 }
   .discard-confirmation { display:grid; width:min(100%, 26rem); gap:8px; padding:16px; border:1px solid #a38acb; border-radius:10px; background:#19182d; box-shadow:0 8px 24px #0c0d1bbf }
   .discard-confirmation h3, .discard-confirmation p { margin:0 }
-  .menu-button.discard { color:#ffc0bd; border-color:#a75d68 }
-  .menu-button:enabled:hover { border-color:#a38acb; background:#292540cc }
-  .settings-section { display:grid; gap:8px; min-width:0; padding:8px 10px; border:1px solid #68647d; border-radius:8px }
-  .variant-section { --variant-grid-margin:8px; row-gap:0; padding-bottom:0 }
+  .menu-button.discard { color:#ffc0bd; border:1px solid #a75d68; border-radius:4px }
+  .menu-button.discard:enabled:hover { background:#412433cc }
+  .settings-section { display:grid; gap:8px; min-width:0 }
+  .settings-section + .settings-section { border-top:1px solid #544669; padding-top:10px }
+  .variant-section { --variant-grid-margin:8px; row-gap:0 }
   .variant-tier { margin-top:8px; font-size:0.9rem; color:#ffd276 }
   .settings-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px }
   .settings-heading h4 { margin:0 }
   .slider { display:grid; gap:4px }
   .attempt { display:flex; align-items:center; justify-content:space-between }
   .level-number { width:8em; padding:6px; font:inherit; background:#111125; color:inherit; border:1px solid #a38acb; border-radius:6px }
-  .slider span { display:flex; justify-content:space-between; gap:12px }
+  .slider-heading { display:flex; align-items:center; justify-content:space-between; gap:12px }
+  .slider-heading > span { text-align:right }
   .slider input[type="range"] { width:100%; margin:0; accent-color:#bca3ef }
   .difficulty { display:flex; align-items:center; gap:8px; min-height:32px }
+  input[type="checkbox"] { accent-color:#ffd276 }
   .inactive { filter:grayscale(1); opacity:.55 }
   .difficulty:has(input:enabled), .difficulty input:enabled { cursor:pointer }
 </style>

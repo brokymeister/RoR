@@ -23,6 +23,8 @@ Changes to Worker origins, limits, or code require a separate Worker deployment.
 
 ## Troubleshooting delivery
 
+If feedback fails for a recently added game, check whether the deployed Worker includes its ID. On HTTP 400 with a game selected, the form retries once with the same submission ID, an empty game field and the game name in brackets above the message. This only happens when the combined text fits the 2,000-character limit. A game name in the message instead of the Discord Game field can indicate an outdated Worker. Redeploy with `npx wrangler deploy --config feedback-worker/wrangler.toml` from the project root.
+
 Run `npx wrangler tail --config feedback-worker/wrangler.toml` from the repository root while submitting a test. A successful Worker invocation can still return HTTP 502. Look for the Discord response status and sanitized reason. Check the webhook secret for `unknown_webhook` or `invalid_webhook_token`, channel access for `missing_permissions`, and the reported embed fields for `invalid_form_body`. For `thread_required`, configure the webhook secret with a valid `thread_id` query parameter or use a private text channel. Keep webhook URLs, secrets, IP addresses, and message contents out of diagnostic logs.
 
 ## Limits and privacy

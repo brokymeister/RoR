@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SettingRow from './SettingRow.svelte'
   import { createHistoryBackup, readHistoryBackup } from '../stores/historyBackup'
   import type { Entry } from '../stores/saves'
 
@@ -21,7 +22,7 @@
       link.href = URL.createObjectURL(createHistoryBackup(history))
       setTimeout(() => URL.revokeObjectURL(link.href), 30000)
       link.click()
-      status = 'Download requested for ' + runs(history.length) + '.'
+      status = ''
     } catch {
       status = 'Could not export data. Check that the records are valid and under 10 MB.'
     }
@@ -32,10 +33,9 @@
     picker.value = ''
     if (!file) return
     reading = true
-    status = 'Checking backup…'
+    status = ''
     try {
       pending = await readHistoryBackup(file)
-      status = ''
     } catch {
       status = 'Invalid file. Your data is unchanged.'
     } finally {
@@ -47,7 +47,7 @@
     if (!pending) return
     try {
       replaceHistory(pending)
-      status = pending.length ? 'Restored ' + runs(pending.length) + ' and updated stats.' : 'Run data deleted.'
+      status = ''
     } catch {
       status = 'Data unchanged. Browser storage may be full or another tab may have changed your save.'
     }
@@ -57,13 +57,23 @@
 
 <div class="data-controls">
   <input hidden type="file" accept=".json,application/json" bind:this={picker} onchange={preview} />
-  <div class="actions">
-    <button disabled={!history.length} onclick={download}>Export data</button>
-    {#if !pending}
-      <button disabled={!canImport || reading} onclick={() => picker.click()}>Import data</button>
-      <button class="danger" disabled={!history.length || reading} onclick={() => { status = ''; pending = [] }}>Delete all data</button>
-    {/if}
-  </div>
+  <SettingRow title="Export Data">
+    <button class="standard-button" disabled={!history.length} onclick={download}>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9m-4-4 4 4 4-4M1 10v4h14v-4" /></svg>
+      Export
+    </button>
+  </SettingRow>
+  {#if !pending}
+    <SettingRow title="Import Data">
+      <button class="standard-button" disabled={!canImport || reading} onclick={() => picker.click()}>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V1M4 5l4-4 4 4M1 10v4h14v-4" /></svg>
+        {reading ? 'Checking…' : 'Import'}
+      </button>
+    </SettingRow>
+    <SettingRow title="Delete All Data" divider danger>
+      <button class="danger" disabled={!history.length || reading} onclick={() => { status = ''; pending = [] }}>Delete</button>
+    </SettingRow>
+  {/if}
   {#if !canImport}<p>Import requires writable browser storage.</p>{/if}
   {#if pending}
     <div class="confirmation">
@@ -78,8 +88,8 @@
         {/if}
       </p>
       <div class="actions">
-        <button onclick={() => { pending = null; status = '' }}>Cancel</button>
-        <button class:danger={!pending.length || history.length > 0} onclick={confirmChange}>
+        <button class="standard-button" onclick={() => { pending = null; status = '' }}>Cancel</button>
+        <button class="standard-button" class:danger={!pending.length || history.length > 0} onclick={confirmChange}>
           {pending.length ? history.length ? 'Replace data' : 'Restore data' : 'Delete all data'}
         </button>
       </div>
@@ -89,12 +99,13 @@
 </div>
 
 <style>
-  .data-controls { display:grid; gap:10px }
+  .data-controls > p,.confirmation,[role=status]:not(:empty) { margin-top:var(--setting-gap) }
   p { margin:0 }
-  .actions { display:flex; gap:10px; flex-wrap:wrap }
-  button { padding:12px 16px; border:1px solid #82689f; border-radius:8px; background:#29213dcc; font-weight:650 }
-  .danger { color:#ffb5a9; border-color:#925766 }
-  .confirmation { display:grid; gap:12px; padding:16px; background:#1b1b32cc; border:1px solid #544669; border-radius:8px }
+  .actions { display:flex; gap:var(--setting-gap) 10px; flex-wrap:wrap }
+  button { display:inline-flex; align-items:center; flex:none; gap:6px; padding:6px 12px; font-size:.9rem }
+  svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linejoin:round }
+  .danger { color:#ff8989; border:1px solid #dc6469; border-radius:4px }
+  .confirmation { display:grid; gap:var(--setting-gap); padding:var(--setting-gap); background:#1b1b32cc; border:1px solid #544669; border-radius:8px }
   .confirmation p { color:#fff6df }
   [role=status] { color:#ffd276 }
 </style>

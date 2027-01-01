@@ -22,14 +22,14 @@ test('ARAM wins and losses both complete the primary and preserve secondary scor
   for (const [mark, expected] of [[1, 125], [2, 25], [undefined, 25]]) {
     const run = createRun([game], 3, () => 0.5, 0, true)
     const [stage] = run.stages
-    run.wallet.relics = items.filter(item => ['Band-Aid', 'Pillow', 'Flawless Diamond'].includes(item.name))
+    run.wallet.relics = items.filter(item => ['Band-Aid', 'Regal Pillow', 'Master Round'].includes(item.name))
     run.attempt.marks[stage.primary.id] = mark
     for (const objective of stage.secondary) run.attempt.marks[objective.id] = true
     const finished = finalize(run)
     const [result] = finished.results
     assert.equal(result.outcomes[0].earned, expected)
     assert.ok(result.outcomes.every(outcome => outcome.passed && outcome.earned > 0))
-    assert.ok(result.stageBonuses.some(bonus => bonus.name === 'Flawless Diamond'))
+    assert.ok(result.stageBonuses.some(bonus => bonus.name === 'Master Round'))
     assert.equal(result.outcomes[0].milestone, mark ?? 2)
     assert.equal(finished.guaranteedEasyObjective, undefined)
   }
