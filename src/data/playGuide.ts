@@ -7,11 +7,11 @@ const consumable = items.find(item => item.name === 'Small Dice')!
 export const rewardGuide = [
   {
     name: 'Gold', icon: 'icons/gold.webp',
-    description: 'Awarded after non-final stages and can be spent in the Shop between stages.',
+    description: 'Can be spent at the shop to buy items and relics.',
   },
   {
     name: 'Relics', icon: itemSprite(relic),
-    description: 'Give passive bonuses that last for the remainder of your run.',
+    description: 'Give passive bonuses to help you out throughout the run.',
   },
   {
     name: 'Items', icon: itemSprite(consumable),
@@ -23,10 +23,10 @@ export const rewardGuide = [
   },
   {
     name: 'Blessings', icon: 'icons/blessing.gif',
-    description: 'Gain game-specific advantages that make your next stage easier.',
+    description: 'Advantages that make your next stage easier.',
   },
   {
     name: 'Curses', icon: 'icons/curse.gif',
-    description: 'Face game-specific restrictions that make your next stage harder.',
+    description: 'Restrictions that make your next stage harder.',
   },
 ]

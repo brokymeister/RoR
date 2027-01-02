@@ -72,6 +72,7 @@ export interface Game {
   hasStretchObjectives: boolean
   hasTimedObjectives: boolean
   nonFailablePrimary?: boolean
+  noPrimaryFailurePenalty?: boolean
   primaryDifficultyScale?: PrimaryDifficultyScale
   primaryAttemptDefaults?: Record<ObjectiveDifficulty, number>
   primaryDifficultyLabels?: Record<ObjectiveDifficulty, string>

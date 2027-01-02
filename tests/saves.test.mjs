@@ -18,6 +18,24 @@ function memory(value = null) {
 }
 const normal = () => 0.5
 
+test('saved Bribery becomes Golden Idol and keeps gold already awarded', () => {
+  const run = createRun(games, 3, normal)
+  chooseStarter(run, run.phase.choices[0].name, normal)
+  run.wallet.relics = [{
+    ...items.find(item => item.name === 'Golden Idol'),
+    name: 'Bribery',
+    description: '+100 gold whenever you reveal a curse.',
+  }]
+  run.wallet.gold = 150
+  const storage = memory(JSON.stringify({ active: run, history: [] }))
+  const save = openSave(storage)
+  assert.equal(save.data.active.wallet.relics[0].name, 'Golden Idol')
+  assert.equal(save.data.active.wallet.relics[0].description, '+50 gold whenever you reveal a curse.')
+  assert.equal(save.data.active.wallet.gold, 150)
+  save.write(save.data)
+  assert.equal(openSave(storage).data.active.wallet.gold, 150)
+})
+
 test('unfinished Stardew gold rolls gain 2500g on reload and retain the primary penalty', () => {
   const run = createRun(games, 3, normal)
   run.ascension = 3

@@ -6,7 +6,7 @@
   let { name, iconOnly = false, size = 18, children, description }: {
     name: string; iconOnly?: boolean; size?: number; children?: Snippet; description?: string
   } = $props()
-  const item = $derived(items.find(entry => entry.name === name))
+  const item = $derived(items.find(entry => entry.name === (name === 'Bribery' ? 'Golden Idol' : name)))
   const tooltipId = $props.id()
   let tooltipLeft = $state(0)
 

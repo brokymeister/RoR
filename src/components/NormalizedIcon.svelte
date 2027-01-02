@@ -2,14 +2,13 @@
   import { assetUrl } from '../assetUrl'
   import { characterArtworkStyle, objectiveAnimationTransform } from '../data/spriteBounds'
 
-  let { src, compact = false, animationTransform, matchHeight = false }: {
-    src: string; compact?: boolean; animationTransform?: string; matchHeight?: boolean
+  let { src, compact = false, animationTransform, fitSlot = false }: {
+    src: string; compact?: boolean; animationTransform?: string; fitSlot?: boolean
   } = $props()
   let canvas = $state<HTMLCanvasElement>()
   let normalized = $state(false)
-  let artworkRatio = $state(1)
   const transform = $derived(animationTransform ?? objectiveAnimationTransform(src))
-  const artworkStyle = $derived(characterArtworkStyle(src))
+  const artworkStyle = $derived(fitSlot ? undefined : characterArtworkStyle(src))
 
   function trim(image: HTMLImageElement) {
     if (!canvas) return
@@ -48,14 +47,12 @@
     canvas.width = right - left + 1
     canvas.height = bottom - top + 1
     output.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, canvas.width, canvas.height)
-    if (matchHeight) artworkRatio = canvas.width / canvas.height
     normalized = true
   }
 </script>
 
-<span class="icon" class:compact class:animated={!!transform} class:match-height={matchHeight}
-  style:--character-scale={artworkStyle?.scale} style:--character-offset-x={artworkStyle?.offsetX}
-  style:--artwork-ratio={matchHeight ? artworkRatio : undefined}>
+<span class="icon" class:compact class:animated={!!transform}
+  style:--character-scale={artworkStyle?.scale} style:--character-offset-x={artworkStyle?.offsetX}>
   {#if transform}
     <img src={assetUrl(src)} alt="" draggable="false" style:transform />
   {:else}
@@ -72,16 +69,12 @@
     display:grid;
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     place-items:center;
-    width:var(--icon-size);
+    width:var(--normalized-icon-width, var(--icon-size));
     height:var(--icon-size);
   }
   img, canvas { width:100%; height:100%; object-fit:contain; min-width:0; min-height:0 }
   canvas { scale:var(--character-scale, 1); translate:var(--character-offset-x, 0) }
-  .match-height {
-    height:var(--normalized-icon-height, var(--icon-size));
-    width:calc(var(--normalized-icon-height, var(--icon-size)) * var(--artwork-ratio));
-  }
   .compact img,.compact canvas { width:90%; height:90% }
-  .animated { overflow:hidden }
+  .animated { width:var(--icon-size); overflow:hidden }
   .animated img { image-rendering:pixelated }
 </style>

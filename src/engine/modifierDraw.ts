@@ -21,7 +21,12 @@ export function remaining(stage: Stage, kind: Kind, replacing?: Modifier) {
   const modifiers = stage.modifiers.filter(m => m !== replacing)
   const { primary } = stage
   // A curse may depend on the attempts or Star reduction supplied by a blessing.
-  if (replacing && stage.game.id === 'geometrydash' && !primaryAdjustmentsFit({ ...stage, modifiers })) return []
+  if (replacing && stage.game.id === 'geometrydash' && !primaryAdjustmentsFit({ ...stage, modifiers })) {
+    return definitions.filter(definition => kind === replacing.kind && definition.id === replacing.id &&
+      (isDefaultModifier(kind, definition.iconId) || definition.id === 'geometrydash-c3') &&
+      primaryAdjustmentsFit({ ...stage, modifiers: stage.modifiers.map(modifier =>
+        modifier === replacing ? { ...definition, kind, points: 0 } : modifier) }))
+  }
   const description = modifiers.reduce((current, modifier, index) =>
     adjustPrimaryDescription(current, primaryEffect(primary, modifiers, modifier, index)), primary.description)
   const effectFor = (definition: typeof definitions[number]) => primaryEffect(primary, modifiers, definition)

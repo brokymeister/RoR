@@ -1,5 +1,5 @@
 // Artwork bounds normalized to a 1254px square, in [left, top, width, height] order.
-// Only normalize updated sprites up to 64px. Larger artwork uses its original framing.
+// Listed sprites use these bounds to fit their visible artwork inside the icon slot.
 export const spriteBounds: Partial<Record<string, [number, number, number, number]>> = {
   'icons/blessing.gif': [0, 0, 1254, 1254],
   'icons/chest.png': [0, 119, 1254, 1017],
@@ -13,6 +13,7 @@ export const spriteBounds: Partial<Record<string, [number, number, number, numbe
   'items/Holy Water.webp': [0, 0, 1254, 1254],
   "relics/band-aid.png": [0, 0, 1254, 1254],
   "relics/gold junk.webp": [48, 0, 1158, 1254],
+  "relics/golden idol.png": [363, 171, 526, 877],
   "relics/master round.webp": [285, 0, 684, 1254],
   "relics/sixth chamber.webp": [176, 0, 903, 1254],
 }

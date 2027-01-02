@@ -35,7 +35,7 @@
   <StatsFilter label="Run length" all="All lengths" options={lengthOptions} bind:selected={lengths} />
   <StatsFilter label="Ascension" all="All ascensions" options={levelOptions} bind:selected={ascensions} />
   <StatsFilter label="Run mode" all="All modes" options={modeOptions} bind:selected={modes} />
-  <button type="button" class="reset-filters" onclick={resetFilters}
+  <button type="button" class="filter-button" onclick={resetFilters}
     disabled={!lengths.length && !ascensions.length && !modes.length}>Reset filters</button>
 </div>
 <section class="results">
@@ -61,8 +61,10 @@
         {@const when = new Date(entry.finished)}
         <tr class="run">
           <td class:best={entry === best}>
-            <strong>{entry.score.total.toLocaleString()}</strong>
-            {#if entry === best}<span role="img" aria-label="Best score" use:hoverText={'Best score'}>🏆</span>{/if}
+            <span class="run-score">
+              <strong>{entry.score.total.toLocaleString()}</strong>
+              {#if entry === best}<span class="record-star" role="img" aria-label="Best score" use:hoverText={'Best score'}></span>{/if}
+            </span>
           </td>
           <td>{entry.length}</td>
           <td>{entry.ascension}</td>
@@ -102,7 +104,7 @@
   th span { position:relative }
   i { position:absolute; left:calc(100% + 3px); font-style:normal }
   .best,th[aria-sort],button[aria-expanded=true] { color:#ffd276 }
-  .best span { font-size:.8em }
+  .run-score { display:inline-flex; align-items:center; gap:6px }
   .run { position:relative }
   .run:is(:hover,:focus-within) { background:#ffffff08 }
   .run button:enabled { position:static; transform:none; filter:none }

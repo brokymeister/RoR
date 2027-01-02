@@ -15,6 +15,12 @@ export function temporaryObjectiveBonuses(objective: Objective) {
   return bonuses
 }
 
+function arcanaOfferSize(stage: Stage, targetId: string) {
+  if (targetId !== stage.primary.id) return 3
+  const primaryCount = stage.game.objectives.filter(o => o.category === 'primary' && o.gameId === stage.game.id).length
+  return primaryCount < 2 ? 0 : Math.min(3, primaryCount)
+}
+
 // Both the picker and the commit path use the same eligibility checks.
 export function objectiveChoices(stage: Stage, item: string, targetId: string): Objective[] {
   const active = [stage.primary, ...stage.secondary]
@@ -26,7 +32,7 @@ export function objectiveChoices(stage: Stage, item: string, targetId: string): 
     case 'Secondary Scroll':
       return target.category === 'secondary' ? replacements(stage, targetId) : []
     case 'Arcana Pack':
-      return replacements(stage, targetId)
+      return arcanaOfferSize(stage, targetId) ? replacements(stage, targetId) : []
     case 'Staircase': {
       if (target.difficulty === 'easy') return []
       const difficulty = target.difficulty === 'hard' ? 'normal' : 'easy'
@@ -52,20 +58,27 @@ export function wildcardChoices(run: Run, stage: Stage, slot: number) {
   const offer = run.wildcardOffers?.find(o => o.slot === slot)
   if (!offer) return undefined
   const eligible = objectiveChoices(stage, 'Arcana Pack', offer.targetId)
-  const options = offer.choices.flatMap(id => eligible.filter(o => o.id === id))
-  if (options.length) return { targetId: offer.targetId, options }
+  const size = arcanaOfferSize(stage, offer.targetId)
+  const options = offer.choices.flatMap(id => eligible.filter(o => o.id === id)).slice(0, size)
+  if (!options.length) return undefined
+  // Keep the shortlist from older saves and repeat its choices to fill empty slots.
+  const savedCount = options.length
+  for (let i = 0; options.length < size; i++) options.push(options[i % savedCount]!)
+  return { targetId: offer.targetId, options }
 }
 
 export function rollWildcard(run: Run, slot: number, targetId: string, random = Math.random) {
   const stage = run.stages[run.results.length]
   if (run.phase.kind !== 'stage' || !stage || run.wallet.inventory[slot]?.name !== 'Arcana Pack' ||
       wildcardChoices(run, stage, slot)) return false
-  const pool = preferUnseenObjectives(stage, objectiveChoices(stage, 'Arcana Pack', targetId))
+  const pool = objectiveChoices(stage, 'Arcana Pack', targetId)
   if (!pool.length) return false
   const choices: string[] = []
-  for (let i = 0; i < Math.min(3, pool.length); i++) {
+  const size = arcanaOfferSize(stage, targetId)
+  for (let i = 0; i < size; i++) {
     const remaining = pool.filter(o => !choices.includes(o.id))
-    choices.push(drawRunObjective(run, stage, remaining, random).id)
+    const preferred = preferUnseenObjectives(stage, remaining.length ? remaining : pool)
+    choices.push(drawRunObjective(run, stage, preferred, random).id)
   }
   run.wildcardOffers = [...(run.wildcardOffers ?? []).filter(o => o.slot !== slot), { slot, targetId, choices }]
   return true

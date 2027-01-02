@@ -40,7 +40,6 @@ export const clashRoyale: Game = {
   color: '#419DFF',
   hasStretchObjectives: true,
   hasTimedObjectives: false,
-  nonFailablePrimary: true,
   normalObjectiveChances: { timed: 0, stretch: 10 },
   modifiers,
   sampleModifiers: {
@@ -50,12 +49,12 @@ export const clashRoyale: Game = {
   objectives: [
     {
       id: 'clash-royale-p1', iconId: 'p1', gameId, category: 'primary', difficulty: 'normal',
-      description: 'Play 3 Classic 1v1 battles. Earn bonus points for each victory.',
+      description: 'Play 3 Classic 1v1 battles. Earn points for each win.',
       matchResults: [
-        { label: '3 wins', points: 150, tone: 'win' },
-        { label: '2 wins', points: 100, tone: 'win' },
-        { label: '1 win', points: 50, tone: 'win' },
-        { label: '0 wins', points: 0, tone: 'lose' },
+        { label: '3', points: 150, tone: 'win' },
+        { label: '2', points: 100, tone: 'win' },
+        { label: '1', points: 50, tone: 'win' },
+        { label: '0', points: 0, tone: 'lose' },
       ],
     },
     secondary('e1', 'easy', 'Destroy a Crown Tower before Double Elixir.'),

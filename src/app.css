@@ -9,9 +9,17 @@ dialog:is(.run-configuration,.variant-picker) form { display:flex; justify-conte
   padding:9px 10px; border:1px solid #79678f; border-radius:5px;
   background:#151324fa; color:#fff6df; box-shadow:0 5px 16px #07061199; font-size:14px;
 }
-.flat-panel { background:#242039b8; border:0; border-radius:4px }
+.hover-panel { background:#151324; border-radius:4px }
+.record-star {
+  display:inline-block; flex:none; width:16px; height:16px; background:currentColor; vertical-align:middle;
+  clip-path:polygon(43.75% 0,56.25% 0,56.25% 18.75%,62.5% 18.75%,62.5% 37.5%,100% 37.5%,
+    100% 50%,87.5% 50%,87.5% 56.25%,75% 56.25%,75% 68.75%,81.25% 68.75%,81.25% 93.75%,
+    68.75% 93.75%,68.75% 87.5%,56.25% 87.5%,56.25% 75%,43.75% 75%,43.75% 87.5%,
+    31.25% 87.5%,31.25% 93.75%,18.75% 93.75%,18.75% 68.75%,25% 68.75%,25% 56.25%,
+    12.5% 56.25%,12.5% 50%,0 50%,0 37.5%,37.5% 37.5%,37.5% 18.75%,43.75% 18.75%);
+}
+.flat-panel { background:#242039; border:0; border-radius:4px }
 .reward-content { margin-block:16px }
-.reward-panel { background:#242039cc; border:1px solid #68547f; border-radius:8px }
 html::-webkit-scrollbar { display:none }
 main { width:min(990px,92%); margin:auto; padding:5svh 0; isolation:isolate; overflow-wrap:anywhere }
 main.quiet > div:first-child { opacity:.38 }
@@ -38,30 +46,38 @@ button { font:inherit; color:inherit; cursor:pointer; background:none; border:no
 }
 :focus-visible { outline:1px solid white; outline-offset:1px }
 
-:is(.action,.standard-button,.settings-trigger,.reset-filters,.menu-button):where(:not(.danger,.discard)) {
+:is(.action,.standard-button,.settings-trigger,.menu-button):where(:not(.danger,.discard)) {
   background:#ffd27612; color:#ffd276; border:1px solid #79603f; border-radius:4px; box-shadow:none;
   font-family:Consolas,"Segoe UI",system-ui,sans-serif; font-weight:700;
 }
-:is(.action,.standard-button,.settings-trigger,.reset-filters,.menu-button):where(:not(.danger,.discard)):enabled:is(:hover,:focus-visible) {
+:is(.action,.standard-button,.settings-trigger,.menu-button):where(:not(.danger,.discard)):enabled:is(:hover,:focus-visible) {
   background:#ffd27624; border-color:#ffd276; transform:none;
 }
-:is(.action,.standard-button,.settings-trigger,.reset-filters,.menu-button):enabled:active { transform:none }
+:is(.action,.standard-button,.settings-trigger,.menu-button):enabled:active { transform:none }
 .action { min-height:44px; min-width:96px; padding:10px 20px }
+.action.stronger-fill { background:#ffd2761c }
+.action.stronger-fill:disabled { opacity:.53 }
 .action.filled { background:#ffd276; color:#201727; border-color:#ffd276 }
 .action.filled:enabled:is(:hover,:focus-visible) { background:#ffe2a0 }
 .action.compact { min-height:36px; min-width:76px; padding:6px 12px; font-size:14px }
 .settings-trigger { min-height:44px; padding:7px 10px; font-size:clamp(12px,2vw,14px) }
 
+.neutral-button { padding:5px 10px }
+.neutral-button,
 dialog :is(.action,.standard-button,.menu-button):not(.discard,.danger),
 :is([popover],.variant-picker,.blessing-choices) button {
   background:#1b1b32cc; color:#effaf5; border:1px solid #544669; border-radius:7px;
 }
+.neutral-button:enabled:is(:hover,:focus-visible),
 dialog :is(.action,.standard-button,.menu-button):not(.discard,.danger):enabled:is(:hover,:focus-visible),
 :is([popover],.variant-picker,.blessing-choices) button:enabled:is(:hover,:focus-visible) {
   background:#292540cc; border-color:#a38acb; transform:none;
 }
 button:disabled { opacity:.45; cursor:default }
-.reset-filters { padding:4px 14px; font-size:.84rem }
+.filter-button { padding:4px 12px; background:#29213d; border:1px solid #54446b; border-radius:0;
+  font-size:.84rem; text-transform:none }
+.filter-button:is(:enabled:hover,[aria-expanded=true]) { transform:none; border-color:#bc99eb }
+.filter-button:enabled:active { transform:none }
 .subnav { display:flex; flex-wrap:wrap; border-bottom:1px solid #403953 }
 .subnav button {
   min-height:44px; padding:6px clamp(6px,2vw,22px); color:#d9cbe8;

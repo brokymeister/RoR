@@ -1,8 +1,8 @@
-import { curseRevealed, curseValue } from './relics.ts'
+import { curseRevealed } from './relics.ts'
 import type { Run } from './run'
 import { presentedPrimary } from './blessings.ts'
 import type { Modifier, Stage } from '../types/run'
-import { isDefaultModifier } from './primaryAdjustments.ts'
+import { isDefaultModifier, primaryAdjustmentsFit } from './primaryAdjustments.ts'
 import { recordModifiers } from './runStats.ts'
 import { games } from '../data/games.ts'
 
@@ -53,11 +53,8 @@ function stackedModifierName(modifier: Modifier, count: number) {
     })
 }
 
-type Action = { target: string; label: string; note?: string }
+type Action = { target: string; label: string }
 type Menu = { actions: Action[]; reason: string }
-
-const contractBonusWarning = (action: string, label: string) =>
-  `${action} “${label}” removes its temporary bonus from Calling Bell.`
 
 export function modifierTargets(stage: Stage) {
   return stage.modifiers.map((modifier, index) => {
@@ -71,24 +68,22 @@ export function modifierTargets(stage: Stage) {
 export function modifierMenu(run: Run, item: string): Menu | undefined {
   const stage = run.stages[run.results.length]
   if (!stage || run.phase.kind !== 'stage') return
-  const single = (label: string, reason: string): Menu =>
-    ({ actions: reason ? [] : [{ target: '', label }], reason })
+  const single = (label: string, kind: Modifier['kind']): Menu =>
+    ({ actions: remaining(stage, kind).length ? [{ target: '', label }] : [], reason: '' })
 
   switch (item) {
     case 'Lucky Clover':
-      return single('Generate a random blessing', remaining(stage, 'blessing').length ? '' : 'No blessings available')
+      return single('Generate a random blessing', 'blessing')
     case 'Calling Bell':
-      return single('Add a double-reward curse',
-        remaining(stage, 'curse').length ? '' : 'No new curses available')
+      return single('Add a double-reward curse', 'curse')
     case 'Cursed Scroll':
       return {
         actions: modifierTargets(stage).filter(({ modifier }) =>
           modifier.selectedVariant === undefined && remaining(stage, modifier.kind, modifier).length)
           .map(({ modifier, target, label }) => ({
             target, label: (modifier.kind === 'curse' ? 'Curse' : 'Blessing') + ' · ' + label,
-            note: modifier.kind === 'curse' && modifier.points === 100 ? contractBonusWarning('Replacing', label) : undefined,
           })),
-        reason: 'No curses or blessings available to reroll'
+        reason: ''
       }
     case 'Purification Powder':
     case 'Holy Water': {
@@ -97,10 +92,9 @@ export function modifierMenu(run: Run, item: string): Menu | undefined {
       return {
         actions: curses.filter(({ modifier }) => !convert || remaining(stage, 'blessing', modifier).length)
           .map(({ modifier, target, label }) => ({
-            target, label: (convert ? 'Convert' : 'Remove') + ' · ' + label + ' (lose ' + curseValue(run.wallet, modifier) + ' potential pts)',
-            note: convert && modifier.points === 100 ? contractBonusWarning('Converting', label) : undefined,
+            target, label: (convert ? 'Convert' : 'Remove') + ' · ' + label,
           })),
-        reason: convert && curses.length ? 'No compatible blessings available' : 'No active curses'
+        reason: curses.length ? '' : 'No active curses'
       }
     }
   }
@@ -130,12 +124,18 @@ export function applyModifierItem(run: Run, item: string, target: string, random
   if (!selection) return false
   const { index, modifier: old } = selection
   const before = presentedPrimary(stage).description
+  const keepPosition = item === 'Cursed Scroll' && stage.game.id === 'geometrydash' &&
+    !primaryAdjustmentsFit({ ...stage, modifiers: stage.modifiers.filter(modifier => modifier !== old) })
   // Keep the target in the stage until the replacement draw succeeds.
   const rerollPoints = old.kind === 'curse' && old.points === 100 ? 50 : old.points
   if (item === 'Cursed Scroll' && !addModifier(stage, old.kind, random, rerollPoints, true, old)) return false
   if (item === 'Holy Water' && !addModifier(stage, 'blessing', random, 0, false, old)) return false
   if (item === 'Holy Water' || item === 'Cursed Scroll') recordModifiers(run.stats, stage.modifiers.slice(-1))
-  stage.modifiers.splice(index, 1)
+  if (keepPosition) {
+    stage.modifiers.splice(index, 1, stage.modifiers.pop()!)
+  } else {
+    stage.modifiers.splice(index, 1)
+  }
   stage.replacedModifierIds = [...new Set([...stage.replacedModifierIds ?? [], modifierKey(stage.game.id, old.kind, old)])]
   if (before !== presentedPrimary(stage).description) delete run.attempt.marks[stage.primary.id]
   return true

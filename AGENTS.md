@@ -26,6 +26,7 @@ Do not introduce a backend or additional dependencies unless necessary.
 - Reference files stored in `public/assets/` with browser URLs beginning `/assets/`. Omit the public directory name from URLs.
 - Develop incrementally rather than implementing everything at once.
 - Ask before significantly changing established game mechanics.
+- Ask before adding gameplay notifications, warnings, or confirmations.
 - Keep explanations concise but informative.
 
 ## Save Compatibility

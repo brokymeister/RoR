@@ -18,7 +18,7 @@
   function download() {
     try {
       const link = document.createElement('a')
-      link.download = 'RoR-history-' + new Date().toISOString().replaceAll(':', '-') + '.json'
+      link.download = 'GG-history-' + new Date().toISOString().replaceAll(':', '-') + '.json'
       link.href = URL.createObjectURL(createHistoryBackup(history))
       setTimeout(() => URL.revokeObjectURL(link.href), 30000)
       link.click()
@@ -58,14 +58,14 @@
 <div class="data-controls">
   <input hidden type="file" accept=".json,application/json" bind:this={picker} onchange={preview} />
   <SettingRow title="Export Data">
-    <button class="standard-button" disabled={!history.length} onclick={download}>
+    <button class="data-transfer" disabled={!history.length} onclick={download}>
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9m-4-4 4 4 4-4M1 10v4h14v-4" /></svg>
       Export
     </button>
   </SettingRow>
   {#if !pending}
     <SettingRow title="Import Data">
-      <button class="standard-button" disabled={!canImport || reading} onclick={() => picker.click()}>
+      <button class="data-transfer" disabled={!canImport || reading} onclick={() => picker.click()}>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V1M4 5l4-4 4 4M1 10v4h14v-4" /></svg>
         {reading ? 'Checking…' : 'Import'}
       </button>
@@ -104,7 +104,9 @@
   .actions { display:flex; gap:var(--setting-gap) 10px; flex-wrap:wrap }
   button { display:inline-flex; align-items:center; flex:none; gap:6px; padding:6px 12px; font-size:.9rem }
   svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linejoin:round }
-  .danger { color:#ff8989; border:1px solid #dc6469; border-radius:4px }
+  .data-transfer,.danger { border:1px solid; border-radius:4px }
+  .data-transfer { color:#cfbfdc }
+  .danger { color:#ff8989; border-color:#dc6469 }
   .confirmation { display:grid; gap:var(--setting-gap); padding:var(--setting-gap); background:#1b1b32cc; border:1px solid #544669; border-radius:8px }
   .confirmation p { color:#fff6df }
   [role=status] { color:#ffd276 }

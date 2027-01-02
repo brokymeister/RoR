@@ -73,7 +73,7 @@ export const riskOfRain2: Game = {
     secondary('e4', 'easy', 'Use at least 2 Cauldrons.'),
     secondary('e5', 'easy', 'Defeat the teleporter boss before the teleporter reaches 30% charge without leaving its charging radius.'),
     secondary('n1', 'normal', 'Obtain the guaranteed Legendary item on Stage 4.'),
-    secondary('n2', 'normal', 'Complete an entire stage without using one of your 4 active skills.'),
+    secondary('n2', 'normal', 'Complete an entire stage without using 1 of your 4 active skills.'),
     secondary('n3', 'normal', 'Defeat the Stage 1 teleporter boss without picking up any items.'),
     secondary('n4', 'normal', 'Complete the Trial of Metamorphosis.'),
     secondary('n5', 'normal', 'Complete the Void Fields at any point after clearing Stage 4.'),

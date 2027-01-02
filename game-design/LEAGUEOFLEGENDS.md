@@ -1,12 +1,12 @@
 Timed objectives: No
 Stretch objectives: No
-Primary objective can fail: No
+Primary objective can fail: Yes
 Primary objective difficulties: Normal
 
-Game Rules: Losing the game does not count as a loss for your primary objective, but you will gain less points.
+Game Rules: Losing the game does not count as a loss for your primary objective.
 
 Primary Objectives:
-    p1: Play a game of ARAM Mayhem. Earn bonus points if you win.
+    p1: Play a game of ARAM Mayhem. Earn points if you win.
 
 Secondary Objectives:
 Easy:
@@ -34,11 +34,11 @@ Blessings:
 Notes and Compatibility Rules
     When c1 stacks, the curse applies to the first augments equal to the number of copies. Two copies display “You must randomly select your first 2 augments without rerolling.” Three copies display “You must randomly select your first 3 augments without rerolling.”
 
-    Win awards 125 base points. Loss awards 25 base points.
+    Win awards 100 base points. Loss awards 0 base points before failure bonuses.
     For game stats, Win counts as a win and Loss counts as a loss.
     Ending the stage without selecting a result records Loss.
-    Both results count as a completed primary for secondary scoring and relic effects.
-    Result buttons are neutral until selected. Win turns green. Loss turns the selected button and primary card red.
+    A loss fails the primary and applies normal failure effects. Completed secondary objectives earn full points.
+    Use the standard primary completion and failure buttons.
 	Prevent:
 	e3 + h2
 

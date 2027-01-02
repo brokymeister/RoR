@@ -26,7 +26,7 @@ const modifiers: NonNullable<Game['modifiers']> = {
 export const leagueOfLegends: Game = {
   hasStretchObjectives: false,
   hasTimedObjectives: false,
-  nonFailablePrimary: true,
+  noPrimaryFailurePenalty: true,
   id: gameId,
   name: 'League of Legends',
   emblem: 'banner',
@@ -40,11 +40,7 @@ export const leagueOfLegends: Game = {
   objectives: [
     {
       id: 'league-of-legends-p1', iconId: 'p1', gameId, category: 'primary', difficulty: 'normal',
-      description: 'Play a game of ARAM Mayhem. Earn bonus points if you win.',
-      matchResults: [
-        { label: 'Win', points: 125, tone: 'win' },
-        { label: 'Loss', points: 25, tone: 'lose' },
-      ],
+      description: 'Play a game of ARAM Mayhem. Earn points if you win.',
     },
     secondary('e1', 'easy', 'Purchase 3 Cappa Juices.'),
     secondary('e2', 'easy', 'Reach 25 kill participation.'),

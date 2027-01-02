@@ -28,7 +28,7 @@ export const items: Item[] = [
   { name: 'Guardian Angel', kind: 'relic', price: 150, description: '+15% blessing probability.' },
   { name: 'Omamori', kind: 'relic', price: 150, description: '-15% curse probability.' },
   { name: 'Sixth Chamber', kind: 'relic', price: 150, description: '+20% curse and blessing probability.' },
-  { name: 'Bribery', kind: 'relic', price: 150, description: '+100 gold whenever you reveal a curse.' },
+  { name: 'Golden Idol', kind: 'relic', price: 150, description: '+50 gold whenever you reveal a curse.' },
   { name: 'Darkstone Periapt', kind: 'relic', price: 150, description: 'Curses give +10 score.' },
   { name: 'Gambling Chip', kind: 'relic', price: 150, description: 'Gain one free objective reroll each stage.' },
   { name: 'Master Round', kind: 'relic', price: 150, description: 'Perfect clearing a stage gives 15% more score.' },

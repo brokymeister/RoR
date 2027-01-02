@@ -24,17 +24,21 @@
 {/snippet}
 
 <section class="overview" aria-label="Score Breakdown">
-  <div class="bar" class:confirming>
+  <div class="bar">
     <button type="button" class="toggle" aria-expanded={expanded} aria-controls={panelId}
       onclick={() => expanded = !expanded}>
       <span class="arrow" aria-hidden="true"></span><span>Score Breakdown</span>
     </button>
     <strong class="total" aria-live="polite" aria-atomic="true"><span>Stage Score</span> <b>{current.score} pts</b></strong>
     <div class="actions">
-      {#if confirming}
-        <p class="warning" role="status">Unmarked objectives, click again to confirm</p>
-      {:else if current.result}
-        <button class="action" disabled={!current.canRetry} onclick={onRetry}>Retry <RetryToken /></button>
+      {#if confirming || current.result}
+        <div class="retry-slot">
+          <button class="action" class:placeholder={confirming} disabled={confirming || !current.canRetry}
+            onclick={onRetry}>Retry <RetryToken /></button>
+          {#if confirming}
+            <p class="warning" role="status">Unmarked objectives,<br />click again to confirm</p>
+          {/if}
+        </div>
       {/if}
       <button class="action filled finish-stage" onclick={onFinish}>{lastStage ? 'Finish run' : 'End stage'}</button>
     </div>
@@ -114,9 +118,6 @@
       </tbody>
     </table>
   </div>
-  {#if current.defaultPrimaryResult && !current.primaryPassed}
-    <p>Finishing without a primary result records {current.defaultPrimaryResult}. Unmarked secondaries count as failed.</p>
-  {/if}
 </section>
 
 <style>
@@ -124,19 +125,22 @@
   .bar { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:8px }
   .toggle,.total,.actions { display:flex; align-items:center; gap:10px }
   .toggle,.total { font:700 18px/1.25 Consolas,"Segoe UI",system-ui,sans-serif }
-  .toggle { justify-self:start; color:#cfb6ff; padding:10px 4px; text-align:left }
-  .toggle:enabled:is(:hover,:active) { color:#fff6df; transform:none }
+  .toggle { justify-self:start; color:#fff; padding:10px 4px; text-align:left }
+  .toggle:enabled:is(:hover,:active) { transform:none }
   .arrow { width:9px; height:9px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(-45deg); flex:none }
   .toggle[aria-expanded=true] .arrow { transform:rotate(45deg) translate(-2px,-2px) }
   .total b { color:#ffe066 }
-  .warning { color:#fff; line-height:1.3; text-wrap:balance }
-  .confirming .actions { max-width:100%; flex-direction:row; align-items:center }
+  .retry-slot { display:grid; place-items:center }
+  .retry-slot:has(.warning) { min-width:max-content }
+  .actions:has(.warning) { gap:clamp(12px,2.5vw,24px) }
+  .retry-slot > * { grid-area:1 / 1 }
+  .placeholder { visibility:hidden }
+  .warning { margin:0; color:#fff; font-size:clamp(13px,2vw,16px); line-height:1.3; text-align:center; white-space:nowrap }
   .actions { justify-self:end; gap:8px }
   .actions button { white-space:nowrap }
-  p { font-size:13px; text-align:right; margin:0 }
   table { table-layout:fixed; border-collapse:collapse; width:100%; text-align:left; font-size:15px }
   .base { width:92px }
-  .effects { width:321px }
+  .effects { width:369px }
   .score { width:104px }
   th,td { padding:8px 14px; vertical-align:middle }
   tr > :not(:first-child) { text-align:center; padding-inline:5px; font-variant-numeric:tabular-nums }
@@ -151,8 +155,6 @@
   .term { max-width:100% }
   .modifiers { color:#fff }
   @media(max-width:820px) {
-    .confirming { grid-template-columns:1fr auto }
-    .confirming .actions { grid-column:1 / -1 }
     .actions button { min-width:0; padding-inline:10px }
     .toggle,.total { font-size:16px; gap:6px }
   }
@@ -162,7 +164,7 @@
     .actions button { padding-inline:7px; font-size:14px }
     th,td { padding:6.5px 6px }
     table,thead { font-size:13px; letter-spacing:0 }
-    .effects { width:90px }
+    .effects { width:112px }
     .base { width:4em }
     .score { width:60px }
     small { font-size:11px; letter-spacing:0 }
@@ -176,7 +178,7 @@
   }
   @media(max-width:370px) {
     .actions button { padding-inline:4px; font-size:12px }
-    .effects { width:80px }
+    .effects { width:96px }
     .base,.score { width:4.5em }
     table,thead { font-size:12px }
     th,td { padding-inline:4px }

@@ -88,13 +88,14 @@ function objectiveScore(objective: Objective, wallet?: Wallet, streak = 0, miles
     bonuses.push({ name: 'Curse', label: '+' + curse.points + ' pts' })
   }
   const percentStart = bonuses.length
-  let percent = 100 + streak * snowballPercent
+  let percent = 100
   for (const boost of objectiveBoostBonuses(objective)) {
     percent += boost.percent
     bonuses.push({ name: boost.name, label: boost.label })
   }
   if (streak) bonuses.push({ name: 'Snowball', label: '+' + streak * snowballPercent + '%' })
-  return { base, bonuses, percentStart, total: flat * percent / 100 }
+  return { base, bonuses, percentStart, preview: flat * percent / 100,
+    total: flat * (percent + streak * snowballPercent) / 100 }
 }
 
 export function points(objective: Objective, wallet?: Wallet, streak = 0, milestone?: number) {
@@ -203,9 +204,12 @@ export function review(run: Run, { includeUnmarked = false } = {}) {
   const primaryMark = options
     ? objectiveMilestone(stage.primary, storedPrimary) ?? (includeUnmarked ? options.length : undefined)
     : storedPrimary
-  const primaryPassed = options ? primaryMark !== undefined : primaryMark === true
+  const primaryPassed = options
+    ? typeof primaryMark === 'number' && (stage.game.nonFailablePrimary || options[primaryMark - 1]?.tone !== 'lose')
+    : primaryMark === true
   const { wallet } = run
-  const secondaryPenalty = !options && !primaryPassed && !owns(wallet, 'Valuable Junk')
+  const secondaryPenalty = (!options || !stage.game.nonFailablePrimary) &&
+    !stage.game.noPrimaryFailurePenalty && !primaryPassed && !owns(wallet, 'Valuable Junk')
     ? rules(run.ascension).secondaryPenaltyPercent : 0
   const bandAid = owns(wallet, 'Band-Aid')
   const scoredModifiers = stage.modifiers.map(modifier => {
@@ -224,14 +228,18 @@ export function review(run: Run, { includeUnmarked = false } = {}) {
     const resultOptions = primaryResultOptions(objective)
     const milestone = objectiveMilestone(objective, stored)
     const mark = milestone ?? (!resultOptions && (stored === false || (!stretch && stored === true)) ? stored : undefined)
-    const passed = mark === true || milestone !== undefined
-    // Preview a successful milestone before an unmarked or failed row resets Snowball.
-    const stretchRange = stretch && !passed ? [1, objective.thresholds.length].map(level =>
-      points(objective, wallet, snowball ? streak + 1 : 0, level)) : undefined
+    const passed = primary ? primaryPassed : mark === true || milestone !== undefined
+    const objectiveCurses = primary ? curses : []
+    const stretchRange = !passed && stretch ? [1, objective.thresholds.length].map(level =>
+      Math.ceil(objectiveScore(objective, wallet, 0, level).preview)) : undefined
+    const rankedValues = resultOptions && resultOptions.length > 2 && mark === undefined
+      ? resultOptions.map((option, index) => option.tone === 'lose' && !stage.game.nonFailablePrimary
+        ? 0 : Math.ceil(objectiveScore(objective, wallet, 0, index + 1, objectiveCurses).preview))
+      : undefined
+    const cardRange = rankedValues ? [Math.min(...rankedValues), Math.max(...rankedValues)] : stretchRange
     if (snowball) streak = passed ? streak + 1 : 0
-    const { base, bonuses, total, percentStart } = objectiveScore(objective, wallet, streak, milestone,
-      primary ? curses : [])
-    const failureBonus = bandAid && (mark === false || (includeUnmarked && !passed))
+    const { base, bonuses, total, preview, percentStart } = objectiveScore(objective, wallet, streak, milestone, objectiveCurses)
+    const failureBonus = bandAid && !passed && (mark !== undefined || includeUnmarked)
     const scoreBonuses: ScoreBonus[] = passed ? bonuses : []
     const penalty = passed && !primary ? secondaryPenalty : 0
     if (failureBonus) scoreBonuses.push({ name: 'Band-Aid', label: '+5 pts' })
@@ -247,9 +255,10 @@ export function review(run: Run, { includeUnmarked = false } = {}) {
     const recapBonuses = primary && passed
       ? [...scoreBonuses.filter(bonus => bonus.name !== 'Curse'), ...scoredModifiers.flatMap(entry => entry.bonuses)]
       : scoreBonuses
-    return { objective, mark, passed, milestone, base, recapBonuses, stretchRange, breakdown,
+    return { objective, mark, passed, milestone, base, recapBonuses, stretchRange, cardRange, breakdown,
       bonuses: (failureBonus ? scoreBonuses : bonuses).map(bonus => bonus.name + ' ' + bonus.label),
-      cardPoints: roundPointsUp(stretch && passed ? total : earned), earned: roundPointsUp(earned) }
+      cardPoints: resultOptions && milestone !== undefined && !passed ? 0 : Math.ceil(preview),
+      earned: roundPointsUp(earned) }
   })
   const ready = objectiveScores.every(o => o.mark !== undefined)
   const outcomes = objectiveScores.map(({ objective, passed, earned, milestone, recapBonuses }) =>
@@ -270,7 +279,7 @@ export function review(run: Run, { includeUnmarked = false } = {}) {
     ? { game: stage.game.name, attempts: run.attempt.number, outcomes, score,
         modifiers, streak, stageBonuses }
     : null
-  return { stage, objectives, result, score, streak, objectiveScores, curseBonus, secondaryPenalty, primaryPassed, defaultPrimaryResult: options?.at(-1)?.label, subtotal, stageBonuses,
+  return { stage, objectives, result, score, streak, objectiveScores, curseBonus, secondaryPenalty, primaryPassed, subtotal, stageBonuses,
     stageBonusRows, bonusPoints: roundPointsUp(bonusPoints), canRetry: remainingRetries(run) > 0 }
 }
 
@@ -287,7 +296,7 @@ export function retry(run: Run): Run {
   return { ...run, ...tokens,
     ...(stats && { stats }),
     guaranteedEasyObjective: run.guaranteedEasyObjective ||
-      (owns(run.wallet, 'Regal Pillow') && attempt.objectiveScores.some(objective => objective.mark === false)) || undefined,
+      (owns(run.wallet, 'Regal Pillow') && attempt.objectiveScores.some(({ mark, passed }) => mark !== undefined && !passed)) || undefined,
     attempt: { number: run.attempt.number + 1, marks: {} } }
 }
 

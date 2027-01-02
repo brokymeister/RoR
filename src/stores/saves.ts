@@ -116,8 +116,9 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
         value.milestoneUnit?.suffix === ' Crown Towers') {
       value.milestoneUnit.suffix = ' Towers'
     }
-    if ((value?.kind === 'relic' && (value.name === 'Valuable Junk' || value.name === 'Dio’s Best Friend')) ||
-        (value?.kind === 'consumable' && value.name === 'Fairy in a Bottle')) {
+    if (value?.kind === 'relic' && value.name === 'Bribery') value.name = 'Golden Idol'
+    if ((value?.kind === 'relic' && (value.name === 'Valuable Junk' || value.name === 'Dio’s Best Friend' || value.name === 'Golden Idol')) ||
+        (value?.kind === 'consumable' && (value.name === 'Fairy in a Bottle' || value.name === 'Arcana Pack'))) {
       value.description = items.find(item => item.name === value.name)!.description
     }
     return value
@@ -128,11 +129,14 @@ export function openSave(storage: Pick<Storage, 'getItem' | 'setItem'> = localSt
         (r.leftoverItems === undefined || (Array.isArray(r.leftoverItems) &&
           r.leftoverItems.every(name => typeof name === 'string' && name.length > 0))))) throw new Error('Invalid save')
   if (data.active) retireStopwatch(data.active)
-  // Extend only unfinalized rolls and their reroll pools. Existing mark indices stay valid.
+  // Update unfinalized rolls and their pools without changing saved mark indices.
   if (data.active) {
     const run = data.active
     const pending = run.stages.slice(run.results.length)
     const pools = [...run.selectedGames, ...pending.map(stage => stage.game)]
+    for (const game of pools) {
+      if (game.id === 'clash-royale') delete game.nonFailablePrimary
+    }
     for (const objective of [...pending.flatMap(stage => stage.secondary), ...pools.flatMap(game => game.objectives ?? [])]) {
       if (objective?.id === 'stardew-valley-s1' && objective.category === 'secondary' &&
           objective.kind === 'stretch' && objective.thresholds.join() === '1000,1500,2000') {

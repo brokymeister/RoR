@@ -22,7 +22,7 @@ test('game stats count each recorded stage and classify the worst ranked result 
   const minecraft = games.find(game => game.id === 'minecraft')
   const available = [minecraft, valorant, league]
   const stats = summarizeGameStats(available, [
-    completedRun(league, [1, 2, undefined]),
+    completedRun(league, [true, false, undefined]),
     completedRun(valorant, [2, 3, 4]),
     completedRun(valorant, [4, 3, 2]),
   ])

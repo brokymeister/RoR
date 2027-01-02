@@ -9,7 +9,7 @@
     const text = title.firstElementChild!
     function fit() {
       title.style.fontSize = ''
-      // Flex layout reserves the rules button and gap before we measure the title.
+      // Flex layout reserves space for Game Rules, modifier counts, and gaps.
       const available = title.clientWidth
       const width = text.getBoundingClientRect().width
       if (available > 0 && width > available) {
@@ -29,8 +29,9 @@
   import { discardInventoryItem, objectiveChoices, remoteRerollTargets, rollWildcard, useItem, useRemoteReroll, wildcardChoices } from './engine/objectives'
   import { presentedPrimary, choosePrimaryVariant, primaryVariants, reduceSecondary, reductionTargets } from './engine/blessings'
   import { modifierMenu, modifierStacks, modifierTargets } from './engine/modifiers'
-  import { blessingRerollTargets, rerollBlessedSecondary, temporaryObjectiveBonuses } from './engine/objectives'
+  import { blessingRerollTargets, rerollBlessedSecondary } from './engine/objectives'
   import PrimaryVariantPicker from './components/PrimaryVariantPicker.svelte'
+  import ObjectivePicker from './components/ObjectivePicker.svelte'
   import GameSettings from './components/GameSettings.svelte'
   import { applyGameSettings, gameSettingsKey, readGameSettings, type GameSettings as GameSettingsData } from './stores/gameSettings'
   import NormalizedIcon from './components/NormalizedIcon.svelte'
@@ -55,7 +56,7 @@
   import { capacity, chooseStarter, curseValue, discardRelic, owns, relicDiscardReason, resolveGift } from './engine/relics'
   import { levels, rules, startingRetries, type Ascension } from './data/ascensions'
   import GameCard from './components/GameCard.svelte'
-  import { difficultyIcon, gameAssets, gameIcon, primaryArtworkFor } from './data/gameAssets'
+  import { difficultyIcon, gameAssets, gameIcon, objectiveStatsIcon, primaryArtworkFor } from './data/gameAssets'
   import { createArtworkPreloader } from './preloadArtwork'
   import ShopModifiers from './components/ShopModifiers.svelte'
   import Shop from './components/Shop.svelte'
@@ -69,6 +70,7 @@
   let pool = $state.raw<typeof games>([])
   let gameSearch = $state('')
   let gameGrid = $state<HTMLDivElement>()
+  let stageBrandHeight = $state(0)
   let gameSort = $state<GameSort>('alphabetical')
   let reverseGameSort = $state(false)
   const lengths: RunLength[] = [3, 4, 5]
@@ -117,7 +119,6 @@
   let back = $state<'menu' | 'play'>('menu')
   let reduced = $state(false)
   let quiet = $state(false)
-  let preferenceError = $state(false)
   let gameSettings = $state.raw<GameSettingsData>({})
   let gameSettingsError = $state(false)
   try { gameSettings = readGameSettings(localStorage, games) }
@@ -125,7 +126,7 @@
   try {
     reduced = localStorage.getItem('ror.reduced') === 'true'
     quiet = localStorage.getItem('ror.quiet') === 'true'
-  } catch { preferenceError = true }
+  } catch { /* Use the default display preferences. */ }
 
   const lastRunSetupKey = 'ror.lastRunSetup'
   try {
@@ -142,7 +143,7 @@
         pool = [...new Set<unknown>(setup.gameIds)].flatMap(id => games.find(game => game.id === id) ?? [])
       }
     }
-  } catch { preferenceError = true }
+  } catch { /* Use the default run setup. */ }
 
   function saveGameSettings(settings: GameSettingsData) {
     try {
@@ -160,7 +161,7 @@
       localStorage.setItem(lastRunSetupKey, JSON.stringify({
         length, ascension, strippedMode, sort: gameSort, reverseSort: reverseGameSort, gameIds: pool.map(game => game.id),
       }))
-    } catch { preferenceError = true }
+    } catch { /* The run can start without saving setup preferences. */ }
   }
 
   function navigate(next: Screen) {
@@ -184,7 +185,7 @@
     if (name === 'reduced') reduced = value
     else quiet = value
     try { localStorage.setItem('ror.' + name, String(value)) }
-    catch { preferenceError = true }
+    catch { /* Keep the preference for this session. */ }
   }
 
   $effect(() => {
@@ -228,13 +229,20 @@
     run = next
   }
   let current = $derived(run && review(run))
-  let selection = $state<{ slot: number; chip: boolean }>()
+  let selection = $state<{ slot: number; chip: boolean } | { blessing: Modifier }>()
   const targeting = $derived.by(() => {
     if (!selection || !run || !current || view !== 'stage') return
+    const stage = current.stage
+    if ('blessing' in selection) {
+      const { blessing } = selection
+      if (!stage.modifiers.includes(blessing)) return
+      const eligible = blessingRerollTargets(stage, blessing)
+      if (eligible.length) return { blessing, eligible, reroll: true }
+      return
+    }
     const { slot, chip } = selection
     const item = (chip ? run.wallet.relics : run.wallet.inventory)[slot]
     if (!item) return
-    const stage = current.stage
     const menu = modifierMenu(run, item.name)
     const wildcard = item.name === 'Arcana Pack' ? wildcardChoices(run, stage, slot) : undefined
     const eligible = chip ? remoteRerollTargets(run, stage)
@@ -252,6 +260,10 @@
 
   function applyTarget(id: string, choice = '') {
     if (!run || !targeting) return
+    if (targeting.blessing) {
+      if (rerollBlessedSecondary(run, targeting.blessing, id)) cancelTarget()
+      return
+    }
     const { chip, slot, item } = targeting
     if (item.name === 'Arcana Pack' && !choice) {
       rollWildcard(run, slot, id)
@@ -292,12 +304,12 @@
   </div>
 {/snippet}
 
-<svelte:window onkeydown={event => { if (event.key === 'Escape') cancelTarget() }} />
+<svelte:window onkeydown={event => { if (event.key === 'Escape' && !targeting?.wildcard) cancelTarget() }} />
 
 {#snippet modifierActions(copies: Modifier[])}
   <div class="modifier-actions">
     {#each copies as copy, index}
-      {@const action = targeting?.actions.get(copy)}
+      {@const action = targeting?.actions?.get(copy)}
       {#if action}
         <button class="standard-button target-button" use:hoverText={action.label} onclick={() => applyTarget(action.target)}>
           {targeting?.reroll ? 'Reroll' : 'Apply'}{copies.length > 1 ? ' #' + (index + 1) : ''}
@@ -308,7 +320,7 @@
 {/snippet}
 
 <svelte:head>
-  <title>{screen === 'menu' ? 'RoR – Roguelike of Roguelikes' : `Roguelike of Roguelikes · ${screen === 'play' ? (view === 'stage' ? stageGame?.name : undefined) ?? run?.phase.kind ?? 'Run setup' : screen}`}</title>
+  <title>{screen === 'menu' ? 'GG – The Gaming Gauntlet' : `The Gaming Gauntlet · ${screen === 'play' ? (view === 'stage' ? stageGame?.name : undefined) ?? run?.phase.kind ?? 'Run setup' : screen}`}</title>
 </svelte:head>
 <main class:reduced class:quiet class:home={screen === 'menu'} class:game-setup={view === 'setup'}
   class:secondary-page={screen === 'records' || screen === 'stats' || screen === 'settings'}
@@ -317,30 +329,28 @@
   {#if screen !== 'menu'}
     <header class:stage-header={screen === 'play' && !!run}>
       <div class="top-bar">
-        <button class="brand" aria-label="Roguelike of Roguelikes main menu" onclick={() => navigate('menu')}>RoR</button>
+        <button class="brand" aria-label="The Gaming Gauntlet main menu" onclick={() => navigate('menu')}>GG</button>
         {#if screen === 'play' && run && score}
-          {@const activeRules = rules(run.ascension)}
           <div class="hud">
             <div class="hud-detail">
               <button aria-describedby="level-effects">
                 <small>Ascension</small><strong>{run.ascension}</strong>
               </button>
-              <ul class="centered-tooltip" use:centerTooltip id="level-effects" role="tooltip">
+              <ol class="centered-tooltip hover-panel" use:centerTooltip id="level-effects" role="tooltip">
                 {#if run.ascension === 0}
-                  <li>{ascensionDescriptions[0]}</li>
+                  <li value={0}>{ascensionDescriptions[0]}</li>
                 {:else}
-                  <li class="score-multiplier">x{activeRules.scorePercent / 100} Final score multiplier</li>
-                  {#each ascensionDescriptions.slice(1, run.ascension + 1) as description}
-                    <li>{description}</li>
+                  {#each ascensionDescriptions.slice(1, run.ascension + 1) as description, index}
+                    <li value={index + 1}>{description}</li>
                   {/each}
                 {/if}
-              </ul>
+              </ol>
             </div>
             <div class="hud-detail">
               <button type="button" aria-describedby="stage-scores">
                 <small>Score</small><strong>{score.total}</strong>
               </button>
-              <ul class="centered-tooltip" use:centerTooltip id="stage-scores" role="tooltip">
+              <ul class="centered-tooltip hover-panel" use:centerTooltip id="stage-scores" role="tooltip">
                 {#each run.results as result, index}
                   <li><span>Stage {index + 1} · {result.game}</span><b>{result.score} pts</b></li>
                 {:else}
@@ -453,7 +463,6 @@
         <h2 id="display-heading">Display</h2>
         {@render preference('reduced', 'Reduced Motion', reduced)}
         {@render preference('quiet', 'Dim Scenery', quiet)}
-        {#if preferenceError}<p role="alert">Preferences are temporary in this browser.</p>{/if}
       </section>
       <section aria-labelledby="data-heading">
         <h2 id="data-heading">Run Data</h2>
@@ -466,7 +475,7 @@
     <Stats {history} />
   {:else if run && run.phase.kind === 'starter'}
     {@const active = run}
-    <div class="grid">
+    <div class="grid starter-relics">
       {#each run.phase.choices as relic}
         <RelicCard {relic} choose={() => chooseStarter(active, relic.name)} />
       {/each}
@@ -489,18 +498,19 @@
     {@const active = run}
     {@const loot = run.phase}
     {@const inventoryFull = active.wallet.inventory.length >= capacity(active.wallet)}
-    <section class="loot flat-panel reward-content" aria-live="polite">
+    <section class="loot reward-content" aria-live="polite">
       <div class="reward">
-        <GoldIcon size={38} />
-        <div><small>Gold</small> <strong class="gold-amount">+{loot.gold}</strong></div>
+        <small>Gold</small>
+        <GoldIcon size={80} />
+        <strong class="gold-amount">+{loot.gold}</strong>
       </div>
       {#each [loot.relic, loot.consumable] as item, i}
         {#if item}
           <div class="reward">
-            <ItemIcon {item} size={38} />
-            <div><small>{item.kind === 'relic' ? 'Relic' : 'Item'}</small> <strong>{item.name}</strong>
-              <p><ItemDescription description={item.description} /></p>
-            </div>
+            <small>{item.kind === 'relic' ? 'Relic' : 'Item'}</small>
+            <ItemIcon {item} size={80} />
+            <strong>{item.name}</strong>
+            <p><ItemDescription description={item.description} /></p>
             {#if i === 1 && loot.overflow}
               <div class="reward-item-actions">
                 {#if inventoryFull}
@@ -514,10 +524,10 @@
       {/each}
       {#each active.stages[active.results.length]?.modifiers ?? [] as modifier}
         <div class="reward">
-          <PixelSprite path={'icons/' + modifier.kind + '.gif'} size="38px" />
-          <div><small data-kind={modifier.kind}>{modifier.kind}</small>
-            <p>Revealed in the next stage.</p>
-          </div>
+          <small data-kind={modifier.kind}>{modifier.kind}</small>
+          <PixelSprite path={'icons/' + modifier.kind + '.gif'} size="80px" />
+          <strong>Incoming {modifier.kind === 'curse' ? 'Curse' : 'Blessing'}</strong>
+          <p>Revealed in the next stage.</p>
         </div>
       {/each}
     </section>
@@ -536,15 +546,12 @@
     {@const lastStage = active.results.length + 1 === active.stages.length}
     {@const curses = stage.modifiers.filter(m => m.kind === 'curse')}
     {@const blessings = stage.modifiers.filter(m => m.kind === 'blessing')}
-    {#each targeting?.menu?.actions ?? [] as action}
-      {#if action.note}<p class="target-warning">{action.note}</p>{/if}
-    {/each}
-    <div class="stage">
-      <div class="slot game-slot">
+    <div class="stage" style:--stage-brand-height={stageBrandHeight + 'px'}>
+      <div class="slot game-slot" bind:clientHeight={stageBrandHeight}>
         <GameCard game={stage.game} selected />
       </div>
       <section>
-        {#each current.objectiveScores as { objective, cardPoints, stretchRange } (objective.id)}
+        {#each current.objectiveScores as { objective, cardPoints, cardRange } (objective.id)}
           {@const iconId = stageGameData?.objectives.find(entry => entry.id === objective.id)?.iconId ?? objective.iconId}
           {@const icon = gameIcon(objective.gameId, iconId)}
           {@const eligible = targeting?.eligible.some(o => o.id === objective.id) ?? false}
@@ -554,27 +561,22 @@
                 <button class="action" onclick={() => applyTarget(objective.id)}>{targeting.reroll ? 'Reroll' : 'Apply'}</button>
               {/if}
             {/snippet}
-            <ObjectiveCard targeting={!!targeting && !targeting.menu} {eligible} {targetAction} {objective} {cardPoints} {stretchRange} wallet={active.wallet} primaryArtwork={stagePrimaryArtwork}
-              curseBonus={objective.category === 'primary' ? current.curseBonus : 0}
+            <ObjectiveCard targeting={!!targeting && !targeting.menu} {eligible} {targetAction} {objective} {cardPoints} {cardRange} primaryArtwork={stagePrimaryArtwork}
               objectiveIcon={icon ?? (objective.category === 'primary' && !stagePrimaryArtwork
                 ? difficultyIcon(objective.gameId, objective.difficulty) : undefined)}
               bind:mark={active.attempt.marks[objective.id]} />
-            {#if eligible && targeting?.reroll}
-              {@const bonuses = temporaryObjectiveBonuses(objective)}
-              {#if bonuses.length}<p class="target-warning">Replacing this objective removes bonuses from {bonuses.join(' and ')}.</p>{/if}
-              {#if targeting.wildcard}
-                <div class="objective-reroll-choices">
-                  {#each targeting.wildcard.options as option}
-                    {@const replacement = option.category === 'primary' ? presentedPrimary({ ...stage, primary: option }) : option}
-                    <button class="standard-button" onclick={() => applyTarget(objective.id, option.id)}>
-                      {replacement.description} · {objectivePoints(replacement, active.wallet)} pts
-                    </button>
-                  {/each}
-                </div>
-              {/if}
-            {/if}
           </div>
         {/each}
+        {#if targeting?.wildcard}
+          {@const { targetId, options } = targeting.wildcard}
+          <ObjectivePicker options={options.map(option => {
+            const objective = option.category === 'primary' ? presentedPrimary({ ...stage, primary: option }) : option
+            const entry = stageGameData?.objectives.find(candidate => candidate.id === option.id)
+            const artwork = objectiveStatsIcon(objective, stagePrimaryArtwork, entry)
+              ?? difficultyIcon(option.gameId, option.difficulty) ?? gameAssets(option.gameId).icon
+            return { objective, artwork, points: objectivePoints(objective, active.wallet) }
+          })} choose={id => applyTarget(targetId, id)} />
+        {/if}
       </section>
     </div>
     {#each modifierStacks(curses) as stack}
@@ -587,7 +589,7 @@
           <span class="modifier-art" aria-hidden="true">{#key icon}<NormalizedIcon src={icon} />{/key}</span>
         {/if}
         <div class="modifier-description"><small>Curse{stack.count > 1 ? ' x' + stack.count : ''}</small>{stack.name}</div>
-        {#if stack.copies.some(copy => targeting?.actions.get(copy))}
+        {#if stack.copies.some(copy => targeting?.actions?.get(copy))}
           {@render modifierActions(stack.copies)}
         {:else}
           <strong class="curse-points">+{points} pts to primary</strong>
@@ -603,14 +605,15 @@
       {@const icon = blessingIcon ?? flippedCurseIcon}
       {@const variantLabel = (stageGameData ?? stage.game).primaryVariantLabel ?? 'starting deck'}
       {@const variantSuffix = variantLabel === 'starting deck' ? ' Deck' : ''}
-      {@const selectable = stack.copies.some(copy => targeting?.actions.get(copy))}
+      {@const selectable = stack.copies.some(copy => targeting?.actions?.get(copy))}
       <article class="blessing" class:with-modifier-art={!!icon}>
         {#if icon}
           <span class="modifier-art" class:upside-down={!!flippedCurseIcon} aria-hidden="true">
             {#key icon}<NormalizedIcon src={icon} />{/key}
           </span>
         {/if}
-        <div class="blessing-content" class:selectable class:variant-choice={modifier.effect?.kind === 'choose-primary-variant'}>
+        <div class="blessing-content" class:selectable
+          class:variant-choice={modifier.effect?.kind === 'choose-primary-variant' || modifier.effect?.kind === 'reroll-secondary'}>
           <div class="modifier-description"><small>Blessing{stack.count > 1 ? ' x' + stack.count : ''}</small>{stack.name}</div>
           {#if selectable}
             {@render modifierActions(stack.copies)}
@@ -624,33 +627,23 @@
             {/if}
           {:else if modifier.effect?.kind === 'reroll-secondary'}
             {#if modifier.applied}
-              <p class="blessing-choices">Applied</p>
+              <p class="variant-chosen">Rerolled</p>
             {:else}
-              <div class="blessing-choices objective-reroll-choices" role="group" aria-label="Choose a secondary objective to reroll">
-                {#each blessingRerollTargets(stage, modifier) as target (target.id)}
-                  {@const bonuses = temporaryObjectiveBonuses(target)}
-                  {#if bonuses.length}
-                    <p>Replacing “{target.description}” removes its temporary bonuses from {bonuses.join(' and ')}.</p>
-                  {/if}
-                  <button onclick={() => rerollBlessedSecondary(active, modifier, target.id)}>{target.description}</button>
-                {:else}
-                  <p>No eligible replacements</p>
-                {/each}
-              </div>
+              {@const selecting = targeting?.blessing === modifier}
+              <button type="button" class="variant-trigger blessing-reroll"
+                disabled={!blessingRerollTargets(stage, modifier).length}
+                onclick={() => selection = selecting ? undefined : { blessing: modifier }}>
+                {selecting ? 'Cancel' : 'Reroll'}
+              </button>
             {/if}
           {:else if modifier.effect?.kind === 'reduce-secondary'}
+            {@const targets = reductionTargets(stage, modifier)}
             {#if modifier.applied}
               <p class="blessing-choices">Applied</p>
-            {:else}
+            {:else if targets.length}
               <div class="blessing-choices objective-reroll-choices" role="group" aria-label="Choose a secondary objective to reduce">
-                {#each reductionTargets(stage, modifier) as target (target.id)}
-                  {@const bonuses = temporaryObjectiveBonuses(target)}
-                  {#if bonuses.length}
-                    <p>Replacing “{target.description}” removes its temporary bonuses from {bonuses.join(' and ')}.</p>
-                  {/if}
+                {#each targets as target (target.id)}
                   <button onclick={() => reduceSecondary(active, modifier, target.id)}>Reduce {target.description}</button>
-                {:else}
-                  <p>No eligible replacements</p>
                 {/each}
               </div>
             {/if}
@@ -658,7 +651,6 @@
         </div>
       </article>
     {/each}
-    {#if active.guaranteedBlessing}<strong>Next stage rewards · Blessing guaranteed</strong>{/if}
     {#key active.results.length}
       <StageOverview {current} {lastStage} confirming={pendingFinish === current}
         onRetry={() => { cancelTarget(); run = retry(active) }}
@@ -667,13 +659,12 @@
   {:else if run && score && run.phase.kind === 'finished'}
     {@const subtotal = roundPointsUp(score.stages + score.bonus)}
     {@const multiplier = rules(run.ascension).scorePercent / 100}
-    {@const completed = history.filter(entry => entry.length === run?.length).length}
     <div class="completion">
       <h1>RUN COMPLETE</h1>
       <strong class="final">{score.total}</strong>
       <small>FINAL SCORE</small>
-      {#if runPlace === 1}<strong class="personal-best">New Personal Record!</strong>{/if}
-      <p>{runPlace}{ordinalSuffixes[ordinalRules.select(runPlace)]} out of {completed} completed {run.length}-stage {completed === 1 ? 'run' : 'runs'}</p>
+      {#if runPlace === 1}<strong class="personal-best"><span class="record-star" aria-hidden="true"></span>New Personal Record!</strong>{/if}
+      <p><strong>This run placed {runPlace}{ordinalSuffixes[ordinalRules.select(runPlace)]} out of all your {run.length}-stage runs.</strong></p>
     </div>
     <ol class="played-games" role="list" aria-label="Games played in order">
       {#each run.stages as stage, index}
@@ -685,7 +676,7 @@
       {/each}
     </ol>
     <section class="flat-panel run-end" aria-labelledby="run-score-heading">
-      <h2 id="run-score-heading">Run Score Breakdown</h2>
+      <h2 id="run-score-heading">Score Breakdown</h2>
       <dl>
         <div><dt>Stage scores</dt><dd>{score.stages} pts</dd></div>
         <div>
@@ -704,7 +695,7 @@
       </dl>
     </section>
     <footer>
-      <button class="action" onclick={() => navigate('menu')}>Main menu</button>
+      <button class="action stronger-fill" onclick={() => navigate('menu')}>Main menu</button>
     </footer>
   {:else}
     <div class="game-selection-panel">
@@ -713,8 +704,8 @@
           {@const id = 'summary-' + label.replace(' ', '-')}
           <!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard access to summary tooltips.) -->
           <div role="group" tabindex="0" aria-describedby={id} aria-label={label + ' ' + value}>
-            <div class="summary-label">{label}</div>
-            <div class="summary-value">{value}</div>
+            <small>{label}</small>
+            <div class="summary-value" class:multiplier={label === 'Multiplier'}>{value}</div>
             <div class="summary-tip centered-tooltip" use:centerTooltip {id} role="tooltip">
               {description}
               {#if label === 'Ascension'}
@@ -735,7 +726,7 @@
         {@render summary('Ascension', 'Level ' + ascension, 'The difficulty modifiers applied to your run.')}
         {@render summary('Multiplier', settings.scorePercent / 100 + 'x', 'What your final score will be multiplied by.')}
         {@render summary('Mode', strippedMode ? 'Stripped' : 'Standard',
-          strippedMode ? 'No relics or items, just play games and complete objectives.' : 'The standard RoR experience.')}
+          strippedMode ? 'No relics or items, just play games and complete objectives.' : 'The standard Gaming Gauntlet experience.')}
       </div>
 
       <div class="game-list-controls">
@@ -822,7 +813,11 @@
       </div>
       <div class="run-mode" role="group" aria-label="Run mode">
         <label><input type="radio" name="run-mode" value={false} bind:group={strippedMode} /> Standard mode</label>
-        <label><input type="radio" name="run-mode" value={true} bind:group={strippedMode} /> Stripped mode</label>
+        <div class="stripped-mode-option">
+          <label><input type="radio" name="run-mode" value={true} bind:group={strippedMode} /> Stripped mode</label>
+          <button type="button" class="stripped-mode-help" aria-label="About Stripped Mode" aria-describedby="stripped-mode-tip">?</button>
+          <span id="stripped-mode-tip" role="tooltip">Play without relics or items</span>
+        </div>
       </div>
       <form method="dialog"><button class="action">Done</button></form>
     </dialog>
@@ -865,45 +860,43 @@
   .stage-header :global(.inventory-panel > *) { flex-shrink:0 }
   .stage-header :global(.inventory-panel > small) { width:auto }
   .stage { margin:6px 0 12px; row-gap:8px }
-  .stage > section { gap:0; min-width:0 }
+  @media(width > 650px) {
+    .stage { grid-template-columns:minmax(0, 3fr) minmax(0, 7fr) }
+  }
+  .stage > section { gap:0; min-width:0; align-content:start }
+  @media(width > 650px) {
+    .stage > section { --objective-panel-height:calc((max(278px, var(--stage-brand-height)) - 2px) / 3) }
+  }
   .stage > section .slot + .slot { border-top:1px solid #544669 }
   header.stage-header { margin-bottom:8px }
   .bars { display:flex; justify-content:flex-start; gap:10px; width:100%; min-width:0; order:4 }
   .bars :global(.inventory-panel) { min-width:0; max-width:100% }
   .loot-actions { justify-content:flex-end }
   .reward-actions { border-top:0; padding-top:0 }
+  .reward-actions:has(.filled) { justify-content:center }
   .loot,.reward-actions { animation:reward-fade-in .3s ease-out }
   @keyframes reward-fade-in { from { opacity:0 } to { opacity:1 } }
-  .completion { display:grid; justify-items:center; text-align:center; line-height:1.25 }
-  .completion h1 { margin:0; font-size:clamp(22px,4svh,32px); letter-spacing:.05em }
-  .completion .final { font:700 clamp(52px,9svh,80px)/1 Georgia,serif; color:#ffe066; text-shadow:0 3px #803f42 }
+  .completion { display:grid; justify-items:center; text-align:center; line-height:1.25;
+    padding-top:clamp(16px,4svh,40px) }
+  .completion h1 { margin:0 0 12px; font-size:clamp(22px,4svh,32px); line-height:1; letter-spacing:.05em }
+  .completion .final { font:800 clamp(52px,9svh,80px)/.85 Consolas,monospace; margin-bottom:4px; color:#ffe066; text-shadow:0 3px #803f42 }
   .completion small { margin:2px 0 5px; font-family:Consolas,monospace }
   .completion p { margin:0 }
   .run-end { width:min(100%,600px); margin:auto; padding:6px 16px; gap:2px }
   .run-end h2 { margin:0; font-size:18px }
   .run-end dl,.run-end dd { margin:0 }
-  .run-end dl > div { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:3px 0 }
+  .run-end dl > div { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:5px 0 }
   .run-end dl > div:not(.subtotal) + div { border-top:1px solid #544669 }
   .run-end dd { font:700 16px Consolas,monospace; white-space:nowrap }
   .run-end small { display:flex; align-items:center; gap:6px; letter-spacing:0; text-transform:none }
   .run-end .highlight { color:#ffe066 }
   .run-end + footer { justify-content:center; border-top:0; padding:8px 0 0 }
   .personal-best { display:inline-flex; align-items:center; gap:6px; color:#ffd276; font-weight:700 }
-  .personal-best::before {
-    content:''; flex:none; width:16px; height:16px; background:currentColor;
-    clip-path:polygon(43.75% 0,56.25% 0,56.25% 18.75%,62.5% 18.75%,62.5% 37.5%,100% 37.5%,
-      100% 50%,87.5% 50%,87.5% 56.25%,75% 56.25%,75% 68.75%,81.25% 68.75%,81.25% 93.75%,
-      68.75% 93.75%,68.75% 87.5%,56.25% 87.5%,56.25% 75%,43.75% 75%,43.75% 87.5%,
-      31.25% 87.5%,31.25% 93.75%,18.75% 93.75%,18.75% 68.75%,25% 68.75%,25% 56.25%,
-      12.5% 56.25%,12.5% 50%,0 50%,0 37.5%,37.5% 37.5%,37.5% 18.75%,43.75% 18.75%);
-  }
-  .target-button { background:#303030; border-color:#888; color:#fff }
-  .curse .target-button { background:#323234; border-color:#69696d; color:#ceced2 }
-  .target-button:enabled:is(:hover,:focus-visible) { background:#444; border-color:#ccc }
+  .curse .target-button { background:#401b29; border-color:#bb6669; color:#ff998b }
+  .curse .target-button:enabled:is(:hover,:focus-visible) { background:#572632; border-color:#ff998b }
   .modifier-actions { display:flex; justify-self:end; gap:4px; max-width:100%; overflow-x:auto; scrollbar-width:none }
   .modifier-actions button { min-height:30px; padding:3px 10px; font-size:14px; white-space:nowrap }
   .blessing-content.selectable { display:grid; grid-template-columns:minmax(0,1fr) fit-content(42%); align-items:center; gap:6px }
-  .target-warning { color:#ffd276; font-size:14px }
   .curse,.blessing { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; gap:12px; min-height:42px; padding:5px 16px 5px 12px; margin:5px 0; border-radius:0 }
   .with-modifier-art { grid-template-columns:30px minmax(0,1fr); column-gap:14px }
   article.curse {
@@ -927,35 +920,30 @@
   .modifier-art.upside-down { transform:rotate(180deg) }
   .blessing-content { min-width:0 }
   .variant-choice { display:grid; grid-template-columns:minmax(0,1fr) fit-content(42%); align-items:center; gap:12px }
+  .blessing-reroll { min-height:32px }
   .variant-chosen { margin:0 }
   .blessing-choices { display:grid; gap:10px; margin:12px 0 0 }
   .blessing-choices button {
     width:100%; min-height:44px; padding:9px 12px; font:inherit; text-align:left;
   }
-  .blessing-choices p { margin:0 }
-  .loot { width:max-content; min-width:min(100%,560px); max-width:100%; margin-inline:auto;
-    grid-template-columns:minmax(0,1fr); gap:0; padding:4px 16px; text-align:center }
+  .loot { display:flex; flex-wrap:wrap; gap:24px 16px; padding-block:24px; text-align:center }
   .gold-amount { color:#ffd276 }
-  .reward { display:flex; align-items:center; justify-content:safe center; gap:10px; padding:7px 0;
-    white-space:nowrap; overflow-x:auto; border-top:1px solid #403953 }
-  .reward > :global(:first-child) { flex:none }
-  .reward:first-child { border-top:0 }
-  .reward small:has(+ strong) { margin-right:6px }
-  .reward small[data-kind=curse] { color:#78e4ba }
-  .reward small[data-kind=blessing] { color:#ff897e }
-  .reward p { display:inline; margin:0 0 0 6px; font-size:14px }
+  .reward { flex:1 1 min(100%,140px); min-width:0; display:flex; flex-direction:column;
+    align-items:center; gap:10px; overflow-wrap:anywhere }
+  .reward small { font-weight:700; text-transform:uppercase }
+  .reward small[data-kind=curse] { color:#ff897e }
+  .reward small[data-kind=blessing] { color:#78e4ba }
+  .reward strong { font-size:18px }
+  .reward p { margin:2px 0 0; font-size:14px }
+  .reward > p { margin-top:-4px }
   .game-title h1.starter-title { font-size:clamp(22px,3vw,30px); white-space:normal }
-  .reward-item-actions { display:flex; align-items:center; gap:8px }
+  .reward-item-actions { display:flex; flex-direction:column; align-items:center; gap:8px }
   .reward-item-actions button { white-space:nowrap }
   .game-title { min-height:54px; display:flex; align-items:center; gap:clamp(8px,2vw,16px); min-width:0; container-type:inline-size }
   .game-title h1 { min-width:0; font-size:clamp(18px,7cqi,46px); white-space:nowrap }
   .game-rules { position:relative; flex:none; white-space:nowrap }
   .modifier-counts { display:flex; flex:none; gap:10px; font:700 16px Consolas,"Segoe UI",system-ui,sans-serif }
   .modifier-counts span { display:flex; align-items:center; gap:3px }
-  @container (max-width:520px) {
-    .game-title h1:has(~ .modifier-counts) { flex-basis:100% }
-  }
-  .game-title:has(.modifier-counts) { flex-wrap:wrap; row-gap:4px }
   @media(max-width:650px) {
     .game-heading { grid-template-columns:minmax(0,1fr) }
   }
@@ -964,8 +952,12 @@
     background:#281e39; color:#d6b5ff; font:700 clamp(12px,2vw,14px) Consolas,"Segoe UI",system-ui,sans-serif;
   }
   .game-rules button:hover { background:#3b2954; transform:none }
-  .variant-choice :global(.variant-trigger) { background:#15332a; border-color:#509c7b; color:#9df2c4 }
-  .variant-choice :global(.variant-trigger:enabled:hover) { background:#22503d }
+  .variant-choice :global(.variant-trigger),.blessing .target-button {
+    background:#15332a; border-color:#509c7b; color:#9df2c4;
+  }
+  .variant-choice :global(.variant-trigger:enabled:hover),.blessing .target-button:enabled:is(:hover,:focus-visible) {
+    background:#22503d; border-color:#509c7b;
+  }
   @media(max-width:650px) {
     .game-title h1 { font-size:clamp(18px,6.5cqi,30px); line-height:1.05 }
     .game-rules button { padding-block:3px; line-height:1.2 }
@@ -980,7 +972,7 @@
   .game-rules:hover .game-rules-tooltip,
   .game-rules:focus-within .game-rules-tooltip { display:block }
   .slot { display:grid }
-  .game-slot { min-height:206px }
+  .game-slot { min-height:206px; align-self:center }
   .home { width:min(1140px,90%); display:grid; min-height:100dvh; align-content:center; padding-block:20px }
   .brand { font:900 clamp(19px,3vw,29px) Georgia,serif; color:#ffdb91; text-shadow:0 3px #985833; letter-spacing:-.025em; text-align:left }
   nav { display:flex; flex-wrap:wrap; align-self:stretch; margin-left:auto }
@@ -1014,8 +1006,8 @@
     text-align:center; line-height:1.3;
   }
   .run-summary > div { position:relative }
-  .summary-label { color:#c8c3d1; font-size:16px; font-weight:700 }
   .summary-value { font-weight:700; font-size:17px; color:#f4edf5 }
+  .summary-value.multiplier { color:#ffd276 }
   .summary-tip {
     visibility:hidden; position:absolute; top:calc(100% + 1px); z-index:8;
     width:min(320px,calc(100vw - 24px));
@@ -1066,6 +1058,12 @@
   .ascension,.run-mode { border-top:1px solid #504267; padding-top:14px }
   .run-mode { display:flex; flex-direction:column; align-items:flex-start; gap:10px; margin-top:14px; font-size:14px }
   .run-mode input { margin:0 }
+  .stripped-mode-option { position:relative; display:flex; align-items:center; gap:8px }
+  .stripped-mode-help { width:20px; height:20px; border:1px solid #79603f; border-radius:50%; color:#ffd276;
+    font-weight:700; padding:0 }
+  .stripped-mode-option [role=tooltip] { position:absolute; left:0; bottom:calc(100% + 4px); visibility:hidden; z-index:1;
+    width:max-content; max-width:calc(100vw - 64px); pointer-events:none }
+  .stripped-mode-help:is(:hover,:focus) + [role=tooltip] { visibility:visible }
   @media(max-width:600px) {
     .game-search input { font-size:16px }
     .run-summary { grid-template-columns:repeat(2,minmax(0,1fr)) }
@@ -1097,14 +1095,13 @@
   .hud-detail button:enabled:hover { transform:none }
   .hud-detail .centered-tooltip { display:none; position:absolute; top:100%; z-index:6; width:min(320px,89vw); list-style:disc; text-align:left;
     margin:0 }
-  #level-effects { padding-left:26px }
+  #level-effects { padding-inline-start:32px; list-style:decimal }
   .hud-detail li + li { margin-top:6px }
-  #level-effects .score-multiplier { color:#ffd276 }
   .hud-detail:is(:hover,:focus-within) .centered-tooltip { display:block }
   #stage-scores { width:min(370px,89vw) }
   #stage-scores li { display:flex; justify-content:space-between; gap:12px }
   #stage-scores b { color:#ffd276; white-space:nowrap; font-variant-numeric:tabular-nums }
-  .hud small, .top-items :global(.inventory-panel > small) { font-size:16px; letter-spacing:1px }
+  .run-summary small, .hud small, .top-items :global(.inventory-panel > small) { font-size:16px; letter-spacing:1px }
   .hud strong { font:700 18px/1.2 Consolas,"Segoe UI",system-ui,sans-serif; letter-spacing:0; color:#fff6df }
   .hud div:last-child strong { color:#ffda86 }
   .hud-amount { display:inline-flex; align-items:center; gap:6px }
@@ -1113,7 +1110,6 @@
     padding:var(--setting-gap) clamp(14px,3vw,24px); border-radius:9px; background:#1b172b }
   .settings-panel section { display:block }
   .settings-panel section + section { margin-top:var(--setting-gap); padding-top:var(--setting-gap); border-top:1px solid #625276 }
-  .settings-panel [role=alert] { margin:var(--setting-gap) 0 0 }
   .settings-panel h2 { margin:0; font-size:1.3rem; color:#ffd276 }
   .choices { display:flex; flex:none; gap:3px }
   .choices button { width:clamp(42px,8vw,58px); padding:6px 0; border-radius:6px; font-weight:650; color:#b6abc8 }
@@ -1135,7 +1131,7 @@
   .length { display:grid; gap:5px }
   .run-length .length { grid-template-columns:repeat(3,minmax(0,1fr)) }
   .ascension .length { grid-template-columns:repeat(6,minmax(0,1fr)) }
-  .length button { min-height:32px; padding:4px 0; font-weight:700; border:1px solid #514466; border-radius:0; background:#252232 }
+  .length button { min-height:32px; padding:4px 0; font-weight:700; border:0; border-radius:0; background:#252232 }
   .run-setup button:is(:hover,:active) { transform:none }
   .ascension strong { color:#ffd276 }
   .run-setup p { margin:0; padding-inline:5px; line-height:20px }
@@ -1145,8 +1141,9 @@
   .ascension-descriptions li + li { margin-top:4px }
   .token-count,.ascension-descriptions[start="1"] { color:#ff998b }
   .shop-count { color:#a5d4ff }
-  .length [aria-pressed=true] { background:#544669; border-color:#a38acb; color:#effaf5 }
+  .length button[aria-pressed=true] { background:#ffd276; color:#201727 }
   .grid { margin:18px 0 }
+  .grid.starter-relics { max-width:800px; margin-inline:auto; gap:clamp(24px,4vw,40px) }
   main.game-setup { display:flex; flex-direction:column; height:100svh; overflow-y:clip;
     padding-bottom:max(clamp(3px, .5svh, 6px), env(safe-area-inset-bottom)) }
   .game-setup > header { flex:none; margin-bottom:8px }
@@ -1180,9 +1177,6 @@
     .game-selection > .action { margin-left:0 }
   }
   .action { flex-shrink:0 }
-  .game-setup .length button[aria-pressed=true] {
-    font-family:Consolas,"Segoe UI",system-ui,sans-serif; font-weight:bold
-  }
   .route { display:flex; align-items:center; margin-left:auto }
   .route i { width:20px; height:2px; background:#68547f }
   .route > span { position:relative; border:1px solid #68547f; border-radius:50%; width:40px; text-align:center; font:bold 18px/38px "Segoe UI",system-ui,sans-serif; background:#1a162ccc }
@@ -1200,7 +1194,7 @@
   .cleared:hover .stage-game-name { visibility:visible }
   .played-games li > strong { display:block; margin-top:5px; text-align:center; font:700 clamp(11px,2.5vw,16px)/20px Consolas,monospace }
   .played-games { --arrow-space:clamp(12px,4vw,32px); display:flex; justify-content:center; gap:var(--arrow-space);
-    list-style:none; margin:8px 0; padding:0; animation:arrive .28s ease-out }
+    list-style:none; margin:12px 0; padding:0; animation:arrive .28s ease-out }
   .played-games li { position:relative; flex:1 1 92px; min-width:0; max-width:clamp(60px,11svh,92px) }
   .game-arrow { position:absolute; right:100%; top:calc(50% - 12.5px); translate:0 -50%; width:var(--arrow-space);
     color:#cfb6ff; text-align:center; font-size:clamp(12px,3vw,20px) }

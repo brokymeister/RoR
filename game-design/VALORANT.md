@@ -3,10 +3,10 @@ Stretch objectives: No
 Primary objective can fail: No
 Primary objective difficulties: Normal
 
-Game Rules: Placing 10th-12th does not count as a loss for your primary objective, but will give no points.
+Game Rules: Placing 10th-12th does not count as a loss for your primary objective.
 
 Primary Objectives:
-    p1: Play a game of Deathmatch. Earn points based on your final placement. (1st-3rd, 4th-6th, 7th-9th, 10th-12th)
+    p1: Play a game of Deathmatch. Earn points based on your final placement. (1-3, 4-6, 7-9, 10-12)
 
 Secondary Objectives:
 Easy:
@@ -37,6 +37,7 @@ Notes and Compatibility Rules:
     Primary Point Scaling: 150, 100, 50, 0
     Ending the stage without selecting a placement records 10th-12th.
     Every placement counts as a completed primary for secondary scoring and relic effects.
+    The placement controls show the base score range or selected base score. Yoga Mat gives no bonus for placement results.
     For game stats, 10th–12th counts as a loss and all higher placement bands count as wins.
     Selecting 10th-12th turns the result button and primary card red.
 

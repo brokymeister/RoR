@@ -159,18 +159,18 @@ test('discarding Utility Belt preserves items and restores base capacity once th
   assert.deepEqual(run.discardedItems, [{ stage: 1, phase: 'stage', attempt: 1, name: 'Utility Belt' }])
 })
 
-test('chest odds stack independently and Grindstone works once without another Bribery payout', () => {
+test('chest odds stack independently and Grindstone works once without another Golden Idol payout', () => {
   const feather = 'Guardian Angel'
   const paw = 'Sixth Chamber'
   for (const [blessing, curse] of [[0.549, 0.249], [0.55, 0.25]]) {
     const run = finalize(mark(start()))
-    give(run, feather, paw, 'Omamori', 'Bribery', 'Darkstone Periapt', 'Grindstone')
+    give(run, feather, paw, 'Omamori', 'Golden Idol', 'Darkstone Periapt', 'Grindstone')
     const rolls = [0, 0, 0.9, blessing, curse]
     grantPendingRewards(run, () => rolls.shift() ?? 0)
     collect(run)
     leaveShop(run)
     assert.equal(review(run).stage.modifiers.length, blessing < 0.55 ? 2 : 0)
-    const chestGold = curse < 0.25 ? 225 : 125
+    const chestGold = curse < 0.25 ? 175 : 125
     assert.equal(run.wallet.gold, 125)
     const cycles = {}
     revealStage(review(run).stage, cycles, run.wallet)
@@ -179,7 +179,7 @@ test('chest odds stack independently and Grindstone works once without another B
     run.wallet.inventory = ['Calling Bell', 'Cursed Scroll', 'Cursed Scroll'].map(item)
     assert.ok(useItem(run, 0, '', '', normal))
     const gold = run.wallet.gold
-    assert.equal(gold, chestGold + 100)
+    assert.equal(gold, chestGold + 50)
     for (let i = 0; i < 2; i++) assert.ok(useItem(run, 0, review(run).stage.modifiers.at(-1).name))
     assert.equal(run.wallet.gold, gold)
     assert.equal(curseValue(run.wallet, review(run).stage.modifiers.at(-1)), 70)
@@ -187,22 +187,24 @@ test('chest odds stack independently and Grindstone works once without another B
   }
 })
 
-test('stretch cards show boosted endpoints before the primary penalty, including after failure', () => {
+test('stretch cards show objective bonuses without Snowball or the primary penalty', () => {
   const run = start('Snowball')
   give(run, 'Yoga Mat', 'Band-Aid')
   const stage = run.stages[0]
-  const stretch = { ...stage.secondary[0], kind: 'stretch', thresholds: [1, 2, 3, 4], boosts: ['Small Dice'] }
+  const stretch = { ...stage.secondary[0], kind: 'stretch', thresholds: [1, 2, 3, 4], boosts: ['Small Dice'], preservedPoints: 35 }
   stage.secondary[0] = stretch
   const row = () => review(run).objectiveScores[1]
   for (const primary of [false, true]) {
     run.attempt.marks[stage.primary.id] = primary
     delete run.attempt.marks[stretch.id]
-    const range = row().stretchRange
+    const range = [60, 128]
+    assert.deepEqual(row().stretchRange, range)
     for (const [i, level] of [1, 4].entries()) {
       run.attempt.marks[stretch.id] = level
       assert.equal(row().stretchRange, undefined)
       assert.equal(row().cardPoints, range[i])
-      if (primary) assert.equal(row().earned, range[i])
+      assert.equal(row().breakdown.penalty, primary ? 0 : 50)
+      if (primary) assert.ok(row().earned > range[i])
       else assert.ok(row().earned < range[i])
     }
     run.attempt.marks[stretch.id] = false
@@ -218,6 +220,7 @@ test('primary flat relic and curse points are included before the Snowball perce
   stage.modifiers.push({ kind: 'curse', name: 'Test curse', points: 100, rerolled: true })
   const scoring = review(run)
   const primary = scoring.objectiveScores[0]
+  assert.equal(primary.cardPoints, 245)
   assert.deepEqual(primary.breakdown.flat, [{ name: 'Textbook', label: '+5 pts' }])
   assert.deepEqual(primary.breakdown.percentages, [{ name: 'Snowball', label: '+3%' }])
   const [curse] = primary.breakdown.curses
@@ -320,7 +323,7 @@ test('objective odds and score bonuses apply to the intended difficulty or type'
 })
 
 test('chest relics and shop stock exclude the four relics starting at the final chest', () => {
-  const restricted = ['Guardian Angel', 'Omamori', 'Sixth Chamber', 'Bribery']
+  const restricted = ['Guardian Angel', 'Omamori', 'Sixth Chamber', 'Golden Idol']
   for (const length of [3, 4, 5]) {
     for (const name of restricted) {
       const early = finalize(mark(start('Loyalty Card', length)))

@@ -105,7 +105,7 @@
   </div>
   <div>
     <a href="https://discord.gg/rUPZ7NPsrd" target="_blank" rel="noopener noreferrer"
-      aria-label="Join the RoR Discord (opens in a new tab)">
+      aria-label="Join The Gaming Gauntlet Discord (opens in a new tab)">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M20.32 4.37A19.8 19.8 0 0 0 15.44 2.86c-.21.38-.45.89-.61 1.29a18.4 18.4 0 0 0-5.65 0c-.17-.4-.41-.91-.62-1.29a19.7 19.7 0 0 0-4.88 1.52C.59 8.99-.25 13.48.17 17.91a19.8 19.8 0 0 0 5.99 3.03c.49-.66.92-1.36 1.29-2.1a12.6 12.6 0 0 1-2.03-.98l.5-.39a14.1 14.1 0 0 0 12.16 0l.5.39c-.64.38-1.32.71-2.03.98.37.74.8 1.44 1.29 2.1a19.8 19.8 0 0 0 5.99-3.03c.51-5.14-.87-9.59-3.51-13.54ZM8.02 15.18c-1.17 0-2.12-1.07-2.12-2.38s.93-2.38 2.12-2.38 2.14 1.08 2.12 2.38c0 1.31-.93 2.38-2.12 2.38Zm7.96 0c-1.17 0-2.12-1.07-2.12-2.38s.93-2.38 2.12-2.38 2.14 1.08 2.12 2.38c0 1.31-.93 2.38-2.12 2.38Z" fill-rule="evenodd" />
       </svg>

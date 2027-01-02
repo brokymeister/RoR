@@ -1,12 +1,12 @@
 Timed objectives: No
 Stretch objectives: Yes
-Primary objective can fail: No
+Primary objective can fail: Yes
 Primary objective difficulties: Normal
 
 Game Rules: Objectives can be completed across multiple battles. You may change your deck between battles. Battles in which your opponent gives up before losing their first Crown Tower do not count. 
 
 Primary Objectives:
-    p1: Play 3 Classic 1v1 battles. Earn bonus points for each victory. (0, 50, 100, 150)
+    p1: Play 3 Classic 1v1 battles. Earn points for each win. (0, 50, 100, 150)
 
 Secondary Objectives:
 Easy:
@@ -40,5 +40,7 @@ Blessings:
 	b2: You may reroll 1 secondary objective.
 
 Notes and Compatibility Rules
+	Zero wins fails the primary and applies standard failure penalties and relic effects.
+	The primary card shows the base score range or selected base score. Yoga Mat applies to the stretch secondary, while the primary uses its win-count scoring.
 	Prevent:
 	n2 + c2, 3, 4, 5

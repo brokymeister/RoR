@@ -108,7 +108,7 @@ export async function readHistoryBackup(file: Blob): Promise<Entry[]> {
   checkSize(file)
   const data: unknown = JSON.parse(await file.text())
   if (!object(data) || !backup(data) || !Array.isArray(data.history) || !data.history.length)
-    throw new Error('Invalid or unsupported RoR history backup.')
+    throw new Error('Invalid or unsupported Gaming Gauntlet history backup.')
   return data.history
 }
 

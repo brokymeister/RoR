@@ -172,9 +172,11 @@
       {#each bars as { name, color, value, display, description }}
         <div class="column" role="img"
           aria-label={name + ': ' + description}>
-          <div class="bar" style:height={(value ?? 0) / maximum * 100 + '%'} style:background={color}>
-            <strong>{display}</strong>
-          </div>
+          {#if value !== undefined}
+            <div class="bar" style:height={value / maximum * 100 + '%'} style:background={color}>
+              <strong>{display}</strong>
+            </div>
+          {/if}
           <div class="category">{name}</div>
         </div>
       {/each}
@@ -213,7 +215,7 @@
         <StatsFilter wide label="Games" all="All games" options={catalog} bind:selected={gameIds} />
       {/if}
     {/if}
-    <button type="button" class="reset-filters" onclick={resetFilters}
+    <button type="button" class="filter-button" onclick={resetFilters}
       disabled={!lengths.length && !ascensions.length && !modes.length && (tab === 'Games' || !gameIds.length)}>Reset filters</button>
   </div>
 

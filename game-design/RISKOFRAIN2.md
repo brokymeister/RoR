@@ -21,7 +21,7 @@ Easy:
 	e5: Defeat the teleporter boss before the teleporter reaches 30% charge without leaving its charging radius.
 Normal:
 	n1: Obtain the guaranteed Legendary item on Stage 4.
-	n2: Complete an entire stage without using one of your 4 active skills. 
+	n2: Complete an entire stage without using 1 of your 4 active skills. 
 	n3: Defeat the Stage 1 teleporter boss without picking up any items.
 	n4: Complete the Trial of Metamorphosis.
 	n5: Complete the Void Fields at any point after clearing Stage 4.

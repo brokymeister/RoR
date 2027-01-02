@@ -146,7 +146,7 @@
     position:fixed; inset:auto; margin:0; width:min(310px, 100vw - 24px);
     text-align:center; overscroll-behavior:contain; overflow:auto;
   }
-  .popover button { display:block; margin:8px auto 0; padding:5px 10px }
+  .popover > .discard { display:block; margin:8px auto 0; padding:5px 10px }
   .popover .discard { color:#efa19f; border-color:#8c565f }
   .popover .discard:enabled:is(:hover,:focus-visible) { background:#39212d; border-color:#d98a90 }
   strong { display:block; color:#ffd276; margin-bottom:4px; font-size:16px }

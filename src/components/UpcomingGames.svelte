@@ -32,7 +32,7 @@
   .list { position:absolute; visibility:hidden; bottom:100%; left:50%; z-index:12;
     translate:clamp(calc(-1 * var(--space-left, 50%)), -50%, calc(var(--space-right, 50%) - 100%));
     width:min(245px,86vw); max-height:60dvh; overflow:auto;
-    font:14px/1.6 "Segoe UI",system-ui,sans-serif }
+    font:14px/1.6 "Segoe UI",system-ui,sans-serif; text-align:center }
   .upcoming:not(.dismissed) button:focus-visible + .list { visibility:visible }
   @media(hover:hover) {
     .upcoming:not(.dismissed):hover .list { visibility:visible }

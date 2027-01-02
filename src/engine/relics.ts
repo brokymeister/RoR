@@ -8,7 +8,7 @@ import { compatible } from './compatibility.ts'
 import { primaryAdjustmentsFit } from './primaryAdjustments.ts'
 
 export const owns = (wallet: Wallet, name: string) => wallet.relics.some(r => r.name === name)
-const earlyRelics = new Set(['Guardian Angel', 'Omamori', 'Sixth Chamber', 'Bribery'])
+const earlyRelics = new Set(['Guardian Angel', 'Omamori', 'Sixth Chamber', 'Golden Idol'])
 
 export function canOfferRelic(run: Pick<Run, 'length' | 'results' | 'selectedGames'>, item: Item) {
   if (item.kind !== 'relic') return true
@@ -17,7 +17,8 @@ export function canOfferRelic(run: Pick<Run, 'length' | 'results' | 'selectedGam
     return games.filter(game => game.hasStretchObjectives).length * 2 > games.length
   }
   if (item.name === 'Band-Aid' || item.name === 'Regal Pillow' || item.name === 'Valuable Junk') {
-    return games.filter(game => game.nonFailablePrimary).length * 2 < games.length
+    return games.filter(game => game.nonFailablePrimary ||
+      (item.name === 'Valuable Junk' && game.noPrimaryFailurePenalty)).length * 2 < games.length
   }
   return !earlyRelics.has(item.name) || run.results.length < run.length - 1
 }
@@ -110,7 +111,7 @@ export function resolveGift(run: Run, slot?: number) {
 }
 
 export function curseRevealed(wallet: Wallet) {
-  if (owns(wallet, 'Bribery')) wallet.gold += 100
+  if (owns(wallet, 'Golden Idol')) wallet.gold += 50
 }
 
 export const eraserPoints = 10

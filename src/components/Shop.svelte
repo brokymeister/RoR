@@ -31,8 +31,10 @@
             </div>
             <div class="purchase">
               <strong class="cost">{price(wallet, offer.item)} <GoldIcon size={18} /></strong>
-              <button class="action buy" disabled={!!reason} onclick={() => purchase(run, offer)}>
-                {reason && reason !== 'Insufficient gold' ? reason : 'Buy'}
+              <button class="action buy stronger-fill" disabled={!!reason}
+                aria-label={reason === 'Inventory full' ? 'Buy (inventory full)' : undefined}
+                onclick={() => purchase(run, offer)}>
+                {offer.sold ? 'Sold' : 'Buy'}
               </button>
             </div>
           </div>
@@ -43,7 +45,7 @@
 </div>
 <footer>
   <div class="shop-actions">
-    <button class="action" disabled={wallet.gold < rerollCost || !!run.pendingGift} onclick={() => rerollShop(run)}>
+    <button class="action stronger-fill" disabled={wallet.gold < rerollCost || !!run.pendingGift} onclick={() => rerollShop(run)}>
       Reroll shop · {#if rerollCost === 0}Free{:else}{rerollCost} <GoldIcon />{/if}
     </button>
     <button class="action filled" onclick={leave}>Leave shop</button>

@@ -64,7 +64,7 @@ test('all lengths and levels apply cumulative restrictions and one final multipl
         assert.equal(totals(run).total, totals(run).stages)
         const owned = run.wallet.relics
         const pool = items.filter(o => o.kind === 'relic' && !owned.includes(o))
-        const reward = item(['Ghor’s Tome', 'Utility Belt', 'Bribery', 'Grindstone'][i])
+        const reward = item(['Ghor’s Tome', 'Utility Belt', 'Golden Idol', 'Grindstone'][i])
         const rolls = [0, (pool.indexOf(reward) + 0.5) / pool.length]
         grantPendingRewards(run, () => rolls.shift() ?? 0.9)
         collect(run)
