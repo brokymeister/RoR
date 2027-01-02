@@ -1,4 +1,4 @@
-name: Deploy RoR to GitHub Pages
+name: Deploy Gaming Gauntlet to GitHub Pages
 
 on:
   push:
@@ -22,7 +22,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run build -- --base=/RoR/
+      - run: npm run build -- --base=/GamingGauntlet/
         env:
           VITE_FEEDBACK_ENDPOINT: ${{ vars.VITE_FEEDBACK_ENDPOINT || 'https://ror-feedback.ror-services.workers.dev/api/feedback' }}
       - uses: actions/upload-pages-artifact@v4

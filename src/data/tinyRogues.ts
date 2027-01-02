@@ -88,7 +88,7 @@ export const tinyRogues: Game = {
     secondary('h5', 'hard', 'Beat the Floor 12 Boss while having 100% chance for any 1 hit type. (Ruthless, Lethal, Sneaky, Critical, Lucky, Cursed, Crushing)'),
     {
       id: 'tiny-rogues-s1', iconId: 's1', gameId, category: 'secondary', kind: 'stretch', difficulty: 'normal',
-      description: 'Hold at least X gold at any point during the run.',
+      description: 'Have at least X gold.',
       thresholds: [100, 125, 150, 175], milestoneUnit: { suffix: ' gold' },
     },
     {

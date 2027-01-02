@@ -32,7 +32,7 @@ Hard:
 	h4: Reach Floor 10 without entering any armories.
 	h5: Beat the Floor 12 Boss while having 100% chance for any 1 hit type. (Ruthless, Lethal, Sneaky, Critical, Lucky, Cursed, Crushing)
 Stretch:
-	s1: Hold at least X gold at any point during the run. (100, 125, 150, 175)
+	s1: Have at least X gold. (100, 125, 150, 175)
 	s2: Have at least X points in a single core attribute. (30, 35, 40, 45)
 Timed:
 	t1: Win the run within 50 minutes.
