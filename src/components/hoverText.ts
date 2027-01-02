@@ -29,8 +29,10 @@ export function hoverText(node: HTMLElement, text?: string) {
   const controller = new AbortController()
   const { signal } = controller
   node.addEventListener('pointerenter', show, { signal })
-  node.addEventListener('focus', show, { signal })
-  for (const event of ['pointerleave', 'blur', 'click']) node.addEventListener(event, hide, { signal })
+  node.addEventListener('focus', () => {
+    if (node.matches(':focus-visible')) show()
+  }, { signal })
+  for (const event of ['pointerleave', 'blur']) node.addEventListener(event, hide, { signal })
   return {
     update(value?: string) {
       text = value

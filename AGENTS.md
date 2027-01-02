@@ -1,7 +1,7 @@
-# RoR — Project Instructions
+# The Gaming Gauntlet — Project Instructions
 
 ## Project Overview
-RoR is a roguelike-inspired application that generates challenges across multiple video games.
+The Gaming Gauntlet (GG) is a roguelike-inspired application that generates challenges across multiple video games.
 
 ## Technology Stack
 - Svelte 5
@@ -19,6 +19,7 @@ Do not introduce a backend or additional dependencies unless necessary.
 - Separate game logic, game data, application state, and UI components.
 - Use reusable components for games, objectives, consumables, and relics.
 - Keep game-specific content data-driven.
+- Get explicit permission before changing in-game descriptions. Preserve the wording of user-supplied edits.
 - Treat edits to the `Game Rules:` line in a game catalog as stage tooltip wording only. Change gameplay logic only when explicitly requested.
 - Preserve each game-design Markdown file’s original structure, section order, indentation, and objective format. Put additional notes only under the game’s Notes and Compatibility Rules section.
 - For each new game, reserve modifier IDs `b1` and `c1` as the default blessing and curse. Use the shared fallback rules in GAME_DESIGN.md and check their stacked wording. Set `stackedName` with `{count}` in the modifier data when the shared numeric wording needs a custom sentence.

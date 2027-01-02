@@ -12,11 +12,12 @@
     summarizeObjectives, summarizeOverview,
   } from '../engine/statistics'
   import ItemIcon from './ItemIcon.svelte'
+  import Records from './Records.svelte'
   import StatsFilter from './StatsFilter.svelte'
   import ScoreHistory from './ScoreHistory.svelte'
 
   let { history }: { history: Entry[] } = $props()
-  const tabs = ['Overview', 'Games', 'Objectives', 'Items'] as const
+  const tabs = ['Overview', 'Games', 'Objectives', 'Items', 'Run History'] as const
   const showItemsTab = false
   const visibleTabs = tabs.filter(name => showItemsTab || name !== 'Items')
   let tab = $state<typeof tabs[number]>('Overview')
@@ -100,8 +101,10 @@
       return (descending ? -1 : 1) * ((x ?? 0) - (y ?? 0)) || a.game.name.localeCompare(b.game.name)
     }))
   const format = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 })
+  const whole = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 })
   const percent = new Intl.NumberFormat(undefined, { style: 'percent', maximumFractionDigits: 1 })
   const number = (value?: number) => value === undefined ? '—' : format.format(value)
+  const average = (value?: number) => value === undefined ? '—' : whole.format(value)
   const rate = (value?: number) => value === undefined ? '—' : percent.format(value)
   const label = (value: string) => value[0]!.toUpperCase() + value.slice(1)
 
@@ -129,7 +132,7 @@
   let overviewCards = $derived([
     { label: 'Runs', value: number(matchingRuns.length) },
     { label: 'Highest Score', value: number(overview.scores.highest) },
-    { label: 'Average Score', value: number(overview.scores.average) },
+    { label: 'Average Score', value: average(overview.scores.average) },
     { label: 'Highest Ascension', value: number(overview.highestLevel) },
     { label: 'Stages', value: number(stages.length) },
     { label: 'Objective Winrate', value: rate(overview.completion) },
@@ -200,26 +203,30 @@
   </section>
 {/snippet}
 
-<section class="stats" aria-label="Stats">
-  <nav aria-label="Stats views" class="subnav">
+<section class="stats" aria-label="Records">
+  <nav aria-label="Records views" class="subnav">
     {#each visibleTabs as name}
       <button aria-pressed={tab === name} onclick={() => tab = name}>{name}</button>
     {/each}
   </nav>
-  <div class="filters" aria-label="Stats filters" role="group">
-    <StatsFilter label="Run length" all="All lengths" options={lengthOptions} bind:selected={lengths} />
-    <StatsFilter label="Ascension" all="All ascensions" options={levelOptions} bind:selected={ascensions} />
-    {#if tab !== 'Items'}
-      <StatsFilter label="Run mode" all="All modes" options={modeOptions} bind:selected={modes} />
-      {#if tab !== 'Games'}
-        <StatsFilter wide label="Games" all="All games" options={catalog} bind:selected={gameIds} />
+  {#if tab !== 'Run History'}
+    <div class="filters" aria-label="Stats filters" role="group">
+      <StatsFilter label="Run length" all="All lengths" options={lengthOptions} bind:selected={lengths} />
+      <StatsFilter label="Ascension" all="All ascensions" options={levelOptions} bind:selected={ascensions} />
+      {#if tab !== 'Items'}
+        <StatsFilter label="Run mode" all="All modes" options={modeOptions} bind:selected={modes} />
+        {#if tab !== 'Games'}
+          <StatsFilter wide label="Games" all="All games" options={catalog} bind:selected={gameIds} />
+        {/if}
       {/if}
-    {/if}
-    <button type="button" class="filter-button" onclick={resetFilters}
-      disabled={!lengths.length && !ascensions.length && !modes.length && (tab === 'Games' || !gameIds.length)}>Reset filters</button>
-  </div>
+      <button type="button" class="filter-button" onclick={resetFilters}
+        disabled={!lengths.length && !ascensions.length && !modes.length && (tab === 'Games' || !gameIds.length)}>Reset filters</button>
+    </div>
+  {/if}
 
-  {#if tab === 'Overview'}
+  {#if tab === 'Run History'}
+    <div class="run-history"><Records {history} /></div>
+  {:else if tab === 'Overview'}
     {@render cards(overviewCards)}
     <div class="overview-charts">
       <ScoreHistory runs={overview.recent} />
@@ -254,7 +261,7 @@
                 </button>
               </th>
               <td>{number(row.played)}</td><td>{rate(row.primary)}</td><td>{rate(row.secondary)}</td>
-              <td>{number(row.average)}</td><td>{number(row.highest)}</td>
+              <td>{average(row.average)}</td><td>{number(row.highest)}</td>
             </tr>
           {/each}
         </tbody>
@@ -317,8 +324,10 @@
 
 <style>
   .stats { gap:16px; text-align:left; font-variant-numeric:tabular-nums }
+  .run-history { text-align:center; font-variant-numeric:normal }
   h2 { font:700 18px Consolas,"Segoe UI",system-ui,sans-serif; color:#ffe3a9; margin:0 }
-  .filters { display:flex; flex-wrap:wrap; gap:10px }
+  .subnav { justify-content:center }
+  .filters { display:flex; flex-wrap:wrap; justify-content:center; gap:10px }
   .cards { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin:0 }
   .cards div,.panel { background:#1b172b; border-radius:9px; padding:13px }
   dt { font-size:.82rem; color:#d9cbe8 }

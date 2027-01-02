@@ -67,11 +67,11 @@
   button { position:absolute; translate:-50% -50%; display:grid; place-items:center;
     width:min(5.25%,26px); height:28px; padding:0 }
   button::before { content:''; width:8px; height:8px; border-radius:50%; background:#ffd276 }
-  button:enabled:is(:hover,:focus) { transform:none; filter:none; z-index:1 }
-  button:is(:hover,:focus)::before { box-shadow:0 0 0 4px #ffd27644 }
+  button:enabled:is(:hover,:focus-visible) { transform:none; filter:none; z-index:1 }
+  button:is(:hover,:focus-visible)::before { box-shadow:0 0 0 4px #ffd27644 }
   button span { position:absolute; bottom:90%; display:none; width:max-content; white-space:nowrap;
     font:700 14px Consolas,"Segoe UI",system-ui,sans-serif; pointer-events:none }
-  button:hover span,.plot:not(:has(button:hover)) button:focus span { display:block }
+  button:hover span,.plot:not(:has(button:hover)) button:focus-visible span { display:block }
   .start span { left:0 }
   .end span { right:0 }
 </style>

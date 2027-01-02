@@ -77,7 +77,7 @@
         </div>
         <div>
           <h4>Where is my run saved?</h4>
-          <p>Your runs are saved locally in your browser. You can view past runs in <strong>Run History</strong> and track your overall performance in <strong>Stats</strong>.</p>
+          <p>Your runs are saved locally in your browser. Open <strong>Records</strong> to track your overall performance or view past runs in the <strong>Run History</strong> tab.</p>
         </div>
       </div>
     </section>
@@ -91,8 +91,14 @@
     color:#fff6df; background:#141326; overflow-wrap:anywhere;
     --pad:clamp(14px,4vw,30px);
   }
-  dialog[open] { display:flex; flex-direction:column }
-  dialog::backdrop { background:#080716d9 }
+  dialog[open] { display:flex; flex-direction:column; animation:arrive .28s ease-out }
+  dialog::backdrop {
+    background:rgb(15 12 24 / 96%);
+    transition:background-color .25s ease-in-out;
+  }
+  @starting-style {
+    dialog[open]::backdrop { background-color:rgb(15 12 24 / 0%) }
+  }
   .top { display:flex; align-items:center; gap:12px; justify-content:space-between }
   .top { padding:12px var(--pad) 4px }
   h2 { margin:0 auto 0 0; font:700 24px Georgia,serif }

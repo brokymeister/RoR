@@ -92,7 +92,7 @@
 </section>
 
 <style>
-  .filters { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; text-align:left }
+  .filters { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:16px; text-align:left }
   .results { margin-top:16px; display:block; overflow-x:auto; background:#1b172b; border-radius:9px }
   table { width:100%; min-width:590px; table-layout:fixed; border-collapse:collapse; font-variant-numeric:tabular-nums }
   th,td { text-align:center; padding:0 }

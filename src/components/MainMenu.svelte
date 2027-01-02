@@ -1,13 +1,12 @@
 <script lang="ts">
   import HowToPlay from './HowToPlay.svelte'
   import type { Run } from '../engine/run'
-  let { run, play, prepareSetup, start, records, stats, settings }: {
+  let { run, play, prepareSetup, start, records, settings }: {
     run: Run | null
     prepareSetup: () => void
     play: () => void
     start: () => void
     records: () => void
-    stats: () => void
     settings: () => void
   } = $props()
   let replacing = $state(false)
@@ -39,10 +38,7 @@
       How to Play
     </button>
     <button onclick={records}>
-      Run History
-    </button>
-    <button onclick={stats}>
-      Stats
+      Records
     </button>
     <button onclick={settings}>
       Settings

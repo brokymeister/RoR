@@ -9,7 +9,7 @@
     const text = title.firstElementChild!
     function fit() {
       title.style.fontSize = ''
-      // Flex layout reserves space for Game Rules, modifier counts, and gaps.
+      // The heading layout reserves space for Game Rules and stage progress.
       const available = title.clientWidth
       const width = text.getBoundingClientRect().width
       if (available > 0 && width > available) {
@@ -46,7 +46,6 @@
   import Landscape from './components/Landscape.svelte'
   import { backgroundStage } from './lib/backgroundStage'
   import MainMenu from './components/MainMenu.svelte'
-  import Records from './components/Records.svelte'
   import Stats from './components/Stats.svelte'
   import HistorySettings from './components/HistorySettings.svelte'
   import SettingRow from './components/SettingRow.svelte'
@@ -114,7 +113,7 @@
     const stages = screen === 'play' && run ? run.stages.slice(index, index + 2) : []
     preloadArtwork(stages, backgroundCycles, screen === 'play' && !run, run?.strippedMode)
   })
-  type Screen = 'menu' | 'settings' | 'records' | 'stats' | 'play'
+  type Screen = 'menu' | 'settings' | 'records' | 'play'
   let screen = $state<Screen>('menu')
   let back = $state<'menu' | 'play'>('menu')
   let reduced = $state(false)
@@ -167,12 +166,17 @@
   function navigate(next: Screen) {
     cancelTarget()
     if (next === screen) return
-    if ((next === 'records' || next === 'stats' || next === 'settings') && (screen === 'menu' || screen === 'play')) {
-      back = screen
+    if ((next === 'records' || next === 'settings') && (screen === 'menu' || screen === 'play')) {
+      back = screen === 'play' && run ? 'play' : 'menu'
     }
     if (next === 'play' && run) grantPendingRewards(run)
     screen = next
     pendingFinish = null
+  }
+
+  function openRunSetup() {
+    run = null
+    navigate('play')
   }
 
   function replaceHistory(entries: Entry[]) {
@@ -323,11 +327,11 @@
   <title>{screen === 'menu' ? 'GG – The Gaming Gauntlet' : `The Gaming Gauntlet · ${screen === 'play' ? (view === 'stage' ? stageGame?.name : undefined) ?? run?.phase.kind ?? 'Run setup' : screen}`}</title>
 </svelte:head>
 <main class:reduced class:quiet class:home={screen === 'menu'} class:game-setup={view === 'setup'}
-  class:secondary-page={screen === 'records' || screen === 'stats' || screen === 'settings'}
+  class:secondary-page={screen === 'records' || screen === 'settings'}
   class:run-screen={screen === 'play' && !!run} class:reward-spacing={view === 'loot'}>
   <Landscape bright={view === 'menu'} stage={showStageScenery} background={stageBackground} />
   {#if screen !== 'menu'}
-    <header class:stage-header={screen === 'play' && !!run}>
+  <header class:stage-header={screen === 'play' && !!run} class:records-header={screen === 'records'}>
       <div class="top-bar">
         <button class="brand" aria-label="The Gaming Gauntlet main menu" onclick={() => navigate('menu')}>GG</button>
         {#if screen === 'play' && run && score}
@@ -379,8 +383,7 @@
             {#if screen !== 'play' && back === 'play'}
               <button onclick={() => navigate('play')}>Back</button>
             {/if}
-            <button aria-current={screen === 'records' ? 'page' : undefined} onclick={() => navigate('records')}>Run History</button>
-            <button aria-current={screen === 'stats' ? 'page' : undefined} onclick={() => navigate('stats')}>Stats</button>
+            <button aria-current={screen === 'records' ? 'page' : undefined} onclick={() => navigate('records')}>Records</button>
             <button aria-current={screen === 'settings' ? 'page' : undefined} onclick={() => navigate('settings')}>Settings</button>
           {/if}
           <button onclick={() => navigate('menu')}>Menu</button>
@@ -405,8 +408,6 @@
           {#if view === 'stage' && current}
             {@const stage = current.stage}
             {@const rulesDescription = rulesForGame(stage.game)}
-            {@const curses = stage.modifiers.filter(m => m.kind === 'curse')}
-            {@const blessings = stage.modifiers.filter(m => m.kind === 'blessing')}
             <h1 use:fitGameTitle aria-live="polite">
               <span>{stage.game.name}</span>
             </h1>
@@ -416,16 +417,6 @@
                 <div class="game-rules-tooltip centered-tooltip" use:centerTooltip id="game-rules-tooltip" role="tooltip">
                   {rulesDescription}
                 </div>
-              </div>
-            {/if}
-            {#if curses.length || blessings.length}
-              <div class="modifier-counts">
-                {#if curses.length}
-                  <span><PixelSprite path="icons/curse.gif" size="26px" alt="Curses" />{curses.length}</span>
-                {/if}
-                {#if blessings.length}
-                  <span><PixelSprite path="icons/blessing.gif" size="26px" alt="Blessings" />{blessings.length}</span>
-                {/if}
               </div>
             {/if}
           {:else if view === 'starter'}
@@ -446,8 +437,8 @@
   {#if warning}<p role="alert">{warning}</p>{/if}
   {#if screen === 'menu'}
     <MainMenu {run} prepareSetup={() => preloadArtwork([], backgroundCycles, true)}
-      play={() => navigate('play')} start={() => { run = null; navigate('play') }}
-      records={() => navigate('records')} stats={() => navigate('stats')} settings={() => navigate('settings')} />
+      play={() => navigate('play')} start={openRunSetup}
+      records={() => navigate('records')} settings={() => navigate('settings')} />
   {:else if screen === 'settings'}
     {#snippet preference(name: 'reduced' | 'quiet', title: string, enabled: boolean)}
       <SettingRow {title}>
@@ -470,8 +461,6 @@
       </section>
     </div>
   {:else if screen === 'records'}
-    <Records {history} />
-  {:else if screen === 'stats'}
     <Stats {history} />
   {:else if run && run.phase.kind === 'starter'}
     {@const active = run}
@@ -695,7 +684,7 @@
       </dl>
     </section>
     <footer>
-      <button class="action stronger-fill" onclick={() => navigate('menu')}>Main menu</button>
+      <button class="action stronger-fill" onclick={openRunSetup}>New Run</button>
     </footer>
   {:else}
     <div class="game-selection-panel">
@@ -745,7 +734,7 @@
             <option value="highest-winrate">{gameSort === 'highest-winrate' && reverseGameSort ? 'Lowest winrate' : 'Highest winrate'}</option>
           </select>
           <button class="reverse-game-sort" aria-label="Reverse sort order" aria-pressed={reverseGameSort}
-            use:hoverText={'Reverse sort order'} onclick={() => reverseGameSort = !reverseGameSort}>
+            onclick={() => reverseGameSort = !reverseGameSort}>
             <span aria-hidden="true">{(gameSort === 'alphabetical') !== reverseGameSort ? '↑' : '↓'}</span>
           </button>
         </div>
@@ -848,8 +837,10 @@
     content:''; position:absolute; inset:0 calc(50% - 50vw); z-index:-1; pointer-events:none;
     background:#100f2059; border-bottom:1px solid #403953;
   }
+  .secondary-page > .records-header .top-bar::before { inset-inline:0 }
   main.reward-spacing { padding-bottom:2.5svh }
   .game-heading { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; width:100%; column-gap:clamp(8px,2vw,16px) }
+  .game-heading:has(.game-rules) { column-gap:clamp(16px,3vw,28px) }
   .game-title h1 { margin-block:0 }
   .game-title.shop-heading { flex-wrap:wrap; gap:8px 32px }
   .game-heading:has(.shop-heading) { align-items:center }
@@ -859,7 +850,8 @@
   .stage-header :global(.inventory-panel) { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none }
   .stage-header :global(.inventory-panel > *) { flex-shrink:0 }
   .stage-header :global(.inventory-panel > small) { width:auto }
-  .stage { margin:6px 0 12px; row-gap:8px }
+  .stage-header nav { flex:none; margin-inline-start:auto; justify-content:flex-end }
+  .stage { margin:6px 0 4px; row-gap:8px }
   @media(width > 650px) {
     .stage { grid-template-columns:minmax(0, 3fr) minmax(0, 7fr) }
   }
@@ -942,8 +934,6 @@
   .game-title { min-height:54px; display:flex; align-items:center; gap:clamp(8px,2vw,16px); min-width:0; container-type:inline-size }
   .game-title h1 { min-width:0; font-size:clamp(18px,7cqi,46px); white-space:nowrap }
   .game-rules { position:relative; flex:none; white-space:nowrap }
-  .modifier-counts { display:flex; flex:none; gap:10px; font:700 16px Consolas,"Segoe UI",system-ui,sans-serif }
-  .modifier-counts span { display:flex; align-items:center; gap:3px }
   @media(max-width:650px) {
     .game-heading { grid-template-columns:minmax(0,1fr) }
   }
@@ -970,19 +960,15 @@
     line-height:1.4; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere;
   }
   .game-rules:hover .game-rules-tooltip,
-  .game-rules:focus-within .game-rules-tooltip { display:block }
+  .game-rules button:focus-visible + .game-rules-tooltip { display:block }
   .slot { display:grid }
   .game-slot { min-height:206px; align-self:center }
   .home { width:min(1140px,90%); display:grid; min-height:100dvh; align-content:center; padding-block:20px }
   .brand { font:900 clamp(19px,3vw,29px) Georgia,serif; color:#ffdb91; text-shadow:0 3px #985833; letter-spacing:-.025em; text-align:left }
   nav { display:flex; flex-wrap:wrap; align-self:stretch; margin-left:auto }
   .secondary-page { text-align:center }
-  .secondary-page > header {
-    --header-width:min(clamp(1000px,72vw,1440px), 100vw - 48px);
-    margin-inline:calc(50% - var(--header-width) / 2);
-    justify-content:flex-start; margin-bottom:0;
-  }
-  .secondary-page nav { margin:0; justify-content:flex-start }
+  .secondary-page > header { margin-bottom:0 }
+  .secondary-page header nav { justify-content:flex-end }
   header :is(.brand,nav button) {
     align-self:stretch; min-height:56px; padding:10px clamp(10px,2vw,22px);
     border:0; border-radius:0; white-space:nowrap;
@@ -1063,7 +1049,8 @@
     font-weight:700; padding:0 }
   .stripped-mode-option [role=tooltip] { position:absolute; left:0; bottom:calc(100% + 4px); visibility:hidden; z-index:1;
     width:max-content; max-width:calc(100vw - 64px); pointer-events:none }
-  .stripped-mode-help:is(:hover,:focus) + [role=tooltip] { visibility:visible }
+  .stripped-mode-help:is(:hover,:focus-visible) + [role=tooltip],
+  .stripped-mode-option [role=tooltip]:hover { visibility:visible }
   @media(max-width:600px) {
     .game-search input { font-size:16px }
     .run-summary { grid-template-columns:repeat(2,minmax(0,1fr)) }
@@ -1077,6 +1064,8 @@
   .bars { padding-top:8px }
   @media(min-width:981px) {
     .stage-header .top-bar { flex-wrap:nowrap }
+    .stage-header .hud { position:relative; left:-12px; padding-inline-end:0 }
+    .stage-header .top-items { position:relative; left:-12px }
   }
   @media(max-width:980px) {
     .top-items { order:2; flex:0 0 100%; max-width:none }
@@ -1097,7 +1086,7 @@
     margin:0 }
   #level-effects { padding-inline-start:32px; list-style:decimal }
   .hud-detail li + li { margin-top:6px }
-  .hud-detail:is(:hover,:focus-within) .centered-tooltip { display:block }
+  .hud-detail:is(:hover,:has(:focus-visible)) .centered-tooltip { display:block }
   #stage-scores { width:min(370px,89vw) }
   #stage-scores li { display:flex; justify-content:space-between; gap:12px }
   #stage-scores b { color:#ffd276; white-space:nowrap; font-variant-numeric:tabular-nums }
@@ -1107,7 +1096,8 @@
   .hud-amount { display:inline-flex; align-items:center; gap:6px }
   .hud-coin { display:inline-grid; place-items:center; width:20px; height:20px; font-size:19px; line-height:1 }
   .settings-panel { --setting-gap:16px; text-align:left; margin-block:var(--setting-gap);
-    padding:var(--setting-gap) clamp(14px,3vw,24px); border-radius:9px; background:#1b172b }
+    padding:var(--setting-gap) clamp(14px,3vw,24px); border-radius:9px; background:#1b172b;
+    font-family:Consolas,"Segoe UI",system-ui,sans-serif }
   .settings-panel section { display:block }
   .settings-panel section + section { margin-top:var(--setting-gap); padding-top:var(--setting-gap); border-top:1px solid #625276 }
   .settings-panel h2 { margin:0; font-size:1.3rem; color:#ffd276 }

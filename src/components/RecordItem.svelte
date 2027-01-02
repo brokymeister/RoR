@@ -2,9 +2,8 @@
   import ItemIcon from './ItemIcon.svelte'
   import { items } from '../data/items'
 
-  import type { Snippet } from 'svelte'
-  let { name, iconOnly = false, size = 18, children, description }: {
-    name: string; iconOnly?: boolean; size?: number; children?: Snippet; description?: string
+  let { name, iconOnly = false, size = 18 }: {
+    name: string; iconOnly?: boolean; size?: number
   } = $props()
   const item = $derived(items.find(entry => entry.name === (name === 'Bribery' ? 'Golden Idol' : name)))
   const tooltipId = $props.id()
@@ -20,18 +19,14 @@
   }
 </script>
 
-{#if item || children}
+{#if item}
   <span class="record-item">
     <button type="button" aria-label={name} aria-describedby={tooltipId} onpointerenter={placeTooltip} onfocus={placeTooltip}>
-      {#if children}
-        {@render children()}
-      {:else if item}
-        <ItemIcon {item} {size} />{#if !iconOnly}{name}{/if}
-      {/if}
+      <ItemIcon {item} {size} />{#if !iconOnly}{name}{/if}
     </button>
     <span class="tooltip" class:above={iconOnly} id={tooltipId} role="tooltip" style:left={tooltipLeft + 'px'}>
-      {#if iconOnly && item}<strong>{name}</strong><br />{/if}
-      {description ?? item?.description}
+      {#if iconOnly}<strong>{name}</strong><br />{/if}
+      {item.description}
     </span>
   </span>
 {:else}
@@ -53,5 +48,5 @@
     width:min(240px, calc(100vw - 24px));
   }
   .tooltip.above { top:auto; bottom:100% }
-  .record-item:hover > .tooltip, .record-item:focus-within > .tooltip { display:block }
+  .record-item:hover > .tooltip, button:focus-visible + .tooltip { display:block }
 </style>

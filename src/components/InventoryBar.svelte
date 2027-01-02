@@ -35,7 +35,7 @@
       if (event.pointerType === 'mouse') show()
     }
     function leave(event: PointerEvent) {
-      if (event.pointerType === 'mouse' && !card.matches(':has(:focus-visible)')) panel.hidePopover()
+      if (event.pointerType === 'mouse') panel.hidePopover()
     }
     function focus(event: FocusEvent) {
       if (panel.contains(event.relatedTarget as Node | null)) return
@@ -95,7 +95,10 @@
       <i aria-hidden="true"></i>
     {:else}
       <div class="slot">
-        <button class="icon" aria-label={item.name + '. ' + item.description}
+        <button class="icon" aria-label={item.name}
+          onclick={event => {
+            if (event instanceof PointerEvent && event.pointerType === 'mouse') event.preventDefault()
+          }}
           popovertarget={panelId} popovertargetaction="show">
           <ItemIcon {item} size={iconsOnly ? 42 : 30} />
         </button>

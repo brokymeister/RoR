@@ -1,4 +1,4 @@
-# RoR development handoff
+# The Gaming Gauntlet development handoff
 
 Last updated January 1, 2027
 
@@ -6,7 +6,11 @@ Start with [AGENTS.md](AGENTS.md), then read [GAME_DESIGN.md](GAME_DESIGN.md) fo
 
 ## Where to resume
 
+The Gaming Gauntlet uses GG in the menu and header. Keep the `/RoR/` deployment path, `ror.*` storage keys and `ror.history` backup format. New exports use the `GG-history-` filename prefix.
+
 The catalog has 21 games, 15 consumables and 22 relics. Balatro, Dungeons & Degenerate Gamblers, and Terraria no longer roll timed objectives. The seven remaining timed games use a 5% base chance within Normal secondary rolls and standard Normal scoring.
+
+Golden Idol replaces Bribery. Active saves refresh the relic name and description on load. Each newly revealed curse grants 50 gold. Keep previously awarded gold and recorded names in history. `RecordItem.svelte` resolves the old name to the Golden Idol sprite.
 
 Stopwatch was retired. Loading an active save removes it from inventory and pending loot. Starter choices and unsold shop offers receive an eligible replacement when available. Completed runs keep their original scores and history.
 
@@ -18,7 +22,7 @@ New League of Legends primaries use standard pass/fail marks. Saved League prima
 
 Modifier items use the compatible default fallback when distinct choices are exhausted. The legacy Balatro secondary reduction remains usable in old saves when an eligible target exists. New gameplay notices require approval. Objective replacement and Calling Bell bonus-loss notices and the unused guaranteed-blessing notice were removed. Reward handling still honors the legacy guaranteed-blessing flag if present in a save.
 
-The New Run multiplier is text and has no artwork preload. The full 159-test suite covers artwork references, item handling, and save compatibility. The latest stage layout changes still need browser verification.
+The New Run multiplier is text and has no artwork preload. The full 162-test suite covers artwork references, item handling, and save compatibility. The latest stage layout changes still need browser verification.
 
 The item and relic refresh did not include a general rename migration. Older active runs may contain unrecognized names or changed effects. In particular, old Holy Water removed a curse, while the current item converts one. Before release, check active inventories, shop offers, recap icons and older backups against the previous catalog. Preserve recorded scores. If an active run cannot resume safely, give players a way to finish it before updating or explicitly abandon it.
 
@@ -34,7 +38,7 @@ The current feedback form sends a required message and optional game. If an olde
 
 | Area | Current behavior |
 | --- | --- |
-| How to Play | Four pages with a randomized example, isolated practice scoring, six mechanic cards and a first-run checklist with FAQs. The final button respects an active run. |
+| How to Play | One scrollable dialog in `HowToPlay.svelte` contains the intro, score table, mechanics and static FAQs. Edit the six mechanic cards in `src/data/playGuide.ts`. |
 | Setup | Run settings controls length, Ascension 0–5, and the Standard or Stripped mode choice. The text summary stays above the scrollable game grid. Both settings buttons, Upcoming Games, and Start Run stay in the footer. Select at least one game or use Select all to toggle the catalog. A short pool repeats after all selected games have appeared or been rerolled out of. |
 | Game stats and sorting | New players start with no selections and Alphabetical sorting. Most played and Highest winrate are also available. All three orders can be reversed. The retired Default option falls back to Alphabetical. Each stage in a completed run counts as one play. The primary objective determines the result, with the worst ranked result counting as a loss. |
 | Content | All 21 selectable games have objective and modifier catalogs and a Game Rules tooltip. Seven include timed objectives. Super Auto Pets is temporarily unavailable in new runs. |
@@ -61,13 +65,13 @@ Keep the square corners, uniform gray deselected cards, and 9px grid gap scoped 
 
 The setup UI changes keep existing settings and save formats, run progress, recorded scores, stats, and backups unchanged. Browser checks remain for edge tooltips, narrow footer layouts, and committing number fields with Enter before saving.
 
-The stage background uses a centered cover crop without a game accent tint. Keep its CSS class separate from the global `.stage` layout. In `App.svelte`, the pre-render effect calls `revealStage` immediately for an unrevealed stage, including older saves. Keep that initialization for background cycling and pending Bribery payouts. `src/lib/backgroundStage.ts` reuses the completed stage’s saved image sequence during Rewards, Shop and final results.
+The stage background uses a centered cover crop without a game accent tint. Keep its CSS class separate from the global `.stage` layout. In `App.svelte`, the pre-render effect calls `revealStage` immediately for an unrevealed stage, including older saves. Keep that initialization for background cycling and pending Golden Idol payouts. `src/lib/backgroundStage.ts` reuses the completed stage’s saved image sequence during Rewards, Shop and final results.
 
 The run width and maximum width are defined in `App.svelte`. Run History, Stats and Settings share the wide header but keep their original 990px or 92% body width. `InventoryTestButtons.svelte` derives the debug button area from the left margin. Game selection keeps its own layout. The Ascension list has a separate CSS class from stage modifier descriptions.
 
-`InventoryBar.svelte` anchors the popover to the slot. `Consumables.svelte` handles instant use, targeting, warnings, Arcana Pack and Gambling Chip inside it. Check focus when controls change. Choosing a target must keep the popover open until the action finishes. Discard remains available between stages.
+`InventoryBar.svelte` anchors the popover to the slot. `Consumables.svelte` handles instant use, targeting, warnings, Arcana Pack and Gambling Chip inside it. Check focus when controls change. Targeting closes the inventory popover. `ObjectivePicker.svelte` requires an Arcana Pack selection. `src/engine/objectives.ts` limits primary targets by the game’s primary count. Secondary targets always offer three cards, including in Valorant. Preserve saved choices in order and repeat valid options to fill short offers. Discard remains available between stages.
 
-`ObjectiveCard.svelte` prefers variant artwork over difficulty badges. `review()` in `src/engine/run.ts` derives the stretch preview before a failure resets Snowball. The stage and practice guide use `stretchRange` and `cardPoints` for display. Both include boosts and applicable relics. Use `earned` for scored results. Keep preview data out of recorded outcomes.
+`ObjectiveCard.svelte` prefers variant artwork over difficulty badges. `review()` in `src/engine/run.ts` derives the stretch preview before a failure resets Snowball. The stage uses `stretchRange` and `cardPoints` for display. Both include boosts and applicable relics. Use `earned` for scored results. Keep preview data out of recorded outcomes.
 
 ### Optimizing new artwork
 
@@ -185,4 +189,4 @@ npm.cmd run build -- --base=/RoR/
 
 The Svelte and TypeScript checks and production build passed. Of 157 automated tests, 156 passed. The artwork audit in `tests/objectiveStatsIcons.test.mjs` stopped at the existing missing `/assets/icons/x1.png` reference.
 
-Chrome checks covered direct entry to Rewards, resuming older pending rewards, reload without duplicate payouts, Stage Overview expansion, Retry, responsive header alignment, stage entry and reload, item targeting and discard, modifier counts, variant selection, primary artwork and stretch score previews. Regression tests cover background continuity through saved rewards and shops, plus stretch score endpoints before and after failure. The latest desktop column spacing changes have not been browser-verified. Still check touch interactions on a physical device, keyboard navigation through long choice lists, and menu transitions with Reduced Motion on and off.
+Chrome checks covered direct entry to Rewards, resuming older pending rewards, reload without duplicate payouts, Stage Overview expansion, Retry, responsive header alignment, stage entry and reload, item targeting and discard, modifier counts, variant selection, primary artwork and stretch score previews. Regression tests cover background continuity through saved rewards and shops, plus stretch score endpoints before and after failure. Browser verification is pending for the recent menu, guide, starter, reward, stage, Arcana Pack and final score layouts. Still check touch interactions on a physical device, keyboard navigation through long choice lists, and menu transitions with Reduced Motion on and off.

@@ -13,7 +13,6 @@
   } = $props()
   let expanded = $state(false)
   const panelId = $props.id()
-  const curses = $derived(current.stage.modifiers.filter(modifier => modifier.kind === 'curse'))
   function amount(label: string) {
     return label.replace(/^\(x\d+\) /, '').replace(/ pts$/, '')
   }
@@ -62,37 +61,25 @@
                 {#each parts.flat as bonus}
                   <span class="term">
                     {#if bonus.name === row.objective.blessing}
-                      <RecordItem name="Blessing" iconOnly description={bonus.name}>
-                        <PixelSprite path="icons/blessing.gif" size="21px" />
-                      </RecordItem>
+                      <PixelSprite path="icons/blessing.gif" size="21px" alt="Blessing" />
                     {:else}
                       {@render icon(bonus.name)}
                     {/if}
                     {amount(bonus.label)}
                   </span>
                 {/each}
-                {#each parts.curses as curse, index}
+                {#if parts.curses.length}
                   <span class="term">
-                    <RecordItem name="Curse" iconOnly description={curses[index]?.name}>
-                      <PixelSprite path="icons/curse.gif" size="21px" />
-                    </RecordItem>
-                    +{curse.base}
+                    <PixelSprite path="icons/curse.gif" size="21px" alt="Curse" />
+                    +{parts.curses.reduce((sum, curse) => sum + curse.total, 0)}
                   </span>
-                  {#each curse.additions as addition}
-                    <span class="term">{@render icon(addition.name)} +{addition.points}</span>
-                  {/each}
-                  {#if curse.multiplier !== 1}
-                    <span class="term">{@render icon('Calling Bell')} +{(curse.multiplier - 1) * 100}%</span>
-                  {/if}
-                {/each}
+                {/if}
                 {#each parts.percentages as boost}
                   <span class="term">{@render icon(boost.name)} {amount(boost.label)}</span>
                 {/each}
                 {#if parts.penalty}
                   <span class="term">
-                    <RecordItem name="Primary objective failed" iconOnly description="Penalty for failing the primary objective">
-                      <PixelSprite path="icons/fail.webp" size="21px" />
-                    </RecordItem>
+                    <PixelSprite path="icons/fail.webp" size="21px" alt="Primary objective failed" />
                     −{parts.penalty}%
                   </span>
                 {/if}
@@ -121,7 +108,7 @@
 </section>
 
 <style>
-  .overview { border-top:1px solid #544669; margin-top:10px; padding:8px 0; gap:6px; grid-template-columns:minmax(0,1fr) }
+  .overview { border-top:1px solid #544669; margin-top:4px; padding:8px 0; gap:6px; grid-template-columns:minmax(0,1fr) }
   .bar { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:8px }
   .toggle,.total,.actions { display:flex; align-items:center; gap:10px }
   .toggle,.total { font:700 18px/1.25 Consolas,"Segoe UI",system-ui,sans-serif }
