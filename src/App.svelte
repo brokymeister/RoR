@@ -324,7 +324,7 @@
 {/snippet}
 
 <svelte:head>
-  <title>{screen === 'menu' ? 'GG – The Gaming Gauntlet' : `The Gaming Gauntlet · ${screen === 'play' ? (view === 'stage' ? stageGame?.name : undefined) ?? run?.phase.kind ?? 'Run setup' : screen}`}</title>
+  <title>{view === 'stage' && stageGame ? `The Gaming Gauntlet · ${stageGame.name}` : 'The Gaming Gauntlet'}</title>
 </svelte:head>
 <main class:reduced class:quiet class:home={screen === 'menu'} class:game-setup={view === 'setup'}
   class:secondary-page={screen === 'records' || screen === 'settings'}

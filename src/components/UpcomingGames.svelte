@@ -4,7 +4,7 @@
   const upcoming = [
     'The Binding of Isaac', 'Mewgenics', 'Brotato', 'Vampire Survivors',
     'Megabonk', 'Hades 1/2', 'Super Auto Pets', 'Plants vs Zombies',
-    'BTD6', 'Buckshot Roulette', 'R.E.P.O.',
+    'BTD6', 'Buckshot Roulette', 'R.E.P.O.', 'Peglin', 'Slotbound',
   ]
   let dismissed = $state(false)
 </script>

@@ -11,7 +11,7 @@
   <p><ItemDescription description={relic.description} />
   </p>
   {#if choose}
-    <button class="action" aria-label={'Choose ' + relic.name} onclick={choose}>Choose relic</button>
+    <button class="action compact" aria-label={'Choose ' + relic.name} onclick={choose}>Choose relic</button>
   {/if}
 </section>
 
@@ -21,5 +21,5 @@
   p { margin:0; color:#fff }
   .choice { text-align:center; padding:12px 4px; gap:12px; grid-template-rows:auto auto 1fr auto }
   .choice p { margin-top:-6px; font-size:14px }
-  button { justify-self:center; font-size:16px }
+  button { justify-self:center }
 </style>

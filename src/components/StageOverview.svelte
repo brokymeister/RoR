@@ -119,10 +119,10 @@
   .total b { color:#ffe066 }
   .retry-slot { display:grid; place-items:center }
   .retry-slot:has(.warning) { min-width:max-content }
-  .actions:has(.warning) { gap:clamp(12px,2.5vw,24px) }
+  .actions:has(.warning) { gap:clamp(8px,2vw,18px) }
   .retry-slot > * { grid-area:1 / 1 }
   .placeholder { visibility:hidden }
-  .warning { margin:0; color:#fff; font-size:clamp(13px,2vw,16px); line-height:1.3; text-align:center; white-space:nowrap }
+  .warning { margin:0; color:#fff; font:clamp(12px,1.8vw,15px)/1.3 Consolas,"Segoe UI",system-ui,sans-serif; text-align:center; white-space:nowrap }
   .actions { justify-self:end; gap:8px }
   .actions button { white-space:nowrap }
   table { table-layout:fixed; border-collapse:collapse; width:100%; text-align:left; font-size:15px }

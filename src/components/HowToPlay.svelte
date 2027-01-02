@@ -77,7 +77,7 @@
         </div>
         <div>
           <h4>Where is my run saved?</h4>
-          <p>Your runs are saved locally in your browser. Open <strong>Records</strong> to track your overall performance or view past runs in the <strong>Run History</strong> tab.</p>
+          <p>Your runs are saved locally in your browser. Open <strong>Records</strong> to track your overall performance and view past runs in the <strong>Run History</strong> tab.</p>
         </div>
       </div>
     </section>

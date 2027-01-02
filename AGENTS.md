@@ -28,6 +28,7 @@ Do not introduce a backend or additional dependencies unless necessary.
 - Develop incrementally rather than implementing everything at once.
 - Ask before significantly changing established game mechanics.
 - Ask before adding gameplay notifications, warnings, or confirmations.
+- Ask before adding hoverables, including tooltips and hover panels.
 - Keep explanations concise but informative.
 
 ## Save Compatibility
