@@ -1,12 +1,12 @@
-# RoR
+# GG
 
 **Your favorite games. One run. Endless challenges.**
 
-RoR is a free, browser-based challenge generator that combines your favorite video games into a single roguelike experience. Complete randomized objectives, collect powerful relics, overcome curses, and compete against your personal best.
+GG is a free, browser-based challenge generator that combines your favorite video games into a single roguelike experience. Complete randomized objectives, collect powerful relics, overcome curses, and compete against your personal best.
 
-Whether you're looking for a new way to enjoy familiar games or just can't decide what to play, RoR gives you a reason to revisit your library.
+Whether you're looking for a new way to enjoy familiar games or just can't decide what to play, GG gives you a reason to revisit your library.
 
-[**Play Now**](https://brokymeister.github.io/RoR/)
+[**Play Now**](https://brokymeister.github.io/GamingGauntlet/)
 
 ## How It Works
 
@@ -16,7 +16,7 @@ Whether you're looking for a new way to enjoy familiar games or just can't decid
 4. **Collect rewards.** Open chests, purchase items, and collect relics between stages.
 5. **Beat your high score.** Earn as many points as possible across all stages!
 
-RoR works alongside your games. Simply launch each game yourself, complete your objectives, and return to RoR to record your results.
+GG works alongside your games. Simply launch each game yourself, complete your objectives, and return to GG to record your results.
 
 ## Features
 
@@ -31,7 +31,7 @@ RoR works alongside your games. Simply launch each game yourself, complete your 
 ## Game Modes
 
 **Standard Mode**\
-The full RoR experience, complete with relics, items, shops, blessings, and curses.
+The full GG experience, complete with relics, items, shops, blessings, and curses.
 
 **Stripped Mode**\
 A simpler experience focused entirely on completing objectives and maximizing your score.
@@ -70,4 +70,4 @@ All feedback is anonymous and greatly appreciated!
 
 ## Disclaimer
 
-RoR is an unofficial, non-commercial fan project and is not affiliated with or endorsed by any of the featured games or their developers. All game titles, logos, and assets belong to their respective owners.
+GG is an unofficial, non-commercial fan project and is not affiliated with or endorsed by any of the featured games or their developers. All game titles, logos, and assets belong to their respective owners.
